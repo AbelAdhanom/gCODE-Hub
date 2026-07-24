@@ -164,6 +164,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   authSessions        AuthSession[]
   sentInvites         Invite[]          @relation("InvitedBy")
+  refreshTokens       RefreshToken[]
 
   @@index([email])
   @@index([roleId])
@@ -767,4 +768,24 @@ model Invite {
   @@index([email])
   @@index([invitedById])
   @@map("invites")
+}
+
+// ─────────────────────────────────────────────
+// REFRESH TOKEN
+// ─────────────────────────────────────────────
+
+model RefreshToken {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @db.Uuid
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash         String    @db.VarChar(255)
+  expiresAt         DateTime  @db.Timestamptz
+  revokedAt         DateTime? @db.Timestamptz
+  replacedByTokenId String?   @db.Uuid
+  ipAddress         String?   @db.VarChar(45)
+  userAgent         String?
+  createdAt         DateTime  @default(now()) @db.Timestamptz
+
+  @@index([userId])
+  @@map("refresh_tokens")
 }
