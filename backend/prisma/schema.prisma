@@ -102,6 +102,13 @@ enum AuditAction {
   export
 }
 
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
 // ─────────────────────────────────────────────
 // ROLE
 // ─────────────────────────────────────────────
@@ -111,6 +118,7 @@ model Role {
   name        RoleName @unique
   description String?
   users       User[]
+  invites     Invite[]
 
   @@map("roles")
 }
@@ -122,9 +130,12 @@ model Role {
 model User {
   id                  String     @id @default(uuid()) @db.Uuid
   email               String     @unique @db.VarChar(255)
-  passwordHash        String     @db.VarChar(255)
+  passwordHash        String?    @db.VarChar(255)
+  fullName            String?    @db.VarChar(255)
   roleId              Int
   role                Role       @relation(fields: [roleId], references: [id])
+  branchId            Int?
+  branch              Branch?    @relation(fields: [branchId], references: [id])
   status              UserStatus @default(pending_verification)
   emailVerified       Boolean    @default(false)
   lastLoginAt         DateTime?  @db.Timestamptz
@@ -152,6 +163,7 @@ model User {
   partnershipRequests Partnership[]
   passwordResetTokens PasswordResetToken[]
   authSessions        AuthSession[]
+  sentInvites         Invite[]          @relation("InvitedBy")
 
   @@index([email])
   @@index([roleId])
@@ -235,6 +247,8 @@ model Branch {
   courses  Course[]
   events   Event[]
   trainers Trainer[]
+  users    User[]
+  invites  Invite[]
 
   @@map("branches")
 }
@@ -730,36 +744,27 @@ model AuditLog {
 }
 
 // ─────────────────────────────────────────────
-// PASSWORD RESET TOKEN
+// INVITE
 // ─────────────────────────────────────────────
 
-model PasswordResetToken {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @db.Uuid
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash String    @db.VarChar(255)
-  expiresAt DateTime  @db.Timestamptz
-  usedAt    DateTime? @db.Timestamptz
-  createdAt DateTime  @default(now()) @db.Timestamptz
+model Invite {
+  id          String       @id @default(uuid()) @db.Uuid
+  email       String       @db.VarChar(255)
+  fullName    String       @db.VarChar(255)
+  roleId      Int
+  role        Role         @relation(fields: [roleId], references: [id])
+  branchId    Int?
+  branch      Branch?      @relation(fields: [branchId], references: [id])
+  invitedById String       @db.Uuid
+  invitedBy   User         @relation("InvitedBy", fields: [invitedById], references: [id])
+  tokenHash   String       @db.VarChar(255)
+  status      InviteStatus @default(PENDING)
+  expiresAt   DateTime     @db.Timestamptz
+  acceptedAt  DateTime?    @db.Timestamptz
+  createdAt   DateTime     @default(now()) @db.Timestamptz
+  updatedAt   DateTime     @updatedAt @db.Timestamptz
 
-  @@index([userId])
-  @@map("password_reset_tokens")
-}
-
-// ─────────────────────────────────────────────
-// AUTH SESSION
-// ─────────────────────────────────────────────
-
-model AuthSession {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @db.Uuid
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ipAddress String?   @db.VarChar(45)
-  userAgent String?
-  createdAt DateTime  @default(now()) @db.Timestamptz
-  expiresAt DateTime  @db.Timestamptz
-  revokedAt DateTime? @db.Timestamptz
-
-  @@index([userId])
-  @@map("auth_sessions")
+  @@index([email])
+  @@index([invitedById])
+  @@map("invites")
 }
