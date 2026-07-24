@@ -211,22 +211,24 @@ model AuthSession {
 // ─────────────────────────────────────────────
 
 model Profile {
-  id            String   @id @default(uuid()) @db.Uuid
-  userId        String   @unique @db.Uuid
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  firstName     String   @db.VarChar(100)
-  lastName      String   @db.VarChar(100)
-  phone         String?  @db.VarChar(30)
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @unique @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName     String    @db.VarChar(50)
+  lastName      String    @db.VarChar(50)
+  phone         String?   @db.VarChar(30)
+  bio           String?   @db.VarChar(500)
+  address       String?   @db.VarChar(255)
+  gender        String?   @db.VarChar(20)   // Male | Female | Other | PreferNotToSay
+  dateOfBirth   DateTime? @db.Date
   avatarUrl     String?
   cvUrl         String?
-  bio           String?
-  city          String?  @db.VarChar(100)
-  country       String?  @db.VarChar(100)
   linkedinUrl   String?
   githubUrl     String?
-  preferredLang String   @default("en") @db.VarChar(10)
-  createdAt     DateTime @default(now()) @db.Timestamptz
-  updatedAt     DateTime @updatedAt @db.Timestamptz
+  preferredLang String    @default("en") @db.VarChar(10)
+  timeZone      String?   @db.VarChar(100)
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @db.Timestamptz
 
   @@map("profiles")
 }
