@@ -1,5 +1,6 @@
 // gCODE-Hub Prisma Schema
 // PostgreSQL | Prisma 5
+// v4 — Finance & Payment removed | Modules 16-19 added
 
 generator client {
   provider = "prisma-client-js"
@@ -65,13 +66,6 @@ enum EventStatus {
   cancelled
 }
 
-enum PaymentStatus {
-  pending
-  completed
-  failed
-  refunded
-}
-
 enum EnrollmentStatus {
   pending
   active
@@ -107,6 +101,20 @@ enum InviteStatus {
   ACCEPTED
   EXPIRED
   REVOKED
+}
+
+enum SupportTicketStatus {
+  open
+  in_progress
+  resolved
+  closed
+}
+
+enum SupportTicketPriority {
+  low
+  medium
+  high
+  urgent
 }
 
 // ─────────────────────────────────────────────
@@ -149,22 +157,26 @@ model User {
   enrollments         Enrollment[]
   notifications       Notification[]
   auditLogs           AuditLog[]
-  sentMessages        Message[]        @relation("SentMessages")
-  receivedMessages    Message[]        @relation("ReceivedMessages")
+  sentMessages        Message[]            @relation("SentMessages")
+  receivedMessages    Message[]            @relation("ReceivedMessages")
   reviews             Review[]
-  referrals           Referral[]       @relation("ReferrerUser")
-  referredBy          Referral[]       @relation("ReferredUser")
+  referrals           Referral[]           @relation("ReferrerUser")
+  referredBy          Referral[]           @relation("ReferredUser")
   jobApplications     JobApplication[]
   tenderProposals     TenderProposal[]
   eventRsvps          EventRsvp[]
-  payments            Payment[]
   consultancyRequests ConsultancyRequest[]
   softwareInquiries   SoftwareInquiry[]
   partnershipRequests Partnership[]
   passwordResetTokens PasswordResetToken[]
   authSessions        AuthSession[]
-  sentInvites         Invite[]          @relation("InvitedBy")
+  sentInvites         Invite[]             @relation("InvitedBy")
   refreshTokens       RefreshToken[]
+  alumniProfile       AlumniProfile?
+  supportTickets      SupportTicket[]
+  ticketMessages      TicketMessage[]
+  chatMessages        ChatMessage[]        @relation("ChatSender")
+  chatReceived        ChatMessage[]        @relation("ChatReceiver")
 
   @@index([email])
   @@index([roleId])
@@ -219,7 +231,7 @@ model Profile {
   phone         String?   @db.VarChar(30)
   bio           String?   @db.VarChar(500)
   address       String?   @db.VarChar(255)
-  gender        String?   @db.VarChar(20)   // Male | Female | Other | PreferNotToSay
+  gender        String?   @db.VarChar(20)
   dateOfBirth   DateTime? @db.Date
   avatarUrl     String?
   cvUrl         String?
@@ -322,8 +334,6 @@ model Enrollment {
   enrolledAt  DateTime         @default(now()) @db.Timestamptz
   completedAt DateTime?        @db.Timestamptz
   lmsEnrolled Boolean          @default(false)
-
-  payment     Payment?
   certificate Certificate?
 
   @@unique([userId, courseId])
@@ -375,29 +385,6 @@ model CertificateTemplate {
   certificates Certificate[]
 
   @@map("certificate_templates")
-}
-
-// ─────────────────────────────────────────────
-// PAYMENTS
-// ─────────────────────────────────────────────
-
-model Payment {
-  id           String        @id @default(uuid()) @db.Uuid
-  userId       String        @db.Uuid
-  user         User          @relation(fields: [userId], references: [id])
-  enrollmentId String?       @unique @db.Uuid
-  enrollment   Enrollment?   @relation(fields: [enrollmentId], references: [id])
-  amount       Decimal       @db.Decimal(10, 2)
-  currency     String        @default("ETB") @db.VarChar(10)
-  status       PaymentStatus @default(pending)
-  provider     String?       @db.VarChar(50)
-  providerRef  String?       @db.VarChar(255)
-  invoiceUrl   String?
-  paidAt       DateTime?     @db.Timestamptz
-  createdAt    DateTime      @default(now()) @db.Timestamptz
-  updatedAt    DateTime      @updatedAt @db.Timestamptz
-
-  @@map("payments")
 }
 
 // ─────────────────────────────────────────────
@@ -562,7 +549,7 @@ model Partnership {
 }
 
 // ─────────────────────────────────────────────
-// PORTFOLIO
+// PORTFOLIO & TRUST SIGNALS
 // ─────────────────────────────────────────────
 
 model Portfolio {
@@ -578,7 +565,45 @@ model Portfolio {
   completedAt DateTime? @db.Timestamptz
   createdAt   DateTime  @default(now()) @db.Timestamptz
 
+  caseStudies CaseStudy[]
+
   @@map("portfolio")
+}
+
+model CaseStudy {
+  id          String    @id @default(uuid()) @db.Uuid
+  portfolioId String    @db.Uuid
+  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  title       String    @db.VarChar(255)
+  content     String?
+  publishedAt DateTime? @db.Timestamptz
+
+  @@map("case_studies")
+}
+
+model Testimonial {
+  id           String   @id @default(uuid()) @db.Uuid
+  authorName   String   @db.VarChar(255)
+  authorRole   String?  @db.VarChar(100)
+  organization String?  @db.VarChar(255)
+  content      String?
+  rating       Int?
+  isVerified   Boolean  @default(false)
+  createdAt    DateTime @default(now()) @db.Timestamptz
+
+  @@map("testimonials")
+}
+
+model TeamProfile {
+  id            String  @id @default(uuid()) @db.Uuid
+  userId        String? @unique @db.Uuid
+  name          String  @db.VarChar(255)
+  role          String? @db.VarChar(100)
+  bio           String?
+  photoUrl      String?
+  expertiseArea String? @db.VarChar(255)
+
+  @@map("team_profiles")
 }
 
 // ─────────────────────────────────────────────
@@ -637,7 +662,7 @@ model Review {
 }
 
 // ─────────────────────────────────────────────
-// REFERRALS
+// REFERRAL & ALUMNI NETWORK
 // ─────────────────────────────────────────────
 
 model Referral {
@@ -650,6 +675,18 @@ model Referral {
   createdAt  DateTime @default(now()) @db.Timestamptz
 
   @@map("referrals")
+}
+
+model AlumniProfile {
+  id                 String  @id @default(uuid()) @db.Uuid
+  userId             String  @unique @db.Uuid
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  graduationYear     Int?
+  program            String? @db.VarChar(255)
+  isMentor           Boolean @default(false)
+  isDirectoryVisible Boolean @default(true)
+
+  @@map("alumni_profiles")
 }
 
 // ─────────────────────────────────────────────
@@ -670,7 +707,7 @@ model Notification {
 }
 
 // ─────────────────────────────────────────────
-// MESSAGES
+// MESSAGES (direct user-to-user)
 // ─────────────────────────────────────────────
 
 model Message {
@@ -684,6 +721,52 @@ model Message {
   sentAt     DateTime @default(now()) @db.Timestamptz
 
   @@map("messages")
+}
+
+// ─────────────────────────────────────────────
+// CHAT, SUPPORT & TICKETING
+// ─────────────────────────────────────────────
+
+model SupportTicket {
+  id         String                @id @default(uuid()) @db.Uuid
+  userId     String?               @db.Uuid
+  user       User?                 @relation(fields: [userId], references: [id])
+  subject    String                @db.VarChar(255)
+  category   String?               @db.VarChar(100)
+  priority   SupportTicketPriority @default(medium)
+  status     SupportTicketStatus   @default(open)
+  createdAt  DateTime              @default(now()) @db.Timestamptz
+  resolvedAt DateTime?             @db.Timestamptz
+
+  messages TicketMessage[]
+
+  @@map("support_tickets")
+}
+
+model TicketMessage {
+  id            String        @id @default(uuid()) @db.Uuid
+  ticketId      String        @db.Uuid
+  ticket        SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId      String?       @db.Uuid
+  sender        User?         @relation(fields: [senderId], references: [id])
+  message       String?
+  attachmentUrl String?
+  createdAt     DateTime      @default(now()) @db.Timestamptz
+
+  @@map("ticket_messages")
+}
+
+model ChatMessage {
+  id         String   @id @default(uuid()) @db.Uuid
+  senderId   String   @db.Uuid
+  sender     User     @relation("ChatSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String?  @db.Uuid
+  receiver   User?    @relation("ChatReceiver", fields: [receiverId], references: [id])
+  roomId     String?  @db.VarChar(100)
+  content    String?
+  sentAt     DateTime @default(now()) @db.Timestamptz
+
+  @@map("chat_messages")
 }
 
 // ─────────────────────────────────────────────
@@ -790,4 +873,20 @@ model RefreshToken {
 
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+// ─────────────────────────────────────────────
+// CONTENT LOCALIZATION
+// ─────────────────────────────────────────────
+
+model ContentTranslation {
+  id              String  @id @default(uuid()) @db.Uuid
+  entityType      String  @db.VarChar(100)
+  entityId        String  @db.VarChar(255)
+  languageCode    String  @db.VarChar(10)
+  fieldName       String  @db.VarChar(100)
+  translatedValue String?
+
+  @@unique([entityType, entityId, languageCode, fieldName])
+  @@map("content_translations")
 }
