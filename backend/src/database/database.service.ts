@@ -1,5 +1,6 @@
 import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
+import { databaseConfig } from '../../config/database.config';
 
 @Injectable()
 export class DatabaseService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
@@ -7,7 +8,9 @@ export class DatabaseService extends PrismaClient implements OnModuleInit, OnMod
 
     async onModuleInit() {
         await this.$connect();
-        this.logger.log('Database connected');
+        this.logger.log(
+            `Database connected — host: ${databaseConfig.host}, db: ${databaseConfig.dbName}`,
+        );
     }
 
     async onModuleDestroy() {

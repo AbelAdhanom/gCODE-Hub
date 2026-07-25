@@ -1,28 +1,31 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
+import { env } from './config/env.config';
 
 async function bootstrap() {
+    // Validate required env vars before the app starts
+    const { port, frontendUrl, nodeEnv } = env;
+
     const app = await NestFactory.create(AppModule);
 
     app.setGlobalPrefix('api/v1');
 
     app.useGlobalPipes(
         new ValidationPipe({
-            whitelist: true,       // strip unknown fields
+            whitelist: true,           // strip unknown fields
             forbidNonWhitelisted: true,
             transform: true,
         }),
     );
 
     app.enableCors({
-        origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
+        origin: frontendUrl,
         credentials: true,
     });
 
-    const port = process.env.PORT ?? 3000;
     await app.listen(port);
-    console.log(`Application running on port ${port}`);
+    console.log(`[${nodeEnv}] Application running on port ${port}`);
 }
 
 bootstrap();
