@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
-import { CmsController } from './cms.controller';
+import { CmsController, AdminCmsController } from './cms.controller';
 import { CmsService } from './cms.service';
 import { CmsRepository } from './cms.repository';
+import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 
 @Module({
-    controllers: [CmsController],
+    imports: [AuditLogsModule],
+    controllers: [CmsController, AdminCmsController],
     providers: [CmsService, CmsRepository],
     exports: [CmsService],
 })

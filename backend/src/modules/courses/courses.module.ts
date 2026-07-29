@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
-import { CoursesController } from './courses.controller';
+import { CoursesController, AdminCoursesController } from './courses.controller';
 import { CoursesService } from './courses.service';
 import { CoursesRepository } from './courses.repository';
+import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 
 @Module({
-    controllers: [CoursesController],
+    imports: [AuditLogsModule],
+    controllers: [CoursesController, AdminCoursesController],
     providers: [CoursesService, CoursesRepository],
     exports: [CoursesService],
 })

@@ -4,6 +4,7 @@ import {
     Delete,
     Get,
     Param,
+    Patch,
     Post,
     Query,
     UseGuards,
@@ -14,37 +15,66 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../decorators/roles.decorator';
 import { CurrentUser } from '../../decorators/current-user.decorator';
 import { InvitesService } from './invites.service';
+import { UsersService } from './users.service';
 import { CreateInviteDto } from './dto/create-invite.dto';
+import { QueryUsersDto } from './dto/query-users.dto';
+import { UpdateUserStatusDto } from './dto/update-user-status.dto';
 
-@Controller('users')
+@Controller('admin/users')
 @UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleName.admin)
 export class UsersController {
-    constructor(private invitesService: InvitesService) { }
+    constructor(
+        private invitesService: InvitesService,
+        private usersService: UsersService,
+    ) {}
 
-    // POST /users/invites
+    // ── User management ────────────────────────────────────────────────────
+
+    // GET /api/v1/admin/users?role=learner&status=active&search=abel&page=1&limit=20
+    @Get()
+    findAll(@Query() query: QueryUsersDto) {
+        return this.usersService.findAll(query);
+    }
+
+    // GET /api/v1/admin/users/:id
+    @Get(':id')
+    findOne(@Param('id') id: string) {
+        return this.usersService.findById(id);
+    }
+
+    // PATCH /api/v1/admin/users/:id/status
+    @Patch(':id/status')
+    updateStatus(
+        @Param('id') id: string,
+        @Body() dto: UpdateUserStatusDto,
+        @CurrentUser() actor: any,
+    ) {
+        return this.usersService.updateStatus(id, dto, actor.id);
+    }
+
+    // ── Invite management ──────────────────────────────────────────────────
+
+    // POST /api/v1/admin/users/invites
     @Post('invites')
-    @Roles(RoleName.admin)
     createInvite(@Body() dto: CreateInviteDto, @CurrentUser() user: any) {
         return this.invitesService.create(dto, user.id, user.role.name);
     }
 
-    // GET /users/invites?status=PENDING
+    // GET /api/v1/admin/users/invites?status=PENDING
     @Get('invites')
-    @Roles(RoleName.admin)
     listInvites(@Query('status') status?: InviteStatus) {
         return this.invitesService.findAll(status);
     }
 
-    // POST /users/invites/:id/resend
+    // POST /api/v1/admin/users/invites/:id/resend
     @Post('invites/:id/resend')
-    @Roles(RoleName.admin)
     resendInvite(@Param('id') id: string, @CurrentUser() user: any) {
         return this.invitesService.resend(id, user.id);
     }
 
-    // DELETE /users/invites/:id
+    // DELETE /api/v1/admin/users/invites/:id
     @Delete('invites/:id')
-    @Roles(RoleName.admin)
     revokeInvite(@Param('id') id: string, @CurrentUser() user: any) {
         return this.invitesService.revoke(id, user.id);
     }
