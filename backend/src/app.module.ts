@@ -7,17 +7,32 @@ import { RolesModule } from './modules/roles/roles.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { ProfilesModule } from './modules/profiles/profiles.module';
+// Public site modules
+import { CmsModule } from './modules/cms/cms.module';
+import { BranchesModule } from './modules/branches/branches.module';
+import { CoursesModule } from './modules/courses/courses.module';
+import { ServicesModule } from './modules/services/services.module';
+import { ConsultancyModule } from './modules/consultancy/consultancy.module';
+import { CommunicationModule } from './modules/communication/communication.module';
 
 @Module({
     imports: [
         ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
         DatabaseModule,
+        // Auth & user management
         AuthModule,
         UsersModule,
         RolesModule,
         NotificationsModule,
         AuditLogsModule,
         ProfilesModule,
+        // Public site
+        CmsModule,
+        BranchesModule,
+        CoursesModule,
+        ServicesModule,
+        ConsultancyModule,
+        CommunicationModule,
     ],
 })
-export class AppModule { }
+export class AppModule {}
