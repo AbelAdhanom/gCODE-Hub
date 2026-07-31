@@ -6,9 +6,11 @@ export const ROUTES = {
   CHANGE_PASSWORD: '/profile/change-password',
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
+  FORBIDDEN: '/403',
   ADMIN_DASHBOARD: '/admin',
   ADMIN_USERS: '/admin/users',
   ADMIN_REPORTS: '/admin/reports',
   ADMIN_SETTINGS: '/admin/settings',
+  ADMIN_COURSES: '/admin/courses',
   NOT_FOUND: '*',
 };

@@ -1,28 +1,52 @@
 import { api, USE_MOCK } from './api';
 import { storage } from '../utils/storage';
 import { sleep, generateToken } from '../utils/helpers';
-import { ROLES } from '../constants/roles';
+import { ROLES, normalizeRole } from '../constants/roles';
 
 // ---- Mock "database" seed (only used when VITE_USE_MOCK=true) ----
 const DB_KEY = 'mock_users_db';
 const RESET_TOKENS_KEY = 'mock_reset_tokens';
 
+const DEMO_USERS = [
+  {
+    id: 'u1',
+    name: 'Abel Adhanom',
+    email: 'demo@example.com',
+    password: 'Password123',
+    role: ROLES.SYSADMIN,
+    phone: '+251900097170',
+    department: 'Engineering',
+    location: 'Addis Ababa, Ethiopia',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'u2',
+    name: 'Hanna Tesfaye',
+    email: 'leader@example.com',
+    password: 'Password123',
+    role: ROLES.LEADER,
+    phone: '+251911234567',
+    department: 'Operations',
+    location: 'Addis Ababa, Ethiopia',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'u3',
+    name: 'Daniel Bekele',
+    email: 'trainer@example.com',
+    password: 'Password123',
+    role: ROLES.TRAINER,
+    phone: '+251922345678',
+    department: 'Learning & Development',
+    location: 'Addis Ababa, Ethiopia',
+    createdAt: new Date().toISOString(),
+  },
+];
+
 function seedDb() {
   let db = storage.get(DB_KEY);
   if (!db) {
-    db = [
-      {
-        id: 'u1',
-        name: 'Abel Adhanom',
-        email: 'demo@example.com',
-        password: 'Password123',
-        role: ROLES.ADMIN,
-        phone: '+251900097170',
-        department: 'Engineering',
-        location: 'Addis Ababa, Ethiopia',
-        createdAt: new Date().toISOString(),
-      },
-    ];
+    db = DEMO_USERS;
     storage.set(DB_KEY, db);
   }
   return db;
@@ -35,7 +59,7 @@ function saveDb(db) {
 function toPublicUser(user) {
   if (!user) return null;
   const { password, ...publicUser } = user;
-  return publicUser;
+  return { ...publicUser, role: normalizeRole(publicUser.role) };
 }
 
 // ---- Mock implementations ----
@@ -120,6 +144,18 @@ function mockGetDemoCredentials() {
   return { email: demoUser.email, password: demoUser.password };
 }
 
+// Lists every demo account (one per RBAC role) so the login page can show
+// how role-based visibility differs. Mock mode only.
+function mockGetDemoAccounts() {
+  return seedDb().map(({ id, name, email, password, role }) => ({
+    id,
+    name,
+    email,
+    password,
+    role: normalizeRole(role),
+  }));
+}
+
 // ---- Public API (switches between mock and real backend) ----
 export const authApi = {
   async login(email, password) {
@@ -152,5 +188,11 @@ export const authApi = {
   getDemoCredentials() {
     if (USE_MOCK) return mockGetDemoCredentials();
     return null;
+  },
+
+  // All demo accounts (one per RBAC role) for the login page — mock mode only.
+  getDemoAccounts() {
+    if (USE_MOCK) return mockGetDemoAccounts();
+    return [];
   },
 };

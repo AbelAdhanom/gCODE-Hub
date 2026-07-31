@@ -122,17 +122,25 @@
   transform: translateY(-1px);
 }
 
-.role-badge--admin {
+.role-badge--admin,
+.role-badge--sysadmin {
   background: linear-gradient(135deg, #ede9fe, #f3e8ff);
   color: #6d28d9;
 }
 
-.role-badge--manager {
+.role-badge--manager,
+.role-badge--leader {
   background: #dbeafe;
   color: #1d4ed8;
 }
 
-.role-badge--user {
+.role-badge--trainer {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.role-badge--user,
+.role-badge--learner {
   background: var(--color-secondary-bg);
   color: var(--color-text-muted);
 }

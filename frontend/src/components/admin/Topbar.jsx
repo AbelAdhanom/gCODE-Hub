@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { ROUTES } from '../../constants/routes';
+import { getRoleLabel } from '../../constants/roles';
 import { getInitials } from '../../utils/helpers';
 
 export default function Topbar({ onToggleSidebar }) {
@@ -60,7 +61,7 @@ export default function Topbar({ onToggleSidebar }) {
             <span className="admin-topbar__avatar">{getInitials(user?.name) || 'A'}</span>
             <span className="admin-topbar__user-info">
               <span className="admin-topbar__user-name">{user?.name || 'Admin'}</span>
-              <span className="admin-topbar__user-role">{user?.role || 'admin'}</span>
+              <span className="admin-topbar__user-role">{getRoleLabel(user?.role) || 'User'}</span>
             </span>
             <svg
               className={`admin-topbar__chevron${menuOpen ? ' admin-topbar__chevron--open' : ''}`}

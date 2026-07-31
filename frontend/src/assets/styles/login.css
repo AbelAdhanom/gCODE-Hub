@@ -60,6 +60,31 @@
   border-radius: var(--radius-md);
 }
 
+.auth-form__hint-title {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.auth-form__demo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.auth-form__demo-role {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
 .dev-token-box {
   background: var(--color-secondary-bg);
   border-radius: var(--radius-md);

@@ -1,6 +1,8 @@
 import { NavLink, Link } from 'react-router-dom';
 import { ADMIN_NAV_SECTIONS } from '../../constants/adminNav';
 import { ROUTES } from '../../constants/routes';
+import { useAuth } from '../../hooks/useAuth';
+import { hasRole } from '../../constants/roles';
 import { classNames } from '../../utils/helpers';
 
 const ICONS = {
@@ -32,18 +34,31 @@ const ICONS = {
       <path d="M12 2.5v2.4M12 19.1v2.4M4.2 6.3l1.7 1.7M18.1 16l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 17.7l1.7-1.7M18.1 8l1.7-1.7" />
     </svg>
   ),
+  courses: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" />
+      <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20" />
+      <path d="M9 8.5h6M9 12h4" strokeLinecap="round" />
+    </svg>
+  ),
 };
 
 export default function Sidebar({ collapsed, onNavigate }) {
+  const { user } = useAuth();
+  const sections = ADMIN_NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => !item.roles || hasRole(user, ...item.roles)),
+  })).filter((section) => section.items.length > 0);
+
   return (
     <aside className={classNames('admin-sidebar', collapsed && 'admin-sidebar--collapsed')}>
       <Link to={ROUTES.ADMIN_DASHBOARD} className="admin-sidebar__brand">
         <span className="admin-sidebar__logo" aria-hidden="true">◆</span>
-        <span className="admin-sidebar__brand-text">MyApp Admin</span>
+        <span className="admin-sidebar__brand-text">gCODE-HUB Admin</span>
       </Link>
 
       <nav className="admin-sidebar__nav" aria-label="Admin">
-        {ADMIN_NAV_SECTIONS.map((section) => (
+        {sections.map((section) => (
           <div className="admin-sidebar__section" key={section.label}>
             <p className="admin-sidebar__section-label">{section.label}</p>
             {section.items.map((item) => (

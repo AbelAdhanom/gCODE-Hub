@@ -36,10 +36,11 @@
   align-items: center;
   gap: var(--space-2);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--font-weight-extrabold);
   font-size: 1.15rem;
+  letter-spacing: var(--tracking-normal);
   color: var(--color-text);
-  transition: opacity 0.15s ease;
+  transition: opacity var(--duration-fast) ease;
 }
 
 .header__brand:hover {
@@ -72,9 +73,9 @@
 }
 
 .header__greeting {
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 /* ---------- Navbar ---------- */
@@ -86,8 +87,8 @@
 .navbar__link {
   position: relative;
   color: var(--color-text-muted);
-  font-weight: 600;
-  font-size: 0.925rem;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-base);
   padding: var(--space-2) 0;
 }
 
@@ -136,7 +137,7 @@
   padding-top: var(--space-5);
   padding-bottom: var(--space-5);
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .footer__links {
@@ -146,8 +147,8 @@
 
 .footer__links a {
   color: var(--color-text-muted);
-  font-weight: 500;
-  transition: color 0.15s ease;
+  font-weight: var(--font-weight-medium);
+  transition: color var(--duration-fast) ease;
 }
 
 .footer__links a:hover {
@@ -173,6 +174,43 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* ---------- Forbidden (403) ---------- */
+.forbidden-page {
+  text-align: center;
+  padding: var(--space-8) 0;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.forbidden-page__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-primary);
+  color: var(--color-primary-contrast);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-extrabold);
+  box-shadow: 0 14px 30px -8px rgba(91, 76, 240, 0.5);
+  margin-bottom: var(--space-5);
+}
+
+.forbidden-page__text {
+  color: var(--color-text-muted);
+  line-height: var(--leading-normal);
+  margin-bottom: var(--space-6);
+}
+
+.forbidden-page__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 /* ---------- Responsive breakpoints ---------- */

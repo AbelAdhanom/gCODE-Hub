@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { authApi } from '../../services/authApi';
 import { validateFields, loginValidationRules } from '../../utils/validation';
 import { ROUTES } from '../../constants/routes';
+import { getRoleLabel } from '../../constants/roles';
 
 export default function LoginForm() {
   const { login } = useAuth();
@@ -19,7 +20,7 @@ export default function LoginForm() {
 
   // Reads the current demo credentials straight from the mock store each
   // render, so this hint stays accurate even after a password change.
-  const demoCredentials = authApi.getDemoCredentials();
+  const demoAccounts = authApi.getDemoAccounts();
 
   const handleChange = (field) => (e) => {
     setValues((prev) => ({ ...prev, [field]: e.target.value }));
@@ -81,17 +82,21 @@ export default function LoginForm() {
         Log in
       </Button>
 
-      <p className="auth-form__hint">
-        Demo credentials:{' '}
-        {demoCredentials ? (
-          <>
-            <strong>{demoCredentials.email}</strong> /{' '}
-            <strong>{demoCredentials.password}</strong>
-          </>
-        ) : (
-          <strong>demo@example.com</strong>
-        )}
-      </p>
+      {demoAccounts.length > 0 && (
+        <div className="auth-form__hint">
+          <p className="auth-form__hint-title">Demo accounts — try each role</p>
+          <ul className="auth-form__demo-list">
+            {demoAccounts.map((account) => (
+              <li key={account.id}>
+                <span className="auth-form__demo-role">{getRoleLabel(account.role)}</span>
+                <span>
+                  <strong>{account.email}</strong> / {account.password}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </form>
   );
 }

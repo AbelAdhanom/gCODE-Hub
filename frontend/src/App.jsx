@@ -4,6 +4,7 @@ import AdminLayout from './layouts/AdminLayout';
 import ProtectedRoute from './components/navigation/ProtectedRoute';
 import { AuthProvider } from './contexts/AuthContext';
 import { ROUTES } from './constants/routes';
+import { ROLES } from './constants/roles';
 
 import Landing from './pages/Landing';
 import Login from './pages/Login';
@@ -12,6 +13,7 @@ import EditProfile from './pages/EditProfile';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import ChangePassword from './pages/ChangePassword';
+import Forbidden from './pages/Forbidden';
 import NotFound from './pages/NotFound';
 
 import DashboardHome from './pages/admin/DashboardHome';
@@ -53,20 +55,51 @@ export default function App() {
               }
             />
 
+            <Route path={ROUTES.FORBIDDEN} element={<Forbidden />} />
             <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
           </Route>
 
           <Route
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={[ROLES.SYSADMIN, ROLES.LEADER, ROLES.TRAINER]}>
                 <AdminLayout />
               </ProtectedRoute>
             }
           >
             <Route path={ROUTES.ADMIN_DASHBOARD} element={<DashboardHome />} />
-            <Route path={ROUTES.ADMIN_USERS} element={<ComingSoon title="User management" />} />
-            <Route path={ROUTES.ADMIN_REPORTS} element={<ComingSoon title="Reports" />} />
-            <Route path={ROUTES.ADMIN_SETTINGS} element={<ComingSoon title="Settings" />} />
+
+            <Route
+              path={ROUTES.ADMIN_USERS}
+              element={
+                <ProtectedRoute allowedRoles={[ROLES.SYSADMIN, ROLES.LEADER]}>
+                  <ComingSoon title="User management" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path={ROUTES.ADMIN_REPORTS}
+              element={
+                <ProtectedRoute allowedRoles={[ROLES.SYSADMIN, ROLES.LEADER]}>
+                  <ComingSoon title="Reports" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path={ROUTES.ADMIN_COURSES}
+              element={
+                <ProtectedRoute allowedRoles={[ROLES.SYSADMIN, ROLES.TRAINER]}>
+                  <ComingSoon title="Courses" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path={ROUTES.ADMIN_SETTINGS}
+              element={
+                <ProtectedRoute allowedRoles={[ROLES.SYSADMIN]}>
+                  <ComingSoon title="Settings" />
+                </ProtectedRoute>
+              }
+            />
           </Route>
         </Routes>
       </BrowserRouter>
