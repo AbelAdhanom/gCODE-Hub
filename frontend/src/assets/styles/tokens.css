@@ -1,9 +1,4 @@
-/* ============================================================
-   gCODE-HUB Design System Tokens (GCH-4)
-   Single source of truth for color, typography, spacing,
-   radius, shadow and motion. All other stylesheets consume
-   these tokens via var(--token-name).
-   ============================================================ */
+
 
 :root {
   /* ---------- Color primitives ---------- */
