@@ -13,4 +13,27 @@ export class NotificationsService {
         const link = `${frontendUrl}/accept-invite?token=${rawToken}`;
         this.logger.log(`[STUB] Invite email to ${email} (${fullName}): ${link}`);
     }
+
+    /**
+     * Sends a confirmation email to an applicant after they submit a job application.
+     * Reference number is the application ID used to track status.
+     *
+     * TODO: Replace stub with real email provider (Nodemailer/SendGrid/SES).
+     */
+    async sendApplicationConfirmationEmail(
+        email: string,
+        fullName: string,
+        jobTitle: string,
+        referenceNumber: string,
+    ): Promise<void> {
+        const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
+        const statusUrl = `${frontendUrl}/jobs/applications/${referenceNumber}`;
+
+        this.logger.log(
+            `[STUB] Application confirmation email to ${email} (${fullName})\n` +
+            `  Job: ${jobTitle}\n` +
+            `  Reference No: ${referenceNumber}\n` +
+            `  Status URL: ${statusUrl}`,
+        );
+    }
 }
