@@ -32,6 +32,14 @@ export const env = {
     // ── CORS ──────────────────────────────────────────────────
     frontendUrl: optional('FRONTEND_URL', 'http://localhost:5173'),
 
+    // ── Email (SMTP) ──────────────────────────────────────────
+    // Used when real email provider replaces the stub in NotificationsService
+    smtpHost: optional('SMTP_HOST', 'smtp.gmail.com'),
+    smtpPort: parseInt(optional('SMTP_PORT', '587'), 10),
+    smtpUser: optional('SMTP_USER', ''),
+    smtpPass: optional('SMTP_PASS', ''),
+    emailFrom: optional('EMAIL_FROM', 'noreply@gcodehub.com'),
+
     // ── Helpers ───────────────────────────────────────────────
     isProduction: () => process.env.NODE_ENV === 'production',
     isDevelopment: () => process.env.NODE_ENV !== 'production',
