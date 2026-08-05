@@ -392,19 +392,28 @@ model CertificateTemplate {
 // ─────────────────────────────────────────────
 
 model Job {
-  id           String    @id @default(uuid()) @db.Uuid
-  title        String    @db.VarChar(255)
-  slug         String    @unique @db.VarChar(255)
-  description  String?
-  requirements String?
-  type         String?   @db.VarChar(50)
-  isPublished  Boolean   @default(false)
-  deadline     DateTime? @db.Timestamptz
-  createdAt    DateTime  @default(now()) @db.Timestamptz
-  updatedAt    DateTime  @updatedAt @db.Timestamptz
+  id                 String    @id @default(uuid()) @db.Uuid
+  title              String    @db.VarChar(255)
+  slug               String    @unique @db.VarChar(255)
+  description        String?
+  requirements       String?
+  department         String?   @db.VarChar(100)  // e.g. Software Dev, Training, Admin, Consultancy
+  type               String?   @db.VarChar(50)   // full-time | part-time | contract | internship
+  requiredEducation  String?   @db.VarChar(255)
+  requiredExperience String?   @db.VarChar(100)
+  salaryRange        String?   @db.VarChar(100)
+  location           String?   @db.VarChar(255)
+  categoryId         String?   @db.Uuid
+  category           Category? @relation(fields: [categoryId], references: [id])
+  isPublished        Boolean   @default(false)
+  deadline           DateTime? @db.Timestamptz
+  createdAt          DateTime  @default(now()) @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @db.Timestamptz
 
   applications JobApplication[]
 
+  @@index([department])
+  @@index([categoryId])
   @@map("jobs")
 }
 
@@ -786,6 +795,8 @@ model Category {
   isActive    Boolean   @default(true)
   sortOrder   Int       @default(0)
   createdAt   DateTime  @default(now()) @db.Timestamptz
+
+  jobs        Job[]
 
   @@index([type])
   @@map("categories")
