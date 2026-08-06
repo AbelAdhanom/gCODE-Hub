@@ -14,6 +14,10 @@ export class QueryJobsDto {
     type?: string;
 
     @IsOptional()
+    @IsString()
+    department?: string;
+
+    @IsOptional()
     @Transform(({ value }: { value: string }) => value === 'true')
     @IsBoolean()
     isPublished?: boolean;
