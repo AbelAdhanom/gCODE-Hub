@@ -36,4 +36,27 @@ export class NotificationsService {
             `  Status URL: ${statusUrl}`,
         );
     }
+
+    /**
+     * Sends a confirmation email to a vendor after they submit a tender proposal.
+     * Reference number is the proposal ID used to track status.
+     *
+     * TODO: Replace stub with real email provider (Nodemailer/SendGrid/SES).
+     */
+    async sendTenderProposalConfirmationEmail(
+        email: string,
+        fullName: string,
+        tenderTitle: string,
+        referenceNumber: string,
+    ): Promise<void> {
+        const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
+        const statusUrl = `${frontendUrl}/tenders/proposals/${referenceNumber}`;
+
+        this.logger.log(
+            `[STUB] Tender proposal confirmation email to ${email} (${fullName})\n` +
+            `  Tender: ${tenderTitle}\n` +
+            `  Reference No: ${referenceNumber}\n` +
+            `  Status URL: ${statusUrl}`,
+        );
+    }
 }
