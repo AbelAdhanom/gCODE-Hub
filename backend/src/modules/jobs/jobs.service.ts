@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ApplicationStatus } from '@prisma/client';
 import { JobsRepository } from './jobs.repository';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateJobDto } from './dto/create-job.dto';
 import { ApplyJobDto } from './dto/apply-job.dto';
 import { UpdateApplicationStatusDto } from './dto/update-application-status.dto';
@@ -12,6 +13,7 @@ export class JobsService {
     constructor(
         private repo: JobsRepository,
         private auditLogs: AuditLogsService,
+        private notifications: NotificationsService,
     ) { }
 
     // ─── Admin: Job Management ───────────────────────────────────────────────
@@ -68,13 +70,32 @@ export class JobsService {
 
     async applyForJob(jobId: string, userId: string, dto: ApplyJobDto) {
         const application = await this.repo.applyForJob(jobId, userId, dto.cvUrl, dto.coverLetter);
+
         await this.auditLogs.record({
             actorId: userId,
             action: 'create',
             entity: 'job_application',
             entityId: application.id,
         });
-        return { success: true, message: 'Application submitted successfully.', data: application };
+
+        // Send confirmation email with reference number — fire and forget
+        this.notifications.sendApplicationConfirmationEmail(
+            application.user.email,
+            application.user.fullName ?? 'Applicant',
+            application.job.title,
+            application.id,
+        ).catch(() => { /* email failure must not break the response */ });
+
+        return {
+            success: true,
+            message: 'Application submitted successfully. A confirmation email has been sent.',
+            data: {
+                referenceNumber: application.id,
+                jobTitle: application.job.title,
+                status: application.status,
+                appliedAt: application.appliedAt,
+            },
+        };
     }
 
     async getMyApplications(userId: string) {

@@ -17,6 +17,8 @@ import { ConsultancyModule } from './modules/consultancy/consultancy.module';
 import { CommunicationModule } from './modules/communication/communication.module';
 // Jobs & Vacancy
 import { JobsModule } from './modules/jobs/jobs.module';
+// Tenders
+import { TendersModule } from './modules/tenders/tenders.module';
 // Admin
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { SettingsModule } from './modules/settings/settings.module';
@@ -41,6 +43,8 @@ import { SettingsModule } from './modules/settings/settings.module';
         CommunicationModule,
         // Jobs & Vacancy
         JobsModule,
+        // Tenders
+        TendersModule,
         // Admin
         AnalyticsModule,
         SettingsModule,
