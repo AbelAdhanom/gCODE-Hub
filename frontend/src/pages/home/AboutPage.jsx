@@ -29,11 +29,11 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         {/* Header */}
-        <div className="page-header text-center" style={{ maxWidth: 640, margin: '0 auto 64px' }}>
-          <div className="badge badge-teal mb-16">About NexusHQ</div>
+        <div className="page-header text-center" style={{ maxWidth: 640, margin: '0 auto 40px' }}>
+          <div className="badge badge-teal mb-16">About gCODE</div>
           <h1 className="page-title">Built on expertise, powered by purpose</h1>
           <p className="page-subtitle" style={{ margin: '0 auto' }}>
             We are a technology, consultancy, and learning company founded to close the gap between ambition and execution for organisations across Ethiopia and the wider region.
@@ -58,7 +58,7 @@ export default function AboutPage() {
 
         {/* Story Section */}
         <div className="divider" />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'center', margin: '48px 0' }}>
+        <div className="about-story" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'center', margin: '48px 0' }}>
           <div>
             <div className="badge badge-sky mb-16">Our Story</div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', color: '#ffffff', marginBottom: 20, lineHeight: 1.3 }}>
@@ -142,8 +142,8 @@ export default function AboutPage() {
               </button>
             </div>
           ) : (
-            <form className="card" style={{ padding: '40px' }} onSubmit={handleSubmit} noValidate>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+            <form className="card" style={{ padding: 'clamp(20px,5vw,40px)' }} onSubmit={handleSubmit} noValidate>
+              <div className="about-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
                 <div className="form-group">
                   <label>Full Name *</label>
                   <input className={`input ${errors.name ? 'error' : ''}`} value={form.name}
@@ -157,7 +157,7 @@ export default function AboutPage() {
                   {errors.email && <p className="error-msg mt-4">{errors.email}</p>}
                 </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 20 }}>
+              <div className="about-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 20 }}>
                 <div className="form-group">
                   <label>Organisation</label>
                   <input className="input" value={form.organisation}
@@ -190,6 +190,24 @@ export default function AboutPage() {
           )}
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 768px) {
+          .about-story {
+            grid-template-columns: 1fr !important;
+            gap: 32px !important;
+            margin: 32px 0 !important;
+          }
+          .about-form-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+        @media (max-width: 480px) {
+          .about-story {
+            margin: 24px 0 !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

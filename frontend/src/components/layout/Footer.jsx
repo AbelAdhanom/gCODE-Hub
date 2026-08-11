@@ -4,7 +4,6 @@ import { Zap, Mail, Phone, MapPin, Linkedin, Github } from 'lucide-react';
 export default function Footer() {
   return (
     <footer style={{
-      
       background: '#dbe8f0',
       color: '#2c4a5a',
       padding: '60px 24px 32px',
@@ -21,7 +20,12 @@ export default function Footer() {
       }} />
 
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 40, marginBottom: 48 }}>
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+          gap: 40, 
+          marginBottom: 48 
+        }}>
 
           {/* Brand */}
           <div>
@@ -66,8 +70,15 @@ export default function Footer() {
                e.currentTarget.style.transform = 'translateY(-2px)';
                e.currentTarget.style.boxShadow = '0 4px 12px rgba(20,184,166,0.2)';
               }}
+              onMouseLeave={e => {
+               e.currentTarget.style.background = 'rgba(255,255,255,0.45)';
+               e.currentTarget.style.color = '#2c6070';
+               e.currentTarget.style.borderColor = 'rgba(14,116,144,0.2)';
+               e.currentTarget.style.transform = 'translateY(0)';
+               e.currentTarget.style.boxShadow = 'none';
+              }}
             >
-           <Icon />
+           <Icon size={18} />
            </a>
          ))}
         </div>
@@ -149,7 +160,26 @@ export default function Footer() {
         </div>
       </div>
 
-      <style>{`@keyframes shimmer { 0% { background-position: 0% 0; } 100% { background-position: 200% 0; } }`}</style>
+      <style>{`
+        @keyframes shimmer { 
+          0% { background-position: 0% 0; } 
+          100% { background-position: 200% 0; } 
+        }
+        
+        /* Responsive footer */
+        @media (max-width: 768px) {
+          footer > div > div:first-child {
+            grid-template-columns: 1fr !important;
+            gap: 30px !important;
+          }
+          
+          footer > div > div:last-child {
+            flex-direction: column !important;
+            text-align: center !important;
+            gap: 8px !important;
+          }
+        }
+      `}</style>
     </footer>
   );
 }

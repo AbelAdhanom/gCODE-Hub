@@ -72,7 +72,7 @@ export default function HomePage() {
 
       {/* ── HERO ─────────────────────────────────────────────────── */}
       <section style={{
-        minHeight: '100vh', paddingTop: 68, position: 'relative', overflow: 'hidden',
+        minHeight: 'calc(100vh - 68px)', paddingTop: 40, position: 'relative', overflow: 'hidden',
         display: 'flex', alignItems: 'center',
         background: 'linear-gradient(135deg, #0d0b1e 0%, #120f2d 50%, #1a1535 100%)',
       }}>
@@ -83,8 +83,8 @@ export default function HomePage() {
           <div style={{ position: 'absolute', top: '40%', right: '5%', width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%)', animation: 'float 6s ease-in-out infinite' }} />
         </div>
 
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '80px 24px', position: 'relative', zIndex: 1, width: '100%' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: 'clamp(40px,8vw,80px) clamp(16px,4vw,24px)', position: 'relative', zIndex: 1, width: '100%' }}>
+          <div className="hero-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
 
             {/* Left */}
             <div>
@@ -92,17 +92,17 @@ export default function HomePage() {
                 display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 16px',
                 background: 'rgba(124,58,237,0.15)', border: '1px solid rgba(124,58,237,0.3)',
                 borderRadius: 100, fontSize: '0.8rem', fontWeight: 600, color: '#a78bfa',
-                marginBottom: 28, letterSpacing: '0.05em',
+                marginBottom: 28, letterSpacing: '0.05em', flexWrap: 'wrap',
               }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#8b5cf6', animation: 'pulse 2s infinite' }} />
+                <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#8b5cf6', animation: 'pulse 2s infinite', flexShrink: 0 }} />
                 Ethiopia's Leading Business Learning Platform
               </div>
 
               <h1 style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(2.4rem, 5vw, 3.6rem)',
-                fontWeight: 700, lineHeight: 1.1,
-                color: '#ffffff', marginBottom: 24,
+                fontSize: 'clamp(1.8rem, 5vw, 3.6rem)',
+                fontWeight: 700, lineHeight: 1.15,
+                color: '#ffffff', marginBottom: 20,
               }}>
                 Empowering{' '}
                 <span style={{
@@ -114,19 +114,19 @@ export default function HomePage() {
                 Businesses & Leaders
               </h1>
 
-              <p style={{ fontSize: '1.1rem', color: '#94a3b8', lineHeight: 1.8, marginBottom: 36, maxWidth: 520 }}>
-                gCODE-hub is the unified digital front door and back office for gCODE Technologies. It combines a public-facing website with a Learning Management System (LMS) integration, so that the same platform used to discover and request gCODE's services.
+              <p style={{ fontSize: 'clamp(0.9rem,2.5vw,1.1rem)', color: '#94a3b8', lineHeight: 1.8, marginBottom: 28, maxWidth: 520 }}>
+                gCODE-hub is the unified digital front door and back office for gCODE Technologies — discover and request gCODE's services all in one place.
               </p>
 
-              <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 48 }}>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 36 }}>
                 <Link to="/courses" style={{
                   display: 'inline-flex', alignItems: 'center', gap: 8,
-                  padding: '14px 28px', borderRadius: 12,
+                  padding: 'clamp(10px,2vw,14px) clamp(18px,3vw,28px)', borderRadius: 12,
                   background: 'linear-gradient(135deg, #7c3aed, #8b5cf6)',
-                  color: 'white', fontWeight: 700, fontSize: '0.95rem',
+                  color: 'white', fontWeight: 700, fontSize: 'clamp(0.85rem,2vw,0.95rem)',
                   textDecoration: 'none',
                   boxShadow: '0 8px 32px rgba(124,58,237,0.45)',
-                  transition: 'all 0.25s ease',
+                  transition: 'all 0.25s ease', whiteSpace: 'nowrap',
                 }}
                   onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(124,58,237,0.6)'; }}
                   onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 8px 32px rgba(124,58,237,0.45)'; }}
@@ -135,11 +135,11 @@ export default function HomePage() {
                 </Link>
                 <Link to="/about" style={{
                   display: 'inline-flex', alignItems: 'center', gap: 8,
-                  padding: '14px 28px', borderRadius: 12,
+                  padding: 'clamp(10px,2vw,14px) clamp(18px,3vw,28px)', borderRadius: 12,
                   background: 'rgba(255,255,255,0.06)',
                   border: '1.5px solid rgba(255,255,255,0.15)',
-                  color: '#e2e8f0', fontWeight: 600, fontSize: '0.95rem',
-                  textDecoration: 'none', transition: 'all 0.25s ease',
+                  color: '#e2e8f0', fontWeight: 600, fontSize: 'clamp(0.85rem,2vw,0.95rem)',
+                  textDecoration: 'none', transition: 'all 0.25s ease', whiteSpace: 'nowrap',
                 }}
                   onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; e.currentTarget.style.borderColor = 'rgba(124,58,237,0.4)'; }}
                   onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; }}
@@ -151,9 +151,9 @@ export default function HomePage() {
               {/* Checklist */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {['Practical, action-based learning programmes', 'Technology & consulting for growing businesses', 'Trusted by 40+ leading Ethiopian organisations'].map(item => (
-                  <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <CheckCircle size={16} color="#8b5cf6" />
-                    <span style={{ fontSize: '0.9rem', color: '#cbd5e1' }}>{item}</span>
+                  <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                    <CheckCircle size={16} color="#8b5cf6" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <span style={{ fontSize: 'clamp(0.82rem,2vw,0.9rem)', color: '#cbd5e1' }}>{item}</span>
                   </div>
                 ))}
               </div>
@@ -167,12 +167,12 @@ export default function HomePage() {
                 backdropFilter: 'blur(20px)',
                 border: '1px solid rgba(124,58,237,0.25)',
                 borderRadius: 24,
-                padding: 32,
+                padding: 'clamp(20px,4vw,32px)',
                 boxShadow: '0 32px 80px rgba(0,0,0,0.5)',
               }}>
                 {/* Unsplash team/learning image */}
                 <div style={{
-                  width: '100%', height: 220, borderRadius: 16,
+                  width: '100%', height: 'clamp(160px,25vw,220px)', borderRadius: 16,
                   overflow: 'hidden', marginBottom: 24,
                   background: 'linear-gradient(135deg, #1a1535, #2d2560)',
                   position: 'relative',
@@ -195,14 +195,14 @@ export default function HomePage() {
                 </div>
 
                 {/* Stat grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   {stats.map(({ value, label }) => (
                     <div key={label} style={{
-                      padding: '16px', background: 'rgba(124,58,237,0.08)',
+                      padding: 'clamp(10px,2vw,16px)', background: 'rgba(124,58,237,0.08)',
                       borderRadius: 12, border: '1px solid rgba(124,58,237,0.15)',
                       textAlign: 'center',
                     }}>
-                      <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#a78bfa', lineHeight: 1 }}>{value}</div>
+                      <div style={{ fontSize: 'clamp(1.2rem,3vw,1.6rem)', fontWeight: 800, color: '#a78bfa', lineHeight: 1 }}>{value}</div>
                       <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: 4, fontWeight: 500 }}>{label}</div>
                     </div>
                   ))}
@@ -210,7 +210,7 @@ export default function HomePage() {
               </div>
 
               {/* Floating badge */}
-              <div style={{
+              <div className="hero-badge" style={{
                 position: 'absolute', top: -16, right: -16,
                 background: 'linear-gradient(135deg, #7c3aed, #8b5cf6)',
                 borderRadius: 14, padding: '12px 18px',
@@ -227,6 +227,15 @@ export default function HomePage() {
         <style>{`
           @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
           @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+          /* ── Hero responsive ── */
+          @media (max-width: 768px) {
+            .hero-grid { grid-template-columns: 1fr !important; gap: 36px !important; }
+            .hero-badge { display: none !important; }
+          }
+          @media (max-width: 480px) {
+            .hero-grid { gap: 28px !important; }
+          }
         `}</style>
       </section>
 
@@ -519,12 +528,12 @@ export default function HomePage() {
       </section>
 
       {/* ── CTA BANNER ───────────────────────────────────────────── */}
-      <section style={{ padding: '80px 24px' }}>
+      <section style={{ padding: 'clamp(48px,8vw,80px) clamp(16px,4vw,24px)' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div style={{
             background: 'linear-gradient(135deg, #1a1535 0%, #2d2560 50%, #1a1535 100%)',
             border: '1px solid rgba(124,58,237,0.3)',
-            borderRadius: 28, padding: '72px 48px',
+            borderRadius: 'clamp(16px,3vw,28px)', padding: 'clamp(36px,6vw,72px) clamp(20px,5vw,48px)',
             textAlign: 'center', position: 'relative', overflow: 'hidden',
             boxShadow: '0 32px 80px rgba(0,0,0,0.4)',
           }}>
@@ -538,7 +547,7 @@ export default function HomePage() {
                 Ready to grow your business<br />or upskill your team?
               </h2>
               <p style={{ color: '#94a3b8', fontSize: '1rem', marginBottom: 40, maxWidth: 500, margin: '0 auto 40px' }}>
-                Whether you're an entrepreneur, a corporate team, or an impact organisation — NexusHQ has the right programme for you.
+                Whether you're an entrepreneur, a corporate team, or an impact organisation — gCODE has the right programme for you.
               </p>
               <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <Link to="/courses" style={{

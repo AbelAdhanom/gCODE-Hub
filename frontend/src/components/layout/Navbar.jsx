@@ -34,9 +34,19 @@ export default function Navbar() {
 
   useEffect(() => { setOpen(false); setDropdown(null); }, [location]);
 
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [open]);
+
   return (
+    <>
     <nav style={{
-      position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
+      position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9999,
       background: scrolled ? '#cddce6' : '#dbe8f0',
       backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
       borderBottom: scrolled ? '1px solid rgba(20,184,166,0.25)' : '1px solid rgba(180,210,225,0.6)',
@@ -55,8 +65,8 @@ export default function Navbar() {
           }}>
             <Zap size={18} color="white" fill="white" />
           </div>
-          <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700, color: 'var(--teal-900)', letterSpacing: '-0.02em' }}>
-            gCODE<span style={{ color: 'var(--teal-500)' }}>-Hub</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700, color: '#0d6e6e', letterSpacing: '-0.02em' }}>
+            gCODE<span style={{ color: '#14b8a6' }}>-Hub</span>
           </span>
         </Link>
 
@@ -148,42 +158,117 @@ export default function Navbar() {
             </div>
           ))}
 
-          <Link to="/vacancies" className="btn btn-primary btn-sm" style={{ marginLeft: 10 }}>Apply Now</Link>
+          <Link to="/vacancies" className="btn-primary" style={{ 
+            marginLeft: 10,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '8px 20px',
+            borderRadius: 6,
+            textDecoration: 'none',
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            background: 'linear-gradient(135deg, #0d6e6e, #14b8a6)',
+            color: 'white',
+            boxShadow: '0 4px 14px rgba(20,184,166,0.45)',
+            transition: 'all 0.22s ease',
+          }}>
+            Apply Now
+          </Link>
         </div>
 
         {/* Mobile hamburger */}
         <button onClick={() => setOpen(!open)} style={{
           marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer',
-          color: 'var(--slate-600)', padding: 8, borderRadius: 8, display: 'none',
+          color: '#2c4a5a', padding: 8, borderRadius: 8, display: 'none',
         }} className="mobile-menu-btn">
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
+    </nav>
 
-      {/* Mobile Menu */}
-      {open && (
+      {/* Mobile Menu Backdrop */}
+      <div
+        onClick={() => setOpen(false)}
+        style={{
+          position: 'fixed', inset: 0, zIndex: 9998,
+          background: 'rgba(0,0,0,0.35)',
+          backdropFilter: 'blur(2px)',
+          opacity: open ? 1 : 0,
+          pointerEvents: open ? 'auto' : 'none',
+          transition: 'opacity 0.3s ease',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Mobile Side Drawer */}
+      <div style={{
+        position: 'fixed', top: 0, right: 0, bottom: 0,
+        width: 'min(300px, 85vw)',
+        background: '#dbe8f0',
+        backdropFilter: 'blur(20px)',
+        borderLeft: '1px solid rgba(180,210,225,0.6)',
+        boxShadow: '-8px 0 32px rgba(0,0,0,0.15)',
+        zIndex: 9999,
+        display: 'flex', flexDirection: 'column',
+        transform: open ? 'translateX(0)' : 'translateX(100%)',
+        transition: 'transform 0.32s cubic-bezier(0.4,0,0.2,1)',
+        overflowY: 'auto',
+      }}>
+        {/* Drawer Header */}
         <div style={{
-          position: 'absolute', top: '100%', left: 0, right: 0,
-          background: '#dbe8f0', backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(180,210,225,0.6)',
-          padding: '12px 24px 20px', boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
-          animation: 'dropdownIn 0.2s ease',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '18px 20px',
+          borderBottom: '1px solid rgba(180,210,225,0.5)',
         }}>
-          {navLinks.map(link => (
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', fontWeight: 700, color: '#0d6e6e' }}>
+            gCODE<span style={{ color: '#14b8a6' }}>-Hub</span>
+          </span>
+          <button
+            onClick={() => setOpen(false)}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#2c4a5a', padding: 6, borderRadius: 6 }}
+            aria-label="Close menu"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Drawer Links */}
+        <div style={{ flex: 1, padding: '12px 0' }}>
+          {navLinks.map((link, i) => (
             <NavLink key={link.to} to={link.to} end={link.to === '/'}
               style={({ isActive }) => ({
-                display: 'block', padding: '11px 0', textDecoration: 'none',
-                fontSize: '0.95rem', fontWeight: 500, borderBottom: '1px solid rgba(180,210,225,0.5)',
+                display: 'flex', alignItems: 'center', gap: 10,
+                padding: '13px 24px',
+                textDecoration: 'none',
+                fontSize: '0.95rem', fontWeight: 500,
                 color: isActive ? '#0a2e40' : '#2c4a5a',
+                background: isActive ? 'rgba(20,184,166,0.1)' : 'transparent',
+                borderLeft: isActive ? '3px solid #14b8a6' : '3px solid transparent',
+                transition: 'all 0.18s ease',
               })}>
               {link.label}
             </NavLink>
           ))}
-          <Link to="/vacancies" className="btn btn-primary" style={{ marginTop: 16, width: '100%', justifyContent: 'center' }}>
+        </div>
+
+        {/* Drawer CTA */}
+        <div style={{ padding: '16px 20px 28px', borderTop: '1px solid rgba(180,210,225,0.5)' }}>
+          <Link to="/vacancies" onClick={() => setOpen(false)} style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            gap: 8, width: '100%',
+            padding: '13px 20px',
+            borderRadius: 8,
+            textDecoration: 'none',
+            fontSize: '0.92rem', fontWeight: 600,
+            background: 'linear-gradient(135deg, #0d6e6e, #14b8a6)',
+            color: 'white',
+            boxShadow: '0 4px 14px rgba(20,184,166,0.45)',
+          }}>
             Apply Now
           </Link>
         </div>
-      )}
+      </div>
 
       <style>{`
         @media (max-width: 768px) {
@@ -194,6 +279,11 @@ export default function Navbar() {
         @keyframes dropdownIn {
           from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
           to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        @keyframes drawerLinkIn {
+          from { opacity: 0; transform: translateX(16px); }
+          to   { opacity: 1; transform: translateX(0); }
         }
 
         /* Clean smooth fill hover - only one item at a time */
@@ -221,7 +311,13 @@ export default function Navbar() {
           color: #0a4f60 !important;
           padding-left: 18px !important;
         }
+
+        /* Apply Now button hover */
+        .btn-primary:hover {
+          transform: translateY(-2px) !important;
+          box-shadow: 0 6px 24px rgba(20,184,166,0.55) !important;
+        }
       `}</style>
-    </nav>
+    </>
   );
 }
