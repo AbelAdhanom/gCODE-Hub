@@ -18,7 +18,7 @@ stream
 BT
 /F1 22 Tf
 50 780 Td
-(NexusHQ Ethiopia) Tj
+(gCODE Technologies Ethiopia) Tj
 /F1 14 Tf
 0 -40 Td
 (${docName.replace('.pdf', '')}) Tj
@@ -42,9 +42,9 @@ BT
 (ELIGIBILITY REQUIREMENTS) Tj
 ${tender.requirements.map((r, i) => `0 -18 Td\n(${i + 1}. ${r}) Tj`).join('\n')}
 0 -50 Td
-(This document is issued by NexusHQ Ethiopia - procurement@nexushq.et) Tj
+(This document is issued by gCODE Technologies Ethiopia - admin@gcode.com.et) Tj
 0 -18 Td
-(Bole Sub-City, Addis Abeba, Ethiopia | +251 911 000 000) Tj
+(Debre Berhan, Ethiopia | +251 922 941 367) Tj
 ET
 endstream
 endobj
@@ -106,7 +106,7 @@ export default function TenderDetailPage() {
   };
 
   if (step === 'confirm') return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <ConfirmScreen
           title="Proposal Submitted"
@@ -119,7 +119,7 @@ export default function TenderDetailPage() {
   );
 
   if (step === 'submit') return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container" style={{ maxWidth: 760 }}>
         <button className="btn btn-ghost btn-sm mb-24" onClick={() => setStep('detail')}>
           <ArrowLeft size={15} /> Back to Tender Details
@@ -220,7 +220,7 @@ export default function TenderDetailPage() {
   );
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <Link to="/tenders" className="btn btn-ghost btn-sm mb-24">
           <ArrowLeft size={15} /> All Tenders

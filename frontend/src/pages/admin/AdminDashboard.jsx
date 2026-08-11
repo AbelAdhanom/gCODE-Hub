@@ -16,7 +16,7 @@ export default function AdminDashboard() {
   const syncOk = lastLog?.status === 'success';
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
 
         <div className="page-header">

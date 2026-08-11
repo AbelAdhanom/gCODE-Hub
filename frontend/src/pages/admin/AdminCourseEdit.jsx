@@ -21,7 +21,7 @@ export default function AdminCourseEdit() {
   };
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
           <Link to="/admin/courses" className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> All Courses</Link>

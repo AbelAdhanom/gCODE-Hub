@@ -16,7 +16,7 @@ export default function AdminSyncLogs() {
   const avgDuration  = (syncLogs.reduce((s, l) => s + parseFloat(l.duration), 0) / syncLogs.length).toFixed(1);
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
 
         <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>

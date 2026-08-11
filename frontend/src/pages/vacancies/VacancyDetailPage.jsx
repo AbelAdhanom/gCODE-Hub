@@ -39,7 +39,7 @@ export default function VacancyDetailPage() {
   };
 
   if (step === 'confirm') return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <ConfirmScreen
           title="Application Submitted!"
@@ -55,7 +55,7 @@ export default function VacancyDetailPage() {
   );
 
   if (step === 'apply') return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container" style={{ maxWidth: 720 }}>
         <button className="btn btn-ghost btn-sm mb-24" onClick={() => setStep('detail')}>
           <ArrowLeft size={15} /> Back to Job Description
@@ -134,7 +134,7 @@ export default function VacancyDetailPage() {
   );
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <Link to="/vacancies" className="btn btn-ghost btn-sm mb-24">
           <ArrowLeft size={15} /> All Vacancies

@@ -40,7 +40,7 @@ export default function CourseDetailPage() {
 
   /* ── Confirmation screen ─────────────────────────────────────── */
   if (step === 'confirm') return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <ConfirmScreen
           title="Enrollment Confirmed!"
@@ -57,7 +57,7 @@ export default function CourseDetailPage() {
 
   /* ── Enrollment form ─────────────────────────────────────────── */
   if (step === 'enroll') return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container" style={{ maxWidth: 680 }}>
         <button className="btn btn-ghost btn-sm mb-24" onClick={() => setStep('detail')}>
           <ArrowLeft size={15} /> Back to Course
@@ -162,7 +162,7 @@ export default function CourseDetailPage() {
 
   /* ── Course detail page ──────────────────────────────────────── */
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <Link to="/courses" className="btn btn-ghost btn-sm mb-24">
           <ArrowLeft size={15} /> Course Catalog

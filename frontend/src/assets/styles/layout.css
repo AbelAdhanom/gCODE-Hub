@@ -335,6 +335,46 @@
 }
 
 /* ---------- Responsive breakpoints ---------- */
+@media (max-width: 480px) {
+  .header__inner {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    gap: var(--space-3);
+  }
+  
+  .header__brand {
+    font-size: 1rem;
+  }
+  
+  .header__logo {
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+  }
+  
+  .navbar {
+    width: 85vw;
+    max-width: 280px;
+    padding: 70px var(--space-4) var(--space-4);
+  }
+  
+  .navbar__link {
+    font-size: var(--text-base);
+    padding: var(--space-2) 0;
+  }
+  
+  .footer__inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-2);
+  }
+  
+  .footer__links {
+    gap: var(--space-3);
+  }
+}
+
 @media (max-width: 720px) {
   /* Show hamburger */
   .navbar__hamburger {
@@ -343,6 +383,10 @@
 
   /* Hide desktop actions (greeting + Log out button) when drawer is used */
   .header__actions .btn--secondary {
+    display: none;
+  }
+  
+  .header__greeting {
     display: none;
   }
 
@@ -399,11 +443,34 @@
     flex-direction: column;
     align-items: flex-start;
   }
+  
+  .page {
+    padding: 0 var(--space-4);
+  }
+}
+
+@media (max-width: 900px) {
+  .header__inner {
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  
+  .page {
+    padding: 0 var(--space-4);
+  }
 }
 
 @media (max-width: 480px) {
-  .container {
-    padding: 0 var(--space-4);
+  .page {
+    padding: 0 var(--space-3);
+  }
+  
+  .auth-page {
+    padding: var(--space-4) var(--space-3);
+  }
+  
+  .auth-page__card {
+    max-width: 100%;
   }
 }
 

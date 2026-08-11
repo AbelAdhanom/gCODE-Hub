@@ -32,7 +32,7 @@ export default function ProductDetailPage() {
   };
 
   if (refNumber) return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <ConfirmScreen
           title="Enquiry Submitted"
@@ -45,7 +45,7 @@ export default function ProductDetailPage() {
   );
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <Link to="/products" className="btn btn-ghost btn-sm mb-24">
           <ArrowLeft size={15} /> Back to Services

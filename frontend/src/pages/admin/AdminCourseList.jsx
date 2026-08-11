@@ -25,7 +25,7 @@ export default function AdminCourseList() {
   const clearAll = () => { setSearch(''); setStatusFilter('all'); setCatFilter('all'); };
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
 
         {/* Header */}

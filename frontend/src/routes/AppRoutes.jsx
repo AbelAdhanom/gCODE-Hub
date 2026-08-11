@@ -38,7 +38,7 @@ export default function AppRoutes() {
 
 function NotFound() {
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 80 }}>
         <div style={{ fontSize: '5rem', fontWeight: 700, color: 'var(--teal-300)', fontFamily: 'var(--font-display)' }}>404</div>
         <h1 style={{ fontFamily: 'var(--font-display)', color: 'var(--teal-900)', marginBottom: 12 }}>Page not found</h1>

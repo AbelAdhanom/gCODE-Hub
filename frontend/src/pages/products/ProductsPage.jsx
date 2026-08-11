@@ -24,7 +24,7 @@ export default function ProductsPage() {
   }), [activeCat, search]);
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 68 }}>
+    <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <div className="page-header">
           <div className="badge badge-teal mb-16">What We Offer</div>

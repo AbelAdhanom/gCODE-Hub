@@ -6,7 +6,7 @@ This plan implements a complete category management system for gCODE-Hub, includ
 
 ## Tasks
 
-- [ ] 1. Set up module structure and DTOs
+- [x] 1. Set up module structure and DTOs
   - Create categories module, controller, service, and repository files
   - Define all DTOs: CreateCategoryDto, UpdateCategoryDto, QueryCategoriesDto, ReorderCategoriesDto
   - Configure DTO validation decorators (class-validator)
