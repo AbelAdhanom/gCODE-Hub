@@ -1,0 +1,195 @@
+import { useState } from 'react';
+import { CheckCircle, Target, Eye, Heart } from 'lucide-react';
+import { teamMembers } from '../../data/mockData';
+
+const pillars = [
+  { icon: Target, title: 'Our Mission', color: '#8b5cf6', text: 'Offer cutting-edge training for individuals and organizations, Develop innovative software solutions, Bridge the digital divide through access and empowerment, Support holistic development through tech & personal growth.' },
+  { icon: Eye, title: 'Our Vision', color: 'var(--sky-500)', text: 'To be the premier provider of technology-driven solutions for business and personal development within the nation.' },
+  { icon: Heart, title: 'Motto', color: '#8b5cf6', text: '" Pioneering the path to tomorrow "' },
+];
+
+export default function AboutPage() {
+  const [form, setForm] = useState({ name: '', email: '', organisation: '', message: '', type: '' });
+  const [errors, setErrors] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const validate = () => {
+    const e = {};
+    if (!form.name.trim()) e.name = 'Name is required';
+    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = 'Valid email required';
+    if (!form.message.trim() || form.message.length < 20) e.message = 'Please share a bit more (20+ characters)';
+    return e;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const e2 = validate();
+    if (Object.keys(e2).length) { setErrors(e2); return; }
+    setSubmitted(true);
+  };
+
+  return (
+    <div className="wave-bg" style={{ paddingTop: 68 }}>
+      <div className="page-container">
+        {/* Header */}
+        <div className="page-header text-center" style={{ maxWidth: 640, margin: '0 auto 64px' }}>
+          <div className="badge badge-teal mb-16">About NexusHQ</div>
+          <h1 className="page-title">Built on expertise, powered by purpose</h1>
+          <p className="page-subtitle" style={{ margin: '0 auto' }}>
+            We are a technology, consultancy, and learning company founded to close the gap between ambition and execution for organisations across Ethiopia and the wider region.
+          </p>
+        </div>
+
+        {/* Mission / Vision / Values */}
+        <div className="grid-3 stagger mb-32">
+          {pillars.map(({ icon: Icon, title, color, text }) => (
+            <div key={title} className="card" style={{ padding: '32px 28px' }}>
+              <div style={{
+                width: 52, height: 52, borderRadius: 16,
+                background: `${color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20,
+              }}>
+                <Icon size={24} color={color} />
+              </div>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: '#ffffff', marginBottom: 12 }}>{title}</h3>
+              <p style={{ color: '#94a3b8', lineHeight: 1.75, fontSize: '0.9rem' }}>{text}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Story Section */}
+        <div className="divider" />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'center', margin: '48px 0' }}>
+          <div>
+            <div className="badge badge-sky mb-16">Our Story</div>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', color: '#ffffff', marginBottom: 20, lineHeight: 1.3 }}>
+              A decade of building what matters
+            </h2>
+            <p style={{ color: '#94a3b8', lineHeight: 1.8, marginBottom: 16 }}>
+              gCODE Technologies is a legally registered technology company based in Debre Birhan, Ethiopia, on January 2024 specializing in software development, digital transformation, and innovation-based consultancy services. gCODE Technologies was founded with a vision to bridge the gap between technology, academia, and industry through an integrated organizational structure that delivers practical digital solutions, skill-building programs, and enterprise support initiatives aimed at fostering innovation and sustainable development. Since its establishment, gCODE Technologies has worked with governmental and private organizations, enterprises, and public offices, providing solutions that like software systems, digital market strategies, and business process improvement frameworks
+            </p>
+            <p style={{ color: '#94a3b8', lineHeight: 1.8, marginBottom: 24 }}>
+              It is dedicated to delivering cutting-edge digital solutions, training, and consultancy services. The company focuses on driving digital transformation through software development, system integration, IT consultancy, and capacity-building programs tailored to public, private, and development sectors.
+            </p>
+          </div>
+          <div>
+            <div style={{
+              background: 'linear-gradient(135deg, rgba(124,58,237,0.08) 0%, rgba(14,165,233,0.06) 100%)',
+              border: '1px solid rgba(124,58,237,0.15)',
+              borderRadius: 'var(--radius-xl)',
+              padding: '40px',
+            }}>
+              {[['2016', 'Founded in Debre Berhan'], ['2018', 'First corporate training cohort'], ['2020', 'Launched our LMS platform'], ['2022', 'Expanded across Ethiopia & Horn of Africa'], ['2024', '2,500+ Ethiopian learners reached'], ['2026', 'Serving 40+ active clients nationwide']].map(([year, event]) => (
+                <div key={year} style={{ display: 'flex', gap: 20, marginBottom: 24, alignItems: 'flex-start' }}>
+                  <div style={{
+                    width: 48, flexShrink: 0, height: 48, borderRadius: 12,
+                    background: 'linear-gradient(135deg, var(--purple-500), var(--purple-400))',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: '0.72rem', fontWeight: 700, color: 'white', letterSpacing: '0.02em',
+                  }}>{year}</div>
+                  <div style={{ paddingTop: 12, color: '#cbd5e1', fontSize: '0.9rem' }}>{event}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Team */}
+        <div className="divider" />
+        <div style={{ margin: '48px 0' }}>
+          <div className="text-center mb-32">
+            <div className="badge badge-teal mb-16">The Team</div>
+            <h2 className="section-title">People who make it happen</h2>
+          </div>
+          <div className="grid-4 stagger">
+            {teamMembers.map(member => (
+              <div key={member.id} className="card" style={{ padding: '28px 24px', textAlign: 'center' }}>
+                <div style={{
+                  width: 64, height: 64, borderRadius: '50%',
+                  background: 'linear-gradient(135deg, var(--purple-500), var(--purple-400))',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  margin: '0 auto 16px',
+                  fontSize: '1.1rem', fontWeight: 700, color: 'white',
+                  boxShadow: '0 4px 16px rgba(124,58,237,0.25)',
+                }}>
+                  {member.initials}
+                </div>
+                <h4 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 4, fontSize: '0.95rem' }}>{member.name}</h4>
+                <p style={{ fontSize: '0.78rem', color: '#a78bfa', fontWeight: 600, marginBottom: 12 }}>{member.role}</p>
+                <p style={{ fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.6 }}>{member.bio}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Contact / Feedback Form */}
+        <div className="divider" />
+        <div style={{ maxWidth: 640, margin: '48px auto 0' }}>
+          <div className="text-center mb-32">
+            <div className="badge badge-sky mb-16">Get in Touch</div>
+            <h2 className="section-title">We'd love to hear from you</h2>
+            <p className="page-subtitle" style={{ margin: '8px auto 0', fontSize: '0.95rem' }}>
+              Whether it's a question, a partnership enquiry, or feedback on our work — drop us a note.
+            </p>
+          </div>
+
+          {submitted ? (
+            <div className="card" style={{ padding: '40px', textAlign: 'center' }}>
+              <CheckCircle size={48} color="var(--teal-500)" style={{ margin: '0 auto 16px' }} />
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', color: '#ffffff', marginBottom: 8 }}>Message received!</h3>
+              <p style={{ color: '#94a3b8' }}>Thank you for reaching out. A member of our team will get back to you within 1–2 business days.</p>
+              <button className="btn btn-primary mt-24" onClick={() => { setSubmitted(false); setForm({ name: '', email: '', organisation: '', message: '', type: '' }); }}>
+                Send another message
+              </button>
+            </div>
+          ) : (
+            <form className="card" style={{ padding: '40px' }} onSubmit={handleSubmit} noValidate>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+                <div className="form-group">
+                  <label>Full Name *</label>
+                  <input className={`input ${errors.name ? 'error' : ''}`} value={form.name}
+                    onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="Abel Adhanom" />
+                  {errors.name && <p className="error-msg mt-4">{errors.name}</p>}
+                </div>
+                <div className="form-group">
+                  <label>Email Address *</label>
+                  <input className={`input ${errors.email ? 'error' : ''}`} type="email" value={form.email}
+                    onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="abel@gmail.com" />
+                  {errors.email && <p className="error-msg mt-4">{errors.email}</p>}
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 20 }}>
+                <div className="form-group">
+                  <label>Organisation</label>
+                  <input className="input" value={form.organisation}
+                    onChange={e => setForm(p => ({ ...p, organisation: e.target.value }))} placeholder="Your company" />
+                </div>
+                <div className="form-group">
+                  <label>Enquiry Type</label>
+                  <select className="select" value={form.type}
+                    onChange={e => setForm(p => ({ ...p, type: e.target.value }))}>
+                    <option value="">Select…</option>
+                    <option value="general">General Enquiry</option>
+                    <option value="services">Services</option>
+                    <option value="partnership">Partnership</option>
+                    <option value="feedback">Feedback</option>
+                    <option value="media">Media</option>
+                  </select>
+                </div>
+              </div>
+              <div className="form-group mt-20">
+                <label>Message *</label>
+                <textarea className={`textarea ${errors.message ? 'error' : ''}`} rows={5} value={form.message}
+                  onChange={e => setForm(p => ({ ...p, message: e.target.value }))}
+                  placeholder="Tell us what's on your mind…" style={{ minHeight: 130 }} />
+                {errors.message && <p className="error-msg mt-4">{errors.message}</p>}
+              </div>
+              <button type="submit" className="btn btn-primary w-full mt-24" style={{ justifyContent: 'center' }}>
+                Send Message
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
