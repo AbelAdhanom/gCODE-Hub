@@ -5,6 +5,12 @@ import { ROUTES, courseDetailPath } from '../constants/routes';
 import Button from '../components/common/Button';
 import Card from '../components/common/Card';
 import Spinner from '../components/common/Spinner';
+import {
+  Icon,
+  faGraduationCap,
+  faLightbulb,
+  faScrewdriverWrench,
+} from '../components/common/Icon';
 
 export default function Home() {
   const [testimonials, setTestimonials] = useState([]);
@@ -101,12 +107,14 @@ export default function Home() {
         <h2 className="section__title">What we offer</h2>
         <div className="card-grid card-grid--three">
           {[
-            { icon: '🎓', title: 'Training programs', desc: 'Hands-on courses led by industry practitioners.', to: ROUTES.COURSES },
-            { icon: '💡', title: 'IT Consultancy', desc: 'Strategy, architecture, and system design for your organisation.', to: ROUTES.SERVICES },
-            { icon: '🛠️', title: 'Software development', desc: 'Custom solutions built and maintained by our expert team.', to: ROUTES.SERVICES },
+            { icon: faGraduationCap, title: 'Training programs', desc: 'Hands-on courses led by industry practitioners.', to: ROUTES.COURSES },
+            { icon: faLightbulb, title: 'IT Consultancy', desc: 'Strategy, architecture, and system design for your organisation.', to: ROUTES.SERVICES },
+            { icon: faScrewdriverWrench, title: 'Software development', desc: 'Custom solutions built and maintained by our expert team.', to: ROUTES.SERVICES },
           ].map((item) => (
             <Card key={item.title} className="offer-card">
-              <span className="offer-card__icon" aria-hidden="true">{item.icon}</span>
+              <span className="offer-card__icon" aria-hidden="true">
+                <Icon icon={item.icon} />
+              </span>
               <h3>{item.title}</h3>
               <p>{item.desc}</p>
               <Link to={item.to}><Button variant="ghost" size="sm">Find out more</Button></Link>

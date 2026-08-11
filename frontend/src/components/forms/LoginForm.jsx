@@ -8,6 +8,7 @@ import { authApi } from '../../services/authApi';
 import { validateFields, loginValidationRules } from '../../utils/validation';
 import { ROUTES } from '../../constants/routes';
 import { getRoleLabel } from '../../constants/roles';
+import { Icon, faEye, faEyeSlash, faGoogle } from '../common/Icon';
 
 export default function LoginForm() {
   const { login } = useAuth();
@@ -17,6 +18,7 @@ export default function LoginForm() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Reads the current demo credentials straight from the mock store each
   // render, so this hint stays accurate even after a password change.
@@ -64,12 +66,22 @@ export default function LoginForm() {
       <Input
         id="password"
         label="Password"
-        type="password"
+        type={showPassword ? 'text' : 'password'}
         value={values.password}
         onChange={handleChange('password')}
         error={errors.password}
         autoComplete="current-password"
         required
+        rightElement={
+          <button
+            type="button"
+            className="field__toggle"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+          >
+            <Icon icon={showPassword ? faEyeSlash : faEye} />
+          </button>
+        }
       />
 
       <div className="auth-form__row">
@@ -81,6 +93,15 @@ export default function LoginForm() {
       <Button type="submit" fullWidth loading={submitting}>
         Log in
       </Button>
+
+      <div className="auth-form__divider">
+        <span className="auth-form__divider-text">OR CONTINUE WITH</span>
+      </div>
+
+      <button type="button" className="auth-form__social-btn" disabled>
+        <Icon icon={faGoogle} className="auth-form__social-icon" />
+        Sign in with Google
+      </button>
 
       {demoAccounts.length > 0 && (
         <div className="auth-form__hint">

@@ -85,7 +85,10 @@ export class JobsRepository {
 
         return this.db.jobApplication.create({
             data: { jobId, userId, cvUrl, coverLetter, status: ApplicationStatus.submitted },
-            include: { job: { select: { title: true, slug: true } } },
+            include: {
+                job: { select: { title: true, slug: true } },
+                user: { select: { email: true, fullName: true } },
+            },
         });
     }
 

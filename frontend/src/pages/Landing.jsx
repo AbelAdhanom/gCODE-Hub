@@ -3,25 +3,32 @@ import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import { ROUTES } from '../constants/routes';
 import { useAuth } from '../hooks/useAuth';
+import {
+  Icon,
+  faLaptopCode,
+  faGraduationCap,
+  faCompass,
+  faGlobe,
+} from '../components/common/Icon';
 
 const SERVICES = [
   {
-    icon: '🖥️',
+    icon: faLaptopCode,
     title: 'Software Development',
     description: 'Custom platforms, mobile apps and enterprise systems built to scale.',
   },
   {
-    icon: '🎓',
+    icon: faGraduationCap,
     title: 'Training & LMS',
     description: 'Hands-on courses with live progress tracking and certificates.',
   },
   {
-    icon: '🧭',
+    icon: faCompass,
     title: 'Consultancy',
     description: 'Technology advisory and digital-transformation guidance.',
   },
   {
-    icon: '🌐',
+    icon: faGlobe,
     title: 'Business Solutions',
     description: 'Web presence, integrations and back-office tools for growth.',
   },
@@ -80,7 +87,7 @@ export default function Landing() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className="home">
+    <div className="home container">
       {/* Hero */}
       <section id="home" className="home__hero">
         <span className="home__eyebrow eyebrow">gCODE Technologies</span>
@@ -128,7 +135,9 @@ export default function Landing() {
         <div className="home__grid home__grid--services">
           {SERVICES.map((service) => (
             <Card key={service.title} className="home__feature">
-              <div className="home__feature-icon" aria-hidden="true">{service.icon}</div>
+              <div className="home__feature-icon" aria-hidden="true">
+                <Icon icon={service.icon} />
+              </div>
               <h3>{service.title}</h3>
               <p>{service.description}</p>
             </Card>

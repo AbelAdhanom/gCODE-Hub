@@ -15,7 +15,7 @@ import { env } from '../../config/env.config';
         PassportModule,
         JwtModule.register({
             secret: env.jwtSecret,
-            signOptions: { expiresIn: env.jwtAccessExpiresIn },
+            signOptions: { expiresIn: env.jwtAccessExpiresIn as any },
         }),
         UsersModule,
         AuditLogsModule,

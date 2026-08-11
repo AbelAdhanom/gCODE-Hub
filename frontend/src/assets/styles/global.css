@@ -65,6 +65,11 @@ a {
 
 a:hover {
   color: var(--color-primary-dark);
+}
+
+/* Underline only on plain prose links, not nav/button-style links */
+p a:hover,
+.prose a:hover {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 2px;
@@ -263,6 +268,41 @@ a:hover {
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
+.field__control:has(.field__toggle) .field__input {
+  padding-right: 46px;
+}
+
+.field__toggle {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.field__toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.field__toggle:hover {
+  background: var(--color-secondary-bg);
+  color: var(--color-text);
+}
+
+.field__toggle:active {
+  transform: scale(0.92);
+}
+
 .field__input:hover:not(:disabled):not(:focus) {
   border-color: var(--neutral-300);
 }
@@ -377,4 +417,35 @@ a:hover {
   display: flex;
   gap: var(--space-3);
   margin-top: var(--space-4);
+}
+
+/* ---------- Offer / feature card icon (Font Awesome) ---------- */
+.offer-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-primary);
+  color: #fff;
+  font-size: 1rem;
+  margin-bottom: var(--space-3);
+  box-shadow: 0 6px 14px -4px rgba(91, 76, 240, 0.45);
+}
+
+/* Font Awesome SVG sizing inside icon containers */
+.offer-card__icon svg,
+.home__feature-icon svg,
+.field__toggle svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* Google brand icon — keep FA's native colour handling */
+.auth-form__social-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #4285F4; /* Google blue */
 }

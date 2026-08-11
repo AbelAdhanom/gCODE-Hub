@@ -1,36 +1,157 @@
-.auth-page {
+/* ============================================================
+   Split Auth Layout — Form left, Brand panel right
+   ============================================================ */
+
+.auth-split {
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding-top: var(--space-7);
-  padding-bottom: var(--space-6);
+  min-height: calc(100vh - 65px); /* subtract header height */
+  background: var(--color-bg);
+  padding: var(--space-4);
+  /* Break out of app-shell__main padding */
+  margin: calc(-1 * var(--space-6)) 0 calc(-1 * var(--space-8));
 }
 
-.auth-page__card {
+.auth-split__container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   width: 100%;
-  max-width: 440px;
+  max-width: 1000px;
+  max-height: 600px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+/* ---------- Form Panel (Left) ---------- */
+.auth-split__form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-surface);
+}
+
+.auth-split__form-inner {
+  width: 100%;
+  max-width: 360px;
+}
+
+.auth-split__title {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-tight);
+  margin-bottom: var(--space-2);
+  color: var(--color-text);
+}
+
+.auth-split__title-highlight {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.auth-split__subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-5);
+}
+
+/* ---------- Brand Panel (Right) ---------- */
+.auth-split__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: linear-gradient(135deg, #0f1729 0%, #1a2332 50%, #0f1729 100%);
+  color: #ffffff;
   position: relative;
   overflow: hidden;
 }
 
-.auth-page__card::before {
+.auth-split__brand::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 5px;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(91, 76, 240, 0.15), transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.12), transparent 50%);
+  pointer-events: none;
+}
+
+.auth-split__brand-inner {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 360px;
+}
+
+.auth-split__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
   background: var(--gradient-primary);
+  color: #fff;
+  font-size: 2rem;
+  box-shadow: 0 12px 32px -6px rgba(91, 76, 240, 0.6);
+  margin-bottom: var(--space-4);
+  animation: float 6s ease-in-out infinite;
 }
 
-.auth-page__title {
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(-2deg); }
+}
+
+.auth-split__logo-icon {
+  display: inline-block;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
+.auth-split__divider {
+  width: 50px;
+  height: 2px;
+  background: var(--gradient-primary);
+  margin: 0 auto var(--space-3);
+  border-radius: 2px;
+}
+
+.auth-split__brand-title {
+  font-family: var(--font-display);
   font-size: 1.65rem;
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+  margin-bottom: var(--space-3);
+  color: #ffffff;
 }
 
-.auth-page__subtitle {
-  color: var(--color-text-muted);
-  font-size: 0.95rem;
+.auth-split__brand-title-highlight {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
+.auth-split__brand-tagline {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+/* ---------- Form styles (reused from old) ---------- */
 .auth-form__row {
   display: flex;
   justify-content: flex-end;
@@ -98,8 +219,90 @@
   margin-bottom: var(--space-2);
 }
 
-@media (max-width: 480px) {
-  .auth-page {
-    padding-top: var(--space-5);
+/* ---------- Divider (OR CONTINUE WITH) ---------- */
+.auth-form__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.auth-form__divider::before,
+.auth-form__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.auth-form__divider-text {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* ---------- Social Sign-in Button ---------- */
+.auth-form__social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 10px 18px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, transform 0.18s ease;
+  margin-bottom: var(--space-3);
+}
+
+.auth-form__social-btn:hover:not(:disabled) {
+  background: var(--color-secondary-bg);
+  border-color: var(--neutral-300);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.auth-form__social-btn:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
+}
+
+.auth-form__social-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .auth-split__container {
+    grid-template-columns: 1fr;
+    max-height: none;
+  }
+
+  .auth-split__brand {
+    display: none;
   }
 }
+
+@media (max-width: 480px) {
+  .auth-split {
+    padding: var(--space-3);
+  }
+
+  .auth-split__form {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .auth-split__title {
+    font-size: 1.5rem;
+  }
+}
+

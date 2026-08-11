@@ -5,40 +5,49 @@ import { ROUTES } from '../../constants/routes';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Spinner from '../../components/common/Spinner';
+import {
+  Icon,
+  faLightbulb,
+  faScrewdriverWrench,
+  faCloud,
+  faShieldHalved,
+  faChartBar,
+  faGraduationCap,
+} from '../../components/common/Icon';
 
 const SERVICE_OFFERINGS = [
   {
-    icon: '💡',
+    icon: faLightbulb,
     title: 'IT Consultancy',
     description:
       'Strategic technology advice to help your organisation plan, procure, and implement the right solutions.',
   },
   {
-    icon: '🛠️',
+    icon: faScrewdriverWrench,
     title: 'Custom Software Development',
     description:
       'End-to-end design and build of web and mobile applications tailored to your business needs.',
   },
   {
-    icon: '☁️',
+    icon: faCloud,
     title: 'Cloud & Infrastructure',
     description:
       'Cloud migration, architecture reviews, and managed infrastructure on AWS, Azure, or on-premise.',
   },
   {
-    icon: '🔒',
+    icon: faShieldHalved,
     title: 'Security & Compliance',
     description:
       'Vulnerability assessments, penetration testing, and compliance readiness for Ethiopian regulations.',
   },
   {
-    icon: '📊',
+    icon: faChartBar,
     title: 'Data & Analytics',
     description:
       'Data pipelines, dashboards, and business intelligence solutions to drive evidence-based decisions.',
   },
   {
-    icon: '🎓',
+    icon: faGraduationCap,
     title: 'Corporate Training',
     description:
       'Customised team training programmes delivered at your workplace or online.',
@@ -78,7 +87,9 @@ export default function ServicesPage() {
         <div className="card-grid card-grid--three">
           {SERVICE_OFFERINGS.map((s) => (
             <Card key={s.title} className="offer-card">
-              <span className="offer-card__icon" aria-hidden="true">{s.icon}</span>
+              <span className="offer-card__icon" aria-hidden="true">
+                <Icon icon={s.icon} />
+              </span>
               <h3>{s.title}</h3>
               <p>{s.description}</p>
             </Card>

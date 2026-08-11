@@ -15,6 +15,10 @@ import { CoursesModule } from './modules/courses/courses.module';
 import { ServicesModule } from './modules/services/services.module';
 import { ConsultancyModule } from './modules/consultancy/consultancy.module';
 import { CommunicationModule } from './modules/communication/communication.module';
+// Products & Service Offerings
+import { ProductsModule } from './modules/products/products.module';
+import { ServiceOfferingsModule } from './modules/service-offerings/service-offerings.module';
+import { CategoriesModule } from './modules/categories/categories.module';
 // Jobs & Vacancy
 import { JobsModule } from './modules/jobs/jobs.module';
 // Tenders
@@ -41,6 +45,10 @@ import { SettingsModule } from './modules/settings/settings.module';
         ServicesModule,
         ConsultancyModule,
         CommunicationModule,
+        // Products & Service Offerings
+        ProductsModule,
+        ServiceOfferingsModule,
+        CategoriesModule,
         // Jobs & Vacancy
         JobsModule,
         // Tenders

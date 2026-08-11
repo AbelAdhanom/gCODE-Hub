@@ -8,6 +8,39 @@
   flex: 1;
   padding-top: var(--space-6);
   padding-bottom: var(--space-8);
+  /* Pages that need container centering add .page or .container themselves */
+}
+
+/* Default page wrapper — centred with container max-width */
+.page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+}
+
+/* Small centred auth card pages (forgot-password, reset-password) */
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-6) var(--space-4);
+}
+
+.auth-page__card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-page__title {
+  font-size: 1.5rem;
+  margin-bottom: var(--space-2);
+}
+
+.auth-page__subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-4);
 }
 
 /* ---------- Header ---------- */
@@ -90,6 +123,14 @@
   font-weight: var(--font-weight-semibold);
   font-size: var(--text-base);
   padding: var(--space-2) 0;
+  text-decoration: none;
+}
+
+.navbar__link:hover,
+.navbar__link:focus,
+.navbar__link:active,
+.navbar__link--active {
+  text-decoration: none;
 }
 
 .navbar__link::after {
@@ -107,6 +148,10 @@
 .navbar__link:hover {
   color: var(--color-text);
   text-decoration: none;
+}
+
+.navbar__link--active {
+  color: var(--color-primary);
 }
 
 .navbar__link:hover::after {
@@ -213,16 +258,141 @@
   flex-wrap: wrap;
 }
 
+/* ---------- Hamburger button ---------- */
+.navbar__hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-fast) ease;
+  z-index: 101;
+}
+
+.navbar__hamburger:hover {
+  background: var(--color-secondary-bg);
+}
+
+.navbar__hamburger-icon {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 22px;
+}
+
+.navbar__hamburger-icon span {
+  display: block;
+  height: 2px;
+  background: var(--color-text);
+  border-radius: 2px;
+  transition: transform var(--duration-base) var(--ease-out),
+              opacity var(--duration-base) ease;
+  transform-origin: center;
+}
+
+/* Animate to X when open */
+.navbar__hamburger-icon--open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.navbar__hamburger-icon--open span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.navbar__hamburger-icon--open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Mobile-only items (Log in link / Log out button inside drawer) */
+.navbar__link--mobile-only {
+  display: none;
+}
+
+.navbar__link--logout {
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  padding: var(--space-2) 0;
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-danger);
+  width: 100%;
+}
+
+.navbar__link--logout:hover {
+  opacity: 0.8;
+}
+
+/* Backdrop */
+.navbar__backdrop {
+  display: none;
+}
+
 /* ---------- Responsive breakpoints ---------- */
 @media (max-width: 720px) {
-  .header__inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-3);
+  /* Show hamburger */
+  .navbar__hamburger {
+    display: flex;
   }
 
+  /* Hide desktop actions (greeting + Log out button) when drawer is used */
+  .header__actions .btn--secondary {
+    display: none;
+  }
+
+  /* Mobile drawer */
   .navbar {
-    gap: var(--space-4);
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 72vw;
+    max-width: 300px;
+    flex-direction: column;
+    gap: var(--space-3);
+    background: var(--color-surface);
+    padding: 80px var(--space-6) var(--space-6);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(110%);
+    transition: transform var(--duration-base) var(--ease-out);
+    z-index: 100;
+    overflow-y: auto;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .navbar--open {
+    transform: translateX(0);
+  }
+
+  /* Show mobile-only items in drawer */
+  .navbar__link--mobile-only {
+    display: block;
+  }
+
+  .navbar__link {
+    font-size: var(--text-lg);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .navbar__link:last-child {
+    border-bottom: none;
+  }
+
+  /* Backdrop */
+  .navbar__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 21, 31, 0.35);
+    backdrop-filter: blur(2px);
+    z-index: 99;
   }
 
   .footer__inner {
@@ -236,3 +406,4 @@
     padding: 0 var(--space-4);
   }
 }
+

@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react';
 import { publicApi } from '../services/publicApi';
 import Card from '../components/common/Card';
 import Spinner from '../components/common/Spinner';
+import {
+  Icon,
+  faEarthAfrica,
+  faDraftingCompass,
+  faHandshake,
+} from '../components/common/Icon';
 
 export default function About() {
   const [team, setTeam] = useState([]);
@@ -34,12 +40,14 @@ export default function About() {
         <h2 className="section__title">Our values</h2>
         <div className="card-grid card-grid--three">
           {[
-            { icon: '🌍', title: 'Local impact', desc: 'Every project and course is designed with the Ethiopian context in mind.' },
-            { icon: '📐', title: 'Excellence', desc: 'We hold ourselves to international standards in everything we deliver.' },
-            { icon: '🤝', title: 'Partnership', desc: 'We work alongside our clients and students, not just for them.' },
+            { icon: faEarthAfrica, title: 'Local impact', desc: 'Every project and course is designed with the Ethiopian context in mind.' },
+            { icon: faDraftingCompass, title: 'Excellence', desc: 'We hold ourselves to international standards in everything we deliver.' },
+            { icon: faHandshake, title: 'Partnership', desc: 'We work alongside our clients and students, not just for them.' },
           ].map((v) => (
             <Card key={v.title} className="offer-card">
-              <span className="offer-card__icon" aria-hidden="true">{v.icon}</span>
+              <span className="offer-card__icon" aria-hidden="true">
+                <Icon icon={v.icon} />
+              </span>
               <h3>{v.title}</h3>
               <p>{v.desc}</p>
             </Card>
