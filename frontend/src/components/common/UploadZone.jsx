@@ -47,12 +47,13 @@ export default function UploadZone({ label, accept = '*', multiple = false, file
         <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
           {files.map((f, i) => (
             <div key={i} style={{
-              display: 'flex', alignItems: 'center', gap: 10, padding: '9px 14px',
-              background: 'rgba(20,184,166,0.06)', borderRadius: 8,
-              border: '1px solid rgba(20,184,166,0.2)',
+              display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px',
+              background: '#f8fafc', borderRadius: 8,
+              border: '1px solid #cbd5e1',
+              minWidth: 0,
             }}>
-              <File size={15} color="var(--teal-600)" />
-              <span style={{ fontSize: '0.85rem', color: '#e2e8f0', flex: 1, truncate: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{f.name}</span>
+              <File size={18} color="#030359" style={{ flexShrink: 0 }} />
+              <span className="upload-file-name" title={f.name}>{f.name}</span>
               <span style={{ fontSize: '0.75rem', color: '#64748b', flexShrink: 0 }}>{fileSize(f.size)}</span>
               <button onClick={e => { e.stopPropagation(); removeFile(i); }} style={{
                 background: 'none', border: 'none', cursor: 'pointer', color: '#64748b',

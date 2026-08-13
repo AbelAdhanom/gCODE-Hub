@@ -29,16 +29,16 @@ export default function AdminCourseList() {
       <div className="page-container">
 
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 32, flexWrap: 'wrap', gap: 16 }}>
+        <div className="admin-course-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 32, flexWrap: 'wrap', gap: 16 }}>
           <div>
             <div className="badge badge-teal mb-16">Admin</div>
             <h1 className="page-title">Course Management</h1>
             <p className="page-subtitle" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Clock size={13} color="#64748b" />
-              LMS data last synced: <strong style={{ color: '#e2e8f0' }}>{formatDateTime(lastSync)}</strong>
+              LMS data last synced: <strong style={{ color: '#030359' }}>{formatDateTime(lastSync)}</strong>
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <div className="admin-course-header-actions" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <button className="btn btn-primary btn-sm" onClick={triggerSync} disabled={isSyncing}>
               <RefreshCw size={14} style={{ animation: isSyncing ? 'spin 0.8s linear infinite' : 'none' }} />
               {isSyncing ? 'Syncing…' : 'Sync Now'}
@@ -55,7 +55,7 @@ export default function AdminCourseList() {
         )}
 
         {/* Filters */}
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20, alignItems: 'center' }}>
+        <div className="admin-course-filters" style={{ marginBottom: 20 }}>
           <SearchBar value={search} onChange={setSearch} placeholder="Search courses or trainers…" style={{ maxWidth: 320 }} />
           <div className="tab-bar">
             {[
@@ -94,13 +94,13 @@ export default function AdminCourseList() {
         </div>
 
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
-          Showing <strong style={{ color: '#e2e8f0' }}>{filtered.length}</strong> of {courses.length} courses
+          Showing <strong style={{ color: '#030359' }}>{filtered.length}</strong> of {courses.length} courses
         </p>
 
         {/* Table */}
-        <div className="table-wrap">
-          <table>
-            <thead>
+        <div className="table-wrap admin-course-table-wrap">
+          <table className="admin-course-table">
+            <thead className="admin-course-table-head">
               <tr>
                 <th>Course Title</th>
                 <th>Category</th>
@@ -118,13 +118,13 @@ export default function AdminCourseList() {
                 return (
                   <tr key={course.id}>
                     <td>
-                      <div style={{ fontWeight: 600, color: '#ffffff', fontSize: '0.875rem' }}>{course.title}</div>
+                      <div className="admin-course-title">{course.title}</div>
                       <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: 3 }}>{course.price} · {course.duration}</div>
                     </td>
                     <td><span className="badge badge-slate">{course.category}</span></td>
-                    <td style={{ fontSize: '0.875rem', color: '#cbd5e1' }}>{course.trainer}</td>
+                    <td className="admin-course-trainer">{course.trainer}</td>
                     <td>
-                      <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginBottom: 6 }}>
+                      <div className="admin-course-enrollment">
                         {course.enrolled}/{course.capacity}
                         <span style={{ marginLeft: 4, color: pct >= 100 ? '#fca5a5' : pct >= 80 ? '#fcd34d' : '#6ee7b7', fontSize: '0.72rem', fontWeight: 600 }}>
                           {pct}%
@@ -144,7 +144,7 @@ export default function AdminCourseList() {
                         {course.status}
                       </span>
                     </td>
-                    <td style={{ fontSize: '0.875rem', color: '#94a3b8', fontWeight: 600 }}>
+                    <td className="admin-course-cpd">
                       {course.enrichment?.cpdPoints || <span style={{ color: '#475569' }}>—</span>}
                     </td>
                     <td style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'monospace' }}>

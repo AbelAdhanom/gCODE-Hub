@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Zap, Mail, Phone, MapPin, Linkedin, Github } from 'lucide-react';
+import { Mail, Phone, MapPin, Linkedin, Github } from 'lucide-react';
+import logo from '../../assets/gcode-hub-logo.png';
 
 export default function Footer() {
   return (
-    <footer style={{
+    <footer className="site-footer" style={{
       background: '#dbe8f0',
       color: '#2c4a5a',
       padding: '60px 24px 32px',
@@ -12,7 +13,7 @@ export default function Footer() {
       overflow: 'hidden',
     }}>
       {/* Top accent line */}
-      <div style={{
+      <div className="footer-accent" style={{
         position: 'absolute', top: 0, left: 0, right: 0, height: 3,
         background: 'linear-gradient(90deg, #0d6e6e, #14b8a6, #7dd3c8, #14b8a6, #0d6e6e)',
         backgroundSize: '200% 100%',
@@ -31,12 +32,17 @@ export default function Footer() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
               <div style={{
-                width: 36, height: 36, borderRadius: 10,
-                background: 'linear-gradient(135deg, #0d6e6e, #14b8a6)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 4px 12px rgba(20,184,166,0.3)',
+                width: 40, height: 40, borderRadius: 8,
+                overflow: 'hidden', flex: '0 0 40px',
+                background: '#0b0b45',
+                display: 'grid', placeItems: 'center',
+                boxShadow: '0 4px 12px rgba(20,184,166,0.25)',
               }}>
-                <Zap size={18} color="white" fill="white" />
+                <img
+                  src={logo}
+                  alt="gCODE-Hub logo"
+                  style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover' }}
+                />
               </div>
               <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700, color: '#0a2e40' }}>
                 gCODE<span style={{ color: '#0d9488' }}>-Hub</span>
@@ -87,7 +93,7 @@ export default function Footer() {
           {/* Links */}
           {[
             { title: 'Company', links: [{ label: 'About Us', to: '/about' }, { label: 'Our Services', to: '/products' }, { label: 'Careers', to: '/vacancies' }, { label: 'Tenders', to: '/tenders' }] },
-            { title: 'Learning', links: [{ label: 'Course Catalog', to: '/courses' }, { label: 'Training Enquiry', to: '/products' }, { label: 'Admin Portal', to: '/admin' }] },
+            { title: 'Learning', links: [{ label: 'Course Catalog', to: '/courses' }, { label: 'Training Enquiry', to: '/products' }] },
           ].map(col => (
             <div key={col.title}>
               <h4 style={{

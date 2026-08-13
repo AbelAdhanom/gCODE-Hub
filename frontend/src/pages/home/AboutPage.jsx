@@ -50,7 +50,7 @@ export default function AboutPage() {
               }}>
                 <Icon size={24} color={color} />
               </div>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: '#ffffff', marginBottom: 12 }}>{title}</h3>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: 'var(--purple-300)', marginBottom: 12 }}>{title}</h3>
               <p style={{ color: '#94a3b8', lineHeight: 1.75, fontSize: '0.9rem' }}>{text}</p>
             </div>
           ))}
@@ -61,7 +61,7 @@ export default function AboutPage() {
         <div className="about-story" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'center', margin: '48px 0' }}>
           <div>
             <div className="badge badge-sky mb-16">Our Story</div>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', color: '#ffffff', marginBottom: 20, lineHeight: 1.3 }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', color: 'var(--purple-300)', marginBottom: 20, lineHeight: 1.3 }}>
               A decade of building what matters
             </h2>
             <p style={{ color: '#94a3b8', lineHeight: 1.8, marginBottom: 16 }}>
@@ -113,7 +113,7 @@ export default function AboutPage() {
                 }}>
                   {member.initials}
                 </div>
-                <h4 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 4, fontSize: '0.95rem' }}>{member.name}</h4>
+                <h4 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 4, fontSize: '0.95rem' }}>{member.name}</h4>
                 <p style={{ fontSize: '0.78rem', color: '#a78bfa', fontWeight: 600, marginBottom: 12 }}>{member.role}</p>
                 <p style={{ fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.6 }}>{member.bio}</p>
               </div>
@@ -135,7 +135,7 @@ export default function AboutPage() {
           {submitted ? (
             <div className="card" style={{ padding: '40px', textAlign: 'center' }}>
               <CheckCircle size={48} color="var(--teal-500)" style={{ margin: '0 auto 16px' }} />
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', color: '#ffffff', marginBottom: 8 }}>Message received!</h3>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', color: 'var(--purple-300)', marginBottom: 8 }}>Message received!</h3>
               <p style={{ color: '#94a3b8' }}>Thank you for reaching out. A member of our team will get back to you within 1–2 business days.</p>
               <button className="btn btn-primary mt-24" onClick={() => { setSubmitted(false); setForm({ name: '', email: '', organisation: '', message: '', type: '' }); }}>
                 Send another message

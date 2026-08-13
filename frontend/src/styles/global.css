@@ -21,6 +21,7 @@
   --error: #ef4444;
   --success: #10b981;
   --warning: #f59e0b;
+  --heading-orange: #ff8a00;
 
   --font-display: 'Playfair Display', Georgia, serif;
   --font-body: 'Inter', system-ui, sans-serif;
@@ -348,6 +349,19 @@ label {
 .badge-red   { background: rgba(239,68,68,0.15);  color: #fca5a5; }
 .badge-slate { background: rgba(255,255,255,0.08); color: var(--slate-500); }
 
+
+/* ─── Topic & Subtopic Heading Color ───────────────────────────
+   Keep body text and controls unchanged. Only headings/topics/subtopics
+   use the gCODE-Hub purple accent.
+*/
+h1, h2, h3, h4, h5, h6,
+.page-title,
+.section-title,
+.page-header h1,
+.settings-heading h2,
+.settings-note h2 {
+  color: var(--heading-orange) !important;
+}
 /* ─── Section Layouts ────────────────────────────────────────── */
 .page-container {
   max-width: 1200px;
@@ -879,4 +893,2031 @@ tbody tr:last-child td { border-bottom: none; }
   .lg-text-center { text-align: center; }
   .lg-w-full { width: 100%; }
   .lg-flex-col { flex-direction: column; }
+}
+
+/* ─── Authentication ─────────────────────────────────────────── */
+.auth-page {
+  min-height: calc(100vh - 68px);
+  display: grid;
+  place-items: center;
+  padding: 48px 20px 70px;
+}
+.auth-card {
+  width: min(100%, 520px);
+  padding: 34px;
+  animation: fadeUp .45s ease both;
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+.auth-brand__icon, .admin-brand__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg,#0d6e6e,#14b8a6);
+  box-shadow: 0 4px 14px rgba(20,184,166,.35);
+  color: white;
+}
+.auth-brand__logo { width: 52px; height: 52px; flex: 0 0 52px; object-fit: cover; border-radius: 12px; display: block; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.auth-brand strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: #fff;
+}
+.auth-brand strong span, .admin-brand span span { color: #14b8a6; }
+.auth-brand small {
+  display: block;
+  color: var(--slate-500);
+  font-size: .75rem;
+}
+.auth-header { margin-bottom: 22px; }
+.auth-header .page-title { margin-top: 8px; }
+.auth-alert { margin-bottom: 18px; }
+.auth-form-new, .settings-form { display: flex; flex-direction: column; gap: 17px; }
+.auth-input-wrap { position: relative; }
+.auth-input-wrap > svg:first-child {
+  position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  color: var(--slate-400); z-index: 1;
+}
+.auth-input-wrap .input { padding-left: 42px; }
+.auth-eye {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; color: var(--slate-400); cursor: pointer;
+  padding: 6px; border-radius: 6px;
+}
+.auth-eye:hover { color: var(--purple-300); background: rgba(255,255,255,.06); }
+.auth-submit { width: 100%; justify-content: center; margin-top: 4px; }
+.auth-footer {
+  display: flex; justify-content: center; gap: 6px; margin-top: 24px;
+  font-size: .88rem; color: var(--slate-500);
+}
+.auth-footer a { color: var(--purple-300); font-weight: 700; text-decoration: none; }
+.auth-footer a:hover { color: #fff; }
+
+/* ─── Public Navbar ──────────────────────────────────────────── */
+.public-navbar {
+  position: fixed; inset: 0 0 auto 0; height: 68px; z-index: 9999;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(180,210,225,.6); transition: all .3s ease;
+}
+.public-navbar__inner {
+  max-width: 1200px; height: 68px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center;
+}
+.public-brand {
+  display: flex; align-items: center; gap: 10px; text-decoration: none;
+  color: #0d6e6e; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700;
+}
+.public-brand > span:last-child span { color: #14b8a6; }
+.public-brand__icon {
+  width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center;
+  overflow: hidden; flex: 0 0 40px; background: #0b0b45;
+  box-shadow: 0 4px 12px rgba(20,184,166,.25);
+}
+.public-brand__icon img {
+  width: 100%; height: 100%; display: block; object-fit: cover;
+}
+.public-nav-desktop { display:flex; align-items:center; gap:2px; margin-left:auto; }
+.public-nav-item { position:relative; }
+.public-nav-link {
+  display:flex; align-items:center; gap:4px; padding:8px 14px; border-radius:7px;
+  color:#2c4a5a; text-decoration:none; font-size:.86rem; font-weight:600; letter-spacing:.02em;
+  transition:all .22s ease;
+}
+.public-nav-link:hover, .public-nav-link.active {
+  color:#0a2e40; background:rgba(255,255,255,.55); box-shadow:0 2px 10px rgba(0,60,90,.10);
+  transform:translateY(-1px);
+}
+.rotate-180 { transform:rotate(180deg); }
+.public-dropdown {
+  position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%);
+  min-width:200px; padding:6px; border-radius:10px; background:#f0f7fb;
+  border:1px solid rgba(14,116,144,.18); box-shadow:0 12px 36px rgba(0,60,90,.14);
+}
+.public-dropdown__item {
+  display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:7px;
+  text-decoration:none; color:#2c4a5a; font-size:.84rem;
+}
+.public-dropdown__item:hover { background:rgba(20,184,166,.1); color:#0a4f60; }
+.public-dropdown__item span { width:6px; height:6px; border-radius:50%; background:#14b8a6; }
+.public-apply { margin-left:8px; background:linear-gradient(135deg,#0d6e6e,#14b8a6); }
+.public-logout {
+  margin-left:36px; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:9px 13px; border:1px solid rgba(220,38,38,.18); border-radius:8px;
+  background:rgba(255,255,255,.45); color:#8f2d2d; cursor:pointer; font:inherit; font-size:.82rem; font-weight:700;
+  transition:all .22s ease;
+}
+.public-logout:hover { color:#7f1d1d; background:rgba(254,226,226,.8); border-color:rgba(220,38,38,.28); transform:translateY(-1px); box-shadow:0 4px 12px rgba(127,29,29,.10); }
+.public-menu-btn { display:none; margin-left:auto; background:none; border:0; color:#2c4a5a; cursor:pointer; padding:8px; }
+.public-backdrop { position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,.35); backdrop-filter:blur(2px); }
+.public-drawer {
+  position:fixed; top:0; right:0; bottom:0; width:min(310px,85vw); z-index:10000;
+  background:#dbe8f0; transform:translateX(100%); transition:transform .3s ease;
+  box-shadow:-8px 0 32px rgba(0,0,0,.15); padding:20px; display:flex; flex-direction:column;
+}
+.public-drawer.open { transform:translateX(0); }
+.public-drawer__head { display:flex; justify-content:space-between; align-items:center; padding-bottom:18px; border-bottom:1px solid rgba(180,210,225,.5); color:#0d6e6e; font-family:var(--font-display); font-size:1.1rem; }
+.public-drawer__head button { background:none; border:0; color:#2c4a5a; cursor:pointer; }
+.public-drawer__links { flex:1; padding:12px 0; display:flex; flex-direction:column; }
+.public-drawer__links a { padding:13px 10px; text-decoration:none; color:#2c4a5a; border-radius:7px; font-weight:600; }
+.public-drawer__links a:hover, .public-drawer__links a.active { background:rgba(20,184,166,.1); color:#0a2e40; }
+.public-drawer__apply { justify-content:center; background:linear-gradient(135deg,#0d6e6e,#14b8a6); }
+.public-drawer__logout {
+  margin-top:10px; display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; padding:12px; border:1px solid rgba(220,38,38,.2); border-radius:9px;
+  background:rgba(255,255,255,.45); color:#8f2d2d; cursor:pointer; font:inherit; font-weight:700;
+}
+.public-drawer__logout:hover { background:rgba(254,226,226,.8); color:#7f1d1d; }
+
+/* ─── Admin shell ────────────────────────────────────────────── */
+.admin-shell { min-height:100vh; display:flex; background:var(--purple-950); color:#e2e8f0; }
+.admin-sidebar {
+  width:260px; flex:0 0 260px; min-height:100vh; position:sticky; top:0;
+  display:flex; flex-direction:column; padding:22px 14px; background:rgba(18,15,45,.97);
+  border-right:1px solid rgba(255,255,255,.08); box-shadow:8px 0 30px rgba(0,0,0,.12);
+}
+.admin-brand { display:flex; align-items:center; gap:10px; color:#fff; font-family:var(--font-display); font-weight:700; font-size:1.15rem; padding:0 10px 24px; }
+.admin-brand__icon {
+  width:40px; height:40px; border-radius:8px; overflow:hidden; flex:0 0 40px;
+  background:#0b0b45; display:grid; place-items:center;
+}
+.admin-brand__icon img {
+  width:100%; height:100%; display:block; object-fit:cover;
+}
+.admin-user { display:flex; align-items:center; gap:10px; padding:13px 10px; margin-bottom:20px; border:1px solid rgba(255,255,255,.07); background:rgba(255,255,255,.04); border-radius:12px; }
+.admin-avatar { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,#7c3aed,#14b8a6); color:#fff; font-weight:700; }
+.admin-user strong, .admin-user small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:155px; }
+.admin-user strong { font-size:.82rem; color:#fff; }
+.admin-user small { font-size:.7rem; color:#94a3b8; margin-top:2px; }
+.admin-nav { display:flex; flex-direction:column; gap:5px; }
+.admin-nav__link {
+  display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:9px;
+  color:#94a3b8; text-decoration:none; font-size:.88rem; font-weight:600; transition:all .2s ease;
+}
+.admin-nav__link:hover { color:#fff; background:rgba(124,58,237,.1); }
+.admin-nav__link.active { color:#fff; background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(20,184,166,.12)); border:1px solid rgba(124,58,237,.25); }
+.admin-logout { margin-top:auto; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px; border:1px solid rgba(239,68,68,.2); border-radius:9px; background:rgba(239,68,68,.07); color:#fca5a5; cursor:pointer; font-weight:600; }
+.admin-logout:hover { background:rgba(239,68,68,.14); }
+.admin-main { min-width:0; flex:1; }
+.admin-topbar { height:64px; padding:0 30px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.07); background:rgba(13,11,30,.55); backdrop-filter:blur(12px); }
+.admin-topbar__label { margin-left:10px; color:#64748b; font-size:.78rem; }
+.admin-profile-link { display:flex; align-items:center; gap:6px; color:#94a3b8; text-decoration:none; font-size:.82rem; }
+.admin-profile-link:hover { color:#fff; }
+.admin-page { min-height:calc(100vh - 64px); }
+.settings-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr); gap:24px; }
+.settings-card, .settings-note { padding:28px; }
+.settings-heading { display:flex; align-items:flex-start; gap:12px; margin-bottom:24px; color:#8b5cf6; }
+.settings-heading h2, .settings-note h2 { color:#fff; font-size:1.05rem; margin-bottom:3px; }
+.settings-heading p { color:#94a3b8; font-size:.82rem; }
+.settings-heading p strong { color:#cbd5e1; }
+.settings-note { background:linear-gradient(160deg,rgba(124,58,237,.11),rgba(20,184,166,.06)); }
+.settings-note__icon { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:rgba(124,58,237,.16); color:#a78bfa; margin-bottom:16px; }
+.settings-note p, .settings-note li { color:#94a3b8; font-size:.83rem; }
+.settings-note ul { margin:15px 0 0 18px; display:grid; gap:9px; }
+
+@media (max-width: 900px) {
+  .public-nav-desktop { display:none; }
+  .public-menu-btn { display:block; }
+  .settings-grid { grid-template-columns:1fr; }
+  .admin-sidebar { width:220px; flex-basis:220px; }
+}
+@media (max-width: 650px) {
+  .admin-shell { display:block; }
+  .admin-sidebar { position:static; width:100%; min-height:auto; }
+  .admin-nav { display:grid; grid-template-columns:repeat(2,1fr); }
+  .admin-logout { margin-top:14px; }
+  .admin-topbar { padding:0 16px; }
+  .admin-topbar__label { display:none; }
+  .auth-card { padding:22px 18px; }
+}
+
+
+/* ─── Google authentication ─────────────────────────────────── */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 14px;
+  color: var(--slate-500);
+  font-size: .78rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: rgba(255,255,255,.1);
+}
+ .google-auth-btn {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  background: rgba(255,255,255,.92);
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.google-auth-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 25px rgba(0,0,0,.14); background: #fff; }
+.google-auth-btn:disabled { opacity: .65; cursor: not-allowed; }
+.google-auth-btn__icon { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 20px; }
+.google-auth-btn__icon svg { width: 20px; height: 20px; display: block; }
+.google-auth-btn--fallback { font-family: Arial, sans-serif; }
+.google-auth-container { width: 100%; min-height: 48px; position: relative; display: flex; justify-content: center; }
+.google-auth-rendered { width: 100%; min-height: 48px; display: flex; justify-content: center; }
+.google-auth-rendered > div { max-width: 100%; }
+.google-auth-loading { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; background: rgba(255,255,255,.9); color: #374151; font-size: .9rem; font-weight: 700; pointer-events: none; }
+@media (max-width: 1100px) {
+  .public-navbar__inner { padding: 0 18px; }
+  .public-nav-link { padding: 8px 9px; font-size: .82rem; }
+  .public-apply { margin-left: 4px; padding-inline: 14px; }
+  .public-logout { margin-left: 36px; padding-inline: 10px; }
+  .admin-sidebar { width: 230px; flex-basis: 230px; }
+}
+
+@media (max-width: 900px) {
+  .public-navbar__inner { padding: 0 16px; }
+  .public-brand { font-size: 1.05rem; }
+  .admin-sidebar { width: 220px; flex-basis: 220px; }
+  .admin-topbar { padding-inline: 20px; }
+  .settings-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .public-navbar, .public-navbar__inner { height: 64px; }
+  html { scroll-padding-top: 64px; }
+  .public-navbar__inner { padding: 0 14px; }
+  .public-brand__icon { width: 34px; height: 34px; }
+  .public-brand { gap: 8px; }
+  .public-nav-desktop { display: none; }
+  .public-menu-btn { display: block; }
+  .auth-page { min-height: 100dvh; padding: 30px 14px 40px; }
+  .auth-card { width: min(100%, 520px); padding: 24px 18px; }
+  .page-title { font-size: clamp(1.65rem, 6vw, 2.2rem); }
+  .page-subtitle { max-width: 100%; }
+  .btn-lg { width: 100%; }
+  .admin-shell { display: block; }
+  .admin-sidebar { position: static; width: 100%; min-height: auto; }
+  .admin-nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .admin-main { width: 100%; }
+  .admin-topbar { min-height: 60px; height: auto; padding: 12px 16px; }
+  .admin-page { min-height: calc(100dvh - 60px); }
+  .settings-card, .settings-note { padding: 20px; }
+  .grid-3, .grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .page-container { padding-inline: 14px; }
+  .public-drawer { width: min(340px, 92vw); padding: 18px; }
+  .public-drawer__links a { padding: 12px 9px; }
+  .auth-brand { margin-bottom: 22px; }
+  .auth-header { margin-bottom: 18px; }
+  .auth-form-new { gap: 14px; }
+  .auth-footer { flex-wrap: wrap; text-align: center; }
+  .settings-grid { gap: 16px; }
+  .settings-card, .settings-note { padding: 18px; }
+  .admin-nav { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .admin-nav__link { padding: 10px 9px; font-size: .8rem; }
+  .admin-user strong, .admin-user small { max-width: calc(100vw - 100px); }
+  .btn { white-space: normal; text-align: center; justify-content: center; }
+}
+
+@media (max-width: 420px) {
+  .public-brand > span:last-child { font-size: .98rem; }
+  .public-drawer { width: 100%; }
+  .auth-page { padding: 20px 10px 30px; }
+  .auth-card { padding: 20px 14px; border-radius: 16px; }
+  .auth-brand__icon { width: 38px; height: 38px; }
+  .auth-brand__logo { width: 44px; height: 44px; flex-basis: 44px; border-radius: 10px; }
+  .auth-brand strong { font-size: 1.05rem; }
+  .google-auth-btn { min-height: 46px; font-size: .84rem; }
+  .admin-nav { grid-template-columns: 1fr; }
+  .admin-topbar { align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* Orange topic/subtopic headings across both public and admin areas */
+.page-title,
+.section-title,
+.settings-heading h2,
+.settings-note h2 {
+  color: var(--heading-orange) !important;
+}
+
+.admin-topic { color: var(--heading-orange) !important; }
+
+
+/* Final heading color override: gCODE-Hub topic and subtopic headings */
+h1, h2, h3, h4, h5, h6,
+.page-title,
+.section-title,
+.settings-heading h2,
+.settings-note h2,
+.admin-topic {
+  color: var(--heading-orange) !important;
+}
+
+/* ================================================================
+   gCODE-Hub Brand Theme
+   Requested visual changes only:
+   Primary   #030359
+   Secondary #f27c22
+   White page backgrounds
+   ================================================================ */
+:root {
+  --brand-primary: #030359;
+  --brand-secondary: #f27c22;
+  --brand-primary-dark: #02023f;
+  --brand-primary-soft: #eeeeff;
+  --brand-border: #e2e2f2;
+
+  /* Keep existing component structure, but map the old purple theme
+     to the requested primary brand color. */
+  --purple-950: #030359;
+  --purple-900: #030359;
+  --purple-800: #050568;
+  --purple-700: #080875;
+  --purple-600: #11117f;
+  --purple-500: #030359;
+  --purple-400: #15158a;
+  --purple-300: #030359;
+  --purple-200: #25256f;
+  --purple-100: #eeeeff;
+  --heading-orange: #030359;
+
+  --slate-700: #1f2937;
+  --slate-600: #374151;
+  --slate-500: #64748b;
+  --slate-400: #94a3b8;
+  --slate-200: #e5e7eb;
+
+  --shadow-sm: 0 1px 3px rgba(3,3,89,.08), 0 1px 2px rgba(3,3,89,.05);
+  --shadow-md: 0 4px 16px rgba(3,3,89,.10), 0 2px 6px rgba(3,3,89,.06);
+  --shadow-lg: 0 12px 40px rgba(3,3,89,.14), 0 4px 16px rgba(3,3,89,.08);
+  --shadow-glow: 0 0 28px rgba(242,124,34,.18);
+}
+
+/* White background across public, authentication and admin content. */
+html, body, #root {
+  background: #fff !important;
+  color: #1f2937;
+}
+
+body {
+  background: #fff !important;
+}
+
+.wave-bg {
+  background: #fff !important;
+  color: #1f2937 !important;
+}
+
+.wave-bg::before {
+  display: none !important;
+}
+
+/* Public/admin cards remain cards, but become clean white surfaces. */
+.card,
+.glass,
+.sidebar,
+.table-wrap {
+  background: #fff !important;
+  color: #1f2937;
+  border-color: var(--brand-border) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.card:hover {
+  border-color: rgba(242,124,34,.45) !important;
+  box-shadow: 0 10px 28px rgba(3,3,89,.10);
+}
+
+/* Buttons: secondary orange. */
+.btn-primary {
+  background: var(--brand-secondary) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 16px rgba(242,124,34,.28) !important;
+}
+
+.btn-primary:hover {
+  background: #d96812 !important;
+  box-shadow: 0 8px 22px rgba(242,124,34,.36) !important;
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: #fff !important;
+  color: var(--brand-primary) !important;
+  border-color: rgba(242,124,34,.55) !important;
+}
+
+.btn-secondary:hover,
+.btn-ghost:hover {
+  background: rgba(242,124,34,.08) !important;
+  color: var(--brand-secondary) !important;
+  border-color: var(--brand-secondary) !important;
+}
+
+.btn-ghost {
+  color: var(--brand-primary) !important;
+  background: #fff !important;
+  border-color: var(--brand-border) !important;
+}
+
+/* Forms on white pages. */
+.input, .select, .textarea {
+  color: #1f2937 !important;
+  background: #fff !important;
+  border-color: #d9d9e8 !important;
+}
+
+.input::placeholder, .textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--brand-secondary) !important;
+  box-shadow: 0 0 0 3px rgba(242,124,34,.14) !important;
+  background: #fff !important;
+}
+
+label {
+  color: #374151 !important;
+}
+
+/* Headings/topics use primary; orange is reserved for actions/highlights. */
+h1, h2, h3, h4, h5, h6,
+.page-title, .section-title,
+.page-header h1, .settings-heading h2, .settings-note h2,
+.admin-topic {
+  color: var(--brand-primary) !important;
+}
+
+.page-subtitle,
+.text-muted {
+  color: #64748b !important;
+}
+
+/* Tabs and filters use the brand colors. */
+.tab-bar {
+  background: #f8f8fc !important;
+  border-color: var(--brand-border) !important;
+}
+
+.tab-btn {
+  color: #64748b !important;
+}
+
+.tab-btn:hover {
+  color: var(--brand-secondary) !important;
+  background: rgba(242,124,34,.08) !important;
+}
+
+.tab-btn.active {
+  background: var(--brand-secondary) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgba(242,124,34,.22) !important;
+}
+
+.filter-option:hover,
+.filter-option.active {
+  color: var(--brand-secondary) !important;
+  background: rgba(242,124,34,.08) !important;
+}
+
+.badge-teal {
+  background: rgba(242,124,34,.10) !important;
+  color: var(--brand-secondary) !important;
+}
+
+/* Public navbar. */
+.public-navbar {
+  background: var(--brand-primary) !important;
+  border-bottom: 1px solid rgba(255,255,255,.12) !important;
+  box-shadow: 0 3px 18px rgba(3,3,89,.16) !important;
+}
+
+.public-brand {
+  color: #fff !important;
+}
+
+.public-brand > span:last-child span {
+  color: var(--brand-secondary) !important;
+}
+
+.public-brand__icon {
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.public-nav-link {
+  color: rgba(255,255,255,.86) !important;
+}
+
+.public-nav-link:hover,
+.public-nav-link.active {
+  color: #fff !important;
+  background: var(--brand-secondary) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.public-dropdown {
+  background: #fff !important;
+  border-color: var(--brand-border) !important;
+}
+
+.public-dropdown__item {
+  color: var(--brand-primary) !important;
+}
+
+.public-dropdown__item:hover {
+  background: rgba(242,124,34,.09) !important;
+  color: var(--brand-secondary) !important;
+}
+
+.public-dropdown__item span {
+  background: var(--brand-secondary) !important;
+}
+
+.public-menu-btn {
+  color: #fff !important;
+}
+
+.public-drawer {
+  background: var(--brand-primary) !important;
+  color: #fff !important;
+}
+
+.public-drawer__head {
+  color: #fff !important;
+  border-bottom-color: rgba(255,255,255,.14) !important;
+}
+
+.public-drawer__head button {
+  color: #fff !important;
+}
+
+.public-drawer__links a {
+  color: rgba(255,255,255,.9) !important;
+}
+
+.public-drawer__links a:hover,
+.public-drawer__links a.active {
+  background: var(--brand-secondary) !important;
+  color: #fff !important;
+}
+
+.public-drawer__logout {
+  background: transparent !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,.2) !important;
+}
+
+.public-drawer__logout:hover {
+  background: var(--brand-secondary) !important;
+  color: #fff !important;
+}
+
+/* Footer: primary color, with secondary hover/accent. */
+.site-footer {
+  background: var(--brand-primary) !important;
+  color: #fff !important;
+}
+
+.site-footer * {
+  border-color: rgba(255,255,255,.16);
+}
+
+.site-footer h4,
+.site-footer a,
+.site-footer p,
+.site-footer span,
+.site-footer div {
+  color: #fff !important;
+}
+
+.site-footer a:hover {
+  color: var(--brand-secondary) !important;
+}
+
+.site-footer .footer-accent {
+  background: var(--brand-secondary) !important;
+}
+
+/* Authentication pages: white background and clean card. */
+.auth-page {
+  background: #fff !important;
+  color: #1f2937 !important;
+}
+
+.auth-card {
+  background: #fff !important;
+  border: 1px solid var(--brand-border) !important;
+  box-shadow: 0 12px 36px rgba(3,3,89,.10) !important;
+}
+
+.auth-brand strong {
+  color: var(--brand-primary) !important;
+}
+
+.auth-brand strong span {
+  color: var(--brand-secondary) !important;
+}
+
+.auth-brand small {
+  color: #64748b !important;
+}
+
+.auth-eye {
+  color: #64748b !important;
+}
+
+.auth-eye:hover {
+  color: var(--brand-secondary) !important;
+  background: rgba(242,124,34,.08) !important;
+}
+
+.auth-footer {
+  color: #64748b !important;
+}
+
+.auth-footer a {
+  color: var(--brand-secondary) !important;
+}
+
+.auth-footer a:hover {
+  color: var(--brand-primary) !important;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  background: var(--brand-border) !important;
+}
+
+/* Admin: primary sidebar, white content area. */
+.admin-shell {
+  background: #fff !important;
+  color: #1f2937 !important;
+}
+
+.admin-sidebar {
+  background: var(--brand-primary) !important;
+  border-right: none !important;
+  box-shadow: 4px 0 20px rgba(3,3,89,.12) !important;
+}
+
+.admin-brand {
+  color: #fff !important;
+}
+
+.admin-user {
+  background: rgba(255,255,255,.08) !important;
+  border-color: rgba(255,255,255,.12) !important;
+}
+
+.admin-user strong {
+  color: #fff !important;
+}
+
+.admin-user small {
+  color: rgba(255,255,255,.68) !important;
+}
+
+.admin-avatar {
+  background: var(--brand-secondary) !important;
+}
+
+.admin-nav__link {
+  color: rgba(255,255,255,.78) !important;
+}
+
+.admin-nav__link:hover,
+.admin-nav__link.active {
+  color: #fff !important;
+  background: var(--brand-secondary) !important;
+  border-color: transparent !important;
+}
+
+.admin-logout {
+  color: #fff !important;
+  background: rgba(242,124,34,.12) !important;
+  border-color: rgba(242,124,34,.35) !important;
+}
+
+.admin-logout:hover {
+  background: var(--brand-secondary) !important;
+}
+
+.admin-main,
+.admin-page {
+  background: #fff !important;
+  color: #1f2937 !important;
+}
+
+.admin-topbar {
+  background: #fff !important;
+  border-bottom-color: var(--brand-border) !important;
+}
+
+.admin-profile-link:hover {
+  color: var(--brand-secondary) !important;
+}
+
+/* Tables on white pages. */
+table {
+  background: #fff !important;
+}
+
+thead {
+  background: var(--brand-primary) !important;
+}
+
+th {
+  color: #fff !important;
+}
+
+td {
+  color: #374151 !important;
+  border-bottom-color: #ececf4 !important;
+}
+
+tbody tr:hover {
+  background: rgba(242,124,34,.05) !important;
+}
+
+/* Make the not-found/loading pages white too. */
+.page-container {
+  color: #1f2937;
+}
+
+.spinner {
+  border-color: #e8e8f1 !important;
+  border-top-color: var(--brand-secondary) !important;
+}
+
+/* Home page: keep content white except the dedicated hero and CTA. */
+.home-page > section:not(.gcode-hero) {
+  background: #fff !important;
+  color: #1f2937 !important;
+  border-color: #ececf4 !important;
+}
+
+.home-page > section:not(.gcode-hero) h1,
+.home-page > section:not(.gcode-hero) h2,
+.home-page > section:not(.gcode-hero) h3,
+.home-page > section:not(.gcode-hero) h4 {
+  color: var(--brand-primary) !important;
+}
+
+.home-page .home-card {
+  background: #fff !important;
+  border-color: var(--brand-border) !important;
+}
+
+@media (max-width: 768px) {
+  .public-navbar, .public-navbar__inner { height: 68px; }
+  .auth-page { min-height: 100dvh; }
+}
+
+
+/* ================================================================
+   FINAL PUBLIC-SITE FIX LAYER
+   Fixes the remaining desktop dark-theme leakage, low-contrast text,
+   clipped hero CTA, and narrow-screen layouts without changing app logic.
+   ================================================================ */
+
+.public-site-shell,
+.public-site-shell .wave-bg,
+.public-site-shell main {
+  background: #fff !important;
+  color: #1f2937 !important;
+}
+
+/* Public content surfaces */
+.public-site-shell .card,
+.public-site-shell .glass,
+.public-site-shell .sidebar,
+.public-site-shell .table-wrap {
+  background: #fff !important;
+  color: #1f2937 !important;
+  border-color: var(--brand-border) !important;
+  box-shadow: 0 4px 16px rgba(3,3,89,.07) !important;
+}
+
+/* Any old dark metric/search panels left as inline styles. */
+.public-site-shell [style*="rgba(26, 21, 53"] {
+  background: #fff !important;
+  color: #1f2937 !important;
+  border-color: var(--brand-border) !important;
+}
+
+.public-site-shell [style*="rgba(18, 15, 45"] {
+  background: #fff !important;
+  color: #1f2937 !important;
+}
+
+/* Old dark-theme text inside listing/detail cards: force readable light-page contrast. */
+.public-site-shell .card p { color: #64748b !important; }
+.public-site-shell .card > div > span,
+.public-site-shell .card > div > div > span { color: #475569 !important; }
+.public-site-shell .card .badge,
+.public-site-shell .card .btn,
+.public-site-shell .card button { color: inherit !important; }
+.public-site-shell .page-header > div[style*="grid-template-columns"] {
+  background: #fff !important;
+  border-color: var(--brand-border) !important;
+  box-shadow: 0 4px 16px rgba(3,3,89,.06) !important;
+}
+.public-site-shell .layout-with-sidebar > div > div[style*="grid-template-columns"] {
+  background: #fff !important;
+  border-color: var(--brand-border) !important;
+}
+.public-site-shell .layout-with-sidebar > div > div[style*="grid-template-columns"] input,
+.public-site-shell .layout-with-sidebar > div > div[style*="grid-template-columns"] select {
+  background: #fff !important;
+  color: #1f2937 !important;
+  border-color: var(--brand-border) !important;
+}
+
+/* Old dark-theme inline text values used by catalogue/listing pages. */
+.public-site-shell .page-container [style*="color: '#94a3b8'"] { color: #64748b !important; }
+.public-site-shell .page-container [style*="color: '#cbd5e1'"] { color: #475569 !important; }
+.public-site-shell .page-container [style*="color: '#a78bfa'"] { color: var(--brand-primary) !important; }
+.public-site-shell .page-container [style*="color: '#7dd3fc'"] { color: var(--brand-primary) !important; }
+.public-site-shell .page-container [style*="color: '#e2e8f0'"] { color: #374151 !important; }
+
+/* Keep headings consistent: primary blue, not the old purple/orange theme. */
+.public-site-shell h1,
+.public-site-shell h2,
+.public-site-shell h3,
+.public-site-shell h4,
+.public-site-shell h5,
+.public-site-shell h6,
+.public-site-shell .page-title,
+.public-site-shell .section-title {
+  color: var(--brand-primary) !important;
+}
+
+.public-site-shell .page-subtitle,
+.public-site-shell .text-muted {
+  color: #64748b !important;
+}
+
+/* Secondary orange is reserved for actions/interactive emphasis. */
+.public-site-shell .btn-primary,
+.public-site-shell .public-apply,
+.public-site-shell .tab-btn.active {
+  background: var(--brand-secondary) !important;
+  color: #fff !important;
+}
+
+.public-site-shell .btn-primary:hover,
+.public-site-shell .public-apply:hover,
+.public-site-shell .tab-btn.active:hover {
+  background: #d96812 !important;
+}
+
+/* Hero: preserve white hero copy and make both CTAs always visible. */
+.gcode-hero {
+  overflow: visible !important;
+}
+.gcode-hero-slider {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.gcode-hero-content {
+  width: min(100%, 760px) !important;
+  min-height: 100% !important;
+  justify-content: center !important;
+  overflow: visible !important;
+}
+.gcode-hero-content h1,
+.gcode-hero-content p,
+.gcode-hero-content a {
+  position: relative;
+  z-index: 3;
+}
+.gcode-hero-content h1 {
+  color: #fff !important;
+}
+.gcode-hero-content p {
+  color: rgba(255,255,255,.9) !important;
+}
+.gcode-hero-content .btn-primary {
+  background: var(--brand-secondary) !important;
+  color: #fff !important;
+}
+.gcode-hero-content a:not(.btn-primary) {
+  color: #fff !important;
+}
+
+
+.public-site-shell .upload-zone {
+  background: #fff !important;
+  border-color: #d9d9e8 !important;
+  color: #374151 !important;
+}
+.public-site-shell .upload-zone:hover,
+.public-site-shell .upload-zone.drag-over {
+  border-color: var(--brand-secondary) !important;
+  background: rgba(242,124,34,.05) !important;
+}
+.public-site-shell .divider { background: #e8e8f1 !important; }
+.public-site-shell .alert-warning { color: #92400e !important; }
+
+/* Detail page must never push the right rail outside the viewport. */
+.tender-detail-layout {
+  min-width: 0 !important;
+}
+.tender-detail-layout > * {
+  min-width: 0 !important;
+}
+
+@media (max-width: 900px) {
+  .tender-detail-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .gcode-hero {
+    min-height: auto !important;
+    padding: 18px 12px 36px !important;
+  }
+  .gcode-hero-slider {
+    min-height: 620px !important;
+    border-radius: 18px !important;
+  }
+  .gcode-hero-content {
+    width: 100% !important;
+    padding: 34px 22px 96px !important;
+  }
+  .gcode-hero-content h1 {
+    font-size: clamp(1.9rem, 9vw, 2.8rem) !important;
+    line-height: 1.08 !important;
+    margin-bottom: 16px !important;
+  }
+  .gcode-hero-content p {
+    font-size: .92rem !important;
+    line-height: 1.6 !important;
+    margin-bottom: 22px !important;
+  }
+  .gcode-hero-content > div:last-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .gcode-hero-content > div:last-child a {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .gcode-hero-slider > button {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .gcode-hero-slider > button:first-of-type { left: 10px !important; }
+  .gcode-hero-slider > button:nth-of-type(2) { right: 10px !important; }
+
+  .form-grid-2,
+  .form-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+  .form-grid-2 .form-group[style*="grid-column"] {
+    grid-column: auto !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-container {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .gcode-hero-slider {
+    min-height: 650px !important;
+  }
+  .gcode-hero-content {
+    padding: 30px 18px 90px !important;
+  }
+}
+
+
+/* ───────────────────────────────────────────────────────────────
+   Final gCODE-Hub polish: brand controls, navigation and homepage
+   ─────────────────────────────────────────────────────────────── */
+
+/* Navbar: active route is NOT permanently orange. Orange is hover-only. */
+.public-nav-link.active {
+  background: transparent !important;
+  color: rgba(255,255,255,.86) !important;
+  box-shadow: none !important;
+}
+.public-nav-link:hover,
+.public-nav-link.active:hover {
+  background: var(--brand-secondary) !important;
+  color: #fff !important;
+}
+
+/* Tender search/sort/view controls: remove the old almost-black palette. */
+.tender-toolbar {
+  background: #f8f8fc !important;
+  border: 1px solid var(--brand-border) !important;
+  box-shadow: 0 6px 22px rgba(3,3,89,.06) !important;
+  backdrop-filter: none !important;
+}
+.tender-search-input {
+  background: #fff !important;
+  color: #1f2937 !important;
+  border: 1px solid #d7d9e8 !important;
+}
+.tender-search-input::placeholder { color: #94a3b8 !important; }
+.tender-sort-select {
+  background: #fff !important;
+  color: var(--brand-primary) !important;
+  border: 1px solid #d7d9e8 !important;
+}
+.tender-sort-select option {
+  background: #fff !important;
+  color: var(--brand-primary) !important;
+}
+.tender-view-switcher {
+  background: #fff !important;
+  border: 1px solid #d7d9e8 !important;
+}
+.tender-view-btn {
+  color: #64748b !important;
+  background: transparent !important;
+}
+.tender-view-btn:hover,
+.tender-view-btn:focus-visible {
+  color: var(--brand-secondary) !important;
+  background: rgba(242,124,34,.10) !important;
+}
+.tender-view-btn.is-active {
+  color: #fff !important;
+  background: var(--brand-secondary) !important;
+}
+
+/* Vacancy search/sort controls: same clean public-site treatment. */
+.vacancy-filter-toolbar {
+  background: #fff !important;
+  border: 1px solid var(--brand-border) !important;
+  box-shadow: 0 6px 22px rgba(3,3,89,.06) !important;
+  backdrop-filter: none !important;
+}
+.vacancy-search-input {
+  background: #fff !important;
+  color: #1f2937 !important;
+  border-color: #d7d9e8 !important;
+}
+.vacancy-search-input::placeholder { color: #94a3b8 !important; }
+.vacancy-sort-select {
+  background: #fff !important;
+  color: var(--brand-primary) !important;
+  border-color: #d7d9e8 !important;
+}
+.vacancy-sort-select option {
+  background: #fff !important;
+  color: var(--brand-primary) !important;
+}
+
+/* Home open-position cards: orange hover with readable content. */
+.home-position-card:hover p,
+.home-position-card:hover span {
+  color: #fff !important;
+}
+.home-position-card:hover > div:last-child span {
+  color: #fff !important;
+}
+.home-position-card:hover div[style*="background: 'rgba(3,3,89,0.15)'"] {
+  background: rgba(255,255,255,.18) !important;
+}
+
+/* Home CTA: the entire banner is the exact primary color. */
+.home-cta-title { color: #fff !important; }
+.home-cta-copy { color: rgba(255,255,255,.9) !important; }
+
+/* Keep the hero compact enough that its topic and CTA are always visible. */
+@media (min-width: 701px) {
+  .gcode-hero-slider { min-height: clamp(500px, 64vh, 620px) !important; }
+  .gcode-hero-content { max-width: 680px !important; }
+  .gcode-hero-content h1 { max-width: 620px !important; }
+}
+@media (max-width: 700px) {
+  .gcode-hero-slider { min-height: 560px !important; }
+  .gcode-hero-content { padding: 38px 22px 104px !important; }
+  .gcode-hero-content h1 { font-size: clamp(1.75rem, 8vw, 2.5rem) !important; line-height: 1.12 !important; }
+  .gcode-hero-content p { margin-bottom: 22px !important; }
+}
+
+/* Small screens: toolbars stack instead of overflowing. */
+@media (max-width: 700px) {
+  .tender-toolbar,
+  .vacancy-filter-toolbar { width: 100%; }
+  .tender-search-input,
+  .tender-sort-select,
+  .vacancy-search-input,
+  .vacancy-sort-select { min-width: 0 !important; width: 100% !important; }
+}
+
+
+/* ================================================================
+   FINAL RESPONSIVE + INTERACTION PASS
+   - Navigation active state stays normal; orange is hover-only.
+   - Course/Tender/Vacancy toolbars are always light.
+   - Admin navigation follows the same hover-only rule.
+   - Open-position Apply action is the only orange emphasis on hover.
+   ================================================================ */
+
+/* Navigation: no persistent orange after navigation. */
+.public-nav-link.active {
+  background: transparent !important;
+  color: rgba(255,255,255,.86) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.public-nav-link:hover,
+.public-nav-link.active:hover {
+  background: var(--brand-secondary) !important;
+  color: #fff !important;
+}
+
+.admin-nav__link.active {
+  background: transparent !important;
+  color: rgba(255,255,255,.82) !important;
+  border-color: transparent !important;
+}
+.admin-nav__link:hover,
+.admin-nav__link.active:hover {
+  background: var(--brand-secondary) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+
+/* Courses toolbar: override the old inline dark styles safely. */
+.course-toolbar,
+.public-site-shell .course-toolbar {
+  background: #f8f8fc !important;
+  border: 1px solid var(--brand-border) !important;
+  box-shadow: 0 6px 22px rgba(3,3,89,.06) !important;
+  backdrop-filter: none !important;
+}
+.course-search-input,
+.public-site-shell .course-search-input {
+  background: #fff !important;
+  color: #1f2937 !important;
+  border: 1px solid #d7d9e8 !important;
+}
+.course-search-input::placeholder { color: #94a3b8 !important; }
+.course-sort-select,
+.public-site-shell .course-sort-select {
+  background: #fff !important;
+  color: var(--brand-primary) !important;
+  border: 1px solid #d7d9e8 !important;
+}
+.course-sort-select option { background: #fff !important; color: var(--brand-primary) !important; }
+.course-view-switcher,
+.public-site-shell .course-view-switcher {
+  background: #fff !important;
+  border: 1px solid #d7d9e8 !important;
+}
+.course-view-btn {
+  color: #64748b !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.course-view-btn:hover,
+.course-view-btn:focus-visible {
+  color: var(--brand-secondary) !important;
+  background: rgba(242,124,34,.10) !important;
+}
+.course-view-btn.is-active {
+  color: #fff !important;
+  background: var(--brand-secondary) !important;
+}
+
+/* Catch any remaining listing toolbar with inline dark controls. */
+.public-site-shell .layout-with-sidebar > div > div:first-child input,
+.public-site-shell .layout-with-sidebar > div > div:first-child select {
+  background: #fff !important;
+  color: #1f2937 !important;
+  border-color: #d7d9e8 !important;
+}
+.public-site-shell .layout-with-sidebar > div > div:first-child select option {
+  background: #fff !important;
+  color: var(--brand-primary) !important;
+}
+
+/* Home open positions: keep the card neutral; only Apply becomes orange on hover. */
+.home-position-card {
+  transition: transform .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease !important;
+}
+.home-position-card:hover {
+  border-color: rgba(242,124,34,.42) !important;
+  background: rgba(242,124,34,.035) !important;
+  box-shadow: 0 10px 26px rgba(3,3,89,.08) !important;
+}
+.home-position-card > div:last-child span {
+  color: var(--brand-primary) !important;
+}
+.home-position-card:hover > div:last-child span {
+  color: var(--brand-secondary) !important;
+}
+.home-position-card:hover > div:last-child svg {
+  color: var(--brand-secondary) !important;
+}
+.home-position-card:hover p,
+.home-position-card:hover > div:first-child span {
+  color: inherit !important;
+}
+
+/* CTA copy is intentionally larger and reads like a supporting topic. */
+.home-cta-copy {
+  font-size: clamp(1.08rem, 2vw, 1.32rem) !important;
+  line-height: 1.6 !important;
+  font-weight: 600 !important;
+  max-width: 760px !important;
+}
+
+/* Responsive toolbars and two-column listing layouts. */
+.course-toolbar,
+.tender-toolbar,
+.vacancy-filter-toolbar {
+  min-width: 0 !important;
+}
+.course-toolbar > *,
+.tender-toolbar > *,
+.vacancy-filter-toolbar > * {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .page-container { max-width: 100% !important; }
+  .layout-with-sidebar { grid-template-columns: 220px minmax(0,1fr) !important; gap: 18px !important; }
+  .sidebar { padding: 18px !important; }
+}
+
+@media (max-width: 900px) {
+  .layout-with-sidebar { grid-template-columns: 1fr !important; }
+  .sidebar { position: static !important; width: 100% !important; }
+  .course-toolbar,
+  .tender-toolbar,
+  .vacancy-filter-toolbar { align-items: stretch !important; }
+  .course-toolbar > div:first-child,
+  .tender-toolbar > div:first-child,
+  .vacancy-filter-toolbar > div:first-child {
+    flex-basis: 100% !important;
+    min-width: 100% !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .course-toolbar,
+  .tender-toolbar,
+  .vacancy-filter-toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 12px !important;
+  }
+  .course-toolbar > *,
+  .tender-toolbar > *,
+  .vacancy-filter-toolbar > * {
+    width: 100% !important;
+  }
+  .course-toolbar > div:nth-child(2),
+  .tender-toolbar > div:nth-child(2) {
+    justify-content: space-between !important;
+  }
+  .course-sort-select,
+  .tender-sort-select,
+  .vacancy-sort-select {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .course-view-switcher,
+  .tender-view-switcher {
+    justify-content: center !important;
+  }
+  .home-cta-copy { font-size: 1.08rem !important; }
+}
+
+@media (max-width: 420px) {
+  .course-toolbar,
+  .tender-toolbar,
+  .vacancy-filter-toolbar { padding: 10px !important; }
+  .course-search-input,
+  .tender-search-input,
+  .vacancy-search-input { font-size: .84rem !important; }
+}
+
+
+/* Final public filter readability + brand hover behavior */
+.brand-filter-sidebar {
+  background: #fff !important;
+  color: #030359 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.brand-filter-sidebar .brand-filter-option {
+  color: #475569 !important;
+  background: #fff !important;
+  border: 1px solid transparent !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.brand-filter-sidebar .brand-filter-option:hover {
+  color: #f27c22 !important;
+  background: rgba(242,124,34,.08) !important;
+  border-color: rgba(242,124,34,.22) !important;
+}
+.brand-filter-sidebar .brand-filter-option:focus-visible {
+  outline: 2px solid rgba(242,124,34,.45) !important;
+  outline-offset: 2px;
+}
+.brand-filter-sidebar label {
+  color: #030359 !important;
+}
+.brand-filter-sidebar .brand-filter-option span {
+  color: inherit !important;
+}
+.brand-filter-sidebar .brand-filter-option svg {
+  color: currentColor !important;
+}
+.home-cta-title,
+.home-cta-copy {
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative;
+  z-index: 2;
+}
+
+
+/* ───────────────────────────────────────────────────────────────
+   FINAL ADMIN COURSE MANAGEMENT VISIBILITY + RESPONSIVENESS
+   ─────────────────────────────────────────────────────────────── */
+
+/* Admin content uses a clean white surface, so sync metadata must
+   use the brand primary color rather than the old light-on-dark color. */
+.admin-shell .page-subtitle,
+.admin-shell .page-subtitle svg {
+  color: #475569 !important;
+  opacity: 1 !important;
+}
+
+.admin-shell .page-subtitle strong {
+  color: #030359 !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.admin-shell .page-title {
+  color: #030359 !important;
+}
+
+.admin-shell .page-container {
+  width: 100%;
+  max-width: 1200px;
+}
+
+.admin-shell .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-shell .table-wrap table {
+  min-width: 900px;
+}
+
+.admin-shell .table-wrap th,
+.admin-shell .table-wrap td {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .admin-shell {
+    display: block;
+  }
+
+  .admin-sidebar {
+    width: 100%;
+    min-height: auto;
+    position: relative;
+    padding: 14px;
+  }
+
+  .admin-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .admin-nav__link {
+    flex: 1 1 180px;
+  }
+
+  .admin-main {
+    width: 100%;
+  }
+
+  .admin-topbar {
+    height: auto;
+    min-height: 64px;
+    padding: 12px 20px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .admin-page {
+    min-height: auto;
+  }
+
+  .admin-shell .page-container {
+    padding: 26px 20px 60px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-sidebar {
+    padding: 12px 10px;
+  }
+
+  .admin-brand {
+    padding-bottom: 14px;
+  }
+
+  .admin-user {
+    margin-bottom: 12px;
+  }
+
+  .admin-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-nav__link {
+    min-width: 0;
+    font-size: .8rem;
+    padding: 10px 9px;
+  }
+
+  .admin-topbar {
+    padding: 10px 14px;
+  }
+
+  .admin-topbar__label {
+    margin-left: 0;
+  }
+
+  .admin-shell .page-container {
+    padding: 22px 14px 48px;
+  }
+
+  .admin-shell .page-title {
+    font-size: clamp(1.55rem, 8vw, 2rem);
+  }
+
+  .admin-shell .page-subtitle {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    line-height: 1.5;
+    gap: 5px;
+  }
+
+  .admin-shell .page-subtitle strong {
+    display: inline-block;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-shell .table-wrap {
+    margin-left: -2px;
+    margin-right: -2px;
+    width: calc(100% + 4px);
+    border-radius: 10px;
+  }
+
+  .admin-shell .table-wrap table {
+    min-width: 820px;
+  }
+
+  .admin-shell .btn,
+  .admin-shell .select {
+    max-width: 100%;
+  }
+}
+
+/* ================================================================
+   DEEP RESPONSIVE PASS — ADMIN + PUBLIC
+   ================================================================ */
+
+/* Admin course table: always readable on the white content surface. */
+.admin-shell .table-wrap {
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.admin-shell .table-wrap table {
+  width: max-content;
+  min-width: 980px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.admin-shell .table-wrap th,
+.admin-shell .table-wrap td {
+  color: #334155;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+.admin-shell .table-wrap th {
+  color: #030359;
+  background: #f8fafc;
+  font-weight: 800;
+}
+.admin-shell .table-wrap tbody tr:hover td {
+  background: #fffaf6;
+}
+.admin-course-title {
+  color: #030359 !important;
+  font-weight: 700;
+  font-size: .875rem;
+  line-height: 1.35;
+  white-space: normal;
+  min-width: 210px;
+  max-width: 280px;
+}
+.admin-course-trainer { color: #334155 !important; font-size: .875rem; }
+.admin-course-enrollment { color: #475569 !important; font-size: .82rem; margin-bottom: 6px; }
+.admin-course-cpd { color: #475569 !important; font-size: .875rem; font-weight: 700; }
+
+/* Admin filter controls reflow cleanly. */
+.admin-course-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+.admin-course-filters > * { min-width: 0; }
+.admin-course-filters .search-bar { flex: 1 1 280px; min-width: min(100%, 260px); }
+.admin-course-filters .tab-bar { flex: 0 1 auto; }
+.admin-course-filters .select { flex: 0 1 190px; }
+
+/* Mobile admin sidebar: real drawer + hamburger, rather than disappearing. */
+.admin-mobile-toggle,
+.admin-sidebar-backdrop { display: none; }
+
+@media (max-width: 900px) {
+  .admin-shell { display: block !important; min-height: 100vh; background: #fff !important; }
+  .admin-mobile-toggle {
+    display: inline-flex;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 1200;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 10px;
+    background: #030359;
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(3,3,89,.22);
+    cursor: pointer;
+  }
+  .admin-sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0;
+    z-index: 1150;
+    width: min(82vw, 300px) !important;
+    max-width: 300px;
+    min-height: 100vh !important;
+    transform: translateX(-105%);
+    transition: transform .25s ease;
+    overflow-y: auto;
+    box-shadow: 16px 0 40px rgba(3,3,89,.22);
+  }
+  .admin-sidebar-open .admin-sidebar { transform: translateX(0); }
+  .admin-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    border: 0;
+    background: rgba(3,3,89,.42);
+    backdrop-filter: blur(2px);
+  }
+  .admin-nav { display: flex !important; flex-direction: column; }
+  .admin-nav__link { flex: none !important; width: 100%; }
+  .admin-main { width: 100% !important; min-width: 0; }
+  .admin-topbar { padding-left: 70px !important; }
+  .admin-shell .page-container { width: 100%; min-width: 0; }
+  .admin-course-filters .search-bar { flex: 1 1 100%; min-width: 100%; }
+}
+
+@media (max-width: 640px) {
+  .admin-mobile-toggle { top: 10px; left: 10px; width: 42px; height: 42px; }
+  .admin-topbar { padding: 10px 12px 10px 64px !important; }
+  .admin-course-filters { flex-direction: column; align-items: stretch; }
+  .admin-course-filters > * { width: 100%; max-width: none !important; }
+  .admin-course-filters .tab-bar { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .admin-course-filters .tab-btn { min-width: 0; }
+  .admin-shell .table-wrap table { min-width: 980px; }
+  .admin-shell .table-wrap th,
+  .admin-shell .table-wrap td { padding: 11px 12px; }
+}
+
+/* Public listing toolbars: no clipping on phones. */
+.public-site-shell .course-toolbar,
+.public-site-shell .tender-toolbar,
+.public-site-shell .vacancy-filter-toolbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.public-site-shell .course-toolbar > *,
+.public-site-shell .tender-toolbar > *,
+.public-site-shell .vacancy-filter-toolbar > * { min-width: 0; }
+
+@media (max-width: 768px) {
+  .public-site-shell .course-toolbar,
+  .public-site-shell .tender-toolbar,
+  .public-site-shell .vacancy-filter-toolbar { flex-direction: column !important; align-items: stretch !important; }
+  .public-site-shell .course-toolbar > *,
+  .public-site-shell .tender-toolbar > *,
+  .public-site-shell .vacancy-filter-toolbar > * { width: 100% !important; }
+  .public-site-shell .course-view-switcher { width: 100%; display: flex; }
+  .public-site-shell .course-view-btn { flex: 1; }
+}
+
+/* General media safety for every route. */
+img, svg, video, canvas { max-width: 100%; }
+input, select, textarea, button { max-width: 100%; }
+@media (max-width: 480px) {
+  .page-container { padding-left: 14px !important; padding-right: 14px !important; }
+  .btn { white-space: normal; }
+}
+
+
+/* ================================================================
+   ADMIN COURSE LIST — CLEAR TABLE + DEVICE RESPONSIVENESS
+   Scoped only to the Course Management page.
+   ================================================================ */
+.admin-shell .admin-course-table-wrap {
+  background: #ffffff !important;
+  border: 1px solid #dbe2ea !important;
+  border-radius: 14px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-shell .admin-course-table {
+  width: max-content !important;
+  min-width: 980px !important;
+  background: #ffffff !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+.admin-shell .admin-course-table thead,
+.admin-shell .admin-course-table-head {
+  background: #030359 !important;
+  color: #ffffff !important;
+}
+
+.admin-shell .admin-course-table thead tr {
+  background: #030359 !important;
+}
+
+.admin-shell .admin-course-table thead th {
+  background: #030359 !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid #f27c22 !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.055em !important;
+  padding: 14px 16px !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+}
+
+.admin-shell .admin-course-table tbody td {
+  background: #ffffff !important;
+  color: #334155 !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  font-size: 0.9rem !important;
+}
+
+.admin-shell .admin-course-table tbody tr:hover td {
+  background: #fffaf6 !important;
+  color: #1e293b !important;
+}
+
+.admin-shell .admin-course-table .admin-course-title {
+  color: #030359 !important;
+}
+
+.admin-shell .admin-course-table .admin-course-trainer,
+.admin-shell .admin-course-table .admin-course-enrollment,
+.admin-shell .admin-course-table .admin-course-cpd {
+  color: #334155 !important;
+}
+
+.admin-shell .admin-course-header-actions {
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .admin-shell .admin-course-header {
+    align-items: stretch !important;
+    margin-bottom: 24px !important;
+  }
+
+  .admin-shell .admin-course-header > div:first-child {
+    width: 100%;
+  }
+
+  .admin-shell .admin-course-header-actions {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-shell .admin-course-header-actions .btn {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .admin-shell .admin-course-table-wrap {
+    width: 100% !important;
+    max-width: 100vw !important;
+    border-radius: 10px !important;
+  }
+
+  .admin-shell .admin-course-table {
+    min-width: 980px !important;
+  }
+
+  .admin-shell .admin-course-table th,
+  .admin-shell .admin-course-table td {
+    padding: 12px 13px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-shell .admin-course-header-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-shell .admin-course-table-wrap {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .admin-shell .admin-course-table {
+    min-width: 900px !important;
+  }
+
+  .admin-shell .admin-course-table thead th {
+    font-size: 0.72rem !important;
+    padding: 11px 12px !important;
+  }
+
+  .admin-shell .admin-course-table tbody td {
+    font-size: 0.82rem !important;
+    padding: 11px 12px !important;
+  }
+}
+
+/* Uploaded file names — clear and readable on vacancy/tender forms. */
+.upload-file-name {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #0f172a !important;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.upload-zone + div .upload-file-name:hover {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+  .upload-file-name {
+    font-size: 0.85rem;
+  }
+}
+
+/* ================================================================
+   VACANCY PAGE — PROFESSIONAL LISTING + RESPONSIVE LAYOUT
+   ================================================================ */
+.vacancy-filter-toolbar {
+  padding: 24px !important;
+  border-radius: 18px !important;
+}
+
+.vacancy-filter-toolbar .input,
+.vacancy-filter-toolbar .select {
+  min-height: 48px;
+  font-size: .95rem !important;
+}
+
+.vacancy-filter-toolbar .btn {
+  min-height: 44px;
+}
+
+.vacancy-filter-toolbar .btn-secondary {
+  border-color: #f6b37d !important;
+  color: #344054 !important;
+  background: #fff !important;
+}
+
+.vacancy-filter-toolbar .btn-primary {
+  background: #f27c22 !important;
+  color: #fff !important;
+}
+
+.vacancy-filter-toolbar > div + div {
+  border-top: 1px solid #eef0f6;
+  padding-top: 18px;
+}
+
+.vacancy-results {
+  width: 100%;
+  border: 1px solid #dfe3ef;
+  border-radius: 18px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(3,3,89,.07);
+}
+
+.vacancy-results-head,
+.vacancy-row {
+  display: grid;
+  grid-template-columns: minmax(280px, 2.2fr) minmax(140px, 1fr) minmax(130px, .9fr) minmax(150px, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+}
+
+.vacancy-results-head {
+  min-height: 50px;
+  padding: 0 24px;
+  background: #030359;
+  color: #fff;
+  border-bottom: 3px solid #f27c22;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.vacancy-row {
+  padding: 22px 24px;
+  text-decoration: none;
+  color: #1f2937;
+  border-bottom: 1px solid #edf0f6;
+  transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.vacancy-row:last-child { border-bottom: 0; }
+
+.vacancy-row:hover {
+  background: #fffaf6;
+  box-shadow: inset 4px 0 0 #f27c22;
+}
+
+.vacancy-main { min-width: 0; }
+.vacancy-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+
+.vacancy-main h3 {
+  margin: 0;
+  color: #030359 !important;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  font-weight: 800;
+}
+
+.vacancy-meta {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569 !important;
+  font-size: .88rem;
+  line-height: 1.4;
+}
+
+.vacancy-meta svg { flex: 0 0 auto; color: #030359; }
+.vacancy-salary { font-weight: 700; color: #344054 !important; }
+
+.vacancy-deadline { align-items: flex-start; }
+.vacancy-deadline.urgent { color: #b42318 !important; font-weight: 700; }
+.vacancy-deadline.urgent svg { color: #dc2626; }
+.vacancy-deadline span { display: flex; flex-direction: column; gap: 2px; }
+.vacancy-deadline small { font-size: .73rem; color: #64748b; font-weight: 500; }
+
+.vacancy-apply {
+  min-width: 128px;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.vacancy-empty-state {
+  padding: 56px 24px !important;
+  text-align: center;
+  color: #64748b;
+}
+
+.vacancy-empty-state > svg {
+  margin: 0 auto 16px;
+  color: #94a3b8;
+  opacity: .8;
+}
+
+.vacancy-empty-state h3 {
+  margin: 0 0 8px;
+  color: #030359 !important;
+}
+
+.vacancy-empty-state p { margin: 0 0 24px; color: #64748b; }
+
+@media (max-width: 1050px) {
+  .vacancy-results-head { display: none; }
+  .vacancy-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 20px;
+    align-items: start;
+  }
+  .vacancy-main { grid-column: 1 / -1; }
+  .vacancy-meta { grid-column: span 1; }
+  .vacancy-deadline { grid-column: 1 / 2; }
+  .vacancy-apply { grid-column: 2 / 3; grid-row: 3; align-self: center; }
+}
+
+@media (max-width: 700px) {
+  .vacancy-filter-toolbar { padding: 16px !important; border-radius: 16px !important; }
+  .vacancy-filter-toolbar > div:first-child > div,
+  .vacancy-filter-toolbar > div:first-child > div > div { width: 100% !important; }
+
+  .vacancy-row {
+    display: block;
+    padding: 18px;
+  }
+  .vacancy-main { margin-bottom: 14px; }
+  .vacancy-main h3 { font-size: 1rem; }
+
+  .vacancy-meta {
+    margin-top: 10px;
+    font-size: .84rem;
+  }
+  .vacancy-apply {
+    width: 100%;
+    margin-top: 16px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .vacancy-filter-toolbar { padding: 12px !important; }
+  .vacancy-badges .badge { font-size: .68rem; padding: 3px 8px; }
+  .vacancy-row { padding: 15px; }
 }

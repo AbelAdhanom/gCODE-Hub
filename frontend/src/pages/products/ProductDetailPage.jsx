@@ -59,7 +59,7 @@ export default function ProductDetailPage() {
                 {product.category.charAt(0).toUpperCase() + product.category.slice(1)}
               </span>
             </div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: '#ffffff', marginBottom: 16, lineHeight: 1.2 }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--purple-300)', marginBottom: 16, lineHeight: 1.2 }}>
               {product.title}
             </h1>
             <div style={{ display: 'flex', gap: 20, marginBottom: 28, flexWrap: 'wrap' }}>
@@ -72,7 +72,7 @@ export default function ProductDetailPage() {
             </div>
 
             <div className="card" style={{ padding: '28px' }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 14 }}>About This Service</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>About This Service</h3>
               <p style={{ color: '#cbd5e1', lineHeight: 1.8, marginBottom: 24 }}>{product.description}</p>
               <p style={{ color: '#cbd5e1', lineHeight: 1.8 }}>
                 Our team brings deep domain experience to every engagement. We work closely with your stakeholders to ensure outcomes are practical, measurable, and aligned with your business goals.
@@ -80,7 +80,7 @@ export default function ProductDetailPage() {
             </div>
 
             <div className="card" style={{ padding: '28px', marginTop: 20 }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 14 }}>What's Included</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>What's Included</h3>
               {[
                 'Initial scoping and requirements workshop',
                 'Dedicated project lead and point of contact',
@@ -108,7 +108,7 @@ export default function ProductDetailPage() {
 
           {/* Right: Form */}
           <div className="card" style={{ padding: '32px', position: 'sticky', top: 96 }}>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: '#ffffff', marginBottom: 24 }}>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--purple-300)', marginBottom: 24 }}>
               {formTitles[product.category]}
             </h3>
             <form onSubmit={handleSubmit} noValidate>
