@@ -67,7 +67,7 @@ export default function ProductsPage() {
                     style={{ marginBottom: 14, alignSelf: 'flex-start' }}>
                     {categoryLabels[product.category]}
                   </span>
-                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: '#ffffff', marginBottom: 10, lineHeight: 1.3 }}>
+                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--purple-300)', marginBottom: 10, lineHeight: 1.3 }}>
                     {product.title}
                   </h3>
                   <p style={{ color: '#94a3b8', fontSize: '0.875rem', lineHeight: 1.7, flex: 1, marginBottom: 20 }}>

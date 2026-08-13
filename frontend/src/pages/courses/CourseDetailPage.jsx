@@ -72,7 +72,7 @@ export default function CourseDetailPage() {
         <form className="card" style={{ padding: '40px' }} onSubmit={handleSubmit} noValidate>
 
           {/* Personal details */}
-          <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
             Your Details
           </h3>
 
@@ -111,7 +111,7 @@ export default function CourseDetailPage() {
           <div className="divider" />
 
           {/* Payment method */}
-          <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 20 }}>Payment Method</h3>
+          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 20 }}>Payment Method</h3>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
             {['Telebirr', 'CBE Birr', 'Bank Transfer (Commercial Bank of Ethiopia)', 'Corporate Invoice'].map(method => (
@@ -181,7 +181,7 @@ export default function CourseDetailPage() {
             </div>
 
             {/* Title — LMS sourced */}
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: '#ffffff', marginBottom: 8, lineHeight: 1.2 }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--purple-300)', marginBottom: 8, lineHeight: 1.2 }}>
               {course.title}
             </h1>
 
@@ -196,7 +196,7 @@ export default function CourseDetailPage() {
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
                 <BookOpen size={16} color="#8b5cf6" />
-                <h3 style={{ fontWeight: 700, color: '#ffffff' }}>About This Course</h3>
+                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>About This Course</h3>
                 <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>LMS sourced</span>
               </div>
               <p style={{ color: '#cbd5e1', lineHeight: 1.8 }}>{course.description}</p>
@@ -206,7 +206,7 @@ export default function CourseDetailPage() {
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
                 <GraduationCap size={16} color="#8b5cf6" />
-                <h3 style={{ fontWeight: 700, color: '#ffffff' }}>Course Modules</h3>
+                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>Course Modules</h3>
                 <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>LMS sourced</span>
               </div>
               {course.modules.map((mod, i) => (
@@ -228,7 +228,7 @@ export default function CourseDetailPage() {
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
                 <Users size={16} color="#8b5cf6" />
-                <h3 style={{ fontWeight: 700, color: '#ffffff' }}>Your Trainer</h3>
+                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>Your Trainer</h3>
                 <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>LMS sourced</span>
               </div>
               <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
@@ -252,7 +252,7 @@ export default function CourseDetailPage() {
             <div className="card" style={{ padding: '28px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
                 <Calendar size={16} color="#8b5cf6" />
-                <h3 style={{ fontWeight: 700, color: '#ffffff' }}>Schedule & Delivery</h3>
+                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>Schedule & Delivery</h3>
                 <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>LMS sourced</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>

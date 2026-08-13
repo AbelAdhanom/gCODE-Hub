@@ -7,7 +7,7 @@ export default function ConfirmScreen({ title, message, refNumber, links = [] })
       <div className="confirm-icon">
         <CheckCircle size={40} />
       </div>
-      <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', color: '#ffffff', marginBottom: 12 }}>
+      <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', color: 'var(--purple-300)', marginBottom: 12 }}>
         {title}
       </h2>
       <p style={{ color: '#94a3b8', marginBottom: 20, lineHeight: 1.7 }}>{message}</p>

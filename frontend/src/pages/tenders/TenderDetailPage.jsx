@@ -131,10 +131,10 @@ export default function TenderDetailPage() {
         </div>
 
         <form className="card" style={{ padding: '40px' }} onSubmit={handleSubmit} noValidate>
-          <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
             Company Information
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
+          <div className="form-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label>Company / Organisation Name *</label>
               <input className={`input ${errors.company ? 'error' : ''}`} placeholder="Acme Solutions Ltd."
@@ -158,8 +158,8 @@ export default function TenderDetailPage() {
             </div>
           </div>
 
-          <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 20, paddingTop: 8 }}>Contact Details</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 20, marginBottom: 28 }}>
+          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 20, paddingTop: 8 }}>Contact Details</h3>
+          <div className="form-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 20, marginBottom: 28 }}>
             <div className="form-group">
               <label>Primary Contact *</label>
               <input className={`input ${errors.contact ? 'error' : ''}`} placeholder="Full name"
@@ -181,7 +181,7 @@ export default function TenderDetailPage() {
 
           <div className="divider" />
 
-          <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 20 }}>Proposal Documents</h3>
+          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 20 }}>Proposal Documents</h3>
 
           <div style={{ marginBottom: 24 }}>
             <UploadZone
@@ -226,13 +226,13 @@ export default function TenderDetailPage() {
           <ArrowLeft size={15} /> All Tenders
         </Link>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 32, alignItems: 'start', overflow: 'visible' }}>
+        <div className="tender-detail-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 32, alignItems: 'start', overflow: 'visible' }}>
           <div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
               <span className="badge badge-sky">{tender.category}</span>
               {days <= 10 && <span className="badge badge-red">Closing Soon</span>}
             </div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: '#ffffff', marginBottom: 8, lineHeight: 1.2 }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--purple-300)', marginBottom: 8, lineHeight: 1.2 }}>
               {tender.title}
             </h1>
             <p style={{ fontSize: '0.85rem', color: '#64748b', fontFamily: 'monospace', marginBottom: 24 }}>{tender.refNumber}</p>
@@ -247,12 +247,12 @@ export default function TenderDetailPage() {
             </div>
 
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 14 }}>Scope of Work</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Scope of Work</h3>
               <p style={{ color: '#cbd5e1', lineHeight: 1.8 }}>{tender.description}</p>
             </div>
 
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 14 }}>Eligibility Requirements</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Eligibility Requirements</h3>
               {tender.requirements.map(r => (
                 <div key={r} style={{ display: 'flex', gap: 10, marginBottom: 12, alignItems: 'flex-start' }}>
                   <CheckCircle size={15} color="#8b5cf6" style={{ marginTop: 3, flexShrink: 0 }} />
@@ -262,7 +262,7 @@ export default function TenderDetailPage() {
             </div>
 
             <div className="card" style={{ padding: '28px' }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 14 }}>Tender Documents</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Tender Documents</h3>
               <p style={{ fontSize: '0.875rem', color: '#94a3b8', marginBottom: 16 }}>
                 Download and review all documents before submitting your proposal.
               </p>
@@ -351,7 +351,7 @@ export default function TenderDetailPage() {
           {/* Action Card */}
           <div style={{ position: 'sticky', top: 96 }}>
             <div className="card" style={{ padding: '28px' }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 8 }}>Submit a Bid</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 8 }}>Submit a Bid</h3>
               <p style={{ fontSize: '0.85rem', color: '#94a3b8', marginBottom: 20, lineHeight: 1.6 }}>
                 Ensure you've reviewed all tender documents before submitting your proposal.
               </p>

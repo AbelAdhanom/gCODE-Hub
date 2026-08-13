@@ -1,14 +1,12 @@
 import { Outlet } from 'react-router-dom';
-import Header from '../components/layout/Header';
+import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
 export default function MainLayout() {
   return (
-    <div className="app-shell">
-      <Header />
-      <main className="app-shell__main">
-        <Outlet />
-      </main>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <Navbar />
+      <main style={{ flex: 1, paddingTop: 68 }}><Outlet /></main>
       <Footer />
     </div>
   );

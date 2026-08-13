@@ -47,10 +47,10 @@ export default function AdminDashboard() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <Database size={18} color="#8b5cf6" />
-                <h3 style={{ fontWeight: 700, color: '#ffffff', fontSize: '1rem' }}>LMS Synchronisation</h3>
+                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', fontSize: '1rem' }}>LMS Synchronisation</h3>
               </div>
               <p style={{ fontSize: '0.875rem', color: '#94a3b8', marginBottom: 6 }}>
-                Last synced: <strong style={{ color: '#e2e8f0' }}>{formatDateTime(lastSync)}</strong>
+                Last synced: <strong style={{ color: '#030359' }}>{formatDateTime(lastSync)}</strong>
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontSize: '0.8rem', color: '#64748b' }}>Status:</span>
@@ -99,7 +99,7 @@ export default function AdminDashboard() {
                 <BookOpen size={22} color="#8b5cf6" />
               </div>
               <div style={{ flex: 1 }}>
-                <p style={{ fontWeight: 700, color: '#ffffff', marginBottom: 3 }}>Manage Courses</p>
+                <p className="admin-topic" style={{ fontWeight: 700, marginBottom: 3 }}>Manage Courses</p>
                 <p style={{ fontSize: '0.82rem', color: '#64748b' }}>Search, edit enrichments, view all {courses.length} LMS courses</p>
               </div>
               <ArrowRight size={16} color="#8b5cf6" />
@@ -111,7 +111,7 @@ export default function AdminDashboard() {
                 <Activity size={22} color="#0ea5e9" />
               </div>
               <div style={{ flex: 1 }}>
-                <p style={{ fontWeight: 700, color: '#ffffff', marginBottom: 3 }}>Sync Logs</p>
+                <p className="admin-topic" style={{ fontWeight: 700, marginBottom: 3 }}>Sync Logs</p>
                 <p style={{ fontSize: '0.82rem', color: '#64748b' }}>View history, errors, and sync durations ({syncLogs.length} entries)</p>
               </div>
               <ArrowRight size={16} color="#0ea5e9" />
@@ -124,7 +124,7 @@ export default function AdminDashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Activity size={16} color="#8b5cf6" />
-              <h3 style={{ fontWeight: 700, color: '#ffffff' }}>Recent Sync Activity</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>Recent Sync Activity</h3>
             </div>
             <Link to="/admin/logs" className="btn btn-ghost btn-sm">View all <ArrowRight size={13} /></Link>
           </div>
@@ -132,10 +132,42 @@ export default function AdminDashboard() {
             <table>
               <thead>
                 <tr>
-                  <th>Timestamp</th>
-                  <th>Status</th>
-                  <th>Message</th>
-                  <th>Duration</th>
+                  <th style={{
+                    color: '#ffffff',
+                    background: '#030359',
+                    fontWeight: 800,
+                    borderBottom: '2px solid #f27c22',
+                    padding: '14px 16px',
+                    fontSize: '0.78rem',
+                    letterSpacing: '0.05em',
+                  }}>Timestamp</th>
+                  <th style={{
+                    color: '#ffffff',
+                    background: '#030359',
+                    fontWeight: 800,
+                    borderBottom: '2px solid #f27c22',
+                    padding: '14px 16px',
+                    fontSize: '0.78rem',
+                    letterSpacing: '0.05em',
+                  }}>Status</th>
+                  <th style={{
+                    color: '#ffffff',
+                    background: '#030359',
+                    fontWeight: 800,
+                    borderBottom: '2px solid #f27c22',
+                    padding: '14px 16px',
+                    fontSize: '0.78rem',
+                    letterSpacing: '0.05em',
+                  }}>Message</th>
+                  <th style={{
+                    color: '#ffffff',
+                    background: '#030359',
+                    fontWeight: 800,
+                    borderBottom: '2px solid #f27c22',
+                    padding: '14px 16px',
+                    fontSize: '0.78rem',
+                    letterSpacing: '0.05em',
+                  }}>Duration</th>
                 </tr>
               </thead>
               <tbody>
@@ -143,14 +175,31 @@ export default function AdminDashboard() {
                   const Icon = statusIcon[log.status];
                   return (
                     <tr key={log.id}>
-                      <td style={{ fontFamily: 'monospace', fontSize: '0.82rem', color: '#94a3b8' }}>{formatDateTime(log.timestamp)}</td>
-                      <td>
+                      <td style={{
+                        fontFamily: 'monospace',
+                        fontSize: '0.9rem',
+                        color: '#1e293b',
+                        background: '#ffffff',
+                        fontWeight: 600,
+                      }}>{formatDateTime(log.timestamp)}</td>
+                      <td style={{ background: '#ffffff' }}>
                         <span className={`badge ${statusStyle[log.status]}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <Icon size={11} /> {log.status}
                         </span>
                       </td>
-                      <td style={{ fontSize: '0.85rem', color: log.status === 'error' ? '#fca5a5' : '#cbd5e1' }}>{log.message}</td>
-                      <td style={{ fontFamily: 'monospace', fontSize: '0.82rem', color: parseFloat(log.duration) > 5 ? '#fcd34d' : '#64748b' }}>{log.duration}</td>
+                      <td style={{
+                        fontSize: '0.92rem',
+                        color: log.status === 'error' ? '#b91c1c' : '#1e293b',
+                        background: '#ffffff',
+                        fontWeight: 600,
+                      }}>{log.message}</td>
+                      <td style={{
+                        fontFamily: 'monospace',
+                        fontSize: '0.9rem',
+                        color: parseFloat(log.duration) > 5 ? '#b45309' : '#1e293b',
+                        background: '#ffffff',
+                        fontWeight: 700,
+                      }}>{log.duration}</td>
                     </tr>
                   );
                 })}

@@ -67,7 +67,7 @@ export default function VacancyDetailPage() {
         </div>
 
         <form className="card" style={{ padding: '40px' }} onSubmit={handleSubmit} noValidate>
-          <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
             Personal Information
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
@@ -102,7 +102,7 @@ export default function VacancyDetailPage() {
 
           <div className="divider" />
 
-          <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 24 }}>Documents</h3>
+          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 24 }}>Documents</h3>
 
           <div className="form-group" style={{ marginBottom: 24 }}>
             <UploadZone
@@ -147,7 +147,7 @@ export default function VacancyDetailPage() {
               <span className="badge badge-teal">{vacancy.department}</span>
               {days <= 7 && <span className="badge badge-red" style={{ marginLeft: 6 }}>Urgent</span>}
             </div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: '#ffffff', marginBottom: 20, lineHeight: 1.2 }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--purple-300)', marginBottom: 20, lineHeight: 1.2 }}>
               {vacancy.title}
             </h1>
             <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 32 }}>
@@ -162,12 +162,12 @@ export default function VacancyDetailPage() {
             </div>
 
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 14 }}>About the Role</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>About the Role</h3>
               <p style={{ color: '#cbd5e1', lineHeight: 1.8 }}>{vacancy.description}</p>
             </div>
 
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 14 }}>Responsibilities</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Responsibilities</h3>
               {vacancy.responsibilities.map(r => (
                 <div key={r} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
                   <CheckCircle size={15} color="var(--teal-500)" style={{ marginTop: 3, flexShrink: 0 }} />
@@ -177,7 +177,7 @@ export default function VacancyDetailPage() {
             </div>
 
             <div className="card" style={{ padding: '28px' }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 14 }}>Requirements</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Requirements</h3>
               {vacancy.requirements.map(r => (
                 <div key={r} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
                   <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#8b5cf6', marginTop: 7, flexShrink: 0 }} />
@@ -190,7 +190,7 @@ export default function VacancyDetailPage() {
           {/* Apply Card */}
           <div style={{ position: 'sticky', top: 96 }}>
             <div className="card" style={{ padding: '28px' }}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 6 }}>Ready to Apply?</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 6 }}>Ready to Apply?</h3>
               <p style={{ fontSize: '0.85rem', color: '#94a3b8', marginBottom: 20, lineHeight: 1.6 }}>
                 Review the requirements above and submit your application below.
               </p>

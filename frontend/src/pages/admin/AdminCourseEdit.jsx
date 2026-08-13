@@ -42,7 +42,7 @@ export default function AdminCourseEdit() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Lock size={15} color="#64748b" />
-                  <h3 style={{ fontWeight: 700, color: '#ffffff' }}>LMS Source Data</h3>
+                  <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>LMS Source Data</h3>
                   <span className="badge badge-slate" style={{ fontSize: '0.65rem' }}>Read-only</span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -90,7 +90,7 @@ export default function AdminCourseEdit() {
 
             {/* Enrichment form */}
             <form className="card" style={{ padding: '28px' }} onSubmit={handleSave}>
-              <h3 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 6 }}>Local Enrichment Fields</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 6 }}>Local Enrichment Fields</h3>
               <p style={{ fontSize: '0.85rem', color: '#94a3b8', marginBottom: 24 }}>
                 Managed locally — these supplement the LMS data shown on the public course page.
               </p>
@@ -193,7 +193,7 @@ export default function AdminCourseEdit() {
                   {course.status === 'full' ? 'Full' : `${course.capacity - course.enrolled} spots left`}
                 </span>
               </div>
-              <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#ffffff', marginBottom: 8, lineHeight: 1.4 }}>{course.title}</h3>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--purple-300)', marginBottom: 8, lineHeight: 1.4 }}>{course.title}</h3>
               <p style={{ fontSize: '0.8rem', color: '#94a3b8', lineHeight: 1.6, marginBottom: 14 }}>
                 {course.description.substring(0, 115)}…
               </p>
@@ -232,7 +232,7 @@ export default function AdminCourseEdit() {
 
             {/* Modules list */}
             <div className="card mt-16" style={{ padding: '20px' }}>
-              <h4 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 14, fontSize: '0.875rem' }}>
+              <h4 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14, fontSize: '0.875rem' }}>
                 Modules <span style={{ color: '#64748b', fontWeight: 400 }}>({course.modules.length})</span>
               </h4>
               {course.modules.map((m, i) => (

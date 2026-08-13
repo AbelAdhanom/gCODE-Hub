@@ -18,9 +18,9 @@ const sortOptions = [
 
 const priceOptions = [
   { id: 'all', label: 'All Price Tiers' },
-  { id: 'under_25k', label: 'Under 25k ETB' },
-  { id: '25k_35k', label: '25k – 35k ETB' },
-  { id: 'over_35k', label: 'Premium (> 35k ETB)' },
+  { id: 'under_25,000', label: 'Under 25,000 ETB' },
+  { id: '25,000_35,000', label: '25,000 – 35,000 ETB' },
+  { id: 'over_35,000', label: 'Premium (> 35,000 ETB)' },
 ];
 
 const categoryIcons = {
@@ -62,9 +62,9 @@ export default function CoursesPage() {
       const numericPrice = parsePrice(c.price);
       const matchPrice = 
         priceTier === 'all' ? true :
-        priceTier === 'under_25k' ? numericPrice < 25000 :
-        priceTier === '25k_35k' ? (numericPrice >= 25000 && numericPrice <= 35000) :
-        priceTier === 'over_35k' ? numericPrice > 35000 : true;
+        priceTier === 'under_25,000' ? numericPrice < 25000 :
+        priceTier === '25,000_35,000' ? (numericPrice >= 25000 && numericPrice <= 35000) :
+        priceTier === 'over_35,000' ? numericPrice > 35000 : true;
 
       const matchSearch = !search ||
         c.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -169,7 +169,7 @@ export default function CoursesPage() {
         <div className="layout-with-sidebar">
           
           {/* Modern Filter Sidebar */}
-          <aside className="sidebar" style={{
+          <aside className="sidebar brand-filter-sidebar" style={{
             background: 'rgba(26, 21, 53, 0.85)', backdropFilter: 'blur(20px)',
             border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: 'var(--radius-lg)',
             padding: 24, alignSelf: 'flex-start'
@@ -206,7 +206,7 @@ export default function CoursesPage() {
                   const isActive = cat === c;
                   const IconComp = categoryIcons[c] || Layers;
                   return (
-                    <button
+                    <button className="brand-filter-option"
                       key={c}
                       onClick={() => setCat(c)}
                       style={{
@@ -245,7 +245,7 @@ export default function CoursesPage() {
                 {levels.map(l => {
                   const isActive = level === l;
                   return (
-                    <button
+                    <button className="brand-filter-option"
                       key={l}
                       onClick={() => setLevel(l)}
                       style={{
@@ -279,7 +279,7 @@ export default function CoursesPage() {
                   const isActive = availability === s;
                   const count = s === 'All' ? courses.length : s === 'Available' ? courses.filter(c => c.status !== 'full').length : courses.filter(c => c.status === 'full').length;
                   return (
-                    <button
+                    <button className="brand-filter-option"
                       key={s}
                       onClick={() => setAvailability(s)}
                       style={{
@@ -309,7 +309,7 @@ export default function CoursesPage() {
                 {priceOptions.map(p => {
                   const isActive = priceTier === p.id;
                   return (
-                    <button
+                    <button className="brand-filter-option"
                       key={p.id}
                       onClick={() => setPriceTier(p.id)}
                       style={{
@@ -335,7 +335,7 @@ export default function CoursesPage() {
           <div>
             
             {/* Search & Sort Toolbar */}
-            <div style={{
+            <div className="course-toolbar" style={{
               display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
               gap: 16, marginBottom: 20, padding: '16px 20px', borderRadius: 'var(--radius-md)',
               background: 'rgba(26, 21, 53, 0.75)', backdropFilter: 'blur(16px)',
@@ -345,6 +345,7 @@ export default function CoursesPage() {
               <div style={{ position: 'relative', flex: 1, minWidth: 240 }}>
                 <Search size={16} color="#64748b" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
                 <input
+                  className="course-search-input"
                   type="text"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
@@ -369,6 +370,7 @@ export default function CoursesPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ fontSize: '0.8rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>Sort by:</span>
                 <select
+                  className="course-sort-select"
                   value={sort}
                   onChange={e => setSort(e.target.value)}
                   style={{
@@ -386,8 +388,9 @@ export default function CoursesPage() {
               </div>
 
               {/* View Mode Toggle */}
-              <div style={{ display: 'flex', gap: 4, background: 'rgba(13, 11, 30, 0.6)', padding: 4, borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div className="course-view-switcher" style={{ display: 'flex', gap: 4, background: 'rgba(13, 11, 30, 0.6)', padding: 4, borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)' }}>
                 <button
+                  className={`course-view-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
                   onClick={() => setViewMode('grid')}
                   title="Card Grid View"
                   style={{
@@ -399,6 +402,7 @@ export default function CoursesPage() {
                   <Grid size={16} />
                 </button>
                 <button
+                  className={`course-view-btn ${viewMode === 'list' ? 'is-active' : ''}`}
                   onClick={() => setViewMode('list')}
                   title="Compact List View"
                   style={{
@@ -494,7 +498,7 @@ export default function CoursesPage() {
                 <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(124, 58, 237, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                   <Filter size={28} color="#a78bfa" />
                 </div>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: '#ffffff', marginBottom: 8 }}>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: 'var(--purple-300)', marginBottom: 8 }}>
                   No Courses Match Your Criteria
                 </h3>
                 <p style={{ color: '#94a3b8', fontSize: '0.9rem', maxWidth: 420, margin: '0 auto 20px', lineHeight: 1.6 }}>
@@ -530,7 +534,7 @@ export default function CoursesPage() {
                         </p>
 
                         {/* Title */}
-                        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: '#ffffff', marginBottom: 10, lineHeight: 1.35, flex: 1 }}>
+                        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--purple-300)', marginBottom: 10, lineHeight: 1.35, flex: 1 }}>
                           {course.title}
                         </h3>
 
@@ -598,7 +602,7 @@ export default function CoursesPage() {
                             <span className={`badge ${levelColor[course.level]}`}>{course.level}</span>
                             <span style={{ fontSize: '0.75rem', color: '#a78bfa', fontWeight: 600 }}>{course.category}</span>
                           </div>
-                          <h4 style={{ color: '#ffffff', fontSize: '0.98rem', fontWeight: 600, margin: 0 }}>
+                          <h4 style={{ color: 'var(--purple-300)', fontSize: '0.98rem', fontWeight: 600, margin: 0 }}>
                             {course.title}
                           </h4>
                           <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: 2 }}>

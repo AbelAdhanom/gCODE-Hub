@@ -31,9 +31,9 @@ const urgencyOptions = [
 
 const budgetOptions = [
   { id: 'all', label: 'All Budget Scales' },
-  { id: 'under_100k', label: 'Micro Tenders (< 100k ETB)' },
-  { id: '100k_350k', label: 'Mid-Scale (100k – 350k ETB)' },
-  { id: 'over_350k', label: 'Enterprise / Major (> 350k ETB)' },
+  { id: 'under_100,000', label: 'Micro Tenders (< 100,000 ETB)' },
+  { id: '100,000_350,000', label: 'Mid-Scale (100,000 – 350,000 ETB)' },
+  { id: 'over_350,000', label: 'Enterprise / Major (> 350,000 ETB)' },
 ];
 
 // Helper to extract numbers from budget string e.g. "250,000 – 500,000 Birr" -> { min: 250000, max: 500000 }
@@ -70,9 +70,9 @@ export default function TendersPage() {
       const { min: bMin, max: bMax } = getBudgetBounds(t.budget);
       const matchBudget = 
         budgetTier === 'all' ? true :
-        budgetTier === 'under_100k' ? bMin < 100000 :
-        budgetTier === '100k_350k' ? (bMax >= 100000 && bMin <= 350000) :
-        budgetTier === 'over_350k' ? bMax > 350000 : true;
+        budgetTier === 'under_100,000' ? bMin < 100000 :
+        budgetTier === '100,000_350,000' ? (bMax >= 100000 && bMin <= 350000) :
+        budgetTier === 'over_350,000' ? bMax > 350000 : true;
 
       return matchCat && matchSearch && matchUrgency && matchBudget;
     });
@@ -169,7 +169,7 @@ export default function TendersPage() {
         <div className="layout-with-sidebar">
           
           {/* Modern Filter Sidebar */}
-          <aside className="sidebar" style={{
+          <aside className="sidebar brand-filter-sidebar" style={{
             background: 'rgba(26, 21, 53, 0.85)', backdropFilter: 'blur(20px)',
             border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: 'var(--radius-lg)',
             padding: 24, alignSelf: 'flex-start'
@@ -206,7 +206,7 @@ export default function TendersPage() {
                   const isActive = cat === c;
                   const IconComp = categoryIcons[c] || Layers;
                   return (
-                    <button
+                    <button className="brand-filter-option"
                       key={c}
                       onClick={() => setCat(c)}
                       style={{
@@ -245,7 +245,7 @@ export default function TendersPage() {
                 {urgencyOptions.map(u => {
                   const isActive = urgency === u.id;
                   return (
-                    <button
+                    <button className="brand-filter-option"
                       key={u.id}
                       onClick={() => setUrgency(u.id)}
                       style={{
@@ -278,7 +278,7 @@ export default function TendersPage() {
                 {budgetOptions.map(b => {
                   const isActive = budgetTier === b.id;
                   return (
-                    <button
+                    <button className="brand-filter-option"
                       key={b.id}
                       onClick={() => setBudgetTier(b.id)}
                       style={{
@@ -304,7 +304,7 @@ export default function TendersPage() {
           <div>
             
             {/* Top Toolbar: Search + Sort + View Mode */}
-            <div style={{
+            <div className="tender-toolbar" style={{
               display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
               gap: 16, marginBottom: 20, padding: '16px 20px', borderRadius: 'var(--radius-md)',
               background: 'rgba(26, 21, 53, 0.75)', backdropFilter: 'blur(16px)',
@@ -314,6 +314,7 @@ export default function TendersPage() {
               <div style={{ position: 'relative', flex: 1, minWidth: 240 }}>
                 <Search size={16} color="#64748b" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
                 <input
+                  className="tender-search-input"
                   type="text"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
@@ -338,6 +339,7 @@ export default function TendersPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ fontSize: '0.8rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>Sort by:</span>
                 <select
+                  className="tender-sort-select"
                   value={sort}
                   onChange={e => setSort(e.target.value)}
                   style={{
@@ -355,10 +357,11 @@ export default function TendersPage() {
               </div>
 
               {/* View Switcher Toggle */}
-              <div style={{ display: 'flex', gap: 4, background: 'rgba(13, 11, 30, 0.6)', padding: 4, borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div className="tender-view-switcher" style={{ display: 'flex', gap: 4, background: 'rgba(13, 11, 30, 0.6)', padding: 4, borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)' }}>
                 <button
                   onClick={() => setViewMode('grid')}
                   title="Card Grid View"
+                  className={`tender-view-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
                   style={{
                     padding: '6px 10px', borderRadius: 6, border: 'none',
                     background: viewMode === 'grid' ? 'rgba(14, 165, 233, 0.3)' : 'transparent',
@@ -370,6 +373,7 @@ export default function TendersPage() {
                 <button
                   onClick={() => setViewMode('list')}
                   title="Compact List View"
+                  className={`tender-view-btn ${viewMode === 'list' ? 'is-active' : ''}`}
                   style={{
                     padding: '6px 10px', borderRadius: 6, border: 'none',
                     background: viewMode === 'list' ? 'rgba(14, 165, 233, 0.3)' : 'transparent',
@@ -452,7 +456,7 @@ export default function TendersPage() {
                 <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(14, 165, 233, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                   <Filter size={28} color="#38bdf8" />
                 </div>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: '#ffffff', marginBottom: 8 }}>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: 'var(--purple-300)', marginBottom: 8 }}>
                   No Tenders Match Your Search
                 </h3>
                 <p style={{ color: '#94a3b8', fontSize: '0.9rem', maxWidth: 420, margin: '0 auto 20px', lineHeight: 1.6 }}>
@@ -499,7 +503,7 @@ export default function TendersPage() {
                         </div>
 
                         {/* Title */}
-                        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: '#ffffff', marginBottom: 10, lineHeight: 1.35 }}>
+                        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--purple-300)', marginBottom: 10, lineHeight: 1.35 }}>
                           {t.title}
                         </h3>
 
@@ -548,7 +552,7 @@ export default function TendersPage() {
                             </span>
                             <span style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'monospace' }}>{t.refNumber}</span>
                           </div>
-                          <h4 style={{ color: '#ffffff', fontSize: '0.98rem', fontWeight: 600, margin: 0 }}>
+                          <h4 style={{ color: 'var(--purple-300)', fontSize: '0.98rem', fontWeight: 600, margin: 0 }}>
                             {t.title}
                           </h4>
                         </div>

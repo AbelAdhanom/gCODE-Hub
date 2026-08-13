@@ -64,7 +64,7 @@ export default function AdminSyncLogs() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Activity size={16} color="#8b5cf6" />
-              <h3 style={{ fontWeight: 700, color: '#ffffff' }}>Full Sync History</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>Full Sync History</h3>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: '#64748b' }}>
               <Clock size={12} />
@@ -124,7 +124,7 @@ export default function AdminSyncLogs() {
 
         {/* Info box */}
         <div className="card mt-24" style={{ padding: '22px', border: '1px solid rgba(124,58,237,0.15)' }}>
-          <h4 style={{ fontWeight: 700, color: '#ffffff', marginBottom: 10, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h4 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 10, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Clock size={14} color="#8b5cf6" /> About Automatic Sync
           </h4>
           <p style={{ fontSize: '0.85rem', color: '#94a3b8', lineHeight: 1.8 }}>

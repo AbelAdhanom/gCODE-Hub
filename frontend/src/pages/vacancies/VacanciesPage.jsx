@@ -123,7 +123,7 @@ export default function VacanciesPage() {
         )}
 
         {/* Professional Filter Bar */}
-        <div className="card" style={{ position: 'relative', zIndex: 10, padding: '20px 24px', marginBottom: 24, overflow: 'visible' }}>
+        <div className="card vacancy-filter-toolbar" style={{ position: 'relative', zIndex: 10, padding: '20px 24px', marginBottom: 24, overflow: 'visible' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
             <div style={{ position: 'relative', flex: '1 1 240px', minWidth: 0 }}>
               <Search size={16} style={{
@@ -135,7 +135,7 @@ export default function VacanciesPage() {
                 pointerEvents: 'none'
               }} />
               <input
-                className="input"
+                className="input vacancy-search-input"
                 style={{ paddingLeft: '40px', margin: 0 }}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -145,7 +145,7 @@ export default function VacanciesPage() {
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, flex: '1 1 200px', minWidth: 0 }}>
               <select
-                className="select"
+                className="select vacancy-sort-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 style={{ minWidth: '140px', flex: '1 1 140px' }}
@@ -289,46 +289,46 @@ export default function VacanciesPage() {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="card" style={{ padding: '48px', textAlign: 'center', color: '#64748b' }}>
-            <Filter size={48} style={{ margin: '0 auto 16px', opacity: 0.5 }} />
-            <h3 style={{ color: '#ffffff', marginBottom: 8 }}>No positions found</h3>
-            <p style={{ marginBottom: 24 }}>Try adjusting your filters or search terms.</p>
+          <div className="card vacancy-empty-state">
+            <Filter size={48} />
+            <h3>No positions found</h3>
+            <p>Try adjusting your filters or search terms.</p>
             <button className="btn btn-primary" onClick={clearAllFilters}>Clear all filters</button>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} className="stagger">
+          <div className="vacancy-results stagger">
+            <div className="vacancy-results-head" aria-hidden="true">
+              <span>Position</span>
+              <span>Location</span>
+              <span>Salary</span>
+              <span>Closing</span>
+              <span />
+            </div>
+
             {filtered.map(v => {
               const days = daysUntil(v.deadline);
               return (
-                <Link key={v.id} to={`/vacancies/${v.id}`} style={{ textDecoration: 'none' }}>
-                  <div className="card" style={{ padding: '24px 28px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-                          <span className="badge badge-teal">{v.department}</span>
-                          <span className="badge badge-slate">{v.type}</span>
-                          {days <= 7 && <span className="badge badge-red">Urgent</span>}
-                        </div>
-                        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: '#ffffff', marginBottom: 8 }}>
-                          {v.title}
-                        </h3>
-                        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.82rem', color: '#94a3b8' }}>
-                            <MapPin size={12} /> {v.location}
-                          </span>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.82rem', color: '#94a3b8' }}>
-                            <Banknote size={12} /> {v.salary}
-                          </span>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.82rem', color: days <= 7 ? '#ef4444' : '#64748b' }}>
-                            <Clock size={12} /> Closes {formatDate(v.deadline)} · {days > 0 ? `${days} days left` : 'Closing today'}
-                          </span>
-                        </div>
-                      </div>
-                      <span className="btn btn-primary btn-sm" style={{ flexShrink: 0, pointerEvents: 'none' }}>
-                        View & Apply <ArrowRight size={13} />
-                      </span>
+                <Link key={v.id} to={`/vacancies/${v.id}`} className="vacancy-row">
+                  <div className="vacancy-main">
+                    <div className="vacancy-badges">
+                      <span className="badge badge-teal">{v.department}</span>
+                      <span className="badge badge-slate">{v.type}</span>
+                      {days <= 7 && <span className="badge badge-red">Urgent</span>}
                     </div>
+                    <h3>{v.title}</h3>
                   </div>
+                  <div className="vacancy-meta"><MapPin size={15} /> <span>{v.location}</span></div>
+                  <div className="vacancy-meta vacancy-salary"><Banknote size={15} /> <span>{v.salary}</span></div>
+                  <div className={`vacancy-meta vacancy-deadline ${days <= 7 ? 'urgent' : ''}`}>
+                    <Clock size={15} />
+                    <span>
+                      {formatDate(v.deadline)}
+                      <small>{days > 0 ? `${days} days left` : 'Closing today'}</small>
+                    </span>
+                  </div>
+                  <span className="btn btn-primary btn-sm vacancy-apply">
+                    View & Apply <ArrowRight size={14} />
+                  </span>
                 </Link>
               );
             })}

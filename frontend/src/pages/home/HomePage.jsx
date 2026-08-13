@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Play, CheckCircle, Users, BookOpen, TrendingUp, Award, Globe, Star, Quote } from 'lucide-react';
 import { vacancies, tenders, courses } from '../../data/mockData';
@@ -13,8 +14,8 @@ const stats = [
 const solutions = [
   {
     icon: Users,
-    color: '#8b5cf6',
-    bg: 'rgba(139,92,246,0.12)',
+    color: '#030359',
+    bg: 'rgba(3,3,89,0.12)',
     title: 'Enterprise Learning',
     desc: 'Workplace learning to upskill leaders and employees, powering the growth of your organisation.',
     to: '/products?cat=training',
@@ -22,8 +23,8 @@ const solutions = [
   },
   {
     icon: TrendingUp,
-    color: '#0ea5e9',
-    bg: 'rgba(14,165,233,0.12)',
+    color: '#f27c22',
+    bg: 'rgba(242,124,34,0.12)',
     title: 'Business Consulting',
     desc: 'Strategic consulting and IT advisory to drive digital transformation across your business.',
     to: '/products?cat=consultancy',
@@ -31,7 +32,7 @@ const solutions = [
   },
   {
     icon: BookOpen,
-    color: '#10b981',
+    color: '#030359',
     bg: 'rgba(16,185,129,0.12)',
     title: 'Professional Courses',
     desc: 'Open-enrolment programmes for entrepreneurs, managers and future workforce across Ethiopia.',
@@ -63,178 +64,277 @@ const testimonials = [
 
 const partners = ['Debreberhan University', 'Dejeselam Training and Apatama S.C', 'TechTonic Trib', 'Canny', 'St. Yared'];
 
+const heroSlides = [
+  {
+    image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=85',
+    eyebrow: 'gCODE-Hub • Digital Solutions',
+    title: 'Technology that moves your organisation forward.',
+    text: 'Discover practical technology, consulting, development and training services built for organisations in Ethiopia.',
+    primary: 'Explore Services',
+    to: '/services',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1800&q=85',
+    eyebrow: 'gCODE-Hub • Business & Consulting',
+    title: 'Build smarter. Grow with confidence.',
+    text: 'Get strategic support, digital transformation and business solutions designed around your goals.',
+    primary: 'View Services',
+    to: '/services',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1800&q=85',
+    eyebrow: 'gCODE-Hub • Professional Learning',
+    title: 'Learn practical skills for the future.',
+    text: 'Explore professional courses and capacity-building programmes for individuals, teams and organisations.',
+    primary: 'Browse Courses',
+    to: '/courses',
+  },
+];
+
+
 export default function HomePage() {
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSlide(current => (current + 1) % heroSlides.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const goToSlide = index => setActiveSlide(index);
+  const nextSlide = () => setActiveSlide(current => (current + 1) % heroSlides.length);
+  const prevSlide = () => setActiveSlide(current => (current - 1 + heroSlides.length) % heroSlides.length);
+
   const featuredCourses = courses.filter(c => c.status === 'active').slice(0, 3);
   const recentVacancies = vacancies.slice(0, 3);
 
   return (
-    <div style={{ background: '#0d0b1e', color: '#e2e8f0', fontFamily: 'var(--font-body)' }}>
+    <div className="home-page" style={{ background: '#fff', color: '#1f2937', fontFamily: 'var(--font-body)' }}>
 
-      {/* ── HERO ─────────────────────────────────────────────────── */}
-      <section style={{
-        minHeight: 'calc(100vh - 68px)', paddingTop: 40, position: 'relative', overflow: 'hidden',
-        display: 'flex', alignItems: 'center',
-        background: 'linear-gradient(135deg, #0d0b1e 0%, #120f2d 50%, #1a1535 100%)',
+      {/* ── HERO SLIDER ───────────────────────────────────────────── */}
+      <section className="gcode-hero" style={{
+        minHeight: 'calc(100vh - 68px)',
+        padding: '32px 24px 64px',
+        background: '#fff',
+        display: 'flex',
+        alignItems: 'center',
       }}>
-        {/* Animated blobs */}
-        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-          <div style={{ position: 'absolute', top: '10%', left: '60%', width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%)', animation: 'float 8s ease-in-out infinite' }} />
-          <div style={{ position: 'absolute', bottom: '5%', left: '5%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(14,165,233,0.1) 0%, transparent 70%)', animation: 'float 10s ease-in-out infinite reverse' }} />
-          <div style={{ position: 'absolute', top: '40%', right: '5%', width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%)', animation: 'float 6s ease-in-out infinite' }} />
-        </div>
-
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: 'clamp(40px,8vw,80px) clamp(16px,4vw,24px)', position: 'relative', zIndex: 1, width: '100%' }}>
-          <div className="hero-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
-
-            {/* Left */}
-            <div>
-              <div style={{
-                display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 16px',
-                background: 'rgba(124,58,237,0.15)', border: '1px solid rgba(124,58,237,0.3)',
-                borderRadius: 100, fontSize: '0.8rem', fontWeight: 600, color: '#a78bfa',
-                marginBottom: 28, letterSpacing: '0.05em', flexWrap: 'wrap',
-              }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#8b5cf6', animation: 'pulse 2s infinite', flexShrink: 0 }} />
-                Ethiopia's Leading Business Learning Platform
-              </div>
-
-              <h1 style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(1.8rem, 5vw, 3.6rem)',
-                fontWeight: 700, lineHeight: 1.15,
-                color: '#ffffff', marginBottom: 20,
-              }}>
-                Empowering{' '}
-                <span style={{
-                  background: 'linear-gradient(135deg, #a78bfa, #7c3aed, #0ea5e9)',
-                  WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-                }}>
-                  Ethiopian
-                </span>{' '}
-                Businesses & Leaders
-              </h1>
-
-              <p style={{ fontSize: 'clamp(0.9rem,2.5vw,1.1rem)', color: '#94a3b8', lineHeight: 1.8, marginBottom: 28, maxWidth: 520 }}>
-                gCODE-hub is the unified digital front door and back office for gCODE Technologies — discover and request gCODE's services all in one place.
-              </p>
-
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 36 }}>
-                <Link to="/courses" style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 8,
-                  padding: 'clamp(10px,2vw,14px) clamp(18px,3vw,28px)', borderRadius: 12,
-                  background: 'linear-gradient(135deg, #7c3aed, #8b5cf6)',
-                  color: 'white', fontWeight: 700, fontSize: 'clamp(0.85rem,2vw,0.95rem)',
-                  textDecoration: 'none',
-                  boxShadow: '0 8px 32px rgba(124,58,237,0.45)',
-                  transition: 'all 0.25s ease', whiteSpace: 'nowrap',
+        <div style={{ maxWidth: 1200, width: '100%', margin: '0 auto' }}>
+          <div
+            className="gcode-hero-slider"
+            style={{
+              position: 'relative',
+              minHeight: 'clamp(540px, 68vh, 700px)',
+              borderRadius: 28,
+              overflow: 'hidden',
+              background: '#030359',
+              boxShadow: '0 20px 60px rgba(3,3,89,.18)',
+            }}
+          >
+            {heroSlides.map((slide, index) => (
+              <div
+                key={slide.title}
+                aria-hidden={index !== activeSlide}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  opacity: index === activeSlide ? 1 : 0,
+                  transition: 'opacity .65s ease',
+                  pointerEvents: index === activeSlide ? 'auto' : 'none',
                 }}
-                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(124,58,237,0.6)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 8px 32px rgba(124,58,237,0.45)'; }}
-                >
-                  Explore Programmes <ArrowRight size={16} />
-                </Link>
-                <Link to="/about" style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 8,
-                  padding: 'clamp(10px,2vw,14px) clamp(18px,3vw,28px)', borderRadius: 12,
-                  background: 'rgba(255,255,255,0.06)',
-                  border: '1.5px solid rgba(255,255,255,0.15)',
-                  color: '#e2e8f0', fontWeight: 600, fontSize: 'clamp(0.85rem,2vw,0.95rem)',
-                  textDecoration: 'none', transition: 'all 0.25s ease', whiteSpace: 'nowrap',
-                }}
-                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; e.currentTarget.style.borderColor = 'rgba(124,58,237,0.4)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; }}
-                >
-                  <Play size={15} /> Our Story
-                </Link>
-              </div>
-
-              {/* Checklist */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {['Practical, action-based learning programmes', 'Technology & consulting for growing businesses', 'Trusted by 40+ leading Ethiopian organisations'].map(item => (
-                  <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                    <CheckCircle size={16} color="#8b5cf6" style={{ flexShrink: 0, marginTop: 2 }} />
-                    <span style={{ fontSize: 'clamp(0.82rem,2vw,0.9rem)', color: '#cbd5e1' }}>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right — stats + image card */}
-            <div style={{ position: 'relative' }}>
-              {/* Hero card */}
-              <div style={{
-                background: 'rgba(26,21,53,0.8)',
-                backdropFilter: 'blur(20px)',
-                border: '1px solid rgba(124,58,237,0.25)',
-                borderRadius: 24,
-                padding: 'clamp(20px,4vw,32px)',
-                boxShadow: '0 32px 80px rgba(0,0,0,0.5)',
-              }}>
-                {/* Unsplash team/learning image */}
+              >
+                <img
+                  src={slide.image}
+                  alt=""
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    transform: index === activeSlide ? 'scale(1.03)' : 'scale(1)',
+                    transition: 'transform 6s ease',
+                  }}
+                  onError={e => { e.currentTarget.style.display = 'none'; }}
+                />
                 <div style={{
-                  width: '100%', height: 'clamp(160px,25vw,220px)', borderRadius: 16,
-                  overflow: 'hidden', marginBottom: 24,
-                  background: 'linear-gradient(135deg, #1a1535, #2d2560)',
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(90deg, rgba(3,3,89,.98) 0%, rgba(3,3,89,.86) 43%, rgba(3,3,89,.30) 100%)',
+                }} />
+
+                <div className="gcode-hero-content"
+                  style={{
                   position: 'relative',
+                  zIndex: 2,
+                  minHeight: '100%',
+                  maxWidth: 760,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  padding: 'clamp(48px, 6vw, 72px) clamp(28px, 6vw, 72px) 110px',
+                  color: '#fff',
                 }}>
-                  <img
-                    src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&q=80"
-                    alt="African professionals in a learning session"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
-                    onError={e => { e.target.style.display = 'none'; }}
-                  />
                   <div style={{
-                    position: 'absolute', bottom: 12, left: 12,
-                    background: 'rgba(13,11,30,0.85)', backdropFilter: 'blur(8px)',
-                    borderRadius: 10, padding: '8px 14px',
-                    border: '1px solid rgba(124,58,237,0.3)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    width: 'fit-content',
+                    gap: 8,
+                    padding: '7px 14px',
+                    marginBottom: 20,
+                    borderRadius: 100,
+                    background: 'rgba(242,124,34,.16)',
+                    border: '1px solid rgba(242,124,34,.48)',
+                    color: '#ffad6e',
+                    fontSize: '.78rem',
+                    fontWeight: 700,
                   }}>
-                    <p style={{ fontSize: '0.72rem', color: '#a78bfa', fontWeight: 600 }}>🎓 Live Programme</p>
-                    <p style={{ fontSize: '0.82rem', color: 'white', fontWeight: 700 }}>Next cohort: Sep 2026</p>
+                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#f27c22' }} />
+                    {slide.eyebrow}
+                  </div>
+
+                  <h1 style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: 'clamp(1.8rem, 4.2vw, 3.25rem)',
+                    lineHeight: 1.08,
+                    color: '#fff',
+                    marginBottom: 20,
+                    maxWidth: 700,
+                  }}>
+                    {slide.title}
+                  </h1>
+
+                  <p style={{
+                    maxWidth: 620,
+                    color: 'rgba(255,255,255,.86)',
+                    fontSize: 'clamp(.92rem, 1.8vw, 1.08rem)',
+                    lineHeight: 1.75,
+                    marginBottom: 28,
+                  }}>
+                    {slide.text}
+                  </p>
+
+                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                    <Link
+                      to={slide.to}
+                      className="btn btn-primary"
+                      style={{ padding: '13px 24px' }}
+                    >
+                      {slide.primary} <ArrowRight size={16} />
+                    </Link>
+                    <Link
+                      to="/about"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        padding: '13px 24px',
+                        borderRadius: 12,
+                        border: '1px solid rgba(255,255,255,.30)',
+                        color: '#fff',
+                        textDecoration: 'none',
+                        fontWeight: 600,
+                        background: 'rgba(255,255,255,.08)',
+                      }}
+                    >
+                      About gCODE
+                    </Link>
                   </div>
                 </div>
-
-                {/* Stat grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  {stats.map(({ value, label }) => (
-                    <div key={label} style={{
-                      padding: 'clamp(10px,2vw,16px)', background: 'rgba(124,58,237,0.08)',
-                      borderRadius: 12, border: '1px solid rgba(124,58,237,0.15)',
-                      textAlign: 'center',
-                    }}>
-                      <div style={{ fontSize: 'clamp(1.2rem,3vw,1.6rem)', fontWeight: 800, color: '#a78bfa', lineHeight: 1 }}>{value}</div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: 4, fontWeight: 500 }}>{label}</div>
-                    </div>
-                  ))}
-                </div>
               </div>
+            ))}
 
-              {/* Floating badge */}
-              <div className="hero-badge" style={{
-                position: 'absolute', top: -16, right: -16,
-                background: 'linear-gradient(135deg, #7c3aed, #8b5cf6)',
-                borderRadius: 14, padding: '12px 18px',
-                boxShadow: '0 8px 32px rgba(124,58,237,0.5)',
-                border: '2px solid rgba(255,255,255,0.1)',
-              }}>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'white', lineHeight: 1 }}>98%</div>
-                <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.75)', marginTop: 2 }}>Satisfaction Rate</div>
-              </div>
+            {/* Slider controls */}
+            <button
+              type="button"
+              onClick={prevSlide}
+              aria-label="Previous slide"
+              style={{
+                position: 'absolute',
+                zIndex: 4,
+                left: 18,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                width: 42,
+                height: 42,
+                borderRadius: '50%',
+                border: '1px solid rgba(255,255,255,.28)',
+                background: 'rgba(3,3,89,.55)',
+                color: '#fff',
+                cursor: 'pointer',
+                display: 'grid',
+                placeItems: 'center',
+              }}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              aria-label="Next slide"
+              style={{
+                position: 'absolute',
+                zIndex: 4,
+                right: 18,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                width: 42,
+                height: 42,
+                borderRadius: '50%',
+                border: '1px solid rgba(255,255,255,.28)',
+                background: 'rgba(3,3,89,.55)',
+                color: '#fff',
+                cursor: 'pointer',
+                display: 'grid',
+                placeItems: 'center',
+              }}
+            >
+              ›
+            </button>
+
+            <div style={{
+              position: 'absolute',
+              zIndex: 5,
+              left: '50%',
+              bottom: 22,
+              transform: 'translateX(-50%)',
+              display: 'flex',
+              gap: 7,
+              padding: '7px 10px',
+              borderRadius: 100,
+              background: 'rgba(3,3,89,.55)',
+              backdropFilter: 'blur(8px)',
+            }}>
+              {heroSlides.map((slide, index) => (
+                <button
+                  key={slide.title}
+                  type="button"
+                  onClick={() => goToSlide(index)}
+                  aria-label={`Go to slide ${index + 1}`}
+                  style={{
+                    width: index === activeSlide ? 24 : 8,
+                    height: 8,
+                    padding: 0,
+                    border: 0,
+                    borderRadius: 100,
+                    background: index === activeSlide ? '#f27c22' : 'rgba(255,255,255,.55)',
+                    cursor: 'pointer',
+                    transition: 'all .25s ease',
+                  }}
+                />
+              ))}
             </div>
           </div>
         </div>
 
         <style>{`
-          @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
-          @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-
-          /* ── Hero responsive ── */
-          @media (max-width: 768px) {
-            .hero-grid { grid-template-columns: 1fr !important; gap: 36px !important; }
-            .hero-badge { display: none !important; }
-          }
-          @media (max-width: 480px) {
-            .hero-grid { gap: 28px !important; }
+          @media (max-width: 700px) {
+            .gcode-hero { padding: 20px 14px 42px !important; }
+            .gcode-hero-slider { min-height: 620px !important; border-radius: 20px !important; }
+            .gcode-hero-content { padding: 34px 24px 92px !important; justify-content: center !important; }
+            .gcode-hero-content h1 { font-size: clamp(2rem, 10vw, 3rem) !important; }
+            .gcode-hero-content p { font-size: .95rem !important; line-height: 1.6 !important; }
           }
         `}</style>
       </section>
@@ -255,7 +355,7 @@ export default function HomePage() {
                 transition: 'all 0.2s',
                 cursor: 'default',
               }}
-                onMouseEnter={e => { e.currentTarget.style.color = '#a78bfa'; e.currentTarget.style.borderColor = 'rgba(124,58,237,0.3)'; }}
+                onMouseEnter={e => { e.currentTarget.style.color = '#030359'; e.currentTarget.style.borderColor = 'rgba(3,3,89,0.3)'; }}
                 onMouseLeave={e => { e.currentTarget.style.color = '#475569'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; }}
               >{p}</span>
             ))}
@@ -264,10 +364,10 @@ export default function HomePage() {
       </section>
 
       {/* ── SOLUTIONS ────────────────────────────────────────────── */}
-      <section style={{ padding: '100px 24px', background: '#0d0b1e' }}>
+      <section style={{ padding: '100px 24px', background: '#ffffff' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 60 }}>
-            <div style={{ display: 'inline-block', padding: '4px 16px', background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 100, fontSize: '0.78rem', fontWeight: 700, color: '#a78bfa', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 16 }}>
+            <div style={{ display: 'inline-block', padding: '4px 16px', background: 'rgba(3,3,89,0.12)', border: '1px solid rgba(3,3,89,0.25)', borderRadius: 100, fontSize: '0.78rem', fontWeight: 700, color: '#030359', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 16 }}>
               What We Do
             </div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', color: '#ffffff', marginBottom: 16, lineHeight: 1.2 }}>
@@ -281,7 +381,7 @@ export default function HomePage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 28 }}>
             {solutions.map(({ icon: Icon, color, bg, title, desc, to, cta }) => (
               <div key={title} style={{
-                background: 'rgba(26,21,53,0.6)', border: '1px solid rgba(255,255,255,0.07)',
+                background: '#fff', border: '1px solid rgba(255,255,255,0.07)',
                 borderRadius: 20, padding: 36, transition: 'all 0.3s ease',
                 cursor: 'pointer', position: 'relative', overflow: 'hidden',
               }}
@@ -299,7 +399,7 @@ export default function HomePage() {
                 <div style={{ width: 56, height: 56, borderRadius: 16, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
                   <Icon size={26} color={color} />
                 </div>
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#ffffff', marginBottom: 12 }}>{title}</h3>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--purple-300)', marginBottom: 12 }}>{title}</h3>
                 <p style={{ color: '#64748b', lineHeight: 1.7, marginBottom: 28, fontSize: '0.9rem' }}>{desc}</p>
                 <Link to={to} style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -320,9 +420,9 @@ export default function HomePage() {
       {/* ── IMPACT NUMBERS ───────────────────────────────────────── */}
       <section style={{
         padding: '80px 24px',
-        background: 'linear-gradient(135deg, rgba(124,58,237,0.12) 0%, rgba(14,165,233,0.08) 100%)',
-        borderTop: '1px solid rgba(124,58,237,0.15)',
-        borderBottom: '1px solid rgba(124,58,237,0.15)',
+        background: 'linear-gradient(135deg, rgba(3,3,89,0.12) 0%, rgba(242,124,34,0.08) 100%)',
+        borderTop: '1px solid rgba(3,3,89,0.15)',
+        borderBottom: '1px solid rgba(3,3,89,0.15)',
       }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 40, textAlign: 'center' }}>
@@ -336,7 +436,7 @@ export default function HomePage() {
             ].map(({ n, l, icon }) => (
               <div key={l}>
                 <div style={{ fontSize: '1.8rem', marginBottom: 4 }}>{icon}</div>
-                <div style={{ fontSize: '2.4rem', fontWeight: 800, color: '#a78bfa', lineHeight: 1, marginBottom: 8 }}>{n}</div>
+                <div style={{ fontSize: '2.4rem', fontWeight: 800, color: '#030359', lineHeight: 1, marginBottom: 8 }}>{n}</div>
                 <div style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 500 }}>{l}</div>
               </div>
             ))}
@@ -345,14 +445,14 @@ export default function HomePage() {
       </section>
 
       {/* ── FEATURED COURSES ─────────────────────────────────────── */}
-      <section style={{ padding: '100px 24px', background: '#0d0b1e' }}>
+      <section style={{ padding: '100px 24px', background: '#ffffff' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 48, flexWrap: 'wrap', gap: 16 }}>
             <div>
-              <div style={{ display: 'inline-block', padding: '4px 16px', background: 'rgba(14,165,233,0.1)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: 100, fontSize: '0.78rem', fontWeight: 700, color: '#7dd3fc', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 14 }}>
+              <div style={{ display: 'inline-block', padding: '4px 16px', background: 'rgba(242,124,34,0.1)', border: '1px solid rgba(242,124,34,0.2)', borderRadius: 100, fontSize: '0.78rem', fontWeight: 700, color: '#f27c22', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 14 }}>
                 Now Enrolling
               </div>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: '#ffffff', marginBottom: 8 }}>Featured Programmes</h2>
+              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--purple-300)', marginBottom: 8 }}>Featured Programmes</h2>
               <p style={{ color: '#64748b' }}>Open-enrolment courses starting soon across Ethiopia.</p>
             </div>
             <Link to="/courses" style={{
@@ -361,7 +461,7 @@ export default function HomePage() {
               color: '#94a3b8', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 500,
               transition: 'all 0.2s',
             }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(124,58,237,0.4)'; e.currentTarget.style.color = '#a78bfa'; }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(3,3,89,0.4)'; e.currentTarget.style.color = '#030359'; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'; e.currentTarget.style.color = '#94a3b8'; }}
             >
               View all programmes <ArrowRight size={14} />
@@ -378,14 +478,14 @@ export default function HomePage() {
                     border: '1px solid rgba(255,255,255,0.07)', overflow: 'hidden',
                     transition: 'all 0.3s ease',
                   }}
-                    onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-6px)'; e.currentTarget.style.borderColor = 'rgba(124,58,237,0.4)'; e.currentTarget.style.boxShadow = '0 20px 60px rgba(0,0,0,0.4)'; }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-6px)'; e.currentTarget.style.borderColor = 'rgba(3,3,89,0.4)'; e.currentTarget.style.boxShadow = '0 20px 60px rgba(0,0,0,0.4)'; }}
                     onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; e.currentTarget.style.boxShadow = 'none'; }}
                   >
                     {/* Colour top bar */}
-                    <div style={{ height: 4, background: 'linear-gradient(90deg, #7c3aed, #0ea5e9)' }} />
+                    <div style={{ height: 4, background: 'linear-gradient(90deg, #030359, #f27c22)' }} />
                     <div style={{ padding: 28 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#a78bfa', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{course.category}</span>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#030359', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{course.category}</span>
                         <span style={{
                           fontSize: '0.72rem', fontWeight: 700, padding: '3px 10px', borderRadius: 100,
                           background: spots > 0 ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
@@ -394,20 +494,20 @@ export default function HomePage() {
                           {spots > 0 ? `${spots} spots left` : 'Full'}
                         </span>
                       </div>
-                      <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff', marginBottom: 10, lineHeight: 1.3 }}>{course.title}</h3>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--purple-300)', marginBottom: 10, lineHeight: 1.3 }}>{course.title}</h3>
                       <p style={{ fontSize: '0.82rem', color: '#64748b', lineHeight: 1.6, marginBottom: 20 }}>{course.description.substring(0, 90)}…</p>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-                        <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'linear-gradient(135deg, #7c3aed, #a78bfa)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', fontWeight: 700, color: 'white', flexShrink: 0 }}>
+                        <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'linear-gradient(135deg, #030359, #030359)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', fontWeight: 700, color: 'white', flexShrink: 0 }}>
                           {course.trainer.split(' ').map(n => n[0]).join('').substring(0, 2)}
                         </div>
                         <span style={{ fontSize: '0.82rem', color: '#94a3b8' }}>{course.trainer}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
                         <div>
-                          <div style={{ fontWeight: 800, color: '#a78bfa', fontSize: '1rem' }}>{course.price}</div>
+                          <div style={{ fontWeight: 800, color: '#030359', fontSize: '1rem' }}>{course.price}</div>
                           <div style={{ fontSize: '0.72rem', color: '#475569' }}>{course.duration}</div>
                         </div>
-                        <span style={{ fontSize: '0.8rem', color: '#8b5cf6', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <span style={{ fontSize: '0.8rem', color: '#030359', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                           Enroll Now <ArrowRight size={13} />
                         </span>
                       </div>
@@ -423,15 +523,18 @@ export default function HomePage() {
       {/* ── TESTIMONIALS ─────────────────────────────────────────── */}
       <section style={{
         padding: '100px 24px',
-        background: 'linear-gradient(180deg, #0d0b1e 0%, #120f2d 100%)',
+        background: 'linear-gradient(180deg, #ffffff 0%, #ffffff 100%)',
         borderTop: '1px solid rgba(255,255,255,0.05)',
       }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 60 }}>
-            <div style={{ display: 'inline-block', padding: '4px 16px', background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 100, fontSize: '0.78rem', fontWeight: 700, color: '#a78bfa', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 16 }}>
+            <div style={{ display: 'inline-block', padding: '4px 16px', background: 'rgba(3,3,89,0.12)', border: '1px solid rgba(3,3,89,0.25)', borderRadius: 100, fontSize: '0.78rem', fontWeight: 700, color: '#030359', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 16 }}>
               Impact Stories
             </div>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.8rem, 4vw, 2.4rem)', color: '#ffffff', marginBottom: 12 }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', 
+            fontSize: 'clamp(1.8rem, 4vw, 2.4rem)',
+               color: 'var(--purple-300)', 
+               marginBottom: 12 }}>
               What Our Partners Say
             </h2>
             <p style={{ color: '#64748b', maxWidth: 480, margin: '0 auto' }}>
@@ -442,33 +545,33 @@ export default function HomePage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24 }}>
             {testimonials.map(({ quote, name, role, initials }) => (
               <div key={name} style={{
-                background: 'rgba(26,21,53,0.6)', border: '1px solid rgba(255,255,255,0.07)',
+                background: '#fff', border: '1px solid rgba(255,255,255,0.07)',
                 borderRadius: 20, padding: 32, position: 'relative',
                 transition: 'all 0.3s ease',
               }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(124,58,237,0.35)'; e.currentTarget.style.transform = 'translateY(-4px)'; }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(3,3,89,0.35)'; e.currentTarget.style.transform = 'translateY(-4px)'; }}
                 onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; e.currentTarget.style.transform = 'translateY(0)'; }}
               >
-                <Quote size={28} color="rgba(124,58,237,0.4)" style={{ marginBottom: 16 }} />
-                <p style={{ color: '#cbd5e1', lineHeight: 1.8, marginBottom: 24, fontSize: '0.9rem', fontStyle: 'italic' }}>"{quote}"</p>
+                <Quote size={28} color="rgba(3,3,89,0.4)" style={{ marginBottom: 16 }} />
+                <p style={{ color: '#475569', lineHeight: 1.8, marginBottom: 24, fontSize: '0.9rem', fontStyle: 'italic' }}>"{quote}"</p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <div style={{
                     width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
-                    background: 'linear-gradient(135deg, #7c3aed, #a78bfa)',
+                    background: 'linear-gradient(135deg, #030359, #030359)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontWeight: 700, color: 'white', fontSize: '0.85rem',
-                    boxShadow: '0 4px 14px rgba(124,58,237,0.4)',
+                    boxShadow: '0 4px 14px rgba(3,3,89,0.4)',
                   }}>
                     {initials}
                   </div>
                   <div>
-                    <p style={{ fontWeight: 700, color: '#ffffff', fontSize: '0.9rem' }}>{name}</p>
+                    <p style={{ fontWeight: 700, color: '#030359', fontSize: '0.9rem' }}>{name}</p>
                     <p style={{ fontSize: '0.78rem', color: '#64748b' }}>{role}</p>
                   </div>
                 </div>
                 {/* Stars */}
                 <div style={{ position: 'absolute', top: 24, right: 24, display: 'flex', gap: 2 }}>
-                  {[...Array(5)].map((_, i) => <Star key={i} size={12} color="#f59e0b" fill="#f59e0b" />)}
+                  {[...Array(5)].map((_, i) => <Star key={i} size={12} color="#f27c22" fill="#f27c22" />)}
                 </div>
               </div>
             ))}
@@ -477,18 +580,18 @@ export default function HomePage() {
       </section>
 
       {/* ── OPEN VACANCIES STRIP ──────────────────────────────────── */}
-      <section style={{ padding: '80px 24px', background: '#0d0b1e' }}>
+      <section style={{ padding: '80px 24px', background: '#ffffff' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 36, flexWrap: 'wrap', gap: 12 }}>
             <div>
               <div style={{ display: 'inline-block', padding: '4px 16px', background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 100, fontSize: '0.78rem', fontWeight: 700, color: '#6ee7b7', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 14 }}>
                 We're Hiring
               </div>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', color: '#ffffff', marginBottom: 6 }}>Open Positions</h2>
+              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', color: 'var(--purple-300)', marginBottom: 6 }}>Open Positions</h2>
               <p style={{ color: '#64748b', fontSize: '0.9rem' }}>Join Ethiopia's leading technology and learning company.</p>
             </div>
             <Link to="/vacancies" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 20px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', textDecoration: 'none', fontSize: '0.875rem', transition: 'all 0.2s' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(124,58,237,0.4)'; e.currentTarget.style.color = '#a78bfa'; }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(3,3,89,0.4)'; e.currentTarget.style.color = '#030359'; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'; e.currentTarget.style.color = '#94a3b8'; }}
             >All positions <ArrowRight size={14} /></Link>
           </div>
@@ -496,27 +599,27 @@ export default function HomePage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {recentVacancies.map(v => (
               <Link key={v.id} to={`/vacancies/${v.id}`} style={{ textDecoration: 'none' }}>
-                <div style={{
-                  background: 'rgba(26,21,53,0.6)', border: '1px solid rgba(255,255,255,0.07)',
+                <div className="home-position-card" style={{
+                  background: '#fff', border: '1px solid rgba(255,255,255,0.07)',
                   borderRadius: 14, padding: '20px 24px',
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                   flexWrap: 'wrap', gap: 12,
                   transition: 'all 0.25s ease',
                 }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(124,58,237,0.4)'; e.currentTarget.style.background = 'rgba(124,58,237,0.08)'; e.currentTarget.style.transform = 'translateX(6px)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; e.currentTarget.style.background = 'rgba(26,21,53,0.6)'; e.currentTarget.style.transform = 'translateX(0)'; }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = '#f27c22'; e.currentTarget.style.background = '#f27c22'; e.currentTarget.style.transform = 'translateX(6px)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = '#e2e2f2'; e.currentTarget.style.background = '#ffffff'; e.currentTarget.style.transform = 'translateX(0)'; }}
                 >
                   <div>
                     <div style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '2px 10px', borderRadius: 100, background: 'rgba(124,58,237,0.15)', color: '#a78bfa' }}>{v.department}</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '2px 10px', borderRadius: 100, background: 'rgba(3,3,89,0.15)', color: '#030359' }}>{v.department}</span>
                       <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '2px 10px', borderRadius: 100, background: 'rgba(255,255,255,0.05)', color: '#64748b' }}>{v.type}</span>
                     </div>
-                    <p style={{ fontWeight: 700, color: '#ffffff', fontSize: '0.95rem' }}>{v.title}</p>
+                    <p style={{ fontWeight: 700, color: '#030359', fontSize: '0.95rem' }}>{v.title}</p>
                     <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 2 }}>{v.location} · {v.salary}</p>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <span style={{ fontSize: '0.78rem', color: '#475569' }}>Closes {formatDate(v.deadline)}</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#8b5cf6', fontWeight: 600, fontSize: '0.82rem' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#030359', fontWeight: 600, fontSize: '0.82rem' }}>
                       Apply <ArrowRight size={13} />
                     </span>
                   </div>
@@ -531,41 +634,95 @@ export default function HomePage() {
       <section style={{ padding: 'clamp(48px,8vw,80px) clamp(16px,4vw,24px)' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div style={{
-            background: 'linear-gradient(135deg, #1a1535 0%, #2d2560 50%, #1a1535 100%)',
-            border: '1px solid rgba(124,58,237,0.3)',
+            background: '#030359',
+            border: '1px solid rgba(3,3,89,0.3)',
             borderRadius: 'clamp(16px,3vw,28px)', padding: 'clamp(36px,6vw,72px) clamp(20px,5vw,48px)',
             textAlign: 'center', position: 'relative', overflow: 'hidden',
-            boxShadow: '0 32px 80px rgba(0,0,0,0.4)',
+            boxShadow: '0 24px 60px rgba(3,3,89,0.22)',
           }}>
-            <div style={{ position: 'absolute', top: -100, left: -100, width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(124,58,237,0.2) 0%, transparent 70%)', pointerEvents: 'none' }} />
-            <div style={{ position: 'absolute', bottom: -80, right: -80, width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(14,165,233,0.15) 0%, transparent 70%)', pointerEvents: 'none' }} />
-            <div style={{ position: 'relative' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 16px', background: 'rgba(124,58,237,0.2)', border: '1px solid rgba(124,58,237,0.4)', borderRadius: 100, fontSize: '0.78rem', fontWeight: 700, color: '#a78bfa', marginBottom: 24 }}>
+            <div style={{ position: 'absolute', top: -100, left: -100, width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(3,3,89,0.2) 0%, transparent 70%)', pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', bottom: -80, right: -80, width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(242,124,34,0.15) 0%, transparent 70%)', pointerEvents: 'none' }} />
+            <div
+              style={{
+                position: 'relative',
+                zIndex: 10,
+                color: '#ffffff',
+                isolation: 'isolate',
+              }}
+            >
+              <style>{`
+                .home-cta-title {
+                  display: block !important;
+                  visibility: visible !important;
+                  opacity: 1 !important;
+                  color: #ffffff !important;
+                  -webkit-text-fill-color: #ffffff !important;
+                  text-shadow: 0 2px 12px rgba(0,0,0,0.25) !important;
+                  position: relative !important;
+                  z-index: 20 !important;
+                }
+
+                .home-cta-copy {
+                  display: block !important;
+                  visibility: visible !important;
+                  opacity: 1 !important;
+                  color: rgba(255,255,255,0.92) !important;
+                  position: relative !important;
+                  z-index: 20 !important;
+                }
+              `}</style>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 16px', background: 'rgba(242,124,34,0.14)', border: '1px solid rgba(242,124,34,0.45)', borderRadius: 100, fontSize: '0.78rem', fontWeight: 700, color: '#f27c22', marginBottom: 24, position: 'relative', zIndex: 2 }}>
                 <Globe size={13} /> Available Across Ethiopia
               </div>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', color: '#ffffff', marginBottom: 16, lineHeight: 1.2 }}>
-                Ready to grow your business<br />or upskill your team?
+              <h2
+                className="home-cta-title"
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 'clamp(2rem, 4.5vw, 3rem)',
+                  display: 'block',
+                  color: '#ffffff',
+                  margin: '0 0 1rem',
+                  lineHeight: 1.2,
+                  fontWeight: 800,
+                  opacity: 1,
+                  visibility: 'visible',
+                  position: 'relative',
+                  zIndex: 20,
+                  textAlign: 'center',
+                  WebkitTextFillColor: '#ffffff',
+                  textShadow: '0 2px 12px rgba(0,0,0,0.25)',
+                }}
+              >
+                Ready to grow your business<br />
+                or upskill your team?
               </h2>
-              <p style={{ color: '#94a3b8', fontSize: '1rem', marginBottom: 40, maxWidth: 500, margin: '0 auto 40px' }}>
+              <p className="home-cta-copy" style={{ color: 'rgba(255,255,255,.92)', 
+                fontSize: 'clamp(1.08rem, 2vw, 1.32rem)', 
+                fontWeight: 600, lineHeight: 1.6, 
+                marginBottom: 40, maxWidth: 760, 
+                margin: '0 auto 40px', 
+                opacity: 1, 
+                visibility: 'visible', 
+                position: 'relative', zIndex: 2 }}>
                 Whether you're an entrepreneur, a corporate team, or an impact organisation — gCODE has the right programme for you.
               </p>
               <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <Link to="/courses" style={{
                   display: 'inline-flex', alignItems: 'center', gap: 8, padding: '14px 32px',
-                  borderRadius: 12, background: 'linear-gradient(135deg, #7c3aed, #8b5cf6)',
-                  color: 'white', fontWeight: 700, fontSize: '0.95rem', textDecoration: 'none',
-                  boxShadow: '0 8px 32px rgba(124,58,237,0.5)', transition: 'all 0.25s',
+                  borderRadius: 12, background: '#f27c22',
+                  color: '#ffffff', fontWeight: 700, fontSize: '0.95rem', textDecoration: 'none',
+                  boxShadow: '0 8px 24px rgba(242,124,34,0.32)', transition: 'all 0.25s',
                 }}
-                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(124,58,237,0.65)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 8px 32px rgba(124,58,237,0.5)'; }}
+                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(242,124,34,0.45)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(242,124,34,0.32)'; }}
                 >
                   Get Started Today <ArrowRight size={16} />
                 </Link>
                 <Link to="/about" style={{
                   display: 'inline-flex', alignItems: 'center', gap: 8, padding: '14px 32px',
-                  borderRadius: 12, background: 'rgba(255,255,255,0.08)',
-                  border: '1.5px solid rgba(255,255,255,0.15)',
-                  color: '#e2e8f0', fontWeight: 600, fontSize: '0.95rem', textDecoration: 'none',
+                  borderRadius: 12, background: 'transparent',
+                  border: '1.5px solid rgba(255,255,255,0.45)',
+                  color: '#ffffff', fontWeight: 600, fontSize: '0.95rem', textDecoration: 'none',
                   transition: 'all 0.25s',
                 }}
                   onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.12)'; }}
