@@ -1,12 +1,14 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { Activity, BookOpen, LayoutDashboard, LogOut, Settings, Menu, X } from 'lucide-react';
+import { Activity, BookOpen, LayoutDashboard, LogOut, Settings, Menu, X, Briefcase, FileText } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import logo from '../assets/gcode-hub-logo.png';
 
 const links = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/courses', label: 'Courses', icon: BookOpen },
+  { to: '/admin/vacancies', label: 'Vacancies Management', icon: Briefcase },
+  { to: '/admin/tenders', label: 'Tenders Management', icon: FileText },
   { to: '/admin/logs', label: 'Sync Logs', icon: Activity },
   { to: '/admin/settings', label: 'Account Settings', icon: Settings },
 ];
@@ -61,10 +63,6 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
-
-        <button className="admin-logout" onClick={handleLogout}>
-          <LogOut size={18} /> Log out
-        </button>
       </aside>
 
       <main className="admin-main">
@@ -73,9 +71,14 @@ export default function AdminLayout() {
             <span className="badge badge-teal">Admin Portal</span>
             <span className="admin-topbar__label">Secure administration</span>
           </div>
-          <NavLink to="/admin/settings" className="admin-profile-link">
-            <Settings size={16} /> Settings
-          </NavLink>
+          <div className="admin-topbar-actions">
+            <NavLink to="/admin/settings" className="admin-profile-link">
+              <Settings size={16} /> Settings
+            </NavLink>
+            <button className="admin-profile-link" onClick={handleLogout}>
+              <LogOut size={16} /> Log out
+            </button>
+          </div>
         </div>
         <Outlet />
       </main>

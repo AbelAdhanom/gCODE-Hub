@@ -40,58 +40,90 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="auth-page wave-bg">
-      <div className="auth-card card">
-        <div className="auth-brand">
-          <img className="auth-brand__logo" src={gcodeLogo} alt="gCODE-Hub logo" />
-          <div><strong>gCODE<span>-Hub</span></strong><small>Secure Portal</small></div>
+    <div className="auth-page-v2">
+      <div className="auth-card-v2">
+        <div className="auth-brand-v2">
+          <img src={gcodeLogo} alt="gCODE-Hub Logo" className="auth-brand-logo-v2" />
+          <div className="auth-brand-text-v2">
+            <h2>gCODE-<span>Hub</span></h2>
+            <p>Secure Portal</p>
+          </div>
         </div>
-        <div className="page-header auth-header">
-          <div className="badge badge-teal">Welcome back</div>
-          <h1 className="page-title">Sign in</h1>
-          <p className="page-subtitle">Access your gCODE-Hub account securely.</p>
+
+        <span className="auth-greeting-badge">Welcome back</span>
+        
+        <div className="auth-form-header">
+          <h1>Sign in</h1>
+          <p>Access your gCODE-Hub account securely.</p>
         </div>
 
         {location.state?.registered && (
-          <div className="alert alert-success auth-alert">
+          <div className="alert alert-success auth-alert-v2">
+            <ShieldCheck size={17} />
             Account created successfully. Please sign in with your new credentials.
           </div>
         )}
-        {error && <div className="alert alert-error auth-alert"><ShieldCheck size={17} /> {error}</div>}
+        {error && (
+          <div className="alert alert-error auth-alert-v2">
+            <ShieldCheck size={17} /> {error}
+          </div>
+        )}
 
-        <form onSubmit={submit} className="auth-form-new">
-          <div className="form-group">
+        <form onSubmit={submit} className="auth-fields">
+          <div className="auth-field">
             <label htmlFor="login-email">Email address</label>
-            <div className="auth-input-wrap">
-              <Mail size={17} />
-              <input id="login-email" className="input" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" required />
+            <div className="auth-input-wrap-v2">
+              <Mail size={18} className="auth-input-icon" />
+              <input
+                id="login-email"
+                className="auth-input-v2 auth-input-email"
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="email"
+                placeholder="you@example.com"
+                required
+              />
             </div>
           </div>
 
-          <div className="form-group">
+          <div className="auth-field">
             <label htmlFor="login-password">Password</label>
-            <div className="auth-input-wrap">
-              <LockKeyhole size={17} />
-              <input id="login-password" className="input" type={show ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" placeholder="Enter your password" required />
-              <button type="button" className="auth-eye" onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'}>
-                {show ? <EyeOff size={17} /> : <Eye size={17} />}
+            <div className="auth-input-wrap-v2">
+              <LockKeyhole size={18} className="auth-input-icon" />
+              <input
+                id="login-password"
+                className="auth-input-v2 auth-input-password"
+                type={show ? 'text' : 'password'}
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                autoComplete="current-password"
+                placeholder="••••••"
+                required
+              />
+              <button
+                type="button"
+                className="auth-eye-v2"
+                onClick={() => setShow(v => !v)}
+                aria-label={show ? 'Hide password' : 'Show password'}
+              >
+                {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
 
-          <button className="btn btn-primary btn-lg auth-submit" disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign in'}
+          <button type="submit" className="auth-submit-v2" disabled={busy}>
+            {busy ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 
-        <div className="auth-divider"><span>or</span></div>
+        <div className="auth-divider-v2"><span>or</span></div>
+        
         <GoogleAuthButton onSuccess={handleGoogleSuccess} onError={setError} />
 
-        <div className="auth-footer">
-          <span>Don't have an account?</span>
-          <Link to="/register">Create account</Link>
+        <div className="auth-footer-v2">
+          Don't have an account? <Link to="/register">Create account</Link>
         </div>
-
       </div>
     </div>
   );

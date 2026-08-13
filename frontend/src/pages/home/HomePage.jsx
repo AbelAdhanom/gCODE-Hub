@@ -115,21 +115,20 @@ export default function HomePage() {
       {/* ── HERO SLIDER ───────────────────────────────────────────── */}
       <section className="gcode-hero" style={{
         minHeight: 'calc(100vh - 68px)',
-        padding: '32px 24px 64px',
-        background: '#fff',
+        padding: 0,
+        background: '#030359',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: 'stretch',
       }}>
-        <div style={{ maxWidth: 1200, width: '100%', margin: '0 auto' }}>
           <div
             className="gcode-hero-slider"
             style={{
               position: 'relative',
-              minHeight: 'clamp(540px, 68vh, 700px)',
-              borderRadius: 28,
+              minHeight: 'calc(100vh - 68px)',
+              width: '100%',
+              borderRadius: 0,
               overflow: 'hidden',
               background: '#030359',
-              boxShadow: '0 20px 60px rgba(3,3,89,.18)',
             }}
           >
             {heroSlides.map((slide, index) => (
@@ -173,7 +172,7 @@ export default function HomePage() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'center',
-                  padding: 'clamp(48px, 6vw, 72px) clamp(28px, 6vw, 72px) 110px',
+                  padding: 'clamp(48px, 6vw, 72px) clamp(40px, 6vw, 100px) 110px',
                   color: '#fff',
                 }}>
                   <div style={{
@@ -196,7 +195,7 @@ export default function HomePage() {
 
                   <h1 style={{
                     fontFamily: 'var(--font-display)',
-                    fontSize: 'clamp(1.8rem, 4.2vw, 3.25rem)',
+                    fontSize: 'clamp(2rem, 4.5vw, 3.5rem)',
                     lineHeight: 1.08,
                     color: '#fff',
                     marginBottom: 20,
@@ -208,18 +207,18 @@ export default function HomePage() {
                   <p style={{
                     maxWidth: 620,
                     color: 'rgba(255,255,255,.86)',
-                    fontSize: 'clamp(.92rem, 1.8vw, 1.08rem)',
+                    fontSize: 'clamp(.92rem, 1.8vw, 1.12rem)',
                     lineHeight: 1.75,
-                    marginBottom: 28,
+                    marginBottom: 32,
                   }}>
                     {slide.text}
                   </p>
 
-                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                     <Link
                       to={slide.to}
                       className="btn btn-primary"
-                      style={{ padding: '13px 24px' }}
+                      style={{ padding: '14px 28px', fontSize: '0.95rem' }}
                     >
                       {slide.primary} <ArrowRight size={16} />
                     </Link>
@@ -229,13 +228,15 @@ export default function HomePage() {
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 8,
-                        padding: '13px 24px',
+                        padding: '14px 28px',
                         borderRadius: 12,
                         border: '1px solid rgba(255,255,255,.30)',
                         color: '#fff',
                         textDecoration: 'none',
                         fontWeight: 600,
+                        fontSize: '0.95rem',
                         background: 'rgba(255,255,255,.08)',
+                        transition: 'background 0.2s',
                       }}
                     >
                       About gCODE
@@ -253,18 +254,21 @@ export default function HomePage() {
               style={{
                 position: 'absolute',
                 zIndex: 4,
-                left: 18,
+                left: 24,
                 top: '50%',
                 transform: 'translateY(-50%)',
-                width: 42,
-                height: 42,
+                width: 48,
+                height: 48,
                 borderRadius: '50%',
                 border: '1px solid rgba(255,255,255,.28)',
                 background: 'rgba(3,3,89,.55)',
+                backdropFilter: 'blur(8px)',
                 color: '#fff',
                 cursor: 'pointer',
                 display: 'grid',
                 placeItems: 'center',
+                fontSize: '1.2rem',
+                transition: 'all 0.2s',
               }}
             >
               ‹
@@ -276,18 +280,21 @@ export default function HomePage() {
               style={{
                 position: 'absolute',
                 zIndex: 4,
-                right: 18,
+                right: 24,
                 top: '50%',
                 transform: 'translateY(-50%)',
-                width: 42,
-                height: 42,
+                width: 48,
+                height: 48,
                 borderRadius: '50%',
                 border: '1px solid rgba(255,255,255,.28)',
                 background: 'rgba(3,3,89,.55)',
+                backdropFilter: 'blur(8px)',
                 color: '#fff',
                 cursor: 'pointer',
                 display: 'grid',
                 placeItems: 'center',
+                fontSize: '1.2rem',
+                transition: 'all 0.2s',
               }}
             >
               ›
@@ -297,11 +304,11 @@ export default function HomePage() {
               position: 'absolute',
               zIndex: 5,
               left: '50%',
-              bottom: 22,
+              bottom: 28,
               transform: 'translateX(-50%)',
               display: 'flex',
-              gap: 7,
-              padding: '7px 10px',
+              gap: 8,
+              padding: '8px 14px',
               borderRadius: 100,
               background: 'rgba(3,3,89,.55)',
               backdropFilter: 'blur(8px)',
@@ -313,25 +320,24 @@ export default function HomePage() {
                   onClick={() => goToSlide(index)}
                   aria-label={`Go to slide ${index + 1}`}
                   style={{
-                    width: index === activeSlide ? 24 : 8,
-                    height: 8,
+                    width: index === activeSlide ? 28 : 10,
+                    height: 10,
                     padding: 0,
                     border: 0,
                     borderRadius: 100,
                     background: index === activeSlide ? '#f27c22' : 'rgba(255,255,255,.55)',
                     cursor: 'pointer',
-                    transition: 'all .25s ease',
+                    transition: 'all .3s ease',
                   }}
                 />
               ))}
             </div>
           </div>
-        </div>
 
         <style>{`
           @media (max-width: 700px) {
-            .gcode-hero { padding: 20px 14px 42px !important; }
-            .gcode-hero-slider { min-height: 620px !important; border-radius: 20px !important; }
+            .gcode-hero { padding: 0 !important; }
+            .gcode-hero-slider { min-height: calc(100vh - 68px) !important; border-radius: 0 !important; }
             .gcode-hero-content { padding: 34px 24px 92px !important; justify-content: center !important; }
             .gcode-hero-content h1 { font-size: clamp(2rem, 10vw, 3rem) !important; }
             .gcode-hero-content p { font-size: .95rem !important; line-height: 1.6 !important; }

@@ -1,0 +1,228 @@
+import { Injectable } from '@nestjs/common';
+import { DatabaseService } from '../database/database.service';
+import { CreateProductDto, UpdateProductDto, QueryProductsDto } from './dto';
+import { Product } from '@prisma/client';
+
+@Injectable()
+export class ProductsRepository {
+  constructor(private prisma: DatabaseService) {}
+
+  async create(dto: CreateProductDto): Promise<Product> {
+    const slug = dto.slug || this.generateSlug(dto.name);
+
+    return this.prisma.product.create({
+      data: {
+        name: dto.name,
+        slug,
+        description: dto.description,
+        imageUrl: dto.imageUrl,
+        price: dto.price ? parseFloat(String(dto.price)) : null,
+        currency: dto.currency || 'ETB',
+        categoryId: dto.categoryId,
+        tags: dto.tags || [],
+        isPublished: dto.isPublished ?? false,
+        isArchived: dto.isArchived ?? false,
+        sortOrder: 0,
+      },
+    });
+  }
+
+  async findAll(query: QueryProductsDto) {
+    const {
+      search,
+      categoryId,
+      tags,
+      tag,
+      isPublished,
+      isArchived,
+      sortBy = 'sortOrder',
+      sortOrder = 'asc',
+      page = 1,
+      limit = 10,
+    } = query;
+
+    const where: any = {};
+
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    if (categoryId) {
+      where.categoryId = categoryId;
+    }
+
+    if (isPublished !== undefined) {
+      where.isPublished = isPublished;
+    }
+
+    if (isArchived !== undefined) {
+      where.isArchived = isArchived;
+    }
+
+    // Handle tags filtering
+    if (tag || (tags && tags.length > 0)) {
+      const tagsToFilter = tags || (tag ? [tag] : []);
+      if (tagsToFilter.length > 0) {
+        where.tags = {
+          hasSome: tagsToFilter,
+        };
+      }
+    }
+
+    // Map sortBy to actual field names
+    let orderBy: any = {};
+    if (sortBy === 'name' || sortBy === 'price' || sortBy === 'createdAt') {
+      orderBy[sortBy] = sortOrder;
+    } else {
+      orderBy.sortOrder = 'asc';
+      orderBy.createdAt = 'desc';
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [products, total] = await Promise.all([
+      this.prisma.product.findMany({
+        where,
+        include: {
+          category: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+        },
+        orderBy,
+        skip,
+        take: limit,
+      }),
+      this.prisma.product.count({ where }),
+    ]);
+
+    return {
+      data: products.map(p => ({
+        ...p,
+        price: p.price ? Number(p.price) : undefined,
+      })),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  async findById(id: string): Promise<Product | null> {
+    return this.prisma.product.findUnique({
+      where: { id },
+      include: {
+        category: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+      },
+    });
+  }
+
+  async findBySlug(slug: string): Promise<Product | null> {
+    return this.prisma.product.findUnique({
+      where: { slug },
+      include: {
+        category: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+      },
+    });
+  }
+
+  async findPublished(query: QueryProductsDto) {
+    return this.findAll({
+      ...query,
+      isPublished: true,
+      isArchived: false,
+    });
+  }
+
+  async update(id: string, dto: UpdateProductDto): Promise<Product> {
+    const data: any = {};
+
+    if (dto.name !== undefined) data.name = dto.name;
+    if (dto.slug !== undefined) data.slug = dto.slug;
+    if (dto.description !== undefined) data.description = dto.description;
+    if (dto.imageUrl !== undefined) data.imageUrl = dto.imageUrl;
+    if (dto.price !== undefined) data.price = dto.price ? parseFloat(String(dto.price)) : null;
+    if (dto.currency !== undefined) data.currency = dto.currency;
+    if (dto.categoryId !== undefined) data.categoryId = dto.categoryId;
+    if (dto.tags !== undefined) data.tags = dto.tags;
+    if (dto.isPublished !== undefined) data.isPublished = dto.isPublished;
+    if (dto.isArchived !== undefined) data.isArchived = dto.isArchived;
+
+    return this.prisma.product.update({
+      where: { id },
+      data,
+      include: {
+        category: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+      },
+    });
+  }
+
+  async archive(id: string): Promise<Product> {
+    return this.prisma.product.update({
+      where: { id },
+      data: { isArchived: true, isPublished: false },
+      include: {
+        category: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+      },
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.product.delete({
+      where: { id },
+    });
+  }
+
+  async getAvailableTags(): Promise<string[]> {
+    const products = await this.prisma.product.findMany({
+      where: { isArchived: false },
+      select: { tags: true },
+    });
+
+    const uniqueTags = new Set<string>();
+    products.forEach(product => {
+      product.tags.forEach(tag => uniqueTags.add(tag));
+    });
+
+    return Array.from(uniqueTags).sort();
+  }
+
+  private generateSlug(name: string): string {
+    return name
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+  }
+}

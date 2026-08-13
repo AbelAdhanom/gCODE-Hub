@@ -14,6 +14,13 @@ import AdminCourseList from '../pages/admin/AdminCourseList';
 import AdminCourseEdit from '../pages/admin/AdminCourseEdit';
 import AdminSyncLogs from '../pages/admin/AdminSyncLogs';
 import AdminSettings from '../pages/admin/AdminSettings';
+import AdminVacancyListPage from '../pages/admin/AdminVacancyListPage';
+import VacancyFormPage from '../pages/admin/VacancyFormPage';
+import ApplicantKanbanPage from '../pages/admin/ApplicantKanbanPage';
+import ApplicantDetailPage from '../pages/admin/ApplicantDetailPage';
+import AdminTenderListPage from '../pages/admin/AdminTenderListPage';
+import TenderFormPage from '../pages/admin/TenderFormPage';
+import TenderProposalsPage from '../pages/admin/TenderProposalsPage';
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import PublicLayout from '../layouts/PublicLayout';
@@ -99,6 +106,15 @@ export default function AppRoutes() {
         <Route path="courses/:id" element={<AdminCourseEdit />} />
         <Route path="logs" element={<AdminSyncLogs />} />
         <Route path="settings" element={<AdminSettings />} />
+        <Route path="vacancies" element={<AdminVacancyListPage />} />
+        <Route path="vacancies/create" element={<VacancyFormPage />} />
+        <Route path="vacancies/:id/edit" element={<VacancyFormPage />} />
+        <Route path="vacancies/:id/applicants" element={<ApplicantKanbanPage />} />
+        <Route path="vacancies/:vacancyId/applicants/:applicantId" element={<ApplicantDetailPage />} />
+        <Route path="tenders" element={<AdminTenderListPage />} />
+        <Route path="tenders/create" element={<TenderFormPage />} />
+        <Route path="tenders/:id/edit" element={<TenderFormPage />} />
+        <Route path="tenders/:tenderId/proposals" element={<TenderProposalsPage />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

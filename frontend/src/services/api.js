@@ -25,7 +25,14 @@ class ApiService {
       const response = await fetch(url, config);
       
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        let errMessage = `HTTP ${response.status}: ${response.statusText}`;
+        try {
+          const errData = await response.json();
+          if (errData && errData.message) {
+            errMessage = Array.isArray(errData.message) ? errData.message.join(', ') : errData.message;
+          }
+        } catch (e) {}
+        throw new Error(errMessage);
       }
 
       const contentType = response.headers.get('content-type');
@@ -66,4 +73,4 @@ class ApiService {
 }
 
 export const apiService = new ApiService(API_BASE_URL);
-export { USE_MOCK };
+export { USE_MOCK, API_BASE_URL };

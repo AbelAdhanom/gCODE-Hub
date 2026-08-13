@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MapPin, Clock, Banknote, ArrowRight, Filter, X, Search } from 'lucide-react';
-import { vacancies } from '../../data/mockData';
+import { vacancies as mockVacancies } from '../../data/mockData';
 import { formatDate, daysUntil } from '../../utils';
+import { vacanciesApi } from '../../services/vacanciesApi';
 
-const departments = [...new Set(vacancies.map(v => v.department))];
 const types = ['Full-time', 'Contract', 'Part-time'];
 const sortOptions = [
   { value: 'relevance', label: 'Most Relevant' },
@@ -15,6 +15,23 @@ const sortOptions = [
 
 export default function VacanciesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [vacanciesList, setVacanciesList] = useState(mockVacancies);
+
+  useEffect(() => {
+    async function loadVacancies() {
+      try {
+        const res = await vacanciesApi.getPublishedVacancies();
+        if (res && res.data && res.data.items && res.data.items.length > 0) {
+          setVacanciesList(res.data.items);
+        }
+      } catch (err) {
+        console.warn('Using fallback vacancies list:', err);
+      }
+    }
+    loadVacancies();
+  }, []);
+
+  const departments = useMemo(() => [...new Set(vacanciesList.map(v => v.department).filter(Boolean))], [vacanciesList]);
   
   // State from URL params
   const [search, setSearch] = useState(searchParams.get('search') || '');
@@ -37,13 +54,13 @@ export default function VacanciesPage() {
   }, [search, selectedDepts, selectedTypes, sortBy, setSearchParams]);
 
   const filtered = useMemo(() => {
-    let result = vacancies.filter(v => {
+    let result = vacanciesList.filter(v => {
       const matchDept = selectedDepts.length === 0 || selectedDepts.includes(v.department);
       const matchType = selectedTypes.length === 0 || selectedTypes.includes(v.type);
       const matchSearch = !search || 
         v.title.toLowerCase().includes(search.toLowerCase()) || 
-        v.department.toLowerCase().includes(search.toLowerCase()) ||
-        v.location.toLowerCase().includes(search.toLowerCase());
+        (v.department && v.department.toLowerCase().includes(search.toLowerCase())) ||
+        (v.location && v.location.toLowerCase().includes(search.toLowerCase()));
       return matchDept && matchType && matchSearch;
     });
 

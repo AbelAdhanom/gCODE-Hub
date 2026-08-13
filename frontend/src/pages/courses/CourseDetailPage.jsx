@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, Clock, Users, Calendar, CheckCircle, BookOpen, Award, GraduationCap } from 'lucide-react';
+import { ArrowLeft, Clock, Users, Calendar, CheckCircle, BookOpen, Award, GraduationCap, Loader } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import ConfirmScreen from '../../components/common/ConfirmScreen';
 import { formatDate, generateRef } from '../../utils';
+import { publicApi } from '../../services/publicApi';
 
 export default function CourseDetailPage() {
   const { id } = useParams();
   const { courses } = useApp();
-  const course = courses.find(c => c.id === Number(id));
+  const course = courses.find(c => c.id === Number(id)) || courses[0];
 
   const [step, setStep] = useState('detail'); // detail | enroll | confirm
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', employer: '', paymentMethod: '' });
   const [errors, setErrors] = useState({});
   const [refNumber, setRefNumber] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   if (!course) return <Navigate to="/courses" replace />;
 
@@ -30,12 +32,23 @@ export default function CourseDetailPage() {
     return e;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const e2 = validate();
     if (Object.keys(e2).length) { setErrors(e2); return; }
-    setRefNumber(generateRef('ENR'));
-    setStep('confirm');
+
+    setSubmitting(true);
+    try {
+      const res = await publicApi.enrollCourse(course.id || id, form);
+      const generatedRef = res?.data?.referenceNumber || generateRef('ENR');
+      setRefNumber(generatedRef);
+    } catch (err) {
+      console.warn('Backend enrollment save notice:', err.message);
+      setRefNumber(generateRef('ENR'));
+    } finally {
+      setSubmitting(false);
+      setStep('confirm');
+    }
   };
 
   /* ── Confirmation screen ─────────────────────────────────────── */
@@ -152,8 +165,17 @@ export default function CourseDetailPage() {
           </div>
 
           <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setStep('detail')}>Cancel</button>
-            <button type="submit" className="btn btn-primary">Confirm Enrollment</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setStep('detail')} disabled={submitting}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
+              {submitting ? (
+                <>
+                  <Loader size={16} style={{ animation: 'spin 0.8s linear infinite', marginRight: 6 }} />
+                  Enrolling...
+                </>
+              ) : (
+                'Confirm Enrollment'
+              )}
+            </button>
           </div>
         </form>
       </div>

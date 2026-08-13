@@ -51,8 +51,9 @@ export default function Navbar() {
   return (
     <>
       <nav className="public-navbar" style={{
-        background: '#030359',
-        boxShadow: scrolled ? '0 2px 24px rgba(0,0,0,0.1)' : 'none',
+        background: '#ffffff',
+        boxShadow: scrolled ? '0 4px 20px rgba(3,3,89,0.08)' : '0 1px 3px rgba(0,0,0,0.05)',
+        borderBottom: '1px solid #e2e8f0',
       }}>
         <div className="public-navbar__inner">
           <Link to="/" className="public-brand">
@@ -80,6 +81,7 @@ export default function Navbar() {
                 )}
               </div>
             ))}
+
             <Link to="/vacancies" className="btn btn-primary public-apply">Apply Now</Link>
             {user && <button type="button" className="public-logout" onClick={handleLogout} title="Sign out">
               <LogOut size={15} /> <span>Sign out</span>

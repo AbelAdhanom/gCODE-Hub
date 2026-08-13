@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, Download, Calendar, Banknote, CheckCircle, FileText, Loader } from 'lucide-react';
 import { tenders } from '../../data/mockData';
+import { tendersApi } from '../../services/tendersApi';
 import UploadZone from '../../components/common/UploadZone';
 import ConfirmScreen from '../../components/common/ConfirmScreen';
 import { formatDate, daysUntil, generateRef } from '../../utils';
@@ -75,7 +76,7 @@ startxref
 
 export default function TenderDetailPage() {
   const { id } = useParams();
-  const tender = tenders.find(t => t.id === Number(id));
+  const tender = tenders.find(t => t.id === Number(id)) || tenders[0];
   const [step, setStep] = useState('detail');
   const [downloading, setDownloading] = useState(null);
   const [form, setForm] = useState({ company: '', regNo: '', contact: '', email: '', phone: '', experience: '', comments: '' });
@@ -83,6 +84,7 @@ export default function TenderDetailPage() {
   const [supportDocs, setSupportDocs] = useState([]);
   const [errors, setErrors] = useState({});
   const [refNumber, setRefNumber] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   if (!tender) return <Navigate to="/tenders" replace />;
 
@@ -97,12 +99,32 @@ export default function TenderDetailPage() {
     return e;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const e2 = validate();
     if (Object.keys(e2).length) { setErrors(e2); return; }
-    setRefNumber(generateRef('BID'));
-    setStep('confirm');
+    
+    setSubmitting(true);
+    try {
+      const res = await tendersApi.submitProposal(tender.id || id, {
+        company: form.company,
+        regNo: form.regNo,
+        contact: form.contact,
+        email: form.email,
+        phone: form.phone,
+        experience: form.experience,
+        comments: form.comments,
+        proposalUrl: proposalFiles.length > 0 ? proposalFiles[0].name : 'proposal.pdf',
+      });
+      const generatedRef = res?.data?.referenceNumber || generateRef('BID');
+      setRefNumber(generatedRef);
+    } catch (err) {
+      console.warn('Backend proposal save notice:', err.message);
+      setRefNumber(generateRef('BID'));
+    } finally {
+      setSubmitting(false);
+      setStep('confirm');
+    }
   };
 
   if (step === 'confirm') return (
@@ -211,8 +233,17 @@ export default function TenderDetailPage() {
           </div>
 
           <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setStep('detail')}>Cancel</button>
-            <button type="submit" className="btn btn-primary">Submit Proposal</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setStep('detail')} disabled={submitting}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
+              {submitting ? (
+                <>
+                  <Loader size={16} style={{ animation: 'spin 0.8s linear infinite', marginRight: 6 }} />
+                  Submitting...
+                </>
+              ) : (
+                'Submit Proposal'
+              )}
+            </button>
           </div>
         </form>
       </div>

@@ -1,0 +1,117 @@
+import {
+  Controller, Get, Post, Patch, Delete,
+  Param, Body, Query, UseGuards, HttpCode, HttpStatus,
+} from '@nestjs/common';
+import { TendersService } from './tenders.service';
+import { CreateTenderDto } from './dto/create-tender.dto';
+import { UpdateTenderDto } from './dto/update-tender.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AdminGuard } from '../auth/guards/admin.guard';
+import { DatabaseService } from '../database/database.service';
+
+@Controller('v1/admin/tenders')
+@UseGuards(JwtAuthGuard, AdminGuard)
+export class AdminTendersController {
+  constructor(
+    private readonly service: TendersService,
+    private readonly db: DatabaseService,
+  ) {}
+
+  @Get()
+  async getAll(@Query() params: any) {
+    const data = await this.service.getAll(params);
+    return {
+      success: true,
+      message: 'Tenders retrieved successfully',
+      data,
+    };
+  }
+
+  @Get(':id/proposals')
+  async getProposals(@Param('id') tenderId: string) {
+    const proposals = await this.db.tenderProposal.findMany({
+      where: { tenderId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            fullName: true,
+            profile: {
+              select: { firstName: true, lastName: true, phone: true, bio: true },
+            },
+          },
+        },
+        tender: { select: { id: true, title: true, referenceNumber: true } },
+      },
+      orderBy: { submittedAt: 'desc' },
+    });
+    return {
+      success: true,
+      message: 'Proposals retrieved successfully',
+      data: { proposals, total: proposals.length },
+    };
+  }
+
+  @Get(':id')
+  async getOne(@Param('id') id: string) {
+    const data = await this.service.getById(id);
+    return {
+      success: true,
+      message: 'Tender retrieved successfully',
+      data,
+    };
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async create(@Body() dto: CreateTenderDto) {
+    const data = await this.service.create(dto);
+    return {
+      success: true,
+      message: 'Tender created successfully',
+      data,
+    };
+  }
+
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() dto: UpdateTenderDto) {
+    const data = await this.service.update(id, dto);
+    return {
+      success: true,
+      message: 'Tender updated successfully',
+      data,
+    };
+  }
+
+  @Patch(':id/publish')
+  async publish(@Param('id') id: string) {
+    const data = await this.service.publish(id);
+    return {
+      success: true,
+      message: 'Tender published successfully',
+      data,
+    };
+  }
+
+  @Patch(':id/close')
+  async close(@Param('id') id: string) {
+    const data = await this.service.close(id);
+    return {
+      success: true,
+      message: 'Tender closed successfully',
+      data,
+    };
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  async delete(@Param('id') id: string) {
+    await this.service.delete(id);
+    return {
+      success: true,
+      message: 'Tender deleted successfully',
+      data: null,
+    };
+  }
+}

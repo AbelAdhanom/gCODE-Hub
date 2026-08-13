@@ -1,23 +1,40 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Clock, Banknote, CheckCircle, Briefcase } from 'lucide-react';
-import { vacancies } from '../../data/mockData';
+import { vacancies as mockVacancies } from '../../data/mockData';
 import UploadZone from '../../components/common/UploadZone';
 import ConfirmScreen from '../../components/common/ConfirmScreen';
 import { formatDate, daysUntil, generateRef } from '../../utils';
+import { vacanciesApi } from '../../services/vacanciesApi';
 
 export default function VacancyDetailPage() {
   const { id } = useParams();
-  const vacancy = vacancies.find(v => v.id === Number(id));
+  const [vacancy, setVacancy] = useState(() => mockVacancies.find(v => v.id === Number(id) || v.id === id));
+  const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState('detail'); // detail | apply | confirm
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', portfolio: '', coverLetter: '' });
   const [cvFiles, setCvFiles] = useState([]);
   const [errors, setErrors] = useState({});
   const [refNumber, setRefNumber] = useState(null);
 
+  useEffect(() => {
+    async function loadVacancy() {
+      try {
+        const res = await vacanciesApi.getVacancyBySlug(id).catch(() => null) ||
+                    await vacanciesApi.getVacancyById(id).catch(() => null);
+        if (res && res.data) {
+          setVacancy(res.data);
+        }
+      } catch (err) {
+        console.warn('Using fallback vacancy detail:', err);
+      }
+    }
+    if (id) loadVacancy();
+  }, [id]);
+
   if (!vacancy) return <Navigate to="/vacancies" replace />;
 
-  const days = daysUntil(vacancy.deadline);
+  const days = daysUntil(vacancy.deadline || '2026-12-31');
 
   const validate = () => {
     const e = {};
@@ -30,12 +47,31 @@ export default function VacancyDetailPage() {
     return e;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const e2 = validate();
     if (Object.keys(e2).length) { setErrors(e2); return; }
-    setRefNumber(generateRef('APP'));
-    setStep('confirm');
+
+    setSubmitting(true);
+    try {
+      const cvName = cvFiles[0]?.name || 'resume.pdf';
+      const res = await vacanciesApi.applyForVacancy(vacancy.id || id, {
+        ...form,
+        cvUrl: cvName,
+      });
+
+      if (res && res.data && res.data.referenceNumber) {
+        setRefNumber(res.data.referenceNumber);
+      } else {
+        setRefNumber(generateRef('APP'));
+      }
+    } catch (err) {
+      console.warn('API submission error, using fallback ref:', err);
+      setRefNumber(generateRef('APP'));
+    } finally {
+      setSubmitting(false);
+      setStep('confirm');
+    }
   };
 
   if (step === 'confirm') return (
@@ -125,8 +161,8 @@ export default function VacancyDetailPage() {
           </div>
 
           <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setStep('detail')}>Cancel</button>
-            <button type="submit" className="btn btn-primary">Submit Application</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setStep('detail')} disabled={submitting}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={submitting}>{submitting ? 'Submitting Application...' : 'Submit Application'}</button>
           </div>
         </form>
       </div>

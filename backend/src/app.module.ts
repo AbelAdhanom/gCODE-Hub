@@ -5,12 +5,34 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 // Public API endpoints
 import { PublicController } from './controllers/public.controller';
+// Modules
+import { DatabaseModule } from './database/database.module';
+import { AuthModule } from './auth/auth.module';
+import { ProductsModule } from './products/products.module';
+import { ServicesModule } from './services/services.module';
+import { SearchModule } from './search/search.module';
+import { VacanciesModule } from './vacancies/vacancies.module';
+import { ApplicantsModule } from './applicants/applicants.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { TendersModule } from './tenders/tenders.module';
+import { CoursesModule } from './courses/courses.module';
 
 @Module({
     imports: [
-        ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
+        ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+        DatabaseModule,
+        AuthModule,
+        ProductsModule,
+        ServicesModule,
+        SearchModule,
+        VacanciesModule,
+        ApplicantsModule,
+        NotificationsModule,
+        TendersModule,
+        CoursesModule,
     ],
     controllers: [AppController, PublicController],
     providers: [AppService],
 })
 export class AppModule {}
+

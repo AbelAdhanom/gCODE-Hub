@@ -1,162 +1,130 @@
 import { apiService, USE_MOCK } from './api.js';
-import { 
-  courses, 
-  testimonials, 
-  team, 
-  portfolio, 
-  products, 
-  tenders, 
-  jobs 
-} from '../data/mockData.js';
 
 class PublicApiService {
   // Courses
   async getCourses() {
-    if (USE_MOCK) {
-      return courses;
-    }
     try {
-      const response = await apiService.get('/courses');
+      const response = await apiService.get('/v1/public/courses');
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch courses from API, using mock data:', error);
-      return courses;
+      console.warn('Failed to fetch courses:', error);
+      return [];
     }
   }
 
   async getCourse(slug) {
-    if (USE_MOCK) {
-      return courses.find(c => c.slug === slug);
-    }
     try {
-      const response = await apiService.get(`/courses/${slug}`);
+      const response = await apiService.get(`/v1/public/courses/${slug}`);
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch course from API, using mock data:', error);
-      return courses.find(c => c.slug === slug);
+      console.warn('Failed to fetch course:', error);
+      return null;
+    }
+  }
+
+  async enrollCourse(courseId, enrollmentData) {
+    try {
+      const response = await apiService.post(`/v1/public/courses/${courseId}/enroll`, enrollmentData);
+      return response.data || response;
+    } catch (error) {
+      console.warn('Failed to enroll in course:', error);
+      throw error;
     }
   }
 
   // Testimonials
   async getTestimonials() {
-    if (USE_MOCK) {
-      return testimonials;
-    }
     try {
       const response = await apiService.get('/testimonials');
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch testimonials from API, using mock data:', error);
-      return testimonials;
+      console.warn('Failed to fetch testimonials:', error);
+      return [];
     }
   }
 
   // Team
   async getTeam() {
-    if (USE_MOCK) {
-      return team;
-    }
     try {
       const response = await apiService.get('/team');
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch team from API, using mock data:', error);
-      return team;
+      console.warn('Failed to fetch team:', error);
+      return [];
     }
   }
 
   // Portfolio
   async getPortfolio() {
-    if (USE_MOCK) {
-      return portfolio;
-    }
     try {
       const response = await apiService.get('/portfolio');
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch portfolio from API, using mock data:', error);
-      return portfolio;
+      console.warn('Failed to fetch portfolio:', error);
+      return [];
     }
   }
 
   // Products
   async getProducts() {
-    if (USE_MOCK) {
-      return products;
-    }
     try {
       const response = await apiService.get('/products');
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch products from API, using mock data:', error);
-      return products;
+      console.warn('Failed to fetch products:', error);
+      return [];
     }
   }
 
   async getProduct(slug) {
-    if (USE_MOCK) {
-      return products.find(p => p.slug === slug);
-    }
     try {
       const response = await apiService.get(`/products/${slug}`);
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch product from API, using mock data:', error);
-      return products.find(p => p.slug === slug);
+      console.warn('Failed to fetch product:', error);
+      return null;
     }
   }
 
   // Tenders
   async getTenders() {
-    if (USE_MOCK) {
-      return tenders;
-    }
     try {
       const response = await apiService.get('/tenders');
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch tenders from API, using mock data:', error);
-      return tenders;
+      console.warn('Failed to fetch tenders:', error);
+      return [];
     }
   }
 
   async getTender(slug) {
-    if (USE_MOCK) {
-      return tenders.find(t => t.slug === slug);
-    }
     try {
       const response = await apiService.get(`/tenders/${slug}`);
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch tender from API, using mock data:', error);
-      return tenders.find(t => t.slug === slug);
+      console.warn('Failed to fetch tender:', error);
+      return null;
     }
   }
 
   // Jobs
   async getJobs() {
-    if (USE_MOCK) {
-      return jobs;
-    }
     try {
       const response = await apiService.get('/jobs');
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch jobs from API, using mock data:', error);
-      return jobs;
+      console.warn('Failed to fetch jobs:', error);
+      return [];
     }
   }
 
   async getJob(slug) {
-    if (USE_MOCK) {
-      return jobs.find(j => j.slug === slug);
-    }
     try {
       const response = await apiService.get(`/jobs/${slug}`);
       return response.data || response;
     } catch (error) {
-      console.warn('Failed to fetch job from API, using mock data:', error);
-      return jobs.find(j => j.slug === slug);
+      console.warn('Failed to fetch job:', error);
+      return null;
     }
   }
 
