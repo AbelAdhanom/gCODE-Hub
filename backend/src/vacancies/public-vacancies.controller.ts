@@ -81,8 +81,7 @@ export class PublicVacanciesController {
     }
 
     // 2. Find vacancy (by ID or Slug or fallback safely)
-    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(vacancyId);
-    let vacancy = await this.db.vacancy.findFirst({
+    const vacancy = await this.db.vacancy.findFirst({
       where: {
         OR: [
           { id: vacancyId },
@@ -92,26 +91,7 @@ export class PublicVacanciesController {
     });
 
     if (!vacancy) {
-      vacancy = await this.db.vacancy.findFirst({ where: { status: 'published' } });
-    }
-
-    if (!vacancy) {
-      vacancy = await this.db.vacancy.findFirst();
-    }
-
-    if (!vacancy) {
-      vacancy = await this.db.vacancy.create({
-        data: {
-          title: 'Senior Full Stack Software Engineer',
-          slug: 'senior-full-stack-engineer',
-          department: 'Software Development',
-          type: 'full-time',
-          location: 'Addis Ababa / Remote',
-          status: 'published',
-          salaryRange: '45,000 - 65,000 ETB',
-          deadline: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000),
-        },
-      });
+      throw new NotFoundException(`Vacancy not found: ${vacancyId}`);
     }
 
     // 3. Create or find applicant record
@@ -130,7 +110,7 @@ export class PublicVacanciesController {
           vacancyId: vacancy.id,
           userId: user.id,
           coverLetter: coverLetter || '',
-          cvUrl: cvUrl || portfolio || '',
+          cvUrl: cvUrl || '',
           status: 'submitted',
           pipelineStage: 'applied',
         },

@@ -17,7 +17,11 @@ export class CoursesRepository {
     const { search, category, page = 1, limit = 20, sortBy = 'createdAt', sortOrder = 'desc' } = params;
     const skip = (page - 1) * limit;
 
-    const where: any = { isPublished: true };
+    // GCH-151: Filter by public visibility
+    const where: any = { 
+      isPublished: true,
+      isVisiblePublic: true, // Only show publicly visible courses
+    };
     if (category) where.category = { contains: category, mode: 'insensitive' };
     if (search) {
       where.OR = [

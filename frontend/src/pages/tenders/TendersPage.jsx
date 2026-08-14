@@ -1,14 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   ArrowRight, Calendar, Banknote, Search, SlidersHorizontal, 
   X, Grid, List, Clock, RotateCcw, Filter, FileText, Sparkles,
   Cpu, Code, Briefcase, Layers, CheckCircle2
 } from 'lucide-react';
-import { tenders } from '../../data/mockData';
+import { tendersApi } from '../../services/tendersApi';
 import { formatDate, daysUntil } from '../../utils';
-
-const categories = ['All', ...new Set(tenders.map(t => t.category))];
 
 const categoryIcons = {
   All: Layers,
@@ -46,12 +44,40 @@ function getBudgetBounds(budgetStr) {
 }
 
 export default function TendersPage() {
+  const [tenders, setTenders] = useState([]);
   const [search, setSearch] = useState('');
   const [cat, setCat] = useState('All');
   const [urgency, setUrgency] = useState('all');
   const [budgetTier, setBudgetTier] = useState('all');
   const [sort, setSort] = useState('deadline_asc');
   const [viewMode, setViewMode] = useState('grid');
+
+  useEffect(() => {
+    async function loadTenders() {
+      try {
+        const response = await tendersApi.getPublishedTenders();
+        const list = response?.data?.data ?? response?.data ?? [];
+        setTenders(list.map(tender => ({
+          id: tender.id,
+          title: tender.title,
+          category: tender.category || tender.department || 'Technology',
+          refNumber: tender.referenceNumber || 'TNR',
+          deadline: tender.deadline,
+          budget: tender.estimatedBudget ? `ETB ${Number(tender.estimatedBudget).toLocaleString()}` : (tender.budget || 'Negotiable'),
+          description: tender.description,
+          requirements: tender.requiredDocuments || [],
+          documents: tender.legalDocuments || [],
+        })));
+      } catch (error) {
+        console.warn('Falling back to empty tender list:', error);
+        setTenders([]);
+      }
+    }
+
+    loadTenders();
+  }, []);
+
+  const categories = ['All', ...new Set(tenders.map(t => t.category))];
 
   const filtered = useMemo(() => {
     let list = tenders.filter(t => {

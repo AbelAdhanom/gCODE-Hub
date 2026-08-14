@@ -1,0 +1,89 @@
+import { API_BASE_URL } from './api';
+
+export const tendersApi = {
+  // Get all tenders (admin)
+  async getAllTenders(params = {}) {
+    const queryParams = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_BASE_URL}/v1/admin/tenders?${queryParams}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+    });
+    if (!response.ok) throw new Error('Failed to fetch tenders');
+    return response.json();
+  },
+
+  // Get tender by ID (admin)
+  async getTenderById(id) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+    });
+    if (!response.ok) throw new Error('Failed to fetch tender');
+    return response.json();
+  },
+
+  // Get proposals for a tender
+  async getProposalsByTender(tenderId) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${tenderId}/proposals`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+    });
+    if (!response.ok) throw new Error('Failed to fetch proposals');
+    return response.json();
+  },
+
+  // Create new tender
+  async createTender(tender) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/tenders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}`,
+      },
+      body: JSON.stringify(tender),
+    });
+    if (!response.ok) throw new Error('Failed to create tender');
+    return response.json();
+  },
+
+  // Update tender
+  async updateTender(id, tender) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}`,
+      },
+      body: JSON.stringify(tender),
+    });
+    if (!response.ok) throw new Error('Failed to update tender');
+    return response.json();
+  },
+
+  // Publish tender
+  async publishTender(id) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}/publish`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+    });
+    if (!response.ok) throw new Error('Failed to publish tender');
+    return response.json();
+  },
+
+  // Close tender
+  async closeTender(id) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}/close`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+    });
+    if (!response.ok) throw new Error('Failed to close tender');
+    return response.json();
+  },
+
+  // Delete tender
+  async deleteTender(id) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+    });
+    if (!response.ok) throw new Error('Failed to delete tender');
+    return response.json();
+  },
+};

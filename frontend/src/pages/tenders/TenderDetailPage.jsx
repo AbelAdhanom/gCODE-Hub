@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, Download, Calendar, Banknote, CheckCircle, FileText, Loader } from 'lucide-react';
-import { tenders } from '../../data/mockData';
 import { tendersApi } from '../../services/tendersApi';
 import UploadZone from '../../components/common/UploadZone';
 import ConfirmScreen from '../../components/common/ConfirmScreen';
@@ -76,7 +75,8 @@ startxref
 
 export default function TenderDetailPage() {
   const { id } = useParams();
-  const tender = tenders.find(t => t.id === Number(id)) || tenders[0];
+  const [tender, setTender] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [step, setStep] = useState('detail');
   const [downloading, setDownloading] = useState(null);
   const [form, setForm] = useState({ company: '', regNo: '', contact: '', email: '', phone: '', experience: '', comments: '' });
@@ -86,6 +86,39 @@ export default function TenderDetailPage() {
   const [refNumber, setRefNumber] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    async function loadTender() {
+      try {
+        const res = await tendersApi.getTenderBySlug(id).catch(() => null) ||
+          await tendersApi.getPublishedTenders().then(data => {
+            const list = data?.data?.data ?? data?.data ?? [];
+            return list.find(item => item.id === id || item.slug === id) || null;
+          });
+
+        if (res) {
+          setTender({
+            id: res.id,
+            title: res.title,
+            refNumber: res.referenceNumber || 'TNR',
+            category: res.category || 'Technology',
+            description: res.description,
+            deadline: res.deadline,
+            budget: res.estimatedBudget ? `ETB ${Number(res.estimatedBudget).toLocaleString()}` : (res.budget || 'Negotiable'),
+            requirements: res.requiredDocuments || [],
+            documents: res.legalDocuments || [],
+          });
+        }
+      } catch (error) {
+        console.warn('Tender detail fallback failed:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (id) loadTender();
+  }, [id]);
+
+  if (loading) return <div className="wave-bg" style={{ paddingTop: 32 }}><div className="page-container"><div className="card" style={{ padding: 40, textAlign: 'center' }}>Loading tender...</div></div></div>;
   if (!tender) return <Navigate to="/tenders" replace />;
 
   const days = daysUntil(tender.deadline);

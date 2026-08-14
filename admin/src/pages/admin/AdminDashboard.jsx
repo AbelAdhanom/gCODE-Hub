@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw, CheckCircle, AlertTriangle, XCircle, Clock, BookOpen, ArrowRight, Database, Activity, Briefcase, FileText } from 'lucide-react';
+import { RefreshCw, CheckCircle, AlertTriangle, BookOpen, ArrowRight, Database, Activity, Briefcase, FileText } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import PageHeader from '../../components/common/PageHeader';
 import { formatDateTime } from '../../utils';
 import { apiService } from '../../services/api';
-
-const statusIcon = { success: CheckCircle, warning: AlertTriangle, error: XCircle };
-const statusStyle = { success: 'badge-green', warning: 'badge-amber', error: 'badge-red' };
 
 export default function AdminDashboard() {
   const { syncLogs, lastSync, isSyncing, triggerSync } = useApp();
@@ -33,14 +31,13 @@ export default function AdminDashboard() {
   const syncOk = lastLog?.status === 'success';
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 32 }}>
+    <div style={{ paddingTop: 32 }}>
       <div className="page-container">
-
-        <div className="page-header">
-          <div className="badge badge-teal mb-16">Admin Portal</div>
-          <h1 className="page-title">Admin Dashboard</h1>
-          <p className="page-subtitle">Monitor system activity and manage content.</p>
-        </div>
+        <PageHeader 
+          badge={{ label: 'ADMIN PORTAL', className: 'badge-orange' }}
+          title="Admin Dashboard"
+          subtitle="Monitor system activity and manage content."
+        />
 
         {/* ── Stat cards ── */}
         <div className="grid-4 stagger mb-32">
@@ -93,7 +90,7 @@ export default function AdminDashboard() {
 
         {/* ── Quick nav ── */}
         <div className="grid-2 mb-32">
-          <Link to="/admin/courses" style={{ textDecoration: 'none' }}>
+          <Link to="/courses" style={{ textDecoration: 'none' }}>
             <div className="card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: 16 }}>
               <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(124,58,237,0.15)', border: '1px solid rgba(124,58,237,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <BookOpen size={22} color="#8b5cf6" />
@@ -105,7 +102,7 @@ export default function AdminDashboard() {
               <ArrowRight size={16} color="#8b5cf6" />
             </div>
           </Link>
-          <Link to="/admin/logs" style={{ textDecoration: 'none' }}>
+          <Link to="/logs" style={{ textDecoration: 'none' }}>
             <div className="card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: 16 }}>
               <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(14,165,233,0.12)', border: '1px solid rgba(14,165,233,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Activity size={22} color="#0ea5e9" />
@@ -121,7 +118,7 @@ export default function AdminDashboard() {
 
         {/* ── Recruitment Management ── */}
         <div className="grid-2 mb-32">
-          <Link to="/admin/vacancies" style={{ textDecoration: 'none' }}>
+          <Link to="/vacancies" style={{ textDecoration: 'none' }}>
             <div className="card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: 16 }}>
               <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Briefcase size={22} color="#22c55e" />
@@ -133,7 +130,7 @@ export default function AdminDashboard() {
               <ArrowRight size={16} color="#22c55e" />
             </div>
           </Link>
-          <Link to="/admin/tenders" style={{ textDecoration: 'none' }}>
+          <Link to="/tenders" style={{ textDecoration: 'none' }}>
             <div className="card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: 16 }}>
               <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <FileText size={22} color="#f97316" />

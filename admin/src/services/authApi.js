@@ -1,0 +1,87 @@
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3002/api';
+const AUTH_TOKEN_KEY = 'admin_auth_token';
+const CURRENT_USER_KEY = 'admin_current_user';
+
+class AuthApiService {
+  async login(email, password) {
+    const response = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Invalid email or password.');
+    }
+
+    this._saveSession(data.user, data.token);
+    return { user: data.user, token: data.token };
+  }
+
+  async register(userData) {
+    try {
+      const response = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(userData),
+      });
+      if (!response.ok) throw new Error('Registration failed');
+      const data = await response.json();
+      return data;
+    } catch (err) {
+      throw new Error(err.message || 'Registration failed');
+    }
+  }
+
+  async loginWithGoogle(profile) {
+    throw new Error('Google login not implemented for admin');
+  }
+
+  async registerWithGoogle(profile) {
+    throw new Error('Google registration not implemented for admin');
+  }
+
+  async updateAdminCredentials(credentials) {
+    try {
+      const response = await fetch(`${API_BASE}/admin/credentials`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.getToken()}`,
+        },
+        body: JSON.stringify(credentials),
+      });
+      if (!response.ok) throw new Error('Update failed');
+      return await response.json();
+    } catch (err) {
+      throw new Error(err.message || 'Failed to update credentials');
+    }
+  }
+
+  async logout() {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(CURRENT_USER_KEY);
+  }
+
+  _saveSession(user, token) {
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+  }
+
+  getCurrentUser() {
+    try {
+      const user = localStorage.getItem(CURRENT_USER_KEY);
+      return user ? JSON.parse(user) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  getToken() {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  }
+}
+
+export const authApi = new AuthApiService();

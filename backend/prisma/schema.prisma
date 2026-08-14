@@ -310,7 +310,21 @@ model Course {
   startDate     DateTime? @db.Timestamptz
   endDate       DateTime? @db.Timestamptz
   isPublished   Boolean   @default(false)
+  
+  // LMS Integration Fields (GCH-145, GCH-146)
+  lmsCourseid   String?   @db.VarChar(255)
   lmsExternalId String?   @db.VarChar(255)
+  lmsTrainerId  String?   @db.VarChar(255)
+  lastSyncedAt  DateTime? @db.Timestamptz
+  modules       String?   // JSON string array of module names
+  duration      String?   @db.VarChar(100)
+  
+  // Enrichment Fields (GCH-150)
+  internalNote  String?
+  cpdPoints     Int?
+  certificationBody String? @db.VarChar(255)
+  isVisiblePublic Boolean @default(true) // GCH-151: Course Visibility
+  
   branchId      Int?
   branch        Branch?   @relation(fields: [branchId], references: [id])
   trainerId     String?   @db.Uuid
@@ -997,6 +1011,30 @@ model AnalyticsEvent {
 
 // ─────────────────────────────────────────────
 // AUDIT LOGS
+// ─────────────────────────────────────────────
+
+// ─────────────────────────────────────────────
+// LMS SYNC & AUDIT (GCH-145, GCH-148, GCH-152)
+// ─────────────────────────────────────────────
+
+model SyncLog {
+  id              String   @id @default(uuid()) @db.Uuid
+  startTime       DateTime @default(now()) @db.Timestamptz
+  endTime         DateTime? @db.Timestamptz
+  status          String   @db.VarChar(50) // success, error, in_progress
+  message         String?
+  errorMessage    String?
+  itemsProcessed  Int      @default(0)
+  itemsSucceeded  Int      @default(0)
+  itemsFailed     Int      @default(0)
+  duration        Int?     // duration in seconds
+  createdAt       DateTime @default(now()) @db.Timestamptz
+
+  @@map("sync_logs")
+}
+
+// ─────────────────────────────────────────────
+// AUDIT
 // ─────────────────────────────────────────────
 
 model AuditLog {

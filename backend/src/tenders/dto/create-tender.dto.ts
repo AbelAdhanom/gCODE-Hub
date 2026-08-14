@@ -1,6 +1,21 @@
 import { IsString, IsOptional, IsNumber, IsDateString, IsArray, IsEnum } from 'class-validator';
 import { Type } from 'class-transformer';
 
+export enum TenderStatusEnum {
+  DRAFT = 'draft',
+  PUBLISHED = 'published',
+  CLOSED = 'closed',
+}
+
+export enum TenderCategoryEnum {
+  TECHNOLOGY = 'Technology',
+  SOFTWARE = 'Software',
+  SERVICES = 'Services',
+  CONSULTING = 'Consulting',
+  INFRASTRUCTURE = 'Infrastructure',
+  OTHER = 'Other',
+}
+
 export class CreateTenderDto {
   @IsString()
   title: string;
@@ -16,17 +31,16 @@ export class CreateTenderDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  requiredDocuments?: string[];
+  requirements?: string[];
 
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  legalDocuments?: string[];
+  documents?: string[];
 
   @IsOptional()
-  @IsNumber()
-  @Type(() => Number)
-  estimatedBudget?: number;
+  @IsString()
+  budget?: string;
 
   @IsOptional()
   @IsString()
@@ -38,9 +52,13 @@ export class CreateTenderDto {
 
   @IsOptional()
   @IsString()
-  categoryId?: string;
+  category?: string;
 
   @IsOptional()
   @IsDateString()
   deadline?: string;
+
+  @IsOptional()
+  @IsEnum(TenderStatusEnum)
+  status?: TenderStatusEnum;
 }
