@@ -13,75 +13,75 @@ This plan implements a complete category management system for gCODE-Hub, includ
   - Set up module imports (DatabaseModule, AuditLogsModule)
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 16.1, 16.2, 16.3_
 
-- [ ] 2. Implement Categories Repository
-  - [ ] 2.1 Implement basic CRUD operations
+- [x] 2. Implement Categories Repository
+  - [x] 2.1 Implement basic CRUD operations
     - Create methods: create, findAll, findById, findBySlug, update, archive, delete
     - Implement Prisma query building with filtering (type, parentId, isActive, isArchived)
     - Add pagination support with page, limit, total count calculation
     - Add full-text search on name and description fields
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 15.1, 15.2, 15.4_
   
-  - [ ]* 2.2 Write property test for pagination consistency
+  - [x] 2.2 Write property test for pagination consistency
     - **Property 4: Pagination Consistency**
     - **Validates: Requirements 1.4, 11.1, 11.7**
   
-  - [ ]* 2.3 Write property test for type filtering
+  - [x] 2.3 Write property test for type filtering
     - **Property 2: Type Filter Accuracy**
     - **Validates: Requirements 1.2, 11.5**
   
-  - [ ] 2.4 Implement hierarchical queries
+  - [x] 2.4 Implement hierarchical queries
     - Create findBySlugWithChildren method that includes parent and children relations
     - Add method to find all children for a given parentId
     - _Requirements: 1.3, 2.1, 2.2, 2.3_
   
-  - [ ]* 2.5 Write property test for hierarchical data completeness
+  - [x] 2.5 Write property test for hierarchical data completeness
     - **Property 3: Hierarchical Data Completeness**
     - **Validates: Requirements 1.3, 2.1, 2.2, 2.3**
   
-  - [ ] 2.6 Implement reorder and dependency checking
+  - [x] 2.6 Implement reorder and dependency checking
     - Create reorder method with transaction support for batch updates
     - Implement countDependentEntities method (count products, services, jobs, tenders)
     - Add sort order query logic (sortOrder ASC, createdAt DESC)
     - _Requirements: 8.2, 8.3, 15.3_
   
-  - [ ]* 2.7 Write property test for sort order preservation
+  - [x] 2.7 Write property test for sort order preservation
     - **Property 15: Sort Order Preservation**
     - **Validates: Requirements 8.3**
 
-- [ ] 3. Implement Categories Service business logic
-  - [ ] 3.1 Implement slug generation and validation
+- [x] 3. Implement Categories Service business logic
+  - [x] 3.1 Implement slug generation and validation
     - Create generateSlug method (lowercase, spaces to hyphens, remove special chars)
     - Validate slug uniqueness by checking repository
     - Validate slug format (lowercase, alphanumeric, hyphens only)
     - _Requirements: 3.3, 5.1, 5.2, 5.3, 5.4, 5.5_
   
-  - [ ]* 3.2 Write property test for slug generation idempotence
+  - [x] 3.2 Write property test for slug generation idempotence
     - **Property 6: Slug Generation Idempotence**
     - **Validates: Requirements 3.3, 5.1, 5.2, 5.3**
   
-  - [ ]* 3.3 Write property test for slug validation rules
+  - [x] 3.3 Write property test for slug validation rules
     - **Property 12: Slug Validation Rules**
     - **Validates: Requirements 5.5, 10.7**
   
-  - [ ] 3.4 Implement parent validation and circular reference prevention
+  - [x] 3.4 Implement parent validation and circular reference prevention
     - Validate parent exists before creating/updating category
     - Implement detectCircularReference method (traverse parent chain)
     - Validate maximum nesting depth (3 levels)
     - _Requirements: 2.4, 2.5, 3.5, 4.5_
   
-  - [ ]* 3.5 Write property test for circular reference prevention
+  - [x] 3.5 Write property test for circular reference prevention
     - **Property 7: Circular Reference Prevention**
     - **Validates: Requirements 2.5, 4.5**
   
-  - [ ]* 3.6 Write property test for parent validation
+  - [x] 3.6 Write property test for parent validation
     - **Property 8: Parent Validation**
     - **Validates: Requirements 3.5**
 
-- [ ] 4. Checkpoint - Ensure core validation logic works
+- [x] 4. Checkpoint - Ensure core validation logic works
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Implement Categories Service CRUD operations
-  - [ ] 5.1 Implement create method
+- [x] 5. Implement Categories Service CRUD operations
+  - [x] 5.1 Implement create method
     - Accept CreateCategoryDto and actorId
     - Generate slug if not provided, validate if provided
     - Validate parent exists if parentId provided
@@ -91,15 +91,15 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Return ApiResponse with created category
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
   
-  - [ ]* 5.2 Write property test for default value application
+  - [x] 5.2 Write property test for default value application
     - **Property 10: Default Value Application**
     - **Validates: Requirements 3.7**
   
-  - [ ]* 5.3 Write property test for audit trail on create
+  - [x] 5.3 Write property test for audit trail on create
     - **Property 9: Audit Trail Completeness (create)**
     - **Validates: Requirements 3.6, 13.1**
   
-  - [ ] 5.4 Implement update method
+  - [x] 5.4 Implement update method
     - Accept id, UpdateCategoryDto, and actorId
     - Fetch existing category, throw NotFoundException if not found
     - Validate slug uniqueness if slug is being changed
@@ -110,15 +110,15 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Return ApiResponse with updated category
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
   
-  - [ ]* 5.5 Write property test for partial update isolation
+  - [x] 5.5 Write property test for partial update isolation
     - **Property 11: Partial Update Isolation**
     - **Validates: Requirements 4.2**
   
-  - [ ]* 5.6 Write property test for audit trail on update
+  - [x] 5.6 Write property test for audit trail on update
     - **Property 9: Audit Trail Completeness (update)**
     - **Validates: Requirements 4.6, 13.2**
   
-  - [ ] 5.7 Implement archive method (soft delete)
+  - [x] 5.7 Implement archive method (soft delete)
     - Accept id and actorId
     - Fetch existing category, throw NotFoundException if not found
     - Check for dependent entities, throw ConflictException if found
@@ -127,11 +127,11 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Return ApiResponse with archived category
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
   
-  - [ ]* 5.8 Write property test for archive state transition
+  - [x] 5.8 Write property test for archive state transition
     - **Property 13: Archive State Transition**
     - **Validates: Requirements 6.1, 6.2**
   
-  - [ ] 5.9 Implement delete method (hard delete)
+  - [x] 5.9 Implement delete method (hard delete)
     - Accept id and actorId
     - Fetch existing category, throw NotFoundException if not found
     - Check for dependent entities, throw ConflictException if found
@@ -140,11 +140,11 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Return ApiResponse with success message
     - _Requirements: 7.1, 7.2, 7.3, 7.4_
   
-  - [ ]* 5.10 Write property test for hard delete permanence
+  - [x] 5.10 Write property test for hard delete permanence
     - **Property 14: Hard Delete Permanence**
     - **Validates: Requirements 7.2**
   
-  - [ ] 5.11 Implement reorder method
+  - [x] 5.11 Implement reorder method
     - Accept ReorderCategoriesDto and actorId
     - Validate all category IDs exist
     - Call repository.reorder with transaction support
@@ -152,81 +152,81 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Return ApiResponse with success message
     - _Requirements: 8.1, 8.2, 8.4_
 
-- [ ] 6. Implement public query methods in Categories Service
-  - [ ] 6.1 Implement getPublished method
+- [x] 6. Implement public query methods in Categories Service
+  - [x] 6.1 Implement getPublished method
     - Accept QueryCategoriesDto
     - Force isActive=true filter
     - Call repository.findAll with filters
     - Return paginated results
     - _Requirements: 1.1, 1.2, 1.4, 1.5_
   
-  - [ ]* 6.2 Write property test for active filter completeness
+  - [x] 6.2 Write property test for active filter completeness
     - **Property 1: Active Filter Completeness**
     - **Validates: Requirements 1.1, 6.5**
   
-  - [ ] 6.3 Implement getBySlug method
+  - [x] 6.3 Implement getBySlug method
     - Accept slug string
     - Call repository.findBySlugWithChildren
     - Throw NotFoundException if not found
     - Return category with parent and children
     - _Requirements: 1.3_
   
-  - [ ] 6.4 Implement getByType method
+  - [x] 6.4 Implement getByType method
     - Accept type string and QueryCategoriesDto
     - Validate type is in enum
     - Call repository.findByType with filters
     - Return paginated results
     - _Requirements: 1.2, 9.1, 9.2_
   
-  - [ ]* 6.5 Write property test for type validation enforcement
+  - [x] 6.5 Write property test for type validation enforcement
     - **Property 16: Type Validation Enforcement**
     - **Validates: Requirements 9.1, 9.2, 9.3**
 
-- [ ] 7. Implement admin query methods in Categories Service
-  - [ ] 7.1 Implement findAll (admin version)
+- [x] 7. Implement admin query methods in Categories Service
+  - [x] 7.1 Implement findAll (admin version)
     - Accept QueryCategoriesDto (allow isArchived filter)
     - Call repository.findAll without forcing isActive=true
     - Return paginated results
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
   
-  - [ ]* 7.2 Write property test for pagination metadata accuracy
+  - [x] 7.2 Write property test for pagination metadata accuracy
     - **Property 17: Pagination Metadata Accuracy**
     - **Validates: Requirements 11.7**
   
-  - [ ]* 7.3 Write property test for default pagination values
+  - [x] 7.3 Write property test for default pagination values
     - **Property 18: Default Pagination Values**
     - **Validates: Requirements 11.2**
   
-  - [ ] 7.4 Implement findById method
+  - [x] 7.4 Implement findById method
     - Accept id string
     - Call repository.findById with parent and children relations
     - Throw NotFoundException if not found
     - Return category
     - _Requirements: none specific, supporting method_
 
-- [ ] 8. Checkpoint - Ensure service layer is complete
+- [x] 8. Checkpoint - Ensure service layer is complete
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Implement Public Categories Controller
-  - [ ] 9.1 Create PublicCategoriesController with public routes
+- [x] 9. Implement Public Categories Controller
+  - [x] 9.1 Create PublicCategoriesController with public routes
     - Add @Controller('api/v1/public/categories') decorator
     - No guards applied (public access)
     - _Requirements: 1.6, 12.5_
   
-  - [ ] 9.2 Implement GET /api/v1/public/categories endpoint
+  - [x] 9.2 Implement GET /api/v1/public/categories endpoint
     - Accept QueryCategoriesDto query parameters
     - Call categoriesService.getPublished
     - Return paginated response
     - _Requirements: 1.1, 1.2, 1.4, 1.5_
   
-  - [ ] 9.3 Implement GET /api/v1/public/categories/:slug endpoint
+  - [x] 9.3 Implement GET /api/v1/public/categories/:slug endpoint
     - Accept slug path parameter
     - Call categoriesService.getBySlug
     - Return category with children
     - Handle NotFoundException → HTTP 404
     - _Requirements: 1.3, 14.2_
   
-  - [ ] 9.4 Implement GET /api/v1/public/categories/type/:type endpoint
+  - [x] 9.4 Implement GET /api/v1/public/categories/type/:type endpoint
     - Accept type path parameter
     - Accept QueryCategoriesDto query parameters
     - Call categoriesService.getByType
@@ -234,28 +234,28 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Handle validation errors → HTTP 400
     - _Requirements: 1.2, 9.1, 9.2, 9.3_
 
-- [ ] 10. Implement Admin Categories Controller
-  - [ ] 10.1 Create AdminCategoriesController with admin routes
+- [x] 10. Implement Admin Categories Controller
+  - [x] 10.1 Create AdminCategoriesController with admin routes
     - Add @Controller('api/v1/admin/categories') decorator
     - Apply @UseGuards(JwtAuthGuard, RolesGuard)
     - Apply @Roles(RoleName.admin, RoleName.staff)
     - Inject CategoriesService
     - _Requirements: 3.1, 3.2, 4.1, 7.1, 12.1, 12.2, 12.3, 12.4, 16.4, 16.5_
   
-  - [ ] 10.2 Implement GET /api/v1/admin/categories endpoint
+  - [x] 10.2 Implement GET /api/v1/admin/categories endpoint
     - Accept QueryCategoriesDto query parameters
     - Call categoriesService.findAll
     - Return paginated response
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
   
-  - [ ] 10.3 Implement GET /api/v1/admin/categories/:id endpoint
+  - [x] 10.3 Implement GET /api/v1/admin/categories/:id endpoint
     - Accept id path parameter (UUID)
     - Call categoriesService.findById
     - Return category
     - Handle NotFoundException → HTTP 404
     - _Requirements: 14.1_
   
-  - [ ] 10.4 Implement POST /api/v1/admin/categories endpoint
+  - [x] 10.4 Implement POST /api/v1/admin/categories endpoint
     - Accept CreateCategoryDto body
     - Use @CurrentUser() decorator to extract actor
     - Call categoriesService.create(dto, actor.id)
@@ -265,7 +265,7 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Handle invalid parent → HTTP 400
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 10.1, 10.6, 10.7, 10.8, 14.3, 14.4_
   
-  - [ ] 10.5 Implement PATCH /api/v1/admin/categories/:id endpoint
+  - [x] 10.5 Implement PATCH /api/v1/admin/categories/:id endpoint
     - Accept id path parameter (UUID)
     - Accept UpdateCategoryDto body
     - Use @CurrentUser() decorator to extract actor
@@ -278,7 +278,7 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Handle type change with dependencies → HTTP 409
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 10.2, 14.1, 14.3, 14.4, 14.5_
   
-  - [ ] 10.6 Implement PATCH /api/v1/admin/categories/:id/archive endpoint
+  - [x] 10.6 Implement PATCH /api/v1/admin/categories/:id/archive endpoint
     - Accept id path parameter (UUID)
     - Use @CurrentUser() decorator to extract actor
     - Call categoriesService.archive(id, actor.id)
@@ -287,7 +287,7 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Handle dependencies → HTTP 409
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 14.1, 14.6_
   
-  - [ ] 10.7 Implement DELETE /api/v1/admin/categories/:id endpoint
+  - [x] 10.7 Implement DELETE /api/v1/admin/categories/:id endpoint
     - Accept id path parameter (UUID)
     - Use @CurrentUser() decorator to extract actor
     - Call categoriesService.delete(id, actor.id)
@@ -296,7 +296,7 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Handle dependencies → HTTP 409
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 14.1, 14.6_
   
-  - [ ] 10.8 Implement PATCH /api/v1/admin/categories/reorder endpoint
+  - [x] 10.8 Implement PATCH /api/v1/admin/categories/reorder endpoint
     - Accept ReorderCategoriesDto body
     - Use @CurrentUser() decorator to extract actor
     - Call categoriesService.reorder(dto, actor.id)
@@ -304,19 +304,19 @@ This plan implements a complete category management system for gCODE-Hub, includ
     - Handle validation errors → HTTP 400
     - _Requirements: 8.1, 8.2, 8.4_
 
-- [ ] 11. Configure module registration and exports
-  - [ ] 11.1 Create CategoriesModule
+- [x] 11. Configure module registration and exports
+  - [x] 11.1 Create CategoriesModule
     - Register CategoriesRepository, CategoriesService, PublicCategoriesController, AdminCategoriesController
     - Import DatabaseModule for Prisma access
     - Import AuditLogsModule for audit logging
     - Export CategoriesService for potential use by other modules
     - _Requirements: 16.1, 16.2, 16.3_
   
-  - [ ] 11.2 Register CategoriesModule in AppModule
+  - [x] 11.2 Register CategoriesModule in AppModule
     - Add CategoriesModule to imports array in app.module.ts
     - _Requirements: 16.1_
 
-- [ ]* 12. Write integration tests for authentication and authorization
+- [x] 12. Write integration tests for authentication and authorization
   - Test admin endpoints without JWT token → HTTP 401
   - Test admin endpoints with invalid JWT token → HTTP 401
   - Test admin endpoints with user role (not admin/staff) → HTTP 403
@@ -324,7 +324,7 @@ This plan implements a complete category management system for gCODE-Hub, includ
   - Test public endpoints without authentication → Success
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
-- [ ]* 13. Write integration tests for error scenarios
+- [x] 13. Write integration tests for error scenarios
   - Test creating category with duplicate slug → HTTP 409
   - Test updating category with invalid parent → HTTP 400
   - Test archiving category with active products → HTTP 409
@@ -332,7 +332,7 @@ This plan implements a complete category management system for gCODE-Hub, includ
   - Test retrieving non-existent category → HTTP 404
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7_
 
-- [ ]* 14. Write property test for DTO validation
+- [x] 14. Write property test for DTO validation
   - **Property 19: DTO Validation Enforcement**
   - **Validates: Requirements 10.6**
   - Test name length < 2 → rejection
@@ -341,11 +341,11 @@ This plan implements a complete category management system for gCODE-Hub, includ
   - Test slug format with spaces → rejection
   - Test invalid UUID for parentId → rejection
 
-- [ ]* 15. Write property test for search result accuracy
+- [x] 15. Write property test for search result accuracy
   - **Property 5: Search Result Accuracy**
   - **Validates: Requirements 1.5, 11.4**
 
-- [ ] 16. Final checkpoint - Integration and end-to-end verification
+- [x] 16. Final checkpoint - Integration and end-to-end verification
   - Run full test suite (unit + property + integration)
   - Test complete workflow: create category → assign to product → retrieve via public API
   - Test hierarchy workflow: create parent → create children → retrieve hierarchy

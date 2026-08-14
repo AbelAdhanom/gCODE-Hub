@@ -1,0 +1,419 @@
+import { useState, useEffect, useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Edit2, Trash2, Eye, AlertCircle, CheckCircle2, Clock, DollarSign, RefreshCw } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import SearchBar from '../../components/common/SearchBar';
+import { tendersApi } from '../../services/tendersApi';
+import { formatDate } from '../../utils';
+
+export default function AdminTenderListPage() {
+  const navigate = useNavigate();
+  const [tenders, setTenders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [deleting, setDeleting] = useState(null);
+
+  // Fetch tenders from API
+  useEffect(() => {
+    loadTenders();
+  }, [statusFilter, categoryFilter]);
+
+  const loadTenders = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const params = {};
+      if (statusFilter !== 'all') params.status = statusFilter;
+      if (categoryFilter !== 'all') params.category = categoryFilter;
+      
+      const response = await tendersApi.getAllTenders(params);
+      // Extract the nested data array from the paginated response
+      const data = response.data?.data || response || [];
+      setTenders(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Error fetching tenders:', err);
+      setError(err.message || 'Failed to load tenders');
+      setTenders([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const categories = useMemo(() => {
+    const cats = new Set(tenders.map(t => t.category || 'Uncategorized'));
+    return ['all', ...Array.from(cats).sort()];
+  }, [tenders]);
+
+  const filtered = useMemo(() => {
+    return tenders.filter(t => {
+      const matchSearch = !search || 
+        t.title?.toLowerCase().includes(search.toLowerCase()) ||
+        t.referenceNumber?.toLowerCase().includes(search.toLowerCase()) ||
+        t.description?.toLowerCase().includes(search.toLowerCase());
+      const matchStatus = statusFilter === 'all' || t.status === statusFilter;
+      const matchCategory = categoryFilter === 'all' || t.category === categoryFilter;
+      return matchSearch && matchStatus && matchCategory;
+    });
+  }, [tenders, search, statusFilter, categoryFilter]);
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this tender?')) return;
+    
+    try {
+      setDeleting(id);
+      await tendersApi.deleteTender(id);
+      setTenders(tenders.filter(t => t.id !== id));
+    } catch (err) {
+      alert('Failed to delete tender: ' + err.message);
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  const getStatusBadge = (status) => {
+    const badges = {
+      'published': { className: 'badge-success', icon: CheckCircle2, label: 'Published' },
+      'draft': { className: 'badge-secondary', icon: AlertCircle, label: 'Draft' },
+      'closed': { className: 'badge-danger', icon: AlertCircle, label: 'Closed' },
+    };
+    const badge = badges[status] || { className: 'badge-secondary', label: status };
+    return badge;
+  };
+
+  const clearFilters = () => {
+    setSearch('');
+    setStatusFilter('all');
+    setCategoryFilter('all');
+  };
+
+  const hasActiveFilters = search || statusFilter !== 'all' || categoryFilter !== 'all';
+
+  return (
+    <div style={{ paddingTop: 32 }}>
+      <div className="page-container">
+        <PageHeader 
+          badge={{ label: 'MANAGEMENT', className: 'badge-orange' }}
+          title="Tenders Management"
+          subtitle={`Manage ${tenders.length} tender opportunities`}
+        >
+          <button 
+            className="btn btn-primary btn-sm" 
+            onClick={() => navigate('/tenders/create')}
+          >
+            + Create Tender
+          </button>
+          <button 
+            className="btn btn-ghost btn-sm" 
+            onClick={loadTenders}
+            disabled={loading}
+          >
+            <RefreshCw size={14} style={{ animation: loading ? 'spin 0.8s linear infinite' : 'none' }} />
+            {loading ? 'Loading…' : 'Refresh'}
+          </button>
+          <Link to="/dashboard" className="btn btn-ghost btn-sm">← Dashboard</Link>
+        </PageHeader>
+
+        {error && (
+          <div className="alert alert-error mb-24">
+            <AlertCircle size={15} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Filters */}
+        <div className="admin-course-filters" style={{ marginBottom: 20 }}>
+          <SearchBar 
+            value={search} 
+            onChange={setSearch} 
+            placeholder="Search by title, reference number, or description…" 
+            style={{ maxWidth: 380 }} 
+          />
+          <div className="tab-bar">
+            {[
+              { key: 'all', label: 'All' },
+              { key: 'draft', label: 'Draft' },
+              { key: 'published', label: 'Published' },
+              { key: 'closed', label: 'Closed' },
+            ].map(({ key, label }) => (
+              <button
+                key={key}
+                className={`tab-btn ${statusFilter === key ? 'active' : ''}`}
+                onClick={() => setStatusFilter(key)}
+              >
+                {label}
+                <span style={{
+                  marginLeft: 5, fontSize: '0.7rem', fontWeight: 700,
+                  color: statusFilter === key ? 'rgba(255,255,255,0.7)' : '#64748b',
+                }}>
+                  {key === 'all' ? tenders.length : tenders.filter(t => t.status === key).length}
+                </span>
+              </button>
+            ))}
+          </div>
+          <select
+            className="select"
+            style={{ width: 'auto', minWidth: 180 }}
+            value={categoryFilter}
+            onChange={e => setCategoryFilter(e.target.value)}
+          >
+            {categories.map(c => (
+              <option key={c} value={c}>
+                {c === 'all' ? 'All Categories' : c}
+              </option>
+            ))}
+          </select>
+          {hasActiveFilters && (
+            <button className="btn btn-ghost btn-sm" onClick={clearFilters}>Clear filters</button>
+          )}
+        </div>
+
+        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
+          Showing <strong style={{ color: '#030359' }}>{filtered.length}</strong> of {tenders.length} tenders
+        </p>
+
+        {/* Table */}
+        {loading ? (
+          <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
+            <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
+            <p>Loading tenders…</p>
+          </div>
+        ) : filtered.length > 0 ? (
+          <div className="table-wrap" style={{ overflowX: 'auto' }}>
+            <table className="admin-course-table" style={{ width: '100%' }}>
+              <thead className="admin-course-table-head">
+                <tr>
+                  <th>Title</th>
+                  <th>Reference #</th>
+                  <th>Category</th>
+                  <th>Budget</th>
+                  <th>Deadline</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(tender => {
+                  const status = getStatusBadge(tender.status);
+                  const deadlineDate = new Date(tender.deadline);
+                  const daysLeft = Math.ceil((deadlineDate - new Date()) / (1000 * 60 * 60 * 24));
+                  const isUrgent = daysLeft > 0 && daysLeft <= 7;
+                  
+                  return (
+                    <tr key={tender.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                      <td style={{ fontWeight: 500, color: '#030359' }}>{tender.title}</td>
+                      <td style={{ fontSize: '0.85rem', color: '#64748b' }}>{tender.referenceNumber}</td>
+                      <td>
+                        <span style={{
+                          fontSize: '0.82rem',
+                          padding: '4px 8px',
+                          borderRadius: 4,
+                          backgroundColor: '#f1f5f9',
+                          color: '#475569',
+                        }}>
+                          {tender.category}
+                        </span>
+                      </td>
+                      <td style={{ fontSize: '0.85rem', color: '#64748b' }}>
+                        {tender.budget ? (
+                          <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <DollarSign size={14} />
+                            {tender.budget}
+                          </span>
+                        ) : '-'}
+                      </td>
+                      <td style={{ fontSize: '0.85rem', color: isUrgent ? '#dc2626' : '#64748b' }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <Clock size={14} />
+                          {formatDate(tender.deadline)}
+                          {isUrgent && <span style={{ color: '#dc2626', fontWeight: 600 }}>⚠</span>}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`badge ${status.className}`}>
+                          {status.label}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => navigate(`/tenders/${tender.id}/edit`)}
+                            title="Edit"
+                          >
+                            <Edit2 size={14} />
+                          </button>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => navigate(`/tenders/${tender.id}/proposals`)}
+                            title="View Proposals"
+                          >
+                            <Eye size={14} />
+                          </button>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => handleDelete(tender.id)}
+                            disabled={deleting === tender.id}
+                            style={{ color: deleting === tender.id ? '#cbd5e1' : '#dc2626' }}
+                            title="Delete"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
+            <p>No tenders found</p>
+            {hasActiveFilters && (
+              <button 
+                className="btn btn-ghost btn-sm" 
+                onClick={clearFilters}
+                style={{ marginTop: 12 }}
+              >
+                Clear filters to see all tenders
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .admin-course-filters {
+          display: flex;
+          gap: 12px;
+          align-items: center;
+          flex-wrap: wrap;
+          padding: 16px;
+          backgroundColor: #f8fafc;
+          borderRadius: 8px;
+          border: 1px solid #e2e8f0;
+        }
+        .tab-bar {
+          display: flex;
+          gap: 8px;
+        }
+        .tab-btn {
+          padding: 6px 12px;
+          borderRadius: 4px;
+          border: 1px solid #e2e8f0;
+          background: white;
+          color: #475569;
+          cursor: pointer;
+          font-size: 0.85rem;
+          font-weight: 500;
+          transition: all 0.2s;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          white-space: nowrap;
+        }
+        .tab-btn:hover {
+          border-color: #cbd5e1;
+          background: #f1f5f9;
+        }
+        .tab-btn.active {
+          background: #030359;
+          color: white;
+          border-color: #030359;
+        }
+        .select {
+          padding: 6px 12px;
+          borderRadius: 4px;
+          border: 1px solid #e2e8f0;
+          background: white;
+          color: #475569;
+          cursor: pointer;
+          font-size: 0.85rem;
+          font-weight: 500;
+        }
+        .badge {
+          display: inline-block;
+          padding: 4px 8px;
+          borderRadius: 4px;
+          font-size: 0.75rem;
+          font-weight: 600;
+        }
+        .badge-success {
+          background: #d1fae5;
+          color: #065f46;
+        }
+        .badge-secondary {
+          background: #e5e7eb;
+          color: #374151;
+        }
+        .badge-danger {
+          background: #fee2e2;
+          color: #991b1b;
+        }
+        .alert {
+          padding: 12px 16px;
+          borderRadius: 6px;
+          display: flex;
+          gap: 12px;
+          align-items: center;
+          font-size: 0.9rem;
+        }
+        .alert-error {
+          background: #fee2e2;
+          color: #991b1b;
+          border: 1px solid #fecaca;
+        }
+        .alert-info {
+          background: #dbeafe;
+          color: #1e40af;
+          border: 1px solid #bfdbfe;
+        }
+        .mb-24 {
+          margin-bottom: 24px;
+        }
+        .btn {
+          padding: 6px 12px;
+          border: none;
+          borderRadius: 4px;
+          cursor: pointer;
+          font-size: 0.85rem;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.2s;
+        }
+        .btn-primary {
+          background: #030359;
+          color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+          background: #050047;
+        }
+        .btn-ghost {
+          background: transparent;
+          color: #030359;
+          border: 1px solid #e2e8f0;
+        }
+        .btn-ghost:hover:not(:disabled) {
+          background: #f1f5f9;
+        }
+        .btn-sm {
+          padding: 6px 10px;
+          font-size: 0.8rem;
+        }
+        .btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      `}</style>
+    </div>
+  );
+}

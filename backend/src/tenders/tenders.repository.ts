@@ -15,7 +15,7 @@ export class TendersRepository {
   }
 
   async findAllPublished(params: any = {}) {
-    const { search, page = 1, limit = 20, sortBy = 'createdAt', sortOrder = 'desc' } = params;
+    const { search, page = 1, limit = 20, sortBy = 'deadline', sortOrder = 'asc' } = params;
     const skip = (page - 1) * limit;
 
     const where: any = { status: TenderStatus.published };
@@ -66,24 +66,82 @@ export class TendersRepository {
 
   async create(data: any) {
     const slug = this.generateSlug(data.title);
+    
+    // Map form fields to Prisma fields
+    const prismaData: any = {
+      title: data.title,
+      description: data.description,
+      rfpUrl: data.rfpUrl,
+      currency: data.currency || 'ETB',
+      referenceNumber: data.referenceNumber,
+      status: data.status || TenderStatus.draft,
+      slug,
+      deadline: data.deadline ? new Date(data.deadline) : undefined,
+    };
+
+    // Map requirements to requiredDocuments
+    if (data.requirements && Array.isArray(data.requirements)) {
+      prismaData.requiredDocuments = data.requirements;
+    }
+
+    // Map documents to legalDocuments
+    if (data.documents && Array.isArray(data.documents)) {
+      prismaData.legalDocuments = data.documents;
+    }
+
+    // Map budget to estimatedBudget
+    if (data.budget) {
+      const budgetNum = parseFloat(data.budget.toString().replace(/,/g, ''));
+      if (!isNaN(budgetNum)) {
+        prismaData.estimatedBudget = budgetNum;
+      }
+    }
+
+    // Map category to categoryId (for now, just store category name; in future could link to actual categories)
+    // if (data.category) {
+    //   prismaData.category = data.category;
+    // }
+
     return this.db.tender.create({
-      data: {
-        ...data,
-        slug,
-        estimatedBudget: data.estimatedBudget ?? undefined,
-        deadline: data.deadline ? new Date(data.deadline) : undefined,
-      },
+      data: prismaData,
     });
   }
 
   async update(id: string, data: any) {
+    // Map form fields to Prisma fields
+    const prismaData: any = {};
+
+    if (data.title !== undefined) prismaData.title = data.title;
+    if (data.description !== undefined) prismaData.description = data.description;
+    if (data.rfpUrl !== undefined) prismaData.rfpUrl = data.rfpUrl;
+    if (data.currency !== undefined) prismaData.currency = data.currency;
+    if (data.referenceNumber !== undefined) prismaData.referenceNumber = data.referenceNumber;
+    if (data.status !== undefined) prismaData.status = data.status;
+    if (data.deadline !== undefined) {
+      prismaData.deadline = data.deadline ? new Date(data.deadline) : undefined;
+    }
+
+    // Map requirements to requiredDocuments
+    if (data.requirements !== undefined && Array.isArray(data.requirements)) {
+      prismaData.requiredDocuments = data.requirements;
+    }
+
+    // Map documents to legalDocuments
+    if (data.documents !== undefined && Array.isArray(data.documents)) {
+      prismaData.legalDocuments = data.documents;
+    }
+
+    // Map budget to estimatedBudget
+    if (data.budget !== undefined) {
+      const budgetNum = parseFloat(data.budget.toString().replace(/,/g, ''));
+      if (!isNaN(budgetNum)) {
+        prismaData.estimatedBudget = budgetNum;
+      }
+    }
+
     return this.db.tender.update({
       where: { id },
-      data: {
-        ...data,
-        estimatedBudget: data.estimatedBudget ?? undefined,
-        deadline: data.deadline ? new Date(data.deadline) : undefined,
-      },
+      data: prismaData,
     });
   }
 

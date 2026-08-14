@@ -1,0 +1,229 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import { Save, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import { vacanciesApi } from '../../services/vacanciesApi';
+
+const initialForm = {
+  title: '',
+  department: 'Engineering',
+  type: 'Full-time',
+  location: '',
+  salaryRange: '',
+  requiredEducation: '',
+  requiredExperience: '',
+  description: '',
+  deadline: '',
+  status: 'draft',
+};
+
+export default function VacancyFormPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const isEditing = !!id;
+
+  const [form, setForm] = useState(initialForm);
+  const [loading, setLoading] = useState(isEditing);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!isEditing) return;
+
+    const fetchVacancy = async () => {
+      try {
+        setLoading(true);
+        const response = await vacanciesApi.getVacancyById(id);
+        const vacancy = response?.data ?? response;
+        setForm({
+          title: vacancy.title || '',
+          department: vacancy.department || 'Engineering',
+          type: vacancy.type || 'Full-time',
+          location: vacancy.location || '',
+          salaryRange: vacancy.salaryRange || '',
+          requiredEducation: vacancy.requiredEducation || '',
+          requiredExperience: vacancy.requiredExperience || '',
+          description: vacancy.description || '',
+          deadline: vacancy.deadline ? new Date(vacancy.deadline).toISOString().split('T')[0] : '',
+          status: vacancy.status || 'draft',
+        });
+      } catch (err) {
+        setError(err.message || 'Failed to load vacancy');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchVacancy();
+  }, [id, isEditing]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      setSaving(true);
+      setError('');
+      setSuccess(false);
+
+      if (!form.title.trim()) throw new Error('Title is required');
+      if (!form.description.trim()) throw new Error('Description is required');
+      if (!form.deadline) throw new Error('Deadline is required');
+
+      const payload = {
+        title: form.title.trim(),
+        department: form.department,
+        type: form.type,
+        location: form.location.trim(),
+        salaryRange: form.salaryRange.trim(),
+        requiredEducation: form.requiredEducation.trim(),
+        requiredExperience: form.requiredExperience.trim(),
+        description: form.description.trim(),
+        deadline: form.deadline,
+        status: form.status,
+      };
+
+      if (isEditing) {
+        await vacanciesApi.updateVacancy(id, payload);
+      } else {
+        await vacanciesApi.createVacancy(payload);
+      }
+
+      setSuccess(true);
+      setTimeout(() => navigate('/vacancies'), 1200);
+    } catch (err) {
+      setError(err.message || 'Something went wrong');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div style={{ paddingTop: 32 }}>
+      <div className="page-container">
+        <PageHeader
+          badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-orange' }}
+          title={isEditing ? 'Edit Vacancy' : 'Create Vacancy'}
+          subtitle={isEditing ? 'Update the vacancy details' : 'Add a new job opening'}
+        >
+          <Link to="/vacancies" className="btn btn-ghost btn-sm">← Back to Vacancies</Link>
+        </PageHeader>
+
+        {error && (
+          <div className="alert alert-error mb-24">
+            <AlertCircle size={15} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {success && (
+          <div className="alert alert-success mb-24">
+            <CheckCircle2 size={15} />
+            <span>Vacancy {isEditing ? 'updated' : 'created'} successfully! Redirecting...</span>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="card" style={{ padding: 40, textAlign: 'center' }}>
+            <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
+            <p style={{ color: '#94a3b8' }}>Loading vacancy...</p>
+          </div>
+        ) : (
+          <div className="card" style={{ padding: 32 }}>
+            <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                <label htmlFor="title">Job Title *</label>
+                <input id="title" name="title" value={form.title} onChange={handleChange} className="form-input" placeholder="Senior Frontend Developer" disabled={saving} />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="form-group">
+                  <label htmlFor="department">Department</label>
+                  <select id="department" name="department" value={form.department} onChange={handleChange} className="form-input" disabled={saving}>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Product">Product</option>
+                    <option value="Design">Design</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Operations">Operations</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Human Resources">Human Resources</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="type">Employment Type</label>
+                  <select id="type" name="type" value={form.type} onChange={handleChange} className="form-input" disabled={saving}>
+                    <option value="Full-time">Full-time</option>
+                    <option value="Part-time">Part-time</option>
+                    <option value="Contract">Contract</option>
+                    <option value="Internship">Internship</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="form-group">
+                  <label htmlFor="location">Location</label>
+                  <input id="location" name="location" value={form.location} onChange={handleChange} className="form-input" placeholder="Addis Ababa, Ethiopia" disabled={saving} />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="salaryRange">Salary Range</label>
+                  <input id="salaryRange" name="salaryRange" value={form.salaryRange} onChange={handleChange} className="form-input" placeholder="ETB 40,000 - 80,000" disabled={saving} />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="form-group">
+                  <label htmlFor="requiredEducation">Required Education</label>
+                  <input id="requiredEducation" name="requiredEducation" value={form.requiredEducation} onChange={handleChange} className="form-input" placeholder="Bachelor's degree in Computer Science" disabled={saving} />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="requiredExperience">Required Experience</label>
+                  <input id="requiredExperience" name="requiredExperience" value={form.requiredExperience} onChange={handleChange} className="form-input" placeholder="2+ years" disabled={saving} />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="description">Description *</label>
+                <textarea id="description" name="description" value={form.description} onChange={handleChange} className="form-input" rows={7} placeholder="Describe the role and responsibilities" disabled={saving} />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="form-group">
+                  <label htmlFor="deadline">Application Deadline *</label>
+                  <input id="deadline" name="deadline" type="date" value={form.deadline} onChange={handleChange} className="form-input" disabled={saving} />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="status">Status</label>
+                  <select id="status" name="status" value={form.status} onChange={handleChange} className="form-input" disabled={saving}>
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
+                <Link to="/vacancies" className="btn btn-ghost">
+                  Cancel
+                </Link>
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  <Save size={15} />
+                  {saving ? 'Saving...' : isEditing ? 'Update Vacancy' : 'Create Vacancy'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

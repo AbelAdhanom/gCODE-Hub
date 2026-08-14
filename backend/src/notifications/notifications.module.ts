@@ -8,6 +8,6 @@ import { NotificationsController } from './notifications.controller';
   imports: [DatabaseModule],
   providers: [NotificationsService, EmailService],
   controllers: [NotificationsController],
-  exports: [NotificationsService],
+  exports: [NotificationsService, EmailService],
 })
 export class NotificationsModule {}

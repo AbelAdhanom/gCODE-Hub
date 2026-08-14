@@ -1,0 +1,426 @@
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Save, ArrowLeft, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import { tendersApi } from '../../services/tendersApi';
+import { generateRef } from '../../utils';
+
+export default function TenderFormPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const isEditing = !!id;
+
+  const [loading, setLoading] = useState(isEditing);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(false);
+
+  const [form, setForm] = useState({
+    title: '',
+    referenceNumber: '',
+    category: 'Technology',
+    description: '',
+    budget: '',
+    deadline: '',
+    requirements: '',
+    documents: '',
+    status: 'draft',
+  });
+
+  // Load tender if editing
+  useEffect(() => {
+    if (isEditing) {
+      loadTender();
+    }
+  }, [id]);
+
+  const loadTender = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await tendersApi.getTenderById(id);
+      const tender = response.data || response;
+      setForm({
+        title: tender.title || '',
+        referenceNumber: tender.referenceNumber || '',
+        category: tender.category || 'Technology',
+        description: tender.description || '',
+        budget: tender.estimatedBudget || '',
+        deadline: tender.deadline ? tender.deadline.split('T')[0] : '',
+        requirements: Array.isArray(tender.requiredDocuments) ? tender.requiredDocuments.join('\n') : tender.requiredDocuments || '',
+        documents: Array.isArray(tender.legalDocuments) ? tender.legalDocuments.join(', ') : tender.legalDocuments || '',
+        status: tender.status || 'draft',
+      });
+    } catch (err) {
+      setError('Failed to load tender: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    try {
+      setSaving(true);
+      setError(null);
+      setSuccess(false);
+
+      // Validate required fields
+      if (!form.title.trim()) {
+        throw new Error('Title is required');
+      }
+      if (!form.deadline) {
+        throw new Error('Deadline is required');
+      }
+      if (!form.description.trim()) {
+        throw new Error('Description is required');
+      }
+
+      // Prepare data
+      const data = {
+        title: form.title.trim(),
+        referenceNumber: form.referenceNumber.trim() || generateRef('TNR'),
+        category: form.category,
+        description: form.description.trim(),
+        budget: form.budget.trim(),
+        deadline: form.deadline,
+        requirements: form.requirements
+          .split('\n')
+          .map(r => r.trim())
+          .filter(r => r),
+        documents: form.documents
+          .split(',')
+          .map(d => d.trim())
+          .filter(d => d),
+        status: form.status,
+      };
+
+      // Submit
+      let response;
+      if (isEditing) {
+        response = await tendersApi.updateTender(id, data);
+      } else {
+        response = await tendersApi.createTender(data);
+      }
+
+      setSuccess(true);
+      setTimeout(() => {
+        navigate('/tenders');
+      }, 1500);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div style={{ paddingTop: 32 }}>
+      <div className="page-container">
+        <PageHeader 
+          badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-orange' }}
+          title={isEditing ? 'Edit Tender' : 'Create New Tender'}
+          subtitle={isEditing ? 'Update tender details' : 'Add a new tender opportunity'}
+        >
+          <Link to="/tenders" className="btn btn-ghost btn-sm">← Back to Tenders</Link>
+        </PageHeader>
+
+        {error && (
+          <div className="alert alert-error mb-24">
+            <AlertCircle size={15} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {success && (
+          <div className="alert alert-success mb-24">
+            <CheckCircle2 size={15} />
+            <span>Tender {isEditing ? 'updated' : 'created'} successfully! Redirecting...</span>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
+            <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
+            <p>Loading tender...</p>
+          </div>
+        ) : (
+          <div className="card" style={{ padding: 32 }}>
+            <form onSubmit={handleSubmit}>
+              {/* Title */}
+              <div className="form-group">
+                <label htmlFor="title">Tender Title *</label>
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  value={form.title}
+                  onChange={handleChange}
+                  placeholder="e.g., Supply of Cloud Infrastructure Services"
+                  className="form-input"
+                  disabled={saving}
+                />
+              </div>
+
+              {/* Reference Number */}
+              <div className="form-group">
+                <label htmlFor="referenceNumber">Reference Number</label>
+                <input
+                  type="text"
+                  id="referenceNumber"
+                  name="referenceNumber"
+                  value={form.referenceNumber}
+                  onChange={handleChange}
+                  placeholder="Auto-generated if left empty"
+                  className="form-input"
+                  disabled={saving}
+                />
+                <small style={{ color: '#64748b' }}>Leave empty for auto-generation</small>
+              </div>
+
+              {/* Category & Status Row */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="form-group">
+                  <label htmlFor="category">Category</label>
+                  <select
+                    id="category"
+                    name="category"
+                    value={form.category}
+                    onChange={handleChange}
+                    className="form-input"
+                    disabled={saving}
+                  >
+                    <option value="Technology">Technology</option>
+                    <option value="Software">Software</option>
+                    <option value="Services">Services</option>
+                    <option value="Consulting">Consulting</option>
+                    <option value="Infrastructure">Infrastructure</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="status">Status</label>
+                  <select
+                    id="status"
+                    name="status"
+                    value={form.status}
+                    onChange={handleChange}
+                    className="form-input"
+                    disabled={saving}
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Budget & Deadline Row */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="form-group">
+                  <label htmlFor="budget">Budget</label>
+                  <input
+                    type="text"
+                    id="budget"
+                    name="budget"
+                    value={form.budget}
+                    onChange={handleChange}
+                    placeholder="e.g., 250,000 – 500,000 Birr"
+                    className="form-input"
+                    disabled={saving}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="deadline">Deadline *</label>
+                  <input
+                    type="date"
+                    id="deadline"
+                    name="deadline"
+                    value={form.deadline}
+                    onChange={handleChange}
+                    className="form-input"
+                    disabled={saving}
+                  />
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="form-group">
+                <label htmlFor="description">Description *</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  value={form.description}
+                  onChange={handleChange}
+                  placeholder="Detailed description of the tender..."
+                  className="form-input"
+                  rows="5"
+                  disabled={saving}
+                />
+              </div>
+
+              {/* Requirements */}
+              <div className="form-group">
+                <label htmlFor="requirements">Requirements</label>
+                <textarea
+                  id="requirements"
+                  name="requirements"
+                  value={form.requirements}
+                  onChange={handleChange}
+                  placeholder="One requirement per line"
+                  className="form-input"
+                  rows="3"
+                  disabled={saving}
+                />
+                <small style={{ color: '#64748b' }}>Enter each requirement on a new line</small>
+              </div>
+
+              {/* Documents */}
+              <div className="form-group">
+                <label htmlFor="documents">Documents</label>
+                <textarea
+                  id="documents"
+                  name="documents"
+                  value={form.documents}
+                  onChange={handleChange}
+                  placeholder="Comma-separated document names"
+                  className="form-input"
+                  rows="2"
+                  disabled={saving}
+                />
+                <small style={{ color: '#64748b' }}>Enter document names separated by commas</small>
+              </div>
+
+              {/* Actions */}
+              <div style={{ display: 'flex', gap: 12, marginTop: 32 }}>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={saving}
+                >
+                  <Save size={16} />
+                  {saving ? 'Saving...' : (isEditing ? 'Update Tender' : 'Create Tender')}
+                </button>
+                <Link to="/tenders" className="btn btn-ghost">
+                  Cancel
+                </Link>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .form-group {
+          margin-bottom: 20px;
+        }
+        .form-group label {
+          display: block;
+          margin-bottom: 8px;
+          font-weight: 500;
+          color: #1e293b;
+          font-size: 0.9rem;
+        }
+        .form-input {
+          width: 100%;
+          padding: 10px 12px;
+          border: 1px solid #e2e8f0;
+          border-radius: 6px;
+          font-size: 0.9rem;
+          font-family: inherit;
+          color: #1e293b;
+          background: white;
+          transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus {
+          outline: none;
+          border-color: #030359;
+          box-shadow: 0 0 0 3px rgba(3, 3, 89, 0.1);
+        }
+        .form-input:disabled {
+          background: #f8fafc;
+          color: #94a3b8;
+          cursor: not-allowed;
+        }
+        .form-input textarea {
+          resize: vertical;
+        }
+        .form-group small {
+          display: block;
+          margin-top: 6px;
+        }
+        .btn {
+          padding: 10px 16px;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 0.9rem;
+          font-weight: 500;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          transition: all 0.2s;
+        }
+        .btn-primary {
+          background: #030359;
+          color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+          background: #050047;
+        }
+        .btn-ghost {
+          background: transparent;
+          color: #030359;
+          border: 1px solid #e2e8f0;
+        }
+        .btn-ghost:hover:not(:disabled) {
+          background: #f1f5f9;
+        }
+        .btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+        .alert {
+          padding: 12px 16px;
+          border-radius: 6px;
+          display: flex;
+          gap: 12px;
+          align-items: center;
+          font-size: 0.9rem;
+          margin-bottom: 24px;
+        }
+        .alert-error {
+          background: #fee2e2;
+          color: #991b1b;
+          border: 1px solid #fecaca;
+        }
+        .alert-success {
+          background: #d1fae5;
+          color: #065f46;
+          border: 1px solid #a7f3d0;
+        }
+        .mb-24 {
+          margin-bottom: 24px;
+        }
+        .card {
+          background: white;
+          border-radius: 8px;
+          border: 1px solid #e2e8f0;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+      `}</style>
+    </div>
+  );
+}

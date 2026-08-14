@@ -1,0 +1,319 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, Clock, DollarSign, Edit2, Eye, RefreshCw, Trash2, Users } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import SearchBar from '../../components/common/SearchBar';
+import { API_BASE_URL } from '../../services/api';
+import { formatDate } from '../../utils';
+
+export default function AdminVacancyListPage() {
+  const navigate = useNavigate();
+  const [vacancies, setVacancies] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [departmentFilter, setDepartmentFilter] = useState('all');
+  const [deleting, setDeleting] = useState(null);
+
+  const loadVacancies = async () => {
+    const token = localStorage.getItem('admin_auth_token');
+    if (!token) {
+      setVacancies([]);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to load vacancies');
+      }
+
+      const payload = await response.json();
+      const list = payload?.data?.data ?? payload?.data ?? [];
+      setVacancies(list.map((vacancy) => ({
+        id: vacancy.id,
+        title: vacancy.title,
+        department: vacancy.department || 'General',
+        salary: vacancy.salaryRange || vacancy.salary || 'Competitive',
+        postedDate: vacancy.createdAt || vacancy.publishedAt || new Date().toISOString(),
+        deadline: vacancy.deadline || null,
+        location: vacancy.location || 'Remote',
+        applicantsCount: vacancy.applicantCount ?? 0,
+        status: vacancy.status || 'draft',
+      })));
+    } catch (err) {
+      console.error('Error loading vacancies:', err);
+      setError(err.message || 'Failed to load vacancies');
+      setVacancies([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadVacancies();
+  }, []);
+
+  const departments = useMemo(() => {
+    const items = new Set(vacancies.map(v => v.department || 'General'));
+    return ['all', ...Array.from(items).sort()];
+  }, [vacancies]);
+
+  const filtered = useMemo(() => {
+    return vacancies.filter((vacancy) => {
+      const matchSearch = !search ||
+        vacancy.title?.toLowerCase().includes(search.toLowerCase()) ||
+        vacancy.department?.toLowerCase().includes(search.toLowerCase()) ||
+        vacancy.location?.toLowerCase().includes(search.toLowerCase());
+      const matchStatus = statusFilter === 'all' || vacancy.status === statusFilter;
+      const matchDepartment = departmentFilter === 'all' || vacancy.department === departmentFilter;
+      return matchSearch && matchStatus && matchDepartment;
+    });
+  }, [vacancies, search, statusFilter, departmentFilter]);
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this vacancy?')) return;
+
+    try {
+      setDeleting(id);
+      const token = localStorage.getItem('admin_auth_token');
+      const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete vacancy');
+      }
+
+      setVacancies((prev) => prev.filter(v => v.id !== id));
+    } catch (err) {
+      alert('Failed to delete vacancy: ' + err.message);
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  const getStatusBadge = (status) => {
+    const badges = {
+      published: { className: 'badge-success', label: 'Published' },
+      draft: { className: 'badge-secondary', label: 'Draft' },
+      closed: { className: 'badge-danger', label: 'Closed' },
+    };
+    return badges[status] || { className: 'badge-secondary', label: status || 'Unknown' };
+  };
+
+  const clearFilters = () => {
+    setSearch('');
+    setStatusFilter('all');
+    setDepartmentFilter('all');
+  };
+
+  const hasActiveFilters = search || statusFilter !== 'all' || departmentFilter !== 'all';
+
+  const isDeadlineApproaching = (deadline) => {
+    if (!deadline) return false;
+    const now = new Date();
+    const deadlineDate = new Date(deadline);
+    const daysRemaining = Math.ceil((deadlineDate - now) / (1000 * 60 * 60 * 24));
+    return daysRemaining <= 7 && daysRemaining > 0;
+  };
+
+  return (
+    <div style={{ paddingTop: 32 }}>
+      <div className="page-container">
+        <PageHeader
+          badge={{ label: 'MANAGEMENT', className: 'badge-orange' }}
+          title="Vacancies Management"
+          subtitle={`Manage ${vacancies.length} job openings`}
+        >
+          <button className="btn btn-primary btn-sm" onClick={() => navigate('/vacancies/create')}>
+            + Create Vacancy
+          </button>
+          <button className="btn btn-ghost btn-sm" onClick={loadVacancies} disabled={loading}>
+            <RefreshCw size={14} style={{ animation: loading ? 'spin 0.8s linear infinite' : 'none' }} />
+            {loading ? 'Loading…' : 'Refresh'}
+          </button>
+          <Link to="/dashboard" className="btn btn-ghost btn-sm">← Dashboard</Link>
+        </PageHeader>
+
+        {error && (
+          <div className="alert alert-error mb-24">
+            <AlertCircle size={15} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <div className="admin-course-filters" style={{ marginBottom: 20 }}>
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder="Search by title, department, or location…"
+            style={{ maxWidth: 380 }}
+          />
+
+          <div className="tab-bar">
+            {[
+              { key: 'all', label: 'All' },
+              { key: 'draft', label: 'Draft' },
+              { key: 'published', label: 'Published' },
+              { key: 'closed', label: 'Closed' },
+            ].map(({ key, label }) => (
+              <button
+                key={key}
+                className={`tab-btn ${statusFilter === key ? 'active' : ''}`}
+                onClick={() => setStatusFilter(key)}
+              >
+                {label}
+                <span style={{
+                  marginLeft: 5,
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  color: statusFilter === key ? 'rgba(255,255,255,0.7)' : '#64748b',
+                }}>
+                  {key === 'all' ? vacancies.length : vacancies.filter(v => v.status === key).length}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <select
+            className="select"
+            style={{ width: 'auto', minWidth: 180 }}
+            value={departmentFilter}
+            onChange={e => setDepartmentFilter(e.target.value)}
+          >
+            {departments.map(item => (
+              <option key={item} value={item}>
+                {item === 'all' ? 'All Departments' : item}
+              </option>
+            ))}
+          </select>
+
+          {hasActiveFilters && (
+            <button className="btn btn-ghost btn-sm" onClick={clearFilters}>Clear filters</button>
+          )}
+        </div>
+
+        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
+          Showing <strong style={{ color: '#030359' }}>{filtered.length}</strong> of {vacancies.length} vacancies
+        </p>
+
+        {loading ? (
+          <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
+            <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
+            <p>Loading vacancies…</p>
+          </div>
+        ) : filtered.length > 0 ? (
+          <div className="table-wrap" style={{ overflowX: 'auto' }}>
+            <table className="admin-course-table" style={{ width: '100%' }}>
+              <thead className="admin-course-table-head">
+                <tr>
+                  <th>Title</th>
+                  <th>Department</th>
+                  <th>Salary</th>
+                  <th>Deadline</th>
+                  <th>Applicants</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((vacancy) => {
+                  const status = getStatusBadge(vacancy.status);
+                  const deadlineDate = vacancy.deadline ? new Date(vacancy.deadline) : null;
+                  const daysLeft = deadlineDate ? Math.ceil((deadlineDate - new Date()) / (1000 * 60 * 60 * 24)) : null;
+                  const isUrgent = daysLeft !== null && daysLeft > 0 && daysLeft <= 7;
+
+                  return (
+                    <tr key={vacancy.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                      <td>
+                        <div style={{ fontWeight: 600, color: '#030359' }}>{vacancy.title}</div>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 4 }}>{vacancy.location}</div>
+                      </td>
+                      <td>
+                        <span style={{
+                          fontSize: '0.82rem',
+                          padding: '4px 8px',
+                          borderRadius: 4,
+                          backgroundColor: '#f1f5f9',
+                          color: '#475569',
+                        }}>
+                          {vacancy.department}
+                        </span>
+                      </td>
+                      <td style={{ fontSize: '0.85rem', color: '#64748b' }}>
+                        {vacancy.salary ? (
+                          <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <DollarSign size={14} />
+                            {vacancy.salary}
+                          </span>
+                        ) : '-'}
+                      </td>
+                      <td style={{ fontSize: '0.85rem', color: isUrgent ? '#dc2626' : '#64748b' }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <Clock size={14} />
+                          {vacancy.deadline ? formatDate(vacancy.deadline) : 'No deadline'}
+                          {isUrgent && <span style={{ color: '#dc2626', fontWeight: 600 }}>⚠</span>}
+                        </span>
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600, color: '#030359' }}>
+                          <Users size={14} color="#ff8a00" />
+                          {vacancy.applicantsCount}
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`badge ${status.className}`}>
+                          {status.label}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => navigate(`/vacancies/${vacancy.id}/edit`)}
+                            title="Edit"
+                          >
+                            <Edit2 size={14} />
+                          </button>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => navigate(`/vacancies/${vacancy.id}/applicants`)}
+                            title="View Applicants"
+                          >
+                            <Eye size={14} />
+                          </button>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => handleDelete(vacancy.id)}
+                            disabled={deleting === vacancy.id}
+                            style={{ color: deleting === vacancy.id ? '#cbd5e1' : '#dc2626' }}
+                            title="Delete"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="card" style={{ padding: 40, textAlign: 'center' }}>
+            <p style={{ color: '#94a3b8' }}>No vacancies match the current filters.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

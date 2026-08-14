@@ -11,11 +11,11 @@ const navLinks = [
     label: 'Services', to: '/services',
     children: [
       { label: 'All Services', to: '/services' },
-      { label: 'Consultancy', to: '/products?cat=consultancy' },
-      { label: 'Development', to: '/products?cat=development' },
-      { label: 'Training', to: '/products?cat=training' },
+      { label: 'Consultancy', to: '/services?cat=consultancy' },
+      { label: 'Training', to: '/services?cat=training' },
     ],
   },
+  { label: 'Products', to: '/products' },
   { label: 'Vacancies', to: '/vacancies' },
   { label: 'Tenders', to: '/tenders' },
   { label: 'Courses', to: '/courses' },
@@ -45,7 +45,7 @@ export default function Navbar() {
   const handleLogout = async () => {
     setOpen(false);
     await logout();
-    navigate('/login', { replace: true });
+    navigate('/', { replace: true });
   };
 
   return (
@@ -81,11 +81,6 @@ export default function Navbar() {
                 )}
               </div>
             ))}
-
-            <Link to="/vacancies" className="btn btn-primary public-apply">Apply Now</Link>
-            {user && <button type="button" className="public-logout" onClick={handleLogout} title="Sign out">
-              <LogOut size={15} /> <span>Sign out</span>
-            </button>}
           </div>
 
           <button className="public-menu-btn" onClick={() => setOpen(v => !v)} aria-label="Toggle navigation">
@@ -106,10 +101,6 @@ export default function Navbar() {
             <NavLink key={link.to} to={link.to} end={link.to === '/'} onClick={() => setOpen(false)}>{link.label}</NavLink>
           ))}
         </div>
-        <Link to="/vacancies" className="btn btn-primary public-drawer__apply" onClick={() => setOpen(false)}>Apply Now</Link>
-        {user && <button type="button" className="public-drawer__logout" onClick={handleLogout}>
-          <LogOut size={17} /> Sign out
-        </button>}
       </aside>
     </>
   );

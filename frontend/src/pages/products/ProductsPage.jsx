@@ -1,56 +1,46 @@
-import { useState, useMemo, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, Star } from 'lucide-react';
 import { products } from '../../data/mockData';
 import SearchBar from '../../components/common/SearchBar';
 
-const categories = ['all', 'consultancy', 'development', 'training'];
-const categoryLabels = { all: 'All Services', consultancy: 'Consultancy', development: 'Development', training: 'Training' };
-
 export default function ProductsPage() {
-  const [searchParams] = useSearchParams();
-  const [activeCat, setActiveCat] = useState('all');
   const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    const cat = searchParams.get('cat') || 'all';
-    setActiveCat(categories.includes(cat) ? cat : 'all');
-  }, [searchParams]);
+  // Filter to only show development products
+  const developmentProducts = useMemo(() => 
+    products.filter(p => p.category === 'development'), 
+    []
+  );
 
-  const filtered = useMemo(() => products.filter(p => {
-    const matchCat = activeCat === 'all' || p.category === activeCat;
-    const matchSearch = !search || p.title.toLowerCase().includes(search.toLowerCase()) || p.description.toLowerCase().includes(search.toLowerCase());
-    return matchCat && matchSearch;
-  }), [activeCat, search]);
+  const filtered = useMemo(() => 
+    developmentProducts.filter(p => {
+      const matchSearch = !search || p.title.toLowerCase().includes(search.toLowerCase()) || p.description.toLowerCase().includes(search.toLowerCase());
+      return matchSearch;
+    }), [search]
+  );
 
   return (
     <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <div className="page-header">
-          <div className="badge badge-teal mb-16">What We Offer</div>
-          <h1 className="page-title">Services & Solutions</h1>
-          <p className="page-subtitle">From digital strategy to custom-built software and corporate training — one partner for every stage of growth.</p>
+          <div className="badge badge-teal mb-16">Our Products</div>
+          <h1 className="page-title">Development & Custom Solutions</h1>
+          <p className="page-subtitle">Cutting-edge development services tailored to your unique business needs. From custom web applications to API integrations and enterprise software solutions.</p>
         </div>
 
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 32, alignItems: 'center' }}>
-          <div className="tab-bar">
-            {categories.map(cat => (
-              <button key={cat} className={`tab-btn ${activeCat === cat ? 'active' : ''}`} onClick={() => setActiveCat(cat)}>
-                {categoryLabels[cat]}
-              </button>
-            ))}
-          </div>
-          <SearchBar value={search} onChange={setSearch} placeholder="Search services…" style={{ flex: 1, minWidth: 200, maxWidth: 340 }} />
+          <SearchBar value={search} onChange={setSearch} placeholder="Search products…" style={{ flex: 1, minWidth: 200, maxWidth: 340 }} />
         </div>
 
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 24 }}>
-          {filtered.length} service{filtered.length !== 1 ? 's' : ''} found
+          {filtered.length} product{filtered.length !== 1 ? 's' : ''} found
         </p>
 
         {filtered.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-            <p>No services match your search.</p>
-            <button className="btn btn-ghost mt-16" onClick={() => { setSearch(''); setActiveCat('all'); }}>Clear filters</button>
+            <p>No products match your search.</p>
+            <button className="btn btn-ghost mt-16" onClick={() => setSearch('')}>Clear filters</button>
           </div>
         ) : (
           <div className="grid-3 stagger">
@@ -63,9 +53,8 @@ export default function ProductsPage() {
                       <span className="badge badge-amber"><Star size={10} /> Featured</span>
                     </div>
                   )}
-                  <span className={`badge ${product.category === 'consultancy' ? 'badge-teal' : product.category === 'development' ? 'badge-sky' : 'badge-slate'}`}
-                    style={{ marginBottom: 14, alignSelf: 'flex-start' }}>
-                    {categoryLabels[product.category]}
+                  <span className="badge badge-sky" style={{ marginBottom: 14, alignSelf: 'flex-start' }}>
+                    Development
                   </span>
                   <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--purple-300)', marginBottom: 10, lineHeight: 1.3 }}>
                     {product.title}

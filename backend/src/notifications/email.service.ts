@@ -1,7 +1,65 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import * as nodemailer from 'nodemailer';
 
 @Injectable()
 export class EmailService {
+  private transporter: nodemailer.Transporter;
+  private readonly logger = new Logger('EmailService');
+
+  constructor() {
+    // Use environment variables or defaults
+    const emailUser = process.env.SMTP_USER || 'noreply@gcode.com.et';
+    const emailPass = process.env.SMTP_PASS || 'test-password-123';
+    const smtpHost = process.env.SMTP_HOST || 'localhost';
+    const smtpPort = parseInt(process.env.SMTP_PORT || '587');
+
+    this.transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465, // true for 465, false for other ports
+      auth: {
+        user: emailUser,
+        pass: emailPass,
+      },
+    });
+  }
+
+  async sendProposalConfirmationEmail(
+    vendorEmail: string,
+    vendorName: string,
+    tenderTitle: string,
+    tenderReference: string,
+    proposalReference: string,
+  ): Promise<void> {
+    const emailBody = this.getProposalConfirmationTemplate(
+      vendorName,
+      tenderTitle,
+      tenderReference,
+      proposalReference,
+    );
+
+    const mailOptions = {
+      from: process.env.SMTP_FROM || 'noreply@gcode.com.et',
+      to: vendorEmail,
+      subject: `Proposal Submission Confirmation - ${tenderReference}`,
+      html: emailBody,
+    };
+
+    try {
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(
+        `📧 Proposal confirmation email sent to ${vendorEmail} - Message ID: ${info.messageId}`,
+      );
+      console.log(`✅ Email sent successfully to ${vendorEmail}`);
+    } catch (error) {
+      this.logger.warn(
+        `⚠️  Failed to send email to ${vendorEmail}: ${error.message}`,
+      );
+      console.warn(`⚠️  Email sending failed (non-critical):`, error.message);
+      // Don't throw - email failure shouldn't block proposal submission
+    }
+  }
+
   async sendApplicantStatusNotification(
     applicantEmail: string,
     applicantName: string,
@@ -20,11 +78,23 @@ export class EmailService {
 
     const emailBody = emailTemplates[newStatus] || this.getGenericTemplate(applicantName, vacancyTitle, newStatus);
 
-    // TODO: Integrate with actual email provider (SendGrid, Nodemailer, etc.)
-    console.log(`📧 Email sent to ${applicantEmail}`, {
+    const mailOptions = {
+      from: process.env.SMTP_FROM || 'noreply@gcode.com.et',
+      to: applicantEmail,
       subject: `Update on your application for ${vacancyTitle}`,
-      body: emailBody,
-    });
+      html: emailBody,
+    };
+
+    try {
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(
+        `📧 Applicant notification email sent to ${applicantEmail} - Message ID: ${info.messageId}`,
+      );
+    } catch (error) {
+      this.logger.warn(
+        `⚠️  Failed to send email to ${applicantEmail}: ${error.message}`,
+      );
+    }
   }
 
   async sendInterviewScheduledNotification(
@@ -35,26 +105,41 @@ export class EmailService {
     meetingLink?: string,
   ): Promise<void> {
     const emailBody = `
-Dear ${applicantName},
+<p>Dear ${applicantName},</p>
 
-Great news! You have been scheduled for an interview for the position of ${vacancyTitle}.
+<p>Great news! You have been scheduled for an interview for the position of <strong>${vacancyTitle}</strong>.</p>
 
-Interview Details:
-- Date & Time: ${interviewDate.toLocaleString()}
-${meetingLink ? `- Meeting Link: ${meetingLink}` : ''}
-- Please prepare any necessary documents and arrive 10 minutes early.
+<h3>Interview Details:</h3>
+<ul>
+  <li><strong>Date & Time:</strong> ${interviewDate.toLocaleString()}</li>
+  ${meetingLink ? `<li><strong>Meeting Link:</strong> <a href="${meetingLink}">${meetingLink}</a></li>` : ''}
+  <li>Please prepare any necessary documents and arrive 10 minutes early.</li>
+</ul>
 
-We look forward to speaking with you!
+<p>We look forward to speaking with you!</p>
 
-Best regards,
-Recruitment Team
+<p>Best regards,<br/>
+<strong>Recruitment Team</strong><br/>
+gCODE Technologies Ethiopia</p>
     `;
 
-    // TODO: Integrate with actual email provider
-    console.log(`📧 Interview notification sent to ${applicantEmail}`, {
+    const mailOptions = {
+      from: process.env.SMTP_FROM || 'noreply@gcode.com.et',
+      to: applicantEmail,
       subject: `Interview Scheduled - ${vacancyTitle}`,
-      body: emailBody,
-    });
+      html: emailBody,
+    };
+
+    try {
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(
+        `📧 Interview notification email sent to ${applicantEmail} - Message ID: ${info.messageId}`,
+      );
+    } catch (error) {
+      this.logger.warn(
+        `⚠️  Failed to send email to ${applicantEmail}: ${error.message}`,
+      );
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────
@@ -63,89 +148,181 @@ Recruitment Team
 
   private getShortlistedTemplate(applicantName: string, vacancyTitle: string): string {
     return `
-Dear ${applicantName},
+<p>Dear ${applicantName},</p>
 
-Congratulations! We are pleased to inform you that you have been shortlisted for the next round of our recruitment process for the position of ${vacancyTitle}.
+<p>Congratulations! We are pleased to inform you that you have been shortlisted for the next round of our recruitment process for the position of <strong>${vacancyTitle}</strong>.</p>
 
-Your application impressed us, and we would like to move forward with your candidacy. You will be contacted shortly with details about the next steps.
+<p>Your application impressed us, and we would like to move forward with your candidacy. You will be contacted shortly with details about the next steps.</p>
 
-Thank you for your interest in joining our team!
+<p>Thank you for your interest in joining our team!</p>
 
-Best regards,
-Recruitment Team
+<p>Best regards,<br/>
+<strong>Recruitment Team</strong><br/>
+gCODE Technologies Ethiopia</p>
     `;
   }
 
   private getRejectedTemplate(applicantName: string, vacancyTitle: string): string {
     return `
-Dear ${applicantName},
+<p>Dear ${applicantName},</p>
 
-Thank you for your interest in the position of ${vacancyTitle}. We appreciate the time and effort you invested in your application.
+<p>Thank you for your interest in the position of <strong>${vacancyTitle}</strong>. We appreciate the time and effort you invested in your application.</p>
 
-After careful consideration, we regret to inform you that we have decided to move forward with other candidates whose qualifications more closely match our current needs.
+<p>After careful consideration, we regret to inform you that we have decided to move forward with other candidates whose qualifications more closely match our current needs.</p>
 
-We encourage you to apply for future opportunities at our organization. We appreciate your interest!
+<p>We encourage you to apply for future opportunities at our organization. We appreciate your interest!</p>
 
-Best regards,
-Recruitment Team
+<p>Best regards,<br/>
+<strong>Recruitment Team</strong><br/>
+gCODE Technologies Ethiopia</p>
     `;
   }
 
   private getOfferedTemplate(applicantName: string, vacancyTitle: string): string {
     return `
-Dear ${applicantName},
+<p>Dear ${applicantName},</p>
 
-Excellent news! We are delighted to offer you the position of ${vacancyTitle}.
+<p>Excellent news! We are delighted to offer you the position of <strong>${vacancyTitle}</strong>.</p>
 
-Your qualifications and experience make you an outstanding fit for our team. Please find the detailed offer in the attached document. We look forward to welcoming you to our organization!
+<p>Your qualifications and experience make you an outstanding fit for our team. Please find the detailed offer in the attached document. We look forward to welcoming you to our organization!</p>
 
-Kindly confirm your acceptance at your earliest convenience.
+<p>Kindly confirm your acceptance at your earliest convenience.</p>
 
-Best regards,
-Recruitment Team
+<p>Best regards,<br/>
+<strong>Recruitment Team</strong><br/>
+gCODE Technologies Ethiopia</p>
     `;
   }
 
   private getHiredTemplate(applicantName: string, vacancyTitle: string): string {
     return `
-Dear ${applicantName},
+<p>Dear ${applicantName},</p>
 
-Welcome to our team! We are excited to confirm that you have been hired for the position of ${vacancyTitle}.
+<p>Welcome to our team! We are excited to confirm that you have been hired for the position of <strong>${vacancyTitle}</strong>.</p>
 
-Your onboarding will begin shortly. Please check your email for additional information regarding your start date and orientation process.
+<p>Your onboarding will begin shortly. Please check your email for additional information regarding your start date and orientation process.</p>
 
-We look forward to working with you!
+<p>We look forward to working with you!</p>
 
-Best regards,
-Human Resources Team
+<p>Best regards,<br/>
+<strong>Human Resources Team</strong><br/>
+gCODE Technologies Ethiopia</p>
     `;
   }
 
   private getInterviewedTemplate(applicantName: string, vacancyTitle: string): string {
     return `
-Dear ${applicantName},
+<p>Dear ${applicantName},</p>
 
-Thank you for taking the time to interview with us for the position of ${vacancyTitle}. We appreciated the opportunity to learn more about your qualifications and experience.
+<p>Thank you for taking the time to interview with us for the position of <strong>${vacancyTitle}</strong>. We appreciated the opportunity to learn more about your qualifications and experience.</p>
 
-We will review your interview and get back to you with the next steps shortly.
+<p>We will review your interview and get back to you with the next steps shortly.</p>
 
-Best regards,
-Recruitment Team
+<p>Best regards,<br/>
+<strong>Recruitment Team</strong><br/>
+gCODE Technologies Ethiopia</p>
     `;
   }
 
   private getGenericTemplate(applicantName: string, vacancyTitle: string, status: string): string {
     return `
-Dear ${applicantName},
+<p>Dear ${applicantName},</p>
 
-This is an update regarding your application for the position of ${vacancyTitle}.
+<p>This is an update regarding your application for the position of <strong>${vacancyTitle}</strong>.</p>
 
-Application Status: ${status}
+<p><strong>Application Status:</strong> ${status}</p>
 
-We will contact you shortly with more details.
+<p>We will contact you shortly with more details.</p>
 
-Best regards,
-Recruitment Team
+<p>Best regards,<br/>
+<strong>Recruitment Team</strong><br/>
+gCODE Technologies Ethiopia</p>
+    `;
+  }
+
+  private getProposalConfirmationTemplate(
+    vendorName: string,
+    tenderTitle: string,
+    tenderReference: string,
+    proposalReference: string,
+  ): string {
+    return `
+<html>
+  <head>
+    <style>
+      body { font-family: Arial, sans-serif; color: #333; line-height: 1.6; }
+      .container { max-width: 600px; margin: 0 auto; padding: 20px; background: #f9fafb; }
+      .header { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); color: white; padding: 30px; border-radius: 8px 8px 0 0; }
+      .content { background: white; padding: 30px; }
+      .footer { background: #f3f4f6; padding: 20px; border-radius: 0 0 8px 8px; font-size: 0.85em; color: #666; text-align: center; }
+      .success-badge { display: inline-block; background: #10b981; color: white; padding: 8px 16px; border-radius: 4px; font-weight: bold; margin: 10px 0; }
+      .detail-box { background: #f0f4f8; border-left: 4px solid #8b5cf6; padding: 15px; margin: 15px 0; }
+      .detail-row { margin: 10px 0; }
+      .label { font-weight: bold; color: #8b5cf6; }
+      h2 { color: #8b5cf6; margin-top: 0; }
+      a { color: #8b5cf6; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1 style="margin: 0;">Proposal Submitted Successfully ✓</h1>
+      </div>
+      <div class="content">
+        <p>Dear <strong>${vendorName}</strong>,</p>
+        
+        <p>Thank you for submitting your proposal! We have successfully received your bid and have assigned a reference number for tracking.</p>
+        
+        <div class="success-badge">✓ Submission Confirmed</div>
+        
+        <h2>Tender Information</h2>
+        <div class="detail-box">
+          <div class="detail-row">
+            <span class="label">Tender Title:</span> ${tenderTitle}
+          </div>
+          <div class="detail-row">
+            <span class="label">Tender Reference:</span> <strong>${tenderReference}</strong>
+          </div>
+          <div class="detail-row">
+            <span class="label">Your Proposal Reference:</span> <strong style="color: #10b981; font-size: 1.1em;">${proposalReference}</strong>
+          </div>
+          <div class="detail-row">
+            <span class="label">Submitted:</span> ${new Date().toLocaleString('en-GB', { 
+              day: 'numeric', month: 'short', year: 'numeric',
+              hour: '2-digit', minute: '2-digit'
+            })}
+          </div>
+        </div>
+        
+        <h2>What Happens Next?</h2>
+        <ol>
+          <li>Our procurement team will review all submissions after the closing date.</li>
+          <li>Shortlisted vendors will be contacted for clarifications (if needed).</li>
+          <li>Final decisions will be communicated via email.</li>
+          <li>Unsuccessful vendors will also be notified.</li>
+        </ol>
+        
+        <p><strong>Important:</strong> Please keep your reference number <strong>${proposalReference}</strong> for your records. Use this number in any future correspondence regarding this tender.</p>
+        
+        <p>If you have any questions about this tender or your proposal, please contact our procurement team.</p>
+        
+        <p>
+          Best regards,<br/>
+          <strong>Procurement Team</strong><br/>
+          <strong>gCODE Technologies Ethiopia</strong><br/>
+          Email: <a href="mailto:procure@gcode.com.et">procure@gcode.com.et</a><br/>
+          Phone: +251 922 941 367<br/>
+          Debre Berhan, Ethiopia
+        </p>
+      </div>
+      <div class="footer">
+        <p>© 2026 gCODE Technologies Ethiopia. All rights reserved.</p>
+        <p>This is an automated message. Please do not reply to this email.</p>
+      </div>
+    </div>
+  </body>
+</html>
     `;
   }
 }

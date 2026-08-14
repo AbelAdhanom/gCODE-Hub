@@ -54,10 +54,19 @@ export default function VacancyDetailPage() {
 
     setSubmitting(true);
     try {
-      const cvName = cvFiles[0]?.name || 'resume.pdf';
+      const cvFile = cvFiles[0];
+      const cvUrl = cvFile
+        ? await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Failed to read CV file'));
+            reader.readAsDataURL(cvFile);
+          })
+        : 'resume.pdf';
+
       const res = await vacanciesApi.applyForVacancy(vacancy.id || id, {
         ...form,
-        cvUrl: cvName,
+        cvUrl,
       });
 
       if (res && res.data && res.data.referenceNumber) {

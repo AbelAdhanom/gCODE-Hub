@@ -2,15 +2,17 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { Activity, BookOpen, LayoutDashboard, LogOut, Settings, Menu, X, Briefcase, FileText } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import logo from '../assets/gcode-hub-logo.png';
+
+// Logo URL - served from public folder or external CDN
+const logo = '/gcode-hub-logo.png';
 
 const links = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/courses', label: 'Courses', icon: BookOpen },
-  { to: '/admin/vacancies', label: 'Vacancies Management', icon: Briefcase },
-  { to: '/admin/tenders', label: 'Tenders Management', icon: FileText },
-  { to: '/admin/logs', label: 'Sync Logs', icon: Activity },
-  { to: '/admin/settings', label: 'Account Settings', icon: Settings },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/courses', label: 'Courses', icon: BookOpen },
+  { to: '/vacancies', label: 'Vacancies Management', icon: Briefcase },
+  { to: '/tenders', label: 'Tenders Management', icon: FileText },
+  { to: '/logs', label: 'Sync Logs', icon: Activity },
+  { to: '/settings', label: 'Account Settings', icon: Settings },
 ];
 
 export default function AdminLayout() {
@@ -44,8 +46,11 @@ export default function AdminLayout() {
       )}
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <div className="admin-brand__icon"><img src={logo} alt="gCODE-Hub logo" /></div>
-          <span>gCODE<span>-Hub</span></span>
+          <img src={logo} alt="gCODE-Hub" className="admin-brand__logo" />
+          <div>
+            <strong>gCODE<span>-Hub</span></strong>
+            <small>Admin</small>
+          </div>
         </div>
 
         <div className="admin-user">
@@ -67,12 +72,18 @@ export default function AdminLayout() {
 
       <main className="admin-main">
         <div className="admin-topbar">
-          <div>
-            <span className="badge badge-teal">Admin Portal</span>
-            <span className="admin-topbar__label">Secure administration</span>
+          <div className="admin-topbar__info">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="badge badge-orange">Admin Portal</span>
+              <span className="admin-topbar__divider">•</span>
+              <span style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 500 }}>Secure Administration</span>
+            </div>
+            <p style={{ margin: '8px 0 0 0', fontSize: '0.8rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: 6 }}>
+              📊 Dashboard Overview • 🔒 Restricted Access
+            </p>
           </div>
           <div className="admin-topbar-actions">
-            <NavLink to="/admin/settings" className="admin-profile-link">
+            <NavLink to="/settings" className="admin-profile-link">
               <Settings size={16} /> Settings
             </NavLink>
             <button className="admin-profile-link" onClick={handleLogout}>

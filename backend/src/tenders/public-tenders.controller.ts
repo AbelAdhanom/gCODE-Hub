@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Param, Query, Body, NotFoundException } from '@nestjs/common';
 import { TendersService } from './tenders.service';
 import { DatabaseService } from '../database/database.service';
+import { EmailService } from '../notifications/email.service';
 import * as bcrypt from 'bcrypt';
 
 @Controller('v1/public/tenders')
@@ -8,6 +9,7 @@ export class PublicTendersController {
   constructor(
     private readonly service: TendersService,
     private readonly db: DatabaseService,
+    private readonly emailService: EmailService,
   ) {}
 
   @Get()
@@ -23,9 +25,19 @@ export class PublicTendersController {
   @Post(':id/submit')
   async submitProposal(
     @Param('id') tenderId: string,
-    @Body() body: { company?: string; regNo?: string; contact?: string; email: string; phone?: string; experience?: string; comments?: string; proposalUrl?: string },
+    @Body() body: { 
+      company?: string; 
+      regNo?: string; 
+      contact?: string; 
+      email: string; 
+      phone?: string; 
+      experience?: string; 
+      comments?: string; 
+      proposalUrl?: string;
+      files?: Array<{ name: string; url: string }>;
+    },
   ) {
-    const { company, regNo, contact, email, phone, experience, comments, proposalUrl } = body;
+    const { company, regNo, contact, email, phone, experience, comments, proposalUrl, files } = body;
 
     // 1. Find or create user/vendor account
     const emailLower = email ? email.toLowerCase().trim() : `vendor_${Date.now()}@example.com`;
@@ -102,18 +114,46 @@ export class PublicTendersController {
       },
     });
 
-    const notesText = `Company: ${company || 'N/A'} | Contact: ${contact || 'N/A'} | Phone: ${phone || 'N/A'} | ${comments || ''}`;
+    // Build file list - support both single file (legacy) and multiple files
+    const filesList = files && Array.isArray(files) && files.length > 0 
+      ? files.map(f => `${f.name}: ${f.url}`).join(' | ')
+      : proposalUrl || 'proposal_doc.pdf';
+
+    const notesText = `Company: ${company || 'N/A'} | Contact: ${contact || 'N/A'} | Phone: ${phone || 'N/A'} | Reg No: ${regNo || 'N/A'} | ${comments || ''}`;
 
     if (!proposal) {
       proposal = await this.db.tenderProposal.create({
         data: {
           tenderId: tender.id,
           userId: user.id,
-          proposalUrl: proposalUrl || 'proposal_doc.pdf',
+          proposalUrl: filesList,
+          notes: notesText,
+        },
+      });
+    } else {
+      // Update existing proposal with new files
+      proposal = await this.db.tenderProposal.update({
+        where: { id: proposal.id },
+        data: {
+          proposalUrl: filesList,
           notes: notesText,
         },
       });
     }
+
+    // Generate standardized reference number: BID-TENDERREF-PROPOSALREF
+    const referenceNumber = `BID-${tender.referenceNumber || 'TND'}-${proposal.id.substring(0, 8).toUpperCase()}`;
+
+    // Send confirmation email asynchronously (don't block response)
+    this.emailService
+      .sendProposalConfirmationEmail(
+        emailLower,
+        company || contact || emailLower.split('@')[0],
+        tender.title,
+        tender.referenceNumber,
+        referenceNumber,
+      )
+      .catch(err => console.error('Email send error:', err));
 
     return {
       success: true,
@@ -121,7 +161,9 @@ export class PublicTendersController {
       data: {
         proposalId: proposal.id,
         tenderId: tender.id,
-        referenceNumber: `BID-${proposal.id.substring(0, 6).toUpperCase()}`,
+        tenderReference: tender.referenceNumber,
+        referenceNumber,
+        submittedAt: proposal.submittedAt,
       },
     };
   }
