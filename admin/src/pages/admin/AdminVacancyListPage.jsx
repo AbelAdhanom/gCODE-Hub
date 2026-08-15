@@ -290,6 +290,7 @@ export default function AdminVacancyListPage() {
                             title="View Applicants"
                           >
                             <Eye size={14} />
+                            <span style={{ marginLeft: 6 }}>View Applicants</span>
                           </button>
                           <button
                             className="btn btn-ghost btn-sm"

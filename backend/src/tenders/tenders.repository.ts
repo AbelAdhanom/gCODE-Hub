@@ -153,6 +153,26 @@ export class TendersRepository {
     return this.db.tender.update({ where: { id }, data: { status: TenderStatus.closed } });
   }
 
+  async award(id: string, data: { userId?: string; winnerName?: string; awardedAt?: string }) {
+    const prismaData: any = {
+      status: TenderStatus.awarded,
+      awardedAt: data.awardedAt ? new Date(data.awardedAt) : new Date(),
+    };
+
+    if (data.userId) {
+      prismaData.awardedToUserId = data.userId;
+    }
+
+    if (data.winnerName) {
+      prismaData.winnerName = data.winnerName;
+    }
+
+    return this.db.tender.update({
+      where: { id },
+      data: prismaData,
+    });
+  }
+
   async delete(id: string) {
     return this.db.tender.delete({ where: { id } });
   }

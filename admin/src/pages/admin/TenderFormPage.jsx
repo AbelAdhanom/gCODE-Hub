@@ -19,6 +19,7 @@ export default function TenderFormPage() {
     title: '',
     referenceNumber: '',
     category: 'Technology',
+    rfpUrl: '',
     description: '',
     budget: '',
     deadline: '',
@@ -26,6 +27,8 @@ export default function TenderFormPage() {
     documents: '',
     status: 'draft',
   });
+  const [rfpMode, setRfpMode] = useState('url');
+  const [rfpFileName, setRfpFileName] = useState('');
 
   // Load tender if editing
   useEffect(() => {
@@ -44,6 +47,7 @@ export default function TenderFormPage() {
         title: tender.title || '',
         referenceNumber: tender.referenceNumber || '',
         category: tender.category || 'Technology',
+        rfpUrl: tender.rfpUrl || '',
         description: tender.description || '',
         budget: tender.estimatedBudget || '',
         deadline: tender.deadline ? tender.deadline.split('T')[0] : '',
@@ -61,6 +65,30 @@ export default function TenderFormPage() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleRfpFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setRfpFileName('');
+      setRfpMode('url');
+      return;
+    }
+
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Failed to read the selected file.'));
+        reader.readAsDataURL(file);
+      });
+
+      setRfpFileName(file.name);
+      setRfpMode('file');
+      setForm(prev => ({ ...prev, rfpUrl: dataUrl }));
+    } catch (err) {
+      setError(err.message || 'Failed to upload the RFP file.');
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -87,6 +115,7 @@ export default function TenderFormPage() {
         title: form.title.trim(),
         referenceNumber: form.referenceNumber.trim() || generateRef('TNR'),
         category: form.category,
+        rfpUrl: rfpMode === 'file' && form.rfpUrl ? form.rfpUrl : form.rfpUrl.trim(),
         description: form.description.trim(),
         budget: form.budget.trim(),
         deadline: form.deadline,
@@ -182,6 +211,62 @@ export default function TenderFormPage() {
                   disabled={saving}
                 />
                 <small style={{ color: '#64748b' }}>Leave empty for auto-generation</small>
+              </div>
+
+              {/* RFP / Document URL */}
+              <div className="form-group">
+                <label>RFP / Bid Document</label>
+                <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                  <button
+                    type="button"
+                    className={`btn ${rfpMode === 'url' ? 'btn-primary' : 'btn-ghost'}`}
+                    onClick={() => setRfpMode('url')}
+                    disabled={saving}
+                    style={{ padding: '8px 12px', fontSize: '0.8rem' }}
+                  >
+                    Use Link
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${rfpMode === 'file' ? 'btn-primary' : 'btn-ghost'}`}
+                    onClick={() => setRfpMode('file')}
+                    disabled={saving}
+                    style={{ padding: '8px 12px', fontSize: '0.8rem' }}
+                  >
+                    Upload File
+                  </button>
+                </div>
+
+                {rfpMode === 'url' ? (
+                  <>
+                    <input
+                      type="url"
+                      id="rfpUrl"
+                      name="rfpUrl"
+                      value={form.rfpUrl}
+                      onChange={handleChange}
+                      placeholder="https://example.com/rfp-document.pdf"
+                      className="form-input"
+                      disabled={saving}
+                    />
+                    <small style={{ color: '#64748b' }}>Add a public document link for the tender RFP.</small>
+                  </>
+                ) : (
+                  <>
+                    <input
+                      type="file"
+                      id="rfpFile"
+                      name="rfpFile"
+                      accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+                      className="form-input"
+                      onChange={handleRfpFileChange}
+                      disabled={saving}
+                    />
+                    <small style={{ color: '#64748b' }}>
+                      {rfpFileName ? `Selected file: ${rfpFileName}` : 'Upload the RFP document to store it with the tender.'}
+                    </small>
+                  </>
+                )}
               </div>
 
               {/* Category & Status Row */}

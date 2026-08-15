@@ -467,6 +467,9 @@ model Tender {
   category          Category?    @relation(fields: [categoryId], references: [id])
   status            TenderStatus @default(draft)
   deadline          DateTime?    @db.Timestamptz
+  awardedToUserId   String?      @db.Uuid
+  winnerName        String?      @db.VarChar(255)
+  awardedAt         DateTime?    @db.Timestamptz
   createdAt         DateTime     @default(now()) @db.Timestamptz
   updatedAt         DateTime     @updatedAt @db.Timestamptz
 

@@ -46,6 +46,11 @@ export class TendersService {
     return this.repo.close(id);
   }
 
+  async award(id: string, data: { userId?: string; winnerName?: string; awardedAt?: string }) {
+    await this.getById(id);
+    return this.repo.award(id, data);
+  }
+
   async delete(id: string) {
     await this.getById(id);
     return this.repo.delete(id);
