@@ -77,6 +77,20 @@ export const tendersApi = {
     return response.json();
   },
 
+  // Award tender to a bidder
+  async awardTender(id, winnerData = {}) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}/award`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}`,
+      },
+      body: JSON.stringify(winnerData),
+    });
+    if (!response.ok) throw new Error('Failed to award tender');
+    return response.json();
+  },
+
   // Delete tender
   async deleteTender(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}`, {

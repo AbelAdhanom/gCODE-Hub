@@ -25,6 +25,7 @@ export default function VacancyApplicantsPage() {
   const { vacancyId } = useParams();
   const [vacancy, setVacancy] = useState(null);
   const [vacancyApplicants, setVacancyApplicants] = useState([]);
+  const [selectedApplicant, setSelectedApplicant] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -54,18 +55,24 @@ export default function VacancyApplicantsPage() {
         const vacancyData = vacancyPayload?.data ?? vacancyPayload;
         const applicantsData = applicantsPayload?.data?.data ?? applicantsPayload?.data ?? [];
 
-        setVacancy(vacancyData);
-        setVacancyApplicants(applicantsData.map((applicant) => ({
+        const mappedApplicants = applicantsData.map((applicant) => ({
           id: applicant.id,
           name: applicant.user?.fullName || applicant.user?.email || 'Applicant',
           email: applicant.user?.email || '',
           phone: applicant.user?.profile?.phone || 'N/A',
-          experience: 'N/A',
+          experience: applicant.user?.profile?.bio || 'N/A',
           appliedDate: applicant.appliedAt || applicant.createdAt || new Date().toISOString(),
           status: normalizeStatus(applicant.status),
           resume: applicant.cvUrl || 'CV',
           rawStatus: applicant.status,
-        })));
+          coverLetter: applicant.coverLetter || '',
+          user: applicant.user,
+          vacancyId: applicant.vacancyId,
+        }));
+
+        setVacancy(vacancyData);
+        setVacancyApplicants(mappedApplicants);
+        setSelectedApplicant((prev) => prev && mappedApplicants.some(item => item.id === prev.id) ? prev : (mappedApplicants[0] ?? null));
       } catch (error) {
         console.error('Error loading vacancy applicants:', error);
         setVacancy(null);
@@ -89,6 +96,45 @@ export default function VacancyApplicantsPage() {
       return matchSearch && matchStatus;
     });
   }, [vacancyApplicants, search, statusFilter]);
+
+  useEffect(() => {
+    if (!filtered.length) {
+      setSelectedApplicant(null);
+      return;
+    }
+
+    const currentMatches = filtered.some((item) => item.id === selectedApplicant?.id);
+    if (!currentMatches) {
+      setSelectedApplicant(filtered[0]);
+    }
+  }, [filtered, selectedApplicant]);
+
+  const exportApplicantsCsv = () => {
+    const rows = filtered.length ? filtered : vacancyApplicants;
+    const header = ['Name', 'Email', 'Phone', 'Experience', 'Applied Date', 'Status', 'Resume'];
+    const csv = [
+      header.join(','),
+      ...rows.map((item) => [
+        `"${(item.name || '').replace(/"/g, '""')}"`,
+        `"${(item.email || '').replace(/"/g, '""')}"`,
+        `"${(item.phone || '').replace(/"/g, '""')}"`,
+        `"${(item.experience || '').replace(/"/g, '""')}"`,
+        `"${(item.appliedDate || '').replace(/"/g, '""')}"`,
+        `"${(item.status || '').replace(/"/g, '""')}"`,
+        `"${(item.resume || '').replace(/"/g, '""')}"`,
+      ].join(',')),
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${(vacancy?.title || 'vacancy-applicants').replace(/\s+/g, '-').toLowerCase()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   const clearFilters = () => {
     setSearch('');
@@ -146,6 +192,9 @@ export default function VacancyApplicantsPage() {
           title={vacancy?.title || 'Applicants'}
           subtitle={vacancy ? `${vacancy.applicantCount ?? vacancyApplicants.length} applicants for ${vacancy.department || 'department'}` : 'Loading applicants...'}
         >
+          <button className="btn btn-primary btn-sm" onClick={exportApplicantsCsv} disabled={!vacancyApplicants.length}>
+            Export CSV
+          </button>
           <Link to="/vacancies" className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> Back to Vacancies</Link>
           <Link to="/" className="btn btn-ghost btn-sm">← Dashboard</Link>
         </PageHeader>
@@ -214,58 +263,123 @@ export default function VacancyApplicantsPage() {
             </p>
 
             {filtered.length > 0 ? (
-              <div className="table-wrap admin-applicants-table-wrap">
-                <table className="admin-applicants-table">
-                  <thead className="admin-applicants-table-head">
-                    <tr>
-                      <th>Applicant Name</th>
-                      <th>Email</th>
-                      <th>Phone</th>
-                      <th>Experience</th>
-                      <th>Applied Date</th>
-                      <th>Status</th>
-                      <th>Resume</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filtered.map(applicant => (
-                      <tr key={applicant.id}>
-                        <td>
-                          <div style={{ fontWeight: 600, color: '#030359' }}>{applicant.name}</div>
-                        </td>
-                        <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.email}</td>
-                        <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.phone}</td>
-                        <td style={{ fontSize: '0.9rem', color: '#030359', fontWeight: 600 }}>{applicant.experience}</td>
-                        <td style={{ fontSize: '0.9rem', color: '#64748b' }}>
-                          {formatDateTime(applicant.appliedDate).split(',')[0]}
-                        </td>
-                        <td>
+              <div style={{ display: 'grid', gridTemplateColumns: '1.75fr 0.95fr', gap: 20 }}>
+                <div className="table-wrap admin-applicants-table-wrap">
+                  <table className="admin-applicants-table">
+                    <thead className="admin-applicants-table-head">
+                      <tr>
+                        <th>Applicant Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Experience</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                        <th>Resume</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.map(applicant => (
+                        <tr
+                          key={applicant.id}
+                          onClick={() => setSelectedApplicant(applicant)}
+                          style={{ cursor: 'pointer', background: selectedApplicant?.id === applicant.id ? '#f8fafc' : 'transparent' }}
+                        >
+                          <td>
+                            <div style={{ fontWeight: 600, color: '#030359' }}>{applicant.name}</div>
+                          </td>
+                          <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.email}</td>
+                          <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.phone}</td>
+                          <td style={{ fontSize: '0.9rem', color: '#030359', fontWeight: 600 }}>{applicant.experience}</td>
+                          <td style={{ fontSize: '0.9rem', color: '#64748b' }}>
+                            {formatDateTime(applicant.appliedDate).split(',')[0]}
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              {getStatusIcon(applicant.status)}
+                              <span className={`badge badge-${applicant.status === 'shortlisted' ? 'green' : applicant.status === 'reviewed' ? 'amber' : applicant.status === 'rejected' ? 'red' : 'slate'}`}>
+                                {applicant.status}
+                              </span>
+                            </div>
+                          </td>
+                          <td>
+                            <button
+                              className="btn btn-ghost btn-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDownloadResume(applicant.resume);
+                              }}
+                              disabled={!hasDownloadableResume(applicant.resume)}
+                            >
+                              <Download size={12} /> {hasDownloadableResume(applicant.resume) ? 'Resume' : 'CV'}
+                            </button>
+                          </td>
+                          <td>
+                            <button
+                              className="btn btn-secondary btn-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedApplicant(applicant);
+                              }}
+                            >
+                              View Profile
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="card" style={{ padding: 20, height: 'fit-content', position: 'sticky', top: 20 }}>
+                  {selectedApplicant ? (
+                    <>
+                      <h3 style={{ marginBottom: 16, color: '#1e293b' }}>{selectedApplicant.name}</h3>
+                      <div style={{ display: 'grid', gap: 12 }}>
+                        <div>
+                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Email</div>
+                          <div style={{ color: '#0f172a', fontWeight: 600 }}>{selectedApplicant.email}</div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Phone</div>
+                          <div style={{ color: '#0f172a', fontWeight: 600 }}>{selectedApplicant.phone}</div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Applied</div>
+                          <div style={{ color: '#0f172a', fontWeight: 600 }}>{formatDateTime(selectedApplicant.appliedDate)}</div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Status</div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {getStatusIcon(applicant.status)}
-                            <span className={`badge badge-${applicant.status === 'shortlisted' ? 'green' : applicant.status === 'reviewed' ? 'amber' : applicant.status === 'rejected' ? 'red' : 'slate'}`}>
-                              {applicant.status}
+                            {getStatusIcon(selectedApplicant.status)}
+                            <span className={`badge badge-${selectedApplicant.status === 'shortlisted' ? 'green' : selectedApplicant.status === 'reviewed' ? 'amber' : selectedApplicant.status === 'rejected' ? 'red' : 'slate'}`}>
+                              {selectedApplicant.status}
                             </span>
                           </div>
-                        </td>
-                        <td>
-                          <button
-                            className="btn btn-ghost btn-sm"
-                            onClick={() => handleDownloadResume(applicant.resume)}
-                            disabled={!hasDownloadableResume(applicant.resume)}
-                          >
-                            <Download size={12} /> {hasDownloadableResume(applicant.resume) ? 'Resume' : 'CV'}
-                          </button>
-                        </td>
-                        <td>
-                          <button className="btn btn-secondary btn-sm">
-                            View Profile
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Experience</div>
+                          <div style={{ color: '#334155', lineHeight: 1.6 }}>{selectedApplicant.experience}</div>
+                        </div>
+                        {selectedApplicant.coverLetter && (
+                          <div>
+                            <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Cover Letter</div>
+                            <div style={{ color: '#334155', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{selectedApplicant.coverLetter}</div>
+                          </div>
+                        )}
+                        <button
+                          className="btn btn-primary"
+                          onClick={() => handleDownloadResume(selectedApplicant.resume)}
+                          disabled={!hasDownloadableResume(selectedApplicant.resume)}
+                        >
+                          <Download size={14} /> Download Resume
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <p style={{ color: '#64748b', margin: 0 }}>Select an applicant to view details.</p>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="card" style={{ padding: 40, textAlign: 'center' }}>

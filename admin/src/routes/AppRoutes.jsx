@@ -65,6 +65,7 @@ export default function AppRoutes() {
         <Route path="/tenders" element={<AdminTenderListPage />} />
         <Route path="/tenders/create" element={<TenderFormPage />} />
         <Route path="/tenders/:id/edit" element={<TenderFormPage />} />
+        <Route path="/tenders/:tenderId/bidders" element={<TenderProposalsPage />} />
         <Route path="/tenders/:tenderId/proposals" element={<TenderProposalsPage />} />
       </Route>
 

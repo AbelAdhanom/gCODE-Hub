@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsNumber, IsDateString, IsArray, IsEnum } from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsDateString, IsArray, IsEnum, MaxLength } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export enum TenderStatusEnum {
@@ -26,6 +26,7 @@ export class CreateTenderDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(1000000) // ~1MB max for data URLs
   rfpUrl?: string;
 
   @IsOptional()

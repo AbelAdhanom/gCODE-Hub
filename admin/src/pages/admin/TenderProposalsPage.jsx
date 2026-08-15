@@ -34,7 +34,9 @@ export default function TenderProposalsPage() {
 
       // Extract proposals from nested response structure
       const proposalData = proposalsRes.data?.proposals || proposalsRes.data || proposalsRes || [];
-      setProposals(Array.isArray(proposalData) ? proposalData : []);
+      const formatted = Array.isArray(proposalData) ? proposalData : [];
+      setProposals(formatted);
+      setSelectedProposal((prev) => prev && formatted.some(item => item.id === prev.id) ? prev : (formatted[0] ?? null));
     } catch (err) {
       console.error('Error loading proposals:', err);
       setError(err.message || 'Failed to load proposals');
@@ -43,14 +45,65 @@ export default function TenderProposalsPage() {
     }
   };
 
+  const exportProposalsCsv = () => {
+    const rows = proposals;
+    const header = ['Bidder', 'Email', 'Company', 'Contact', 'Phone', 'Submitted At', 'Proposal URL'];
+    const csv = [
+      header.join(','),
+      ...rows.map((item) => [
+        `"${(item.user?.fullName || item.user?.email || '').replace(/"/g, '""')}"`,
+        `"${(item.user?.email || '').replace(/"/g, '""')}"`,
+        `"${(item.company || item.user?.profile?.firstName || '').replace(/"/g, '""')}"`,
+        `"${(item.contact || item.user?.profile?.lastName || '').replace(/"/g, '""')}"`,
+        `"${(item.user?.profile?.phone || '').replace(/"/g, '""')}"`,
+        `"${(item.submittedAt || '').replace(/"/g, '""')}"`,
+        `"${(item.proposalUrl || '').replace(/"/g, '""')}"`,
+      ].join(',')),
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${(tender?.title || 'tender-bidders').replace(/\s+/g, '-').toLowerCase()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleAwardWinner = async () => {
+    if (!selectedProposal) return;
+
+    const winnerName = selectedProposal.user?.fullName || selectedProposal.user?.email || 'Selected bidder';
+    const confirmed = window.confirm(`Award this tender to ${winnerName}? This will mark the tender as awarded.`);
+    if (!confirmed) return;
+
+    try {
+      await tendersApi.awardTender(tenderId, {
+        userId: selectedProposal.user?.id,
+        winnerName,
+        awardedAt: new Date().toISOString(),
+      });
+
+      setTender((prev) => ({ ...prev, status: 'awarded' }));
+      alert('Tender awarded successfully.');
+    } catch (err) {
+      alert(err.message || 'Failed to award tender');
+    }
+  };
+
   return (
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader 
-          badge={{ label: 'PROPOSALS', className: 'badge-orange' }}
-          title={tender ? `Proposals for "${tender.title}"` : 'Tender Proposals'}
-          subtitle={`${proposals.length} submission${proposals.length !== 1 ? 's' : ''} received`}
+          badge={{ label: 'BIDDERS', className: 'badge-orange' }}
+          title={tender ? `Bidders for "${tender.title}"` : 'Tender Bidders'}
+          subtitle={`${proposals.length} bidder submission${proposals.length !== 1 ? 's' : ''} received from the public site`}
         >
+          <button className="btn btn-primary btn-sm" onClick={exportProposalsCsv} disabled={!proposals.length}>
+            Export CSV
+          </button>
           <Link to="/tenders" className="btn btn-ghost btn-sm">← Back to Tenders</Link>
         </PageHeader>
 
@@ -153,34 +206,29 @@ export default function TenderProposalsPage() {
                     </div>
                   )}
 
-                  {selectedProposal.company && (
-                    <div className="detail-item">
-                      <label>Company</label>
-                      <p>{selectedProposal.company}</p>
-                    </div>
+                  {(selectedProposal.company || selectedProposal.contact || selectedProposal.user?.profile?.firstName || selectedProposal.user?.profile?.lastName) && (
+                    <>
+                      {selectedProposal.company && (
+                        <div className="detail-item">
+                          <label>Company</label>
+                          <p>{selectedProposal.company}</p>
+                        </div>
+                      )}
+
+                      {(selectedProposal.contact || selectedProposal.user?.profile?.firstName || selectedProposal.user?.profile?.lastName) && (
+                        <div className="detail-item">
+                          <label>Contact</label>
+                          <p>{selectedProposal.contact || `${selectedProposal.user?.profile?.firstName || ''} ${selectedProposal.user?.profile?.lastName || ''}`.trim() || 'N/A'}</p>
+                        </div>
+                      )}
+                    </>
                   )}
 
-                  {selectedProposal.contact && (
+                  {(selectedProposal.experience || selectedProposal.notes) && (
                     <div className="detail-item">
-                      <label>Contact</label>
-                      <p>{selectedProposal.contact}</p>
-                    </div>
-                  )}
-
-                  {selectedProposal.experience && (
-                    <div className="detail-item">
-                      <label>Experience</label>
+                      <label>Experience / Notes</label>
                       <p style={{ fontSize: '0.85rem', lineHeight: '1.5' }}>
-                        {selectedProposal.experience}
-                      </p>
-                    </div>
-                  )}
-
-                  {selectedProposal.comments && (
-                    <div className="detail-item">
-                      <label>Comments</label>
-                      <p style={{ fontSize: '0.85rem', lineHeight: '1.5' }}>
-                        {selectedProposal.comments}
+                        {selectedProposal.experience || selectedProposal.notes || 'N/A'}
                       </p>
                     </div>
                   )}
@@ -207,6 +255,17 @@ export default function TenderProposalsPage() {
                       </a>
                     </div>
                   )}
+
+                  <div className="detail-item" style={{ marginTop: 12 }}>
+                    <button
+                      className="btn btn-primary"
+                      onClick={handleAwardWinner}
+                      disabled={!selectedProposal?.user?.id || tender?.status === 'awarded'}
+                      style={{ width: '100%', justifyContent: 'center' }}
+                    >
+                      {tender?.status === 'awarded' ? 'Tender Awarded' : 'Award This Bidder'}
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="card" style={{ padding: 20, textAlign: 'center', color: '#94a3b8' }}>

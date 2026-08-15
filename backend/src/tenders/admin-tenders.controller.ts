@@ -104,6 +104,19 @@ export class AdminTendersController {
     };
   }
 
+  @Patch(':id/award')
+  async award(
+    @Param('id') id: string,
+    @Body() body: { userId?: string; winnerName?: string; awardedAt?: string },
+  ) {
+    const data = await this.service.award(id, body);
+    return {
+      success: true,
+      message: 'Tender awarded successfully',
+      data,
+    };
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   async delete(@Param('id') id: string) {

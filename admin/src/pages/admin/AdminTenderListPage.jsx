@@ -247,10 +247,11 @@ export default function AdminTenderListPage() {
                           </button>
                           <button
                             className="btn btn-ghost btn-sm"
-                            onClick={() => navigate(`/tenders/${tender.id}/proposals`)}
-                            title="View Proposals"
+                            onClick={() => navigate(`/tenders/${tender.id}/bidders`)}
+                            title="View Bidders"
                           >
                             <Eye size={14} />
+                            <span style={{ marginLeft: 6 }}>View Bidders</span>
                           </button>
                           <button
                             className="btn btn-ghost btn-sm"
