@@ -75,6 +75,14 @@ export default function TenderFormPage() {
       return;
     }
 
+    // Check file size (max 500KB for data URL storage)
+    const maxSizeKB = 500;
+    const maxSizeBytes = maxSizeKB * 1024;
+    if (file.size > maxSizeBytes) {
+      setError(`File is too large. Maximum size is ${maxSizeKB}KB. Please upload a smaller file or use a URL link instead.`);
+      return;
+    }
+
     try {
       const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -85,6 +93,7 @@ export default function TenderFormPage() {
 
       setRfpFileName(file.name);
       setRfpMode('file');
+      setError(null);
       setForm(prev => ({ ...prev, rfpUrl: dataUrl }));
     } catch (err) {
       setError(err.message || 'Failed to upload the RFP file.');

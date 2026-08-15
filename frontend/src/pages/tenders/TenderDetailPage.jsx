@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, Download, Calendar, Banknote, CheckCircle, FileText, Loader } from 'lucide-react';
+import { ArrowLeft, Download, Calendar, Banknote, CheckCircle, FileText, Loader, ExternalLink } from 'lucide-react';
 import { tendersApi } from '../../services/tendersApi';
 import UploadZone from '../../components/common/UploadZone';
 import ConfirmScreen from '../../components/common/ConfirmScreen';
@@ -106,6 +106,7 @@ export default function TenderDetailPage() {
             budget: res.estimatedBudget ? `ETB ${Number(res.estimatedBudget).toLocaleString()}` : (res.budget || 'Negotiable'),
             requirements: res.requiredDocuments || [],
             documents: res.legalDocuments || [],
+            rfpUrl: res.rfpUrl || '',
           });
         }
       } catch (error) {
@@ -122,6 +123,11 @@ export default function TenderDetailPage() {
   if (!tender) return <Navigate to="/tenders" replace />;
 
   const days = daysUntil(tender.deadline);
+
+  const openRfpDocument = () => {
+    if (!tender.rfpUrl) return;
+    window.open(tender.rfpUrl, '_blank', 'noopener,noreferrer');
+  };
 
   const validate = () => {
     const e = {};
@@ -301,7 +307,7 @@ export default function TenderDetailPage() {
             </h1>
             <p style={{ fontSize: '0.85rem', color: '#64748b', fontFamily: 'monospace', marginBottom: 24 }}>{tender.refNumber}</p>
 
-            <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 32 }}>
+            <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 24 }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#a78bfa', fontWeight: 600, fontSize: '0.9rem' }}>
                 <Banknote size={14} /> {tender.budget}
               </span>
@@ -309,6 +315,14 @@ export default function TenderDetailPage() {
                 <Calendar size={14} /> Closes {formatDate(tender.deadline)} ({days} days)
               </span>
             </div>
+
+            {tender.rfpUrl && (
+              <div style={{ marginBottom: 20 }}>
+                <button type="button" className="btn btn-primary" onClick={openRfpDocument} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <ExternalLink size={15} /> Open RFP Document
+                </button>
+              </div>
+            )}
 
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
               <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Scope of Work</h3>
