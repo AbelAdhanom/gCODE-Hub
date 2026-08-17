@@ -29,7 +29,7 @@ npm run build
 
 ## Integration
 
-- The admin dashboard connects to the backend API at `http://localhost:3000/api` (configurable via `.env.local`)
+- The admin dashboard connects to the backend API at `http://localhost:3002/api` (configurable via `.env.local`)
 - Authentication tokens are stored in localStorage
 - The admin can be deployed independently or alongside the user frontend
 

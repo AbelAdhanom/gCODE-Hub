@@ -17,6 +17,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { TendersModule } from './tenders/tenders.module';
 import { CoursesModule } from './courses/courses.module';
 import { LmsModule } from './lms/lms.module';
+import { CategoriesModule } from './categories/categories.module';
 
 @Module({
     imports: [
@@ -32,6 +33,7 @@ import { LmsModule } from './lms/lms.module';
         TendersModule,
         CoursesModule,
         LmsModule,
+        CategoriesModule,
     ],
     controllers: [AppController, PublicController],
     providers: [AppService],

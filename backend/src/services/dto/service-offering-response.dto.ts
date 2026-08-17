@@ -4,6 +4,10 @@ export interface ServiceOfferingWithCategory {
   slug: string;
   description?: string;
   iconUrl?: string;
+  price?: number;
+  currency: string;
+  duration?: string;
+  targetAudience?: string;
   categoryId?: string;
   category?: {
     id: string;

@@ -6,6 +6,7 @@ export interface ProductWithCategory {
   imageUrl?: string;
   price?: number;
   currency: string;
+  duration?: string;
   categoryId?: string;
   category?: {
     id: string;

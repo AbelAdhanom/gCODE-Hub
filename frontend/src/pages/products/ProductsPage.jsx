@@ -1,24 +1,64 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Star } from 'lucide-react';
-import { products } from '../../data/mockData';
+import { productsApi } from '../../services/productsApi';
 import SearchBar from '../../components/common/SearchBar';
+
+function formatPrice(product) {
+  if (product.price != null) {
+    const amount = Number(product.price).toLocaleString();
+    return `From ${amount} ${product.currency === 'ETB' ? 'Birr' : product.currency || 'Birr'}`;
+  }
+  return 'Contact us';
+}
+
+function mapProduct(item) {
+  return {
+    id: item.id,
+    slug: item.slug,
+    category: item.category?.slug || 'development',
+    title: item.name,
+    description: item.description || '',
+    price: formatPrice(item),
+    duration: '—',
+    tags: item.tags || [],
+    featured: item.isPublished,
+  };
+}
 
 export default function ProductsPage() {
   const [search, setSearch] = useState('');
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // Filter to only show development products
-  const developmentProducts = useMemo(() => 
-    products.filter(p => p.category === 'development'), 
-    []
-  );
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError('');
+        const response = await productsApi.getAllProducts({ limit: 100, sortBy: 'sortOrder', sortOrder: 'asc' });
+        const list = Array.isArray(response?.data) ? response.data : [];
+        setProducts(list.map(mapProduct));
+      } catch (err) {
+        console.error('Failed to fetch products:', err);
+        setError('Failed to load products. Please try again.');
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const filtered = useMemo(() => 
-    developmentProducts.filter(p => {
-      const matchSearch = !search || p.title.toLowerCase().includes(search.toLowerCase()) || p.description.toLowerCase().includes(search.toLowerCase());
+    fetchProducts();
+  }, []);
+
+  const filtered = useMemo(() =>
+    products.filter(p => {
+      const matchSearch = !search ||
+        p.title.toLowerCase().includes(search.toLowerCase()) ||
+        p.description.toLowerCase().includes(search.toLowerCase());
       return matchSearch;
-    }), [search]
-  );
+    }), [products, search]);
 
   return (
     <div className="wave-bg" style={{ paddingTop: 32 }}>
@@ -33,11 +73,21 @@ export default function ProductsPage() {
           <SearchBar value={search} onChange={setSearch} placeholder="Search products…" style={{ flex: 1, minWidth: 200, maxWidth: 340 }} />
         </div>
 
+        {error && (
+          <div style={{ padding: '12px 16px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 6, color: '#fca5a5', marginBottom: 24, fontSize: '0.875rem' }}>
+            {error}
+          </div>
+        )}
+
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 24 }}>
-          {filtered.length} product{filtered.length !== 1 ? 's' : ''} found
+          {loading ? 'Loading...' : `${filtered.length} product${filtered.length !== 1 ? 's' : ''} found`}
         </p>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+            <p>Loading products...</p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
             <p>No products match your search.</p>
             <button className="btn btn-ghost mt-16" onClick={() => setSearch('')}>Clear filters</button>
@@ -45,8 +95,7 @@ export default function ProductsPage() {
         ) : (
           <div className="grid-3 stagger">
             {filtered.map(product => (
-              // ✅ Entire card is now a Link — .card:hover scale fires correctly
-              <Link key={product.id} to={`/products/${product.id}`} style={{ textDecoration: 'none', display: 'flex' }}>
+              <Link key={product.id} to={`/products/${product.slug}`} style={{ textDecoration: 'none', display: 'flex' }}>
                 <div className="card" style={{ padding: '28px', width: '100%', display: 'flex', flexDirection: 'column' }}>
                   {product.featured && (
                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>

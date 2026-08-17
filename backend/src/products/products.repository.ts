@@ -18,6 +18,7 @@ export class ProductsRepository {
         imageUrl: dto.imageUrl,
         price: dto.price ? parseFloat(String(dto.price)) : null,
         currency: dto.currency || 'ETB',
+        duration: dto.duration,
         categoryId: dto.categoryId,
         tags: dto.tags || [],
         isPublished: dto.isPublished ?? false,
@@ -72,13 +73,12 @@ export class ProductsRepository {
       }
     }
 
-    // Map sortBy to actual field names
-    let orderBy: any = {};
+    // Map sortBy to actual field names (Prisma requires array for multiple sort fields)
+    let orderBy: Array<Record<string, 'asc' | 'desc'>>;
     if (sortBy === 'name' || sortBy === 'price' || sortBy === 'createdAt') {
-      orderBy[sortBy] = sortOrder;
+      orderBy = [{ [sortBy]: sortOrder }];
     } else {
-      orderBy.sortOrder = 'asc';
-      orderBy.createdAt = 'desc';
+      orderBy = [{ sortOrder: 'asc' }, { createdAt: 'desc' }];
     }
 
     const skip = (page - 1) * limit;
@@ -161,6 +161,7 @@ export class ProductsRepository {
     if (dto.imageUrl !== undefined) data.imageUrl = dto.imageUrl;
     if (dto.price !== undefined) data.price = dto.price ? parseFloat(String(dto.price)) : null;
     if (dto.currency !== undefined) data.currency = dto.currency;
+    if (dto.duration !== undefined) data.duration = dto.duration;
     if (dto.categoryId !== undefined) data.categoryId = dto.categoryId;
     if (dto.tags !== undefined) data.tags = dto.tags;
     if (dto.isPublished !== undefined) data.isPublished = dto.isPublished;
@@ -195,6 +196,14 @@ export class ProductsRepository {
         },
       },
     });
+  }
+
+  async setPublished(id: string, isPublished: boolean): Promise<Product> {
+    return this.prisma.product.update({ where: { id }, data: { isPublished }, include: { category: { select: { id: true, name: true, slug: true } } } });
+  }
+
+  async reorder(items: Array<{ id: string; sortOrder: number }>) {
+    await this.prisma.$transaction(items.map(item => this.prisma.product.update({ where: { id: item.id }, data: { sortOrder: item.sortOrder } })));
   }
 
   async delete(id: string): Promise<void> {

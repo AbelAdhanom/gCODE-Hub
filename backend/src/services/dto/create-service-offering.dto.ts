@@ -1,6 +1,7 @@
 import {
   IsString,
   IsOptional,
+  IsNumber,
   IsUUID,
   IsArray,
   IsBoolean,
@@ -31,6 +32,28 @@ export class CreateServiceOfferingDto {
   @IsOptional()
   @IsString()
   iconUrl?: string;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Price must be a valid number with up to two decimal places' })
+  @Type(() => Number)
+  price?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(10, { message: 'Currency code cannot exceed 10 characters' })
+  currency?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100, { message: 'Duration cannot exceed 100 characters' })
+  @Transform(({ value }) => value?.trim())
+  duration?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255, { message: 'Target audience cannot exceed 255 characters' })
+  @Transform(({ value }) => value?.trim())
+  targetAudience?: string;
 
   @IsOptional()
   @IsUUID(4, { message: 'Category ID must be a valid UUID' })

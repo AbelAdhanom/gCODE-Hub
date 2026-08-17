@@ -30,6 +30,8 @@ export class AdminServiceOfferingsController {
   async findAll(@Query() query: QueryServiceOfferingsDto) {
     return this.servicesService.findAll(query);
   }
+  @Patch('reorder') async reorder(@Body() body: { items: Array<{ id: string; sortOrder: number }> }) { await this.servicesService.reorder(body.items); return { success: true }; }
+  @Patch(':id/publish') async publish(@Param('id') id: string, @Body() body: { isPublished: boolean }) { return this.servicesService.setPublished(id, body.isPublished); }
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)

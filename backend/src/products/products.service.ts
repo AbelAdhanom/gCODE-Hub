@@ -66,6 +66,8 @@ export class ProductsService {
     await this.findById(id);
     return this.repository.archive(id);
   }
+  async setPublished(id: string, isPublished: boolean): Promise<Product> { await this.findById(id); return this.repository.setPublished(id, isPublished); }
+  async reorder(items: Array<{ id: string; sortOrder: number }>) { return this.repository.reorder(items); }
 
   async delete(id: string, actorId: string): Promise<void> {
     await this.findById(id);
