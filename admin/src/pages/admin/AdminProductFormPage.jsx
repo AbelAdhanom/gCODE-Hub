@@ -1,0 +1,416 @@
+import { useState, useEffect } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Save } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import { productsApi } from '../../services/productsApi';
+import { servicesApi } from '../../services/servicesApi';
+import { categoriesApi } from '../../services/categoriesApi';
+
+const typeLabels = {
+  product: 'Product',
+  service: 'Service',
+};
+
+const serviceTypeLabels = {
+  consultancy: 'Consultancy',
+  training: 'Training',
+};
+
+export default function AdminProductFormPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const isEditing = Boolean(id);
+
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    type: 'product',
+    serviceType: 'consultancy',
+    price: '',
+    duration: '',
+    imageUrl: '',
+    targetAudience: '',
+    categoryId: '',
+    tags: '',
+    featured: false,
+    status: 'published',
+  });
+
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(isEditing);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => { categoriesApi.getAll(formData.type).then(r => setCategories(r.data || [])).catch(() => setCategories([])); }, [formData.type]);
+
+  // Load item data when editing
+  useEffect(() => {
+    if (isEditing && id) {
+      const loadItem = async () => {
+        try {
+          // Determine if it's a product or service based on ID lookup
+          // For now, we'll try to fetch as product first
+          let response;
+          try {
+            response = await productsApi.getById(id);
+            const item = response.data;
+            setFormData({
+              title: item.name || item.title || '',
+              description: item.description || '',
+              type: 'product',
+              serviceType: 'consultancy',
+              price: item.price != null ? String(item.price) : '',
+              duration: item.duration || '',
+              imageUrl: item.imageUrl || '',
+              targetAudience: '',
+              categoryId: item.categoryId || '',
+              tags: item.tags?.join(', ') || '',
+              featured: item.featured ?? item.isPublished ?? false,
+              status: item.isPublished ? 'published' : 'draft',
+            });
+          } catch {
+            // If product fetch fails, try service
+            response = await servicesApi.getById(id);
+            const item = response.data;
+            const categorySlug = (item.category?.slug || item.category?.name || '').toLowerCase();
+            setFormData({
+              title: item.name || item.title || '',
+              description: item.description || '',
+              type: 'service',
+              serviceType: categorySlug.includes('training') ? 'training' : 'consultancy',
+              price: item.price || '',
+              duration: item.duration || '',
+              imageUrl: '',
+              targetAudience: item.targetAudience || '',
+              categoryId: item.categoryId || '',
+              tags: item.tags?.join(', ') || '',
+              featured: item.featured ?? item.isPublished ?? false,
+              status: item.isPublished ? 'published' : 'draft',
+            });
+          }
+        } catch (err) {
+          setError('Failed to load item. Please try again.');
+          console.error('Error loading item:', err);
+        } finally {
+          setLoading(false);
+        }
+      };
+      loadItem();
+    }
+  }, [id, isEditing]);
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setError('');
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSubmitted(true);
+
+    // Validate required fields
+    if (!formData.title.trim()) {
+      setError('Product/Service title is required');
+      return;
+    }
+    if (!formData.description.trim()) {
+      setError('Description is required');
+      return;
+    }
+    if (!formData.price.trim()) {
+      setError('Price is required');
+      return;
+    }
+    if (!formData.duration.trim()) {
+      setError('Duration is required');
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      if (formData.type === 'product') {
+        if (isEditing) {
+          await productsApi.update(id, formData);
+        } else {
+          await productsApi.create(formData);
+        }
+      } else {
+        if (isEditing) {
+          await servicesApi.update(id, formData);
+        } else {
+          await servicesApi.create(formData);
+        }
+      }
+
+      const action = isEditing ? 'updated' : 'created';
+      const itemType = formData.type === 'product' ? 'Product' : 'Service';
+      console.log(`${itemType} ${action} successfully!`);
+
+      // Navigate back to products list
+      navigate('/products-services');
+    } catch (err) {
+      setError(`Failed to save. ${err.message || 'Please try again.'}`);
+      console.error('Error saving:', err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div style={{ paddingTop: 32 }}>
+        <div className="page-container" style={{ textAlign: 'center', padding: '60px 0' }}>
+          <div className="spinner" style={{ marginBottom: 20 }} />
+          <p style={{ color: '#64748b' }}>Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ paddingTop: 32 }}>
+      <div className="page-container">
+        <PageHeader
+          badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-blue' }}
+          title={isEditing ? 'Edit Product/Service' : 'Create New Product/Service'}
+          subtitle="Fill in the details to manage your product or service offering"
+        >
+          <Link to="/products-services" className="btn btn-ghost btn-sm">
+            <ArrowLeft size={14} /> Back to List
+          </Link>
+        </PageHeader>
+
+        <div style={{ maxWidth: 800 }}>
+          <form onSubmit={handleSubmit} className="form">
+            {/* Error Alert */}
+            {error && (
+              <div className="alert alert-error" style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span>⚠️</span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            {/* Type Selection */}
+            <div className="form-group">
+              <label htmlFor="type" className="form-label">
+                Item Type *
+              </label>
+              <select
+                id="type"
+                name="type"
+                value={formData.type}
+                onChange={handleChange}
+                className="form-control"
+                disabled={isEditing}
+              >
+                <option value="product">Product</option>
+                <option value="service">Service</option>
+              </select>
+              <small style={{ color: '#64748b' }}>Choose whether this is a Product or Service offering</small>
+            </div>
+
+            {/* Service Type (conditional) */}
+            {formData.type === 'service' && (
+              <div className="form-group">
+                <label htmlFor="serviceType" className="form-label">
+                  Service Type *
+                </label>
+                <select
+                  id="serviceType"
+                  name="serviceType"
+                  value={formData.serviceType}
+                  onChange={handleChange}
+                  className="form-control"
+                >
+                  <option value="consultancy">Consultancy</option>
+                  <option value="training">Training</option>
+                </select>
+                <small style={{ color: '#64748b' }}>Specify the type of service</small>
+              </div>
+            )}
+
+            {/* Title */}
+            <div className="form-group">
+              <label htmlFor="title" className="form-label">
+                {formData.type === 'product' ? 'Product' : 'Service'} Title *
+              </label>
+              <input
+                id="title"
+                type="text"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                placeholder={formData.type === 'product' ? 'e.g., Custom Web Application Development' : 'e.g., Digital Strategy Consulting'}
+                className={`form-control ${submitted && !formData.title ? 'is-invalid' : ''}`}
+              />
+              {submitted && !formData.title && (
+                <small style={{ color: '#ef4444' }}>Title is required</small>
+              )}
+            </div>
+
+            {/* Description */}
+            <div className="form-group">
+              <label htmlFor="description" className="form-label">
+                Description *
+              </label>
+              <textarea
+                id="description"
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                placeholder="Describe what this product/service includes..."
+                rows={5}
+                className={`form-control ${submitted && !formData.description ? 'is-invalid' : ''}`}
+              />
+              {submitted && !formData.description && (
+                <small style={{ color: '#ef4444' }}>Description is required</small>
+              )}
+            </div>
+
+            {/* Two Column Layout */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+              {/* Price */}
+              <div className="form-group">
+                <label htmlFor="price" className="form-label">
+                  Price *
+                </label>
+                <input
+                  id="price"
+                  type="text"
+                  name="price"
+                  value={formData.price}
+                  onChange={handleChange}
+                  placeholder="e.g., From 250,000 Birr"
+                  className={`form-control ${submitted && !formData.price ? 'is-invalid' : ''}`}
+                />
+                {submitted && !formData.price && (
+                  <small style={{ color: '#ef4444' }}>Price is required</small>
+                )}
+              </div>
+
+              {/* Duration */}
+              <div className="form-group">
+                <label htmlFor="duration" className="form-label">
+                  Duration *
+                </label>
+                <input
+                  id="duration"
+                  type="text"
+                  name="duration"
+                  value={formData.duration}
+                  onChange={handleChange}
+                  placeholder="e.g., 4–8 weeks"
+                  className={`form-control ${submitted && !formData.duration ? 'is-invalid' : ''}`}
+                />
+                {submitted && !formData.duration && (
+                  <small style={{ color: '#ef4444' }}>Duration is required</small>
+                )}
+              </div>
+            </div>
+
+            {formData.type === 'product' && (
+              <div className="form-group">
+                <label htmlFor="imageUrl" className="form-label">Image URL</label>
+                <input id="imageUrl" type="url" name="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/product-image.jpg" className="form-control" />
+              </div>
+            )}
+
+            <div className="form-group">
+              <label htmlFor="categoryId" className="form-label">Category</label>
+              <select id="categoryId" name="categoryId" value={formData.categoryId} onChange={handleChange} className="form-control">
+                <option value="">No category</option>
+                {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
+            </div>
+
+            {formData.type === 'service' && (
+              <div className="form-group">
+                <label htmlFor="targetAudience" className="form-label">Target Audience</label>
+                <input id="targetAudience" type="text" name="targetAudience" value={formData.targetAudience} onChange={handleChange} placeholder="e.g., SMEs, enterprise teams, or individuals" className="form-control" />
+              </div>
+            )}
+
+            {/* Tags */}
+            <div className="form-group">
+              <label htmlFor="tags" className="form-label">
+                Tags (comma-separated)
+              </label>
+              <input
+                id="tags"
+                type="text"
+                name="tags"
+                value={formData.tags}
+                onChange={handleChange}
+                placeholder="e.g., React, Node.js, Full-Stack"
+                className="form-control"
+              />
+              <small style={{ color: '#64748b' }}>Help categorize your offering with relevant tags</small>
+            </div>
+
+            {/* Status and Featured */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+              <div className="form-group">
+                <label htmlFor="status" className="form-label">
+                  Status
+                </label>
+                <select
+                  id="status"
+                  name="status"
+                  value={formData.status}
+                  onChange={handleChange}
+                  className="form-control"
+                >
+                  <option value="published">Published</option>
+                  <option value="draft">Draft</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginTop: 10 }}>
+                  <input
+                    type="checkbox"
+                    name="featured"
+                    checked={formData.featured}
+                    onChange={handleChange}
+                    style={{ width: 18, height: 18, cursor: 'pointer' }}
+                  />
+                  <span className="form-label" style={{ margin: 0 }}>Mark as Featured</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Submit Buttons */}
+            <div style={{ display: 'flex', gap: 12, marginTop: 32 }}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={saving}
+                style={{ opacity: saving ? 0.6 : 1, cursor: saving ? 'not-allowed' : 'pointer' }}
+              >
+                {saving ? (
+                  <>
+                    <span style={{ display: 'inline-block', animation: 'spin 0.8s linear infinite' }}>⟳</span> Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save size={14} /> {isEditing ? 'Update' : 'Create'} {typeLabels[formData.type]}
+                  </>
+                )}
+              </button>
+              <Link to="/products-services" className="btn btn-ghost" style={{ pointerEvents: saving ? 'none' : 'auto', opacity: saving ? 0.6 : 1 }}>
+                Cancel
+              </Link>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

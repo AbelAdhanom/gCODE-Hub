@@ -845,6 +845,7 @@ model Product {
   imageUrl    String?
   price       Decimal?  @db.Decimal(12, 2)
   currency    String    @default("ETB") @db.VarChar(10)
+  duration    String?   @db.VarChar(100)
   categoryId  String?   @db.Uuid
   category    Category? @relation(fields: [categoryId], references: [id])
   tags        String[]
@@ -869,6 +870,10 @@ model ServiceOffering {
   slug        String    @unique @db.VarChar(255)
   description String?
   iconUrl     String?
+  price       Decimal?  @db.Decimal(12, 2)
+  currency    String    @default("ETB") @db.VarChar(10)
+  duration    String?   @db.VarChar(100)
+  targetAudience String? @db.VarChar(255)
   categoryId  String?   @db.Uuid
   category    Category? @relation(fields: [categoryId], references: [id])
   tags        String[]

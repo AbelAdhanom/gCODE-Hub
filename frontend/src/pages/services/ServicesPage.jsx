@@ -1,25 +1,59 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Star } from 'lucide-react';
-import { products } from '../../data/mockData';
+import { servicesApi } from '../../services/servicesApi';
 import SearchBar from '../../components/common/SearchBar';
 
 const categories = ['all', 'consultancy', 'training'];
 const categoryLabels = { all: 'All Services', consultancy: 'Consultancy', training: 'Training' };
 
+function mapService(item) {
+  const categorySlug = (item.category?.slug || 'consultancy').toLowerCase();
+  return {
+    id: item.id,
+    slug: item.slug,
+    category: categorySlug.includes('training') ? 'training' : 'consultancy',
+    title: item.name,
+    description: item.description || '',
+    price: 'Contact us',
+    duration: '—',
+    tags: item.tags || [],
+    featured: item.isPublished,
+  };
+}
+
 export default function ServicesPage() {
   const [activeCat, setActiveCat] = useState('all');
   const [search, setSearch] = useState('');
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // Filter to exclude development products
-  const services = useMemo(() => 
-    products.filter(p => p.category !== 'development'), 
-    []
-  );
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        setLoading(true);
+        setError('');
+        const response = await servicesApi.getAllServices({ limit: 100, sortBy: 'sortOrder', sortOrder: 'asc' });
+        const list = Array.isArray(response?.data) ? response.data : [];
+        setServices(list.map(mapService));
+      } catch (err) {
+        console.error('Failed to fetch services:', err);
+        setError('Failed to load services. Please try again.');
+        setServices([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchServices();
+  }, []);
 
   const filtered = useMemo(() => services.filter(p => {
     const matchCat = activeCat === 'all' || p.category === activeCat;
-    const matchSearch = !search || p.title.toLowerCase().includes(search.toLowerCase()) || p.description.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = !search ||
+      p.title.toLowerCase().includes(search.toLowerCase()) ||
+      p.description.toLowerCase().includes(search.toLowerCase());
     return matchCat && matchSearch;
   }), [services, activeCat, search]);
 
@@ -43,11 +77,21 @@ export default function ServicesPage() {
           <SearchBar value={search} onChange={setSearch} placeholder="Search services…" style={{ flex: 1, minWidth: 200, maxWidth: 340 }} />
         </div>
 
+        {error && (
+          <div style={{ padding: '12px 16px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 6, color: '#fca5a5', marginBottom: 24, fontSize: '0.875rem' }}>
+            {error}
+          </div>
+        )}
+
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 24 }}>
-          {filtered.length} service{filtered.length !== 1 ? 's' : ''} found
+          {loading ? 'Loading...' : `${filtered.length} service${filtered.length !== 1 ? 's' : ''} found`}
         </p>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+            <p>Loading services...</p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
             <p>No services match your search.</p>
             <button className="btn btn-ghost mt-16" onClick={() => { setSearch(''); setActiveCat('all'); }}>Clear filters</button>
@@ -55,7 +99,7 @@ export default function ServicesPage() {
         ) : (
           <div className="grid-3 stagger">
             {filtered.map(product => (
-              <Link key={product.id} to={`/products/${product.id}`} style={{ textDecoration: 'none', display: 'flex' }}>
+              <Link key={product.id} to={`/products/${product.slug}`} style={{ textDecoration: 'none', display: 'flex' }}>
                 <div className="card" style={{ padding: '28px', width: '100%', display: 'flex', flexDirection: 'column' }}>
                   {product.featured && (
                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>

@@ -16,6 +16,10 @@ export class ServiceOfferingsRepository {
         slug,
         description: dto.description,
         iconUrl: dto.iconUrl,
+        price: dto.price ? parseFloat(String(dto.price)) : null,
+        currency: dto.currency || 'ETB',
+        duration: dto.duration,
+        targetAudience: dto.targetAudience,
         categoryId: dto.categoryId,
         tags: dto.tags || [],
         isPublished: dto.isPublished ?? false,
@@ -70,13 +74,12 @@ export class ServiceOfferingsRepository {
       }
     }
 
-    // Map sortBy to actual field names
-    let orderBy: any = {};
+    // Map sortBy to actual field names (Prisma requires array for multiple sort fields)
+    let orderBy: Array<Record<string, 'asc' | 'desc'>>;
     if (sortBy === 'name' || sortBy === 'createdAt') {
-      orderBy[sortBy] = sortOrder;
+      orderBy = [{ [sortBy]: sortOrder }];
     } else {
-      orderBy.sortOrder = 'asc';
-      orderBy.createdAt = 'desc';
+      orderBy = [{ sortOrder: 'asc' }, { createdAt: 'desc' }];
     }
 
     const skip = (page - 1) * limit;
@@ -101,7 +104,10 @@ export class ServiceOfferingsRepository {
     ]);
 
     return {
-      data: services,
+      data: services.map(service => ({
+        ...service,
+        price: service.price ? Number(service.price) : undefined,
+      })),
       total,
       page,
       limit,
@@ -154,6 +160,10 @@ export class ServiceOfferingsRepository {
     if (dto.slug !== undefined) data.slug = dto.slug;
     if (dto.description !== undefined) data.description = dto.description;
     if (dto.iconUrl !== undefined) data.iconUrl = dto.iconUrl;
+    if (dto.price !== undefined) data.price = dto.price ? parseFloat(String(dto.price)) : null;
+    if (dto.currency !== undefined) data.currency = dto.currency;
+    if (dto.duration !== undefined) data.duration = dto.duration;
+    if (dto.targetAudience !== undefined) data.targetAudience = dto.targetAudience;
     if (dto.categoryId !== undefined) data.categoryId = dto.categoryId;
     if (dto.tags !== undefined) data.tags = dto.tags;
     if (dto.isPublished !== undefined) data.isPublished = dto.isPublished;
@@ -189,6 +199,8 @@ export class ServiceOfferingsRepository {
       },
     });
   }
+  async setPublished(id: string, isPublished: boolean): Promise<ServiceOffering> { return this.prisma.serviceOffering.update({ where: { id }, data: { isPublished }, include: { category: { select: { id: true, name: true, slug: true } } } }); }
+  async reorder(items: Array<{ id: string; sortOrder: number }>) { await this.prisma.$transaction(items.map(item => this.prisma.serviceOffering.update({ where: { id: item.id }, data: { sortOrder: item.sortOrder } }))); }
 
   async delete(id: string): Promise<void> {
     await this.prisma.serviceOffering.delete({

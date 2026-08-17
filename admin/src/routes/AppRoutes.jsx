@@ -4,6 +4,8 @@ import RegisterPage from '../pages/auth/RegisterPage';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import AdminCourseList from '../pages/admin/AdminCourseList';
 import AdminCourseEdit from '../pages/admin/AdminCourseEdit';
+import AdminProductListPage from '../pages/admin/AdminProductListPage';
+import AdminProductFormPage from '../pages/admin/AdminProductFormPage';
 import AdminSyncLogs from '../pages/admin/AdminSyncLogs';
 import AdminSettings from '../pages/admin/AdminSettings';
 import AdminVacancyListPage from '../pages/admin/AdminVacancyListPage';
@@ -55,6 +57,9 @@ export default function AppRoutes() {
         <Route path="/dashboard" element={<AdminDashboard />} />
         <Route path="/courses" element={<AdminCourseList />} />
         <Route path="/courses/:id" element={<AdminCourseEdit />} />
+        <Route path="/products-services" element={<AdminProductListPage />} />
+        <Route path="/products-services/create" element={<AdminProductFormPage />} />
+        <Route path="/products-services/:id/edit" element={<AdminProductFormPage />} />
         <Route path="/logs" element={<AdminSyncLogs />} />
         <Route path="/settings" element={<AdminSettings />} />
         <Route path="/vacancies" element={<AdminVacancyListPage />} />

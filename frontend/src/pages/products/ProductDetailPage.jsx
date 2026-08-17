@@ -1,20 +1,93 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, Clock, Tag } from 'lucide-react';
-import { products } from '../../data/mockData';
+import { productsApi } from '../../services/productsApi';
+import { servicesApi } from '../../services/servicesApi';
 import ConfirmScreen from '../../components/common/ConfirmScreen';
 import { generateRef } from '../../utils';
 
 const formTitles = { consultancy: 'Request a Consultation', development: 'Submit a Dev Enquiry', training: 'Training Enquiry' };
+const categoryLabels = { consultancy: 'Consultancy', development: 'Development', training: 'Training' };
+
+function formatPrice(item) {
+  if (item.price != null) {
+    const amount = Number(item.price).toLocaleString();
+    return `From ${amount} ${item.currency === 'ETB' ? 'Birr' : item.currency || 'Birr'}`;
+  }
+  return 'Contact us';
+}
+
+function mapApiItem(item, kind) {
+  const categorySlug = kind === 'product'
+    ? (item.category?.slug || 'development')
+    : ((item.category?.slug || '').includes('training') ? 'training' : 'consultancy');
+
+  return {
+    id: item.id,
+    slug: item.slug,
+    category: categorySlug,
+    title: item.name,
+    description: item.description || '',
+    price: kind === 'product' ? formatPrice(item) : 'Contact us',
+    duration: '—',
+    tags: item.tags || [],
+  };
+}
 
 export default function ProductDetailPage() {
-  const { id } = useParams();
-  const product = products.find(p => p.id === Number(id));
+  const { id: slug } = useParams();
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', company: '', phone: '', budget: '', timeline: '', message: '' });
   const [errors, setErrors] = useState({});
   const [refNumber, setRefNumber] = useState(null);
 
-  if (!product) return <Navigate to="/products" replace />;
+  useEffect(() => {
+    const loadItem = async () => {
+      try {
+        setLoading(true);
+        setNotFound(false);
+
+        try {
+          const response = await productsApi.getProductBySlug(slug);
+          if (response?.data) {
+            setProduct(mapApiItem(response.data, 'product'));
+            return;
+          }
+        } catch {
+          // Try services next
+        }
+
+        const response = await servicesApi.getServiceBySlug(slug);
+        if (response?.data) {
+          setProduct(mapApiItem(response.data, 'service'));
+          return;
+        }
+
+        setNotFound(true);
+      } catch (err) {
+        console.error('Failed to load item:', err);
+        setNotFound(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (slug) loadItem();
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="wave-bg" style={{ paddingTop: 32 }}>
+        <div className="page-container" style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+          <p>Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !product) return <Navigate to="/products" replace />;
 
   const validate = () => {
     const e = {};
@@ -31,6 +104,9 @@ export default function ProductDetailPage() {
     setRefNumber(generateRef(product.category === 'consultancy' ? 'CON' : product.category === 'development' ? 'DEV' : 'TRN'));
   };
 
+  const backLink = product.category === 'development' ? '/products' : '/services';
+  const backLabel = product.category === 'development' ? 'Back to Products' : 'Back to Services';
+
   if (refNumber) return (
     <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
@@ -38,7 +114,7 @@ export default function ProductDetailPage() {
           title="Enquiry Submitted"
           message={`Thank you for your interest in "${product.title}". Our team will review your enquiry and respond within 1–2 business days.`}
           refNumber={refNumber}
-          links={[{ label: '← Back to Services', to: '/products', primary: false }, { label: 'View More Services', to: '/products', primary: true }]}
+          links={[{ label: `← ${backLabel}`, to: backLink, primary: false }, { label: 'View More', to: backLink, primary: true }]}
         />
       </div>
     </div>
@@ -47,16 +123,15 @@ export default function ProductDetailPage() {
   return (
     <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
-        <Link to="/products" className="btn btn-ghost btn-sm mb-24">
-          <ArrowLeft size={15} /> Back to Services
+        <Link to={backLink} className="btn btn-ghost btn-sm mb-24">
+          <ArrowLeft size={15} /> {backLabel}
         </Link>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 420px', gap: 40, alignItems: 'start', overflow: 'visible' }}>
-          {/* Left: Details */}
           <div>
             <div style={{ marginBottom: 12 }}>
               <span className={`badge ${product.category === 'consultancy' ? 'badge-teal' : product.category === 'development' ? 'badge-sky' : 'badge-slate'}`}>
-                {product.category.charAt(0).toUpperCase() + product.category.slice(1)}
+                {categoryLabels[product.category] || product.category}
               </span>
             </div>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--purple-300)', marginBottom: 16, lineHeight: 1.2 }}>
@@ -106,10 +181,9 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          {/* Right: Form */}
           <div className="card" style={{ padding: '32px', position: 'sticky', top: 96 }}>
             <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--purple-300)', marginBottom: 24 }}>
-              {formTitles[product.category]}
+              {formTitles[product.category] || 'Submit an Enquiry'}
             </h3>
             <form onSubmit={handleSubmit} noValidate>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

@@ -1,0 +1,299 @@
+import { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Edit2, Trash2, Plus } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import SearchBar from '../../components/common/SearchBar';
+import { productsApi } from '../../services/productsApi';
+import { servicesApi } from '../../services/servicesApi';
+
+const typeLabels = {
+  product: 'Product',
+  service: 'Service',
+};
+
+const serviceTypeLabels = {
+  consultancy: 'Consultancy',
+  training: 'Training',
+};
+
+function mapProduct(item) {
+  return {
+    id: item.id,
+    title: item.name || item.title || '',
+    description: item.description || '',
+    price: item.price != null ? `${Number(item.price).toLocaleString()} ${item.currency || 'ETB'}` : '—',
+    duration: item.duration || '—',
+    category: item.category?.name || 'Uncategorized',
+    tags: Array.isArray(item.tags) ? item.tags.join(', ') : (item.tags || ''),
+    featured: item.featured ?? item.isPublished ?? false,
+    status: item.isArchived ? 'archived' : 'active',
+    type: 'product',
+  };
+}
+
+function extractList(response) {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  if (Array.isArray(response?.data?.data)) return response.data.data;
+  return [];
+}
+
+function mapService(item) {
+  const categorySlug = (item.category?.slug || item.category?.name || '').toLowerCase();
+  return {
+    id: item.id,
+    title: item.name || item.title || '',
+    description: item.description || '',
+    price: item.price != null ? `${Number(item.price).toLocaleString()} ${item.currency || 'ETB'}` : '—',
+    duration: item.duration || '—',
+    category: item.category?.name || 'Uncategorized',
+    serviceType: categorySlug.includes('training') ? 'training' : 'consultancy',
+    tags: Array.isArray(item.tags) ? item.tags.join(', ') : (item.tags || ''),
+    featured: item.featured ?? item.isPublished ?? false,
+    status: item.isArchived ? 'archived' : 'active',
+    type: 'service',
+  };
+}
+
+export default function AdminProductListPage() {
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [serviceTypeFilter, setServiceTypeFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Fetch items from API
+  useEffect(() => {
+    fetchItems();
+  }, []);
+
+  const fetchItems = async () => {
+    try {
+      setLoading(true);
+      setError('');
+
+      const productsResponse = await productsApi.getAll({ limit: 100 });
+      const products = extractList(productsResponse).map(mapProduct);
+
+      const servicesResponse = await servicesApi.getAll({ limit: 100 });
+      const services = extractList(servicesResponse).map(mapService);
+
+      setItems([...products, ...services]);
+    } catch (err) {
+      setError('Failed to load products and services. Please try again.');
+      console.error('Error fetching items:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = useMemo(() => items.filter(item => {
+    const matchSearch = !search ||
+      item.title.toLowerCase().includes(search.toLowerCase());
+    const matchType = typeFilter === 'all' || item.type === typeFilter;
+    const matchServiceType = typeFilter !== 'service' || serviceTypeFilter === 'all' || item.serviceType === serviceTypeFilter;
+    const matchStatus = statusFilter === 'all' || item.status === statusFilter;
+    const matchCategory = categoryFilter === 'all' || item.category === categoryFilter;
+    return matchSearch && matchType && matchServiceType && matchStatus && matchCategory;
+  }), [items, search, typeFilter, serviceTypeFilter, statusFilter, categoryFilter]);
+
+  const handleDelete = async (id, type) => {
+    if (window.confirm('Are you sure you want to delete this item?')) {
+      try {
+        if (type === 'product') {
+          await productsApi.delete(id);
+        } else {
+          await servicesApi.delete(id);
+        }
+        setItems(items.filter(item => item.id !== id));
+      } catch (err) {
+        setError(`Failed to delete ${type}. Please try again.`);
+        console.error('Error deleting item:', err);
+      }
+    }
+  };
+
+  const clearAll = () => {
+    setSearch('');
+    setTypeFilter('all');
+    setServiceTypeFilter('all');
+    setStatusFilter('all');
+    setCategoryFilter('all');
+  };
+
+  return (
+    <div style={{ paddingTop: 32 }}>
+      <div className="page-container">
+        <PageHeader
+          badge={{ label: 'MANAGEMENT', className: 'badge-orange' }}
+          title="Products & Services Management"
+          subtitle="Manage all products and service offerings"
+        >
+          <Link to="/products-services/create" className="btn btn-primary btn-sm">
+            <Plus size={14} /> Add New
+          </Link>
+          <Link to="/" className="btn btn-ghost btn-sm">← Dashboard</Link>
+        </PageHeader>
+
+        {/* Error Alert */}
+        {error && (
+          <div className="alert alert-error" style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span>⚠️</span>
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Filters */}
+        <div className="admin-course-filters" style={{ marginBottom: 20 }}>
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder="Search products or services…"
+            style={{ maxWidth: 320 }}
+          />
+          <select
+            className="select"
+            style={{ width: 'auto', minWidth: 140 }}
+            value={typeFilter}
+            onChange={e => {
+              setTypeFilter(e.target.value);
+              setServiceTypeFilter('all');
+            }}
+          >
+            <option value="all">All Types</option>
+            <option value="product">Product</option>
+            <option value="service">Service</option>
+          </select>
+
+          {typeFilter === 'service' && (
+            <select
+              className="select"
+              style={{ width: 'auto', minWidth: 160 }}
+              value={serviceTypeFilter}
+              onChange={e => setServiceTypeFilter(e.target.value)}
+            >
+              <option value="all">All Service Types</option>
+              <option value="consultancy">Consultancy</option>
+              <option value="training">Training</option>
+            </select>
+          )}
+
+          <select
+            className="select"
+            style={{ width: 'auto', minWidth: 140 }}
+            value={statusFilter}
+            onChange={e => setStatusFilter(e.target.value)}
+          >
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="archived">Archived</option>
+          </select>
+          <select className="select" style={{ width: 'auto', minWidth: 160 }} value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+            <option value="all">All Categories</option>
+            {[...new Set(items.map(item => item.category))].sort().map(category => <option key={category} value={category}>{category}</option>)}
+          </select>
+          {(search || typeFilter !== 'all' || serviceTypeFilter !== 'all' || statusFilter !== 'all' || categoryFilter !== 'all') && (
+            <button className="btn btn-ghost btn-sm" onClick={clearAll}>Clear filters</button>
+          )}
+        </div>
+
+        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
+          {loading ? 'Loading...' : `Showing ${filtered.length} of ${items.length} items`}
+        </p>
+
+        {/* Loading State */}
+        {loading && (
+          <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+            <div className="spinner" style={{ marginBottom: 20 }} />
+            <p>Loading products and services…</p>
+          </div>
+        )}
+
+        {/* Table */}
+        {!loading && filtered.length > 0 ? (
+          <div className="table-wrap admin-course-table-wrap">
+            <table className="admin-course-table">
+              <thead className="admin-course-table-head">
+                <tr>
+                  <th>Title</th>
+                  <th>Type</th>
+                  {typeFilter === 'service' && <th>Service Type</th>}
+                  <th>Price</th>
+                  <th>Duration</th>
+                  <th>Featured</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(item => (
+                  <tr key={item.id}>
+                    <td>
+                      <div className="admin-course-title">{item.title}</div>
+                    </td>
+                    <td>
+                      <span className={`badge ${item.type === 'product' ? 'badge-blue' : 'badge-teal'}`}>
+                        {typeLabels[item.type]}
+                      </span>
+                    </td>
+                    {typeFilter === 'service' && (
+                      <td>
+                        <span className={`badge ${item.serviceType === 'consultancy' ? 'badge-slate' : 'badge-purple'}`}>
+                          {serviceTypeLabels[item.serviceType]}
+                        </span>
+                      </td>
+                    )}
+                    <td style={{ fontSize: '0.9rem', color: '#a78bfa', fontWeight: 600 }}>
+                      {item.price}
+                    </td>
+                    <td style={{ fontSize: '0.9rem', color: '#64748b' }}>
+                      {item.duration}
+                    </td>
+                    <td>
+                      <span className={`badge ${item.featured ? 'badge-amber' : 'badge-slate'}`}>
+                        {item.featured ? 'Featured' : 'Regular'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`badge ${item.status === 'active' ? 'badge-green' : 'badge-slate'}`}>
+                        {item.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                        <Link
+                          to={`/products-services/${item.id}/edit`}
+                          className="btn btn-secondary btn-sm"
+                          title="Edit"
+                        >
+                          <Edit2 size={14} />
+                        </Link>
+                        <button
+                          className="btn btn-danger btn-sm"
+                          onClick={() => handleDelete(item.id, item.type)}
+                          title="Delete"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : !loading && (
+          <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+            <p>No items found.</p>
+            <Link to="/products-services/create" className="btn btn-primary mt-16">
+              <Plus size={14} /> Create First Item
+            </Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

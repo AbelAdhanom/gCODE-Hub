@@ -1,7 +1,7 @@
 import {
   IsString,
   IsOptional,
-  IsDecimal,
+  IsNumber,
   IsUUID,
   IsArray,
   IsBoolean,
@@ -35,13 +35,20 @@ export class CreateProductDto {
   imageUrl?: string;
 
   @IsOptional()
-  @IsDecimal({ decimal_digits: '1,2' })
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Price must be a valid number with up to two decimal places' })
+  @Type(() => Number)
   price?: number;
 
   @IsOptional()
   @IsString()
   @MaxLength(10, { message: 'Currency code cannot exceed 10 characters' })
   currency?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100, { message: 'Duration cannot exceed 100 characters' })
+  @Transform(({ value }) => value?.trim())
+  duration?: string;
 
   @IsOptional()
   @IsUUID(4, { message: 'Category ID must be a valid UUID' })

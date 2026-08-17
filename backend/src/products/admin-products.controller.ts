@@ -30,6 +30,8 @@ export class AdminProductsController {
   async findAll(@Query() query: QueryProductsDto) {
     return this.productsService.findAll(query);
   }
+  @Patch('reorder') async reorder(@Body() body: { items: Array<{ id: string; sortOrder: number }> }) { await this.productsService.reorder(body.items); return { success: true }; }
+  @Patch(':id/publish') async publish(@Param('id') id: string, @Body() body: { isPublished: boolean }) { return this.productsService.setPublished(id, body.isPublished); }
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
