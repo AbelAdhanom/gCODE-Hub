@@ -512,9 +512,13 @@ model Event {
   endsAt      DateTime?   @db.Timestamptz
   isPublished Boolean     @default(false)
   createdAt   DateTime    @default(now()) @db.Timestamptz
+  updatedAt   DateTime    @updatedAt @db.Timestamptz
 
   rsvps EventRsvp[]
 
+  @@index([startsAt])
+  @@index([isPublished])
+  @@index([status])
   @@map("events")
 }
 
@@ -531,6 +535,23 @@ model EventRsvp {
   @@map("event_rsvps")
 }
 
+model News {
+  id            String    @id @default(uuid()) @db.Uuid
+  title         String    @db.VarChar(255)
+  slug          String    @unique @db.VarChar(255)
+  excerpt       String?   @db.VarChar(500)
+  content       String
+  coverImageUrl String?
+  authorName    String?   @db.VarChar(255)
+  isPublished   Boolean   @default(false)
+  publishedAt   DateTime? @db.Timestamptz
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @db.Timestamptz
+
+  @@index([isPublished, publishedAt])
+  @@map("news")
+}
+
 // ─────────────────────────────────────────────
 // CONSULTANCY & SOFTWARE INQUIRY
 // ─────────────────────────────────────────────
@@ -542,10 +563,17 @@ model ConsultancyRequest {
   subject       String     @db.VarChar(255)
   description   String
   attachmentUrl String?
+  contactPhone  String?    @db.VarChar(30)
+  preferredDate DateTime?  @db.Timestamptz
+  scheduledAt   DateTime?  @db.Timestamptz
+  meetingNotes  String?
   status        LeadStatus @default(new)
   createdAt     DateTime   @default(now()) @db.Timestamptz
   updatedAt     DateTime   @updatedAt @db.Timestamptz
 
+  @@index([userId])
+  @@index([status])
+  @@index([preferredDate])
   @@map("consultancy_requests")
 }
 

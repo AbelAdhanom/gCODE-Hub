@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Query, Param, Body, HttpCode, NotFoundException } from '@nestjs/common';
 import { VacanciesService } from './vacancies.service';
-import { QueryVacancyDto, PaginatedVacancyResponse, VacancyWithCategory } from './dto';
+import { QueryVacancyDto, PaginatedVacancyResponse, VacancyWithCategory, InternshipApplicationDto } from './dto';
 import { DatabaseService } from '../database/database.service';
 import * as bcrypt from 'bcrypt';
 
@@ -130,6 +130,20 @@ export class PublicVacanciesController {
         vacancyId: vacancy.id,
         referenceNumber: `APP-${applicant.id.substring(0, 6).toUpperCase()}`,
       },
+    };
+  }
+
+  @Post('internship-applications/:vacancyId')
+  @HttpCode(201)
+  async applyForInternship(
+    @Param('vacancyId') vacancyId: string,
+    @Body() dto: InternshipApplicationDto,
+  ) {
+    const data = await this.service.submitInternshipApplication(vacancyId, dto);
+    return {
+      success: true,
+      message: 'Internship application submitted successfully',
+      data,
     };
   }
 }
