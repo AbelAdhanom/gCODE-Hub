@@ -1,10 +1,62 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { VacanciesRepository } from './vacancies.repository';
-import { CreateVacancyDto, UpdateVacancyDto, QueryVacancyDto, VacancyWithCategory, PaginatedVacancyResponse } from './dto';
+import { CreateVacancyDto, UpdateVacancyDto, QueryVacancyDto, VacancyWithCategory, PaginatedVacancyResponse, InternshipApplicationDto } from './dto';
+import { DatabaseService } from '../database/database.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class VacanciesService {
-  constructor(private repository: VacanciesRepository) {}
+  constructor(private repository: VacanciesRepository, private db: DatabaseService) {}
+
+  async submitInternshipApplication(vacancyIdOrSlug: string, dto: InternshipApplicationDto) {
+    const vacancy = await this.db.vacancy.findFirst({
+      where: { OR: [{ id: vacancyIdOrSlug }, { slug: vacancyIdOrSlug }] },
+    });
+
+    if (!vacancy || vacancy.type?.toLowerCase() !== 'internship') {
+      throw new NotFoundException('Published internship vacancy not found.');
+    }
+    if (vacancy.status !== 'published' || (vacancy.deadline && vacancy.deadline < new Date())) {
+      throw new BadRequestException('This internship is no longer accepting applications.');
+    }
+
+    const email = dto.email.toLowerCase().trim();
+    let user = await this.db.user.findUnique({ where: { email } });
+    if (!user) {
+      const role = await this.db.role.findFirst({ where: { name: 'job_seeker' } });
+      if (!role) throw new BadRequestException('Applicant role is not configured.');
+      user = await this.db.user.create({
+        data: {
+          email,
+          fullName: `${dto.firstName} ${dto.lastName}`.trim(),
+          passwordHash: await bcrypt.hash(`Applicant-${Date.now()}-${Math.random()}`, 10),
+          roleId: role.id,
+          status: 'active',
+          emailVerified: true,
+        },
+      });
+    }
+
+    try {
+      const applicant = await this.db.vacancyApplicant.create({
+        data: {
+          vacancyId: vacancy.id,
+          userId: user.id,
+          cvUrl: dto.cvUrl,
+          coverLetter: dto.coverLetter,
+        },
+      });
+      await this.db.vacancy.update({ where: { id: vacancy.id }, data: { applicantCount: { increment: 1 } } });
+      return {
+        applicantId: applicant.id,
+        vacancyId: vacancy.id,
+        referenceNumber: `APP-${applicant.id.substring(0, 6).toUpperCase()}`,
+      };
+    } catch (error) {
+      if (error.code === 'P2002') throw new ConflictException('You have already applied for this internship.');
+      throw error;
+    }
+  }
 
   async create(dto: CreateVacancyDto): Promise<VacancyWithCategory> {
     try {
