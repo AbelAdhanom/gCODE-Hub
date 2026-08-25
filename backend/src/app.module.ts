@@ -19,6 +19,7 @@ import { CoursesModule } from './courses/courses.module';
 import { LmsModule } from './lms/lms.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ContentModule } from './content/content.module';
+import { ConsultationsModule } from './consultations/consultations.module';
 
 @Module({
     imports: [
@@ -36,6 +37,7 @@ import { ContentModule } from './content/content.module';
         LmsModule,
         CategoriesModule,
         ContentModule,
+        ConsultationsModule,
     ],
     controllers: [AppController, PublicController],
     providers: [AppService],

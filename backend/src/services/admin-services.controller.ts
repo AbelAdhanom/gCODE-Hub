@@ -13,15 +13,11 @@ import {
 } from '@nestjs/common';
 import { ServiceOfferingsService } from './services.service';
 import { CreateServiceOfferingDto, UpdateServiceOfferingDto, QueryServiceOfferingsDto } from './dto';
-// Note: Uncomment these when JwtAuthGuard and RolesGuard are implemented
-// import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-// import { RolesGuard } from '../common/guards/roles.guard';
-// import { Roles } from '../common/decorators/roles.decorator';
-// import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AdminGuard } from '../auth/guards/admin.guard';
 
 @Controller('v1/admin/services')
-// @UseGuards(JwtAuthGuard, RolesGuard)
-// @Roles('admin', 'staff')
+@UseGuards(JwtAuthGuard, AdminGuard)
 export class AdminServiceOfferingsController {
   constructor(private readonly servicesService: ServiceOfferingsService) {}
 
@@ -47,9 +43,7 @@ export class AdminServiceOfferingsController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: CreateServiceOfferingDto) {
-    // @CurrentUser() user: any
-    // const service = await this.servicesService.create(dto, user.id);
-    const service = await this.servicesService.create(dto, 'temp-user-id');
+    const service = await this.servicesService.create(dto, 'admin');
     return {
       success: true,
       message: 'Service offering created successfully',
@@ -60,9 +54,7 @@ export class AdminServiceOfferingsController {
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   async update(@Param('id') id: string, @Body() dto: UpdateServiceOfferingDto) {
-    // @CurrentUser() user: any
-    // const service = await this.servicesService.update(id, dto, user.id);
-    const service = await this.servicesService.update(id, dto, 'temp-user-id');
+    const service = await this.servicesService.update(id, dto, 'admin');
     return {
       success: true,
       message: 'Service offering updated successfully',
@@ -73,9 +65,7 @@ export class AdminServiceOfferingsController {
   @Patch(':id/archive')
   @HttpCode(HttpStatus.OK)
   async archive(@Param('id') id: string) {
-    // @CurrentUser() user: any
-    // const service = await this.servicesService.archive(id, user.id);
-    const service = await this.servicesService.archive(id, 'temp-user-id');
+    const service = await this.servicesService.archive(id, 'admin');
     return {
       success: true,
       message: 'Service offering archived successfully',
@@ -86,9 +76,7 @@ export class AdminServiceOfferingsController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   async delete(@Param('id') id: string) {
-    // @CurrentUser() user: any
-    // await this.servicesService.delete(id, user.id);
-    await this.servicesService.delete(id, 'temp-user-id');
+    await this.servicesService.delete(id, 'admin');
     return {
       success: true,
       message: 'Service offering deleted successfully',

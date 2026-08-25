@@ -563,10 +563,17 @@ model ConsultancyRequest {
   subject       String     @db.VarChar(255)
   description   String
   attachmentUrl String?
+  contactPhone  String?    @db.VarChar(30)
+  preferredDate DateTime?  @db.Timestamptz
+  scheduledAt   DateTime?  @db.Timestamptz
+  meetingNotes  String?
   status        LeadStatus @default(new)
   createdAt     DateTime   @default(now()) @db.Timestamptz
   updatedAt     DateTime   @updatedAt @db.Timestamptz
 
+  @@index([userId])
+  @@index([status])
+  @@index([preferredDate])
   @@map("consultancy_requests")
 }
 
