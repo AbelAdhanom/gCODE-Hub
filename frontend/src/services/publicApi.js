@@ -1,141 +1,17 @@
-import { apiService, USE_MOCK } from './api.js';
-
-class PublicApiService {
-  // Courses
-  async getCourses() {
-    try {
-      const response = await apiService.get('/v1/public/courses');
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch courses:', error);
-      return [];
-    }
-  }
-
-  async getCourse(slug) {
-    try {
-      const response = await apiService.get(`/v1/public/courses/${slug}`);
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch course:', error);
-      return null;
-    }
-  }
-
-  async enrollCourse(courseId, enrollmentData) {
-    try {
-      const response = await apiService.post(`/v1/public/courses/${courseId}/enroll`, enrollmentData);
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to enroll in course:', error);
-      throw error;
-    }
-  }
-
-  // Testimonials
-  async getTestimonials() {
-    try {
-      const response = await apiService.get('/testimonials');
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch testimonials:', error);
-      return [];
-    }
-  }
-
-  // Team
-  async getTeam() {
-    try {
-      const response = await apiService.get('/team');
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch team:', error);
-      return [];
-    }
-  }
-
-  // Portfolio
-  async getPortfolio() {
-    try {
-      const response = await apiService.get('/portfolio');
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch portfolio:', error);
-      return [];
-    }
-  }
-
-  // Products
-  async getProducts() {
-    try {
-      const response = await apiService.get('/products');
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch products:', error);
-      return [];
-    }
-  }
-
-  async getProduct(slug) {
-    try {
-      const response = await apiService.get(`/products/${slug}`);
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch product:', error);
-      return null;
-    }
-  }
-
-  // Tenders
-  async getTenders() {
-    try {
-      const response = await apiService.get('/tenders');
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch tenders:', error);
-      return [];
-    }
-  }
-
-  async getTender(slug) {
-    try {
-      const response = await apiService.get(`/tenders/${slug}`);
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch tender:', error);
-      return null;
-    }
-  }
-
-  // Jobs
-  async getJobs() {
-    try {
-      const response = await apiService.get('/jobs');
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch jobs:', error);
-      return [];
-    }
-  }
-
-  async getJob(slug) {
-    try {
-      const response = await apiService.get(`/jobs/${slug}`);
-      return response.data || response;
-    } catch (error) {
-      console.warn('Failed to fetch job:', error);
-      return null;
-    }
-  }
-
-  // Health check
-  async health() {
-    try {
-      return await apiService.get('/health');
-    } catch (error) {
-      throw new Error('Backend health check failed');
-    }
-  }
+import { apiService } from './api.js';
+const unwrap=r=>r&&typeof r==='object'&&'data' in r?r.data:r;
+const collection=r=>{const v=unwrap(r);if(Array.isArray(v))return v;if(v&&Array.isArray(v.items))return v.items;if(v&&Array.isArray(v.results))return v.results;if(v&&Array.isArray(v.data))return v.data;return[]};
+const auth=()=>{const token=localStorage.getItem('auth_token');return token?{headers:{Authorization:`Bearer ${token}`}}:{}};
+const resource=r=>{const v=unwrap(r);if(v&&v.item&&typeof v.item==='object')return v.item;if(v&&v.result&&typeof v.result==='object')return v.result;return v};
+export const isNetworkError=e=>{const m=String(e?.message||'').toLowerCase();return m.includes('failed to fetch')||m.includes('networkerror')||m.includes('network request failed')||m.includes('load failed')};
+class PublicApiService{
+ async getCourses(){return collection(await apiService.get('/v1/public/courses'))} async getCourse(slug){return resource(await apiService.get(`/v1/public/courses/${slug}`))} async enrollCourse(id,data){return resource(await apiService.post(`/v1/public/courses/${id}/enroll`,data))}
+ async getTestimonials(){return collection(await apiService.get('/testimonials'))} async getTeam(){return collection(await apiService.get('/team'))} async getPortfolio(){return collection(await apiService.get('/portfolio'))} async getProducts(){return collection(await apiService.get('/products'))} async getProduct(slug){return resource(await apiService.get(`/products/${slug}`))}
+ async getTenders(){return collection(await apiService.get('/tenders'))} async getTender(slug){return resource(await apiService.get(`/tenders/${slug}`))} async getJobs(){return collection(await apiService.get('/jobs'))} async getJob(slug){return resource(await apiService.get(`/jobs/${slug}`))}
+ async getInternships(){return collection(await apiService.get('/v1/public/internships'))} async getInternship(id){return resource(await apiService.get(`/v1/public/internships/${id}`))} async applyInternship(id,data){return resource(await apiService.post(`/v1/public/internships/${id}/applications`,data,auth()))} async getMyApplications(){return collection(await apiService.get('/v1/public/internship-applications/me',auth()))}
+ async getConsultations(){return collection(await apiService.get('/v1/public/consultations'))} async getConsultation(id){return resource(await apiService.get(`/v1/public/consultations/${id}`))} async bookConsultation(id,data){return resource(await apiService.post(`/v1/public/consultations/${id}/bookings`,data,auth()))} async getMyConsultations(){return collection(await apiService.get('/v1/public/consultations/me',auth()))}
+ async getEvents(){return collection(await apiService.get('/v1/public/events'))} async getEvent(id){return resource(await apiService.get(`/v1/public/events/${id}`))} async registerEvent(id,data){return resource(await apiService.post(`/v1/public/events/${id}/registrations`,data,auth()))} async getNews(){return collection(await apiService.get('/v1/public/news'))} async getNewsItem(id){return resource(await apiService.get(`/v1/public/news/${id}`))}
+ async getNotifications(){return collection(await apiService.get('/v1/public/notifications',auth()))} async markNotificationRead(id){return resource(await apiService.patch(`/v1/public/notifications/${id}/read`,undefined,auth()))} async markAllNotificationsRead(){return resource(await apiService.patch('/v1/public/notifications/read-all',undefined,auth()))} async sendCommunication(data){return resource(await apiService.post('/v1/public/communications',data,auth()))}
+ async health(){return apiService.get('/health')}
 }
-
-export const publicApi = new PublicApiService();
+export const publicApi=new PublicApiService();

@@ -14,6 +14,16 @@ import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import PublicLayout from '../layouts/PublicLayout';
 import { useAuth } from '../hooks/useAuth';
+import { InternshipsPage, InternshipDetailsPage, InternshipApplicationPage, MyApplicationsPage, ConsultationsPage, ConsultationDetailsPage, ConsultationBookingPage, MyConsultationsPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
+
+
+function RequireAuth({ children }) {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
+  return children;
+}
 
 function PublicOnly({ children }) {
   const { user, loading } = useAuth();
@@ -70,6 +80,21 @@ export default function AppRoutes() {
         <Route path="/tenders/:id" element={<TenderDetailPage />} />
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:id" element={<CourseDetailPage />} />
+        <Route path="/internships" element={<InternshipsPage />} />
+        <Route path="/internships/:id" element={<InternshipDetailsPage />} />
+        <Route path="/internships/:id/apply" element={<InternshipApplicationPage />} />
+        <Route path="/my-applications" element={<RequireAuth><MyApplicationsPage /></RequireAuth>} />
+        <Route path="/consultations" element={<ConsultationsPage />} />
+        <Route path="/consultations/:id" element={<ConsultationDetailsPage />} />
+        <Route path="/consultations/:id/book" element={<ConsultationBookingPage />} />
+        <Route path="/my-consultations" element={<RequireAuth><MyConsultationsPage /></RequireAuth>} />
+        <Route path="/events" element={<EventsPage />} />
+        <Route path="/events/:id" element={<EventDetailsPage />} />
+        <Route path="/events/:id/register" element={<EventRegistrationPage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/news/:id" element={<NewsDetailsPage />} />
+        <Route path="/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
+        <Route path="/communication" element={<RequireAuth><CommunicationPage /></RequireAuth>} />
       </Route>
 
       <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />

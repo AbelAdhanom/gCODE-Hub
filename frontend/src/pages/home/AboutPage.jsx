@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { CheckCircle, Target, Eye, Heart } from 'lucide-react';
 import { teamMembers } from '../../data/mockData';
+import aboutImage from '../../assets/reference/about.webp';
+import gallery1 from '../../assets/reference/gallery-1.webp';
+import gallery2 from '../../assets/reference/gallery-2.webp';
 
 const pillars = [
   { icon: Target, title: 'Our Mission', color: '#8b5cf6', text: 'Offer cutting-edge training for individuals and organizations, Develop innovative software solutions, Bridge the digital divide through access and empowerment, Support holistic development through tech & personal growth.' },
@@ -58,40 +61,49 @@ export default function AboutPage() {
 
         {/* Story Section */}
         <div className="divider" />
-        <div className="about-story" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'center', margin: '48px 0' }}>
-          <div>
+        <div className="about-story" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 40, alignItems: 'stretch', margin: '48px 0' }}>
+          <div className="about-story-copy" style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 'var(--radius-xl)', padding: 'clamp(24px, 4vw, 40px)', boxShadow: '0 8px 24px rgba(3,3,89,0.06)' }}>
             <div className="badge badge-sky mb-16">Our Story</div>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', color: 'var(--purple-300)', marginBottom: 20, lineHeight: 1.3 }}>
+            <h2 style={{ fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)', fontSize: 'clamp(1.5rem, 3vw, 1.9rem)', fontWeight: 800, color: '#03035b', marginBottom: 20, lineHeight: 1.3 }}>
               A decade of building what matters
             </h2>
-            <p style={{ color: '#94a3b8', lineHeight: 1.8, marginBottom: 16 }}>
+            <p style={{ color: '#334155', lineHeight: 1.8, marginBottom: 16 }}>
               gCODE Technologies is a legally registered technology company based in Debre Birhan, Ethiopia, on January 2024 specializing in software development, digital transformation, and innovation-based consultancy services. gCODE Technologies was founded with a vision to bridge the gap between technology, academia, and industry through an integrated organizational structure that delivers practical digital solutions, skill-building programs, and enterprise support initiatives aimed at fostering innovation and sustainable development. Since its establishment, gCODE Technologies has worked with governmental and private organizations, enterprises, and public offices, providing solutions that like software systems, digital market strategies, and business process improvement frameworks
             </p>
-            <p style={{ color: '#94a3b8', lineHeight: 1.8, marginBottom: 24 }}>
+            <p style={{ color: '#334155', lineHeight: 1.8, marginBottom: 0 }}>
               It is dedicated to delivering cutting-edge digital solutions, training, and consultancy services. The company focuses on driving digital transformation through software development, system integration, IT consultancy, and capacity-building programs tailored to public, private, and development sectors.
             </p>
           </div>
-          <div>
-            <div style={{
-              background: 'linear-gradient(135deg, rgba(124,58,237,0.08) 0%, rgba(14,165,233,0.06) 100%)',
-              border: '1px solid rgba(124,58,237,0.15)',
-              borderRadius: 'var(--radius-xl)',
-              padding: '40px',
-            }}>
-              {[['2016', 'Founded in Debre Berhan'], ['2018', 'First corporate training cohort'], ['2020', 'Launched our LMS platform'], ['2022', 'Expanded across Ethiopia & Horn of Africa'], ['2024', '2,500+ Ethiopian learners reached'], ['2026', 'Serving 40+ active clients nationwide']].map(([year, event]) => (
-                <div key={year} style={{ display: 'flex', gap: 20, marginBottom: 24, alignItems: 'flex-start' }}>
-                  <div style={{
-                    width: 48, flexShrink: 0, height: 48, borderRadius: 12,
-                    background: 'linear-gradient(135deg, var(--purple-500), var(--purple-400))',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '0.72rem', fontWeight: 700, color: 'white', letterSpacing: '0.02em',
-                  }}>{year}</div>
-                  <div style={{ paddingTop: 12, color: '#cbd5e1', fontSize: '0.9rem' }}>{event}</div>
-                </div>
-              ))}
-            </div>
+          <div className="about-story-image-wrap">
+            <img
+              src={aboutImage}
+              alt="gCODE Technologies team in the workplace"
+              className="about-story-image"
+              loading="lazy"
+            />
           </div>
         </div>
+
+        {/* Visual Story */}
+        <section className="about-photo-gallery" aria-labelledby="about-gallery-title">
+          <div className="about-photo-gallery__head">
+            <div>
+              <div className="badge badge-teal mb-16">Our Work &amp; Community</div>
+              <h2 id="about-gallery-title" className="section-title">People, products and progress</h2>
+              <p className="page-subtitle">A closer look at the people and work behind gCODE Technologies.</p>
+            </div>
+          </div>
+          <div className="about-photo-gallery__grid">
+            <figure className="about-photo-gallery__item">
+              <img src={gallery1} alt="gCODE Technologies team meeting" loading="lazy" />
+              <figcaption>Collaboration that turns ideas into systems.</figcaption>
+            </figure>
+            <figure className="about-photo-gallery__item">
+              <img src={gallery2} alt="gCODE Technologies training and community event" loading="lazy" />
+              <figcaption>Learning, community and digital growth.</figcaption>
+            </figure>
+          </div>
+        </section>
 
         {/* Team */}
         <div className="divider" />
@@ -197,6 +209,10 @@ export default function AboutPage() {
             grid-template-columns: 1fr !important;
             gap: 32px !important;
             margin: 32px 0 !important;
+          }
+          .about-story-image-wrap,
+          .about-story-image {
+            min-height: 320px;
           }
           .about-form-grid {
             grid-template-columns: 1fr !important;
