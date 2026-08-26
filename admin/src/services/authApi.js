@@ -65,6 +65,18 @@ class AuthApiService {
     localStorage.removeItem(CURRENT_USER_KEY);
   }
 
+  async getMe() {
+    const response = await fetch(`${API_BASE}/auth/me`, {
+      headers: { Authorization: `Bearer ${this.getToken() || ''}` },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Session validation failed: ${response.status}`);
+    }
+
+    return response.json();
+  }
+
   _saveSession(user, token) {
     localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
     localStorage.setItem(AUTH_TOKEN_KEY, token);

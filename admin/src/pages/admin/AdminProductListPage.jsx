@@ -75,16 +75,29 @@ export default function AdminProductListPage() {
       setLoading(true);
       setError('');
 
-      const productsResponse = await productsApi.getAll({ limit: 100 });
-      const products = extractList(productsResponse).map(mapProduct);
+      const [productsResult, servicesResult] = await Promise.allSettled([
+        productsApi.getAll({ limit: 100 }),
+        servicesApi.getAll({ limit: 100 }),
+      ]);
 
-      const servicesResponse = await servicesApi.getAll({ limit: 100 });
-      const services = extractList(servicesResponse).map(mapService);
+      const products = productsResult.status === 'fulfilled'
+        ? extractList(productsResult.value).map(mapProduct)
+        : [];
+      const services = servicesResult.status === 'fulfilled'
+        ? extractList(servicesResult.value).map(mapService)
+        : [];
 
       setItems([...products, ...services]);
-    } catch (err) {
-      setError('Failed to load products and services. Please try again.');
-      console.error('Error fetching items:', err);
+
+      const failures = [
+        productsResult.status === 'rejected' && `products (${productsResult.reason.message})`,
+        servicesResult.status === 'rejected' && `services (${servicesResult.reason.message})`,
+      ].filter(Boolean);
+
+      if (failures.length) {
+        setError(`Could not load ${failures.join(' and ')}. ${products.length || services.length ? 'Available items are still shown below.' : 'Please sign out and sign in again, then retry.'}`);
+        console.error('Error fetching catalog items:', { productsResult, servicesResult });
+      }
     } finally {
       setLoading(false);
     }

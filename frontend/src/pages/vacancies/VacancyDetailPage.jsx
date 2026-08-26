@@ -10,11 +10,13 @@ import { vacanciesApi } from '../../services/vacanciesApi';
 export default function VacancyDetailPage() {
   const { id } = useParams();
   const [vacancy, setVacancy] = useState(() => mockVacancies.find(v => v.id === Number(id) || v.id === id));
+  const [loadingVacancy, setLoadingVacancy] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState('detail'); // detail | apply | confirm
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', portfolio: '', coverLetter: '' });
   const [cvFiles, setCvFiles] = useState([]);
   const [errors, setErrors] = useState({});
+  const [submissionError, setSubmissionError] = useState('');
   const [refNumber, setRefNumber] = useState(null);
 
   useEffect(() => {
@@ -27,14 +29,30 @@ export default function VacancyDetailPage() {
         }
       } catch (err) {
         console.warn('Using fallback vacancy detail:', err);
+      } finally {
+        setLoadingVacancy(false);
       }
     }
     if (id) loadVacancy();
   }, [id]);
 
+  if (loadingVacancy) {
+    return (
+      <div className="wave-bg" style={{ paddingTop: 32 }}>
+        <div className="page-container" style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+          <p>Loading vacancy...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!vacancy) return <Navigate to="/vacancies" replace />;
 
   const days = daysUntil(vacancy.deadline || '2026-12-31');
+  const responsibilities = Array.isArray(vacancy.responsibilities) ? vacancy.responsibilities : [];
+  const requirements = Array.isArray(vacancy.requirements)
+    ? vacancy.requirements
+    : [vacancy.requiredEducation, vacancy.requiredExperience].filter(Boolean);
 
   const validate = () => {
     const e = {};
@@ -49,6 +67,7 @@ export default function VacancyDetailPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmissionError('');
     const e2 = validate();
     if (Object.keys(e2).length) { setErrors(e2); return; }
 
@@ -75,12 +94,14 @@ export default function VacancyDetailPage() {
         setRefNumber(generateRef('APP'));
       }
     } catch (err) {
-      console.warn('API submission error, using fallback ref:', err);
-      setRefNumber(generateRef('APP'));
+      console.error('Application submission failed:', err);
+      setSubmissionError(err.message || 'Unable to submit your application. Please try again.');
+      return;
     } finally {
       setSubmitting(false);
-      setStep('confirm');
     }
+
+    setStep('confirm');
   };
 
   if (step === 'confirm') return (
@@ -112,6 +133,7 @@ export default function VacancyDetailPage() {
         </div>
 
         <form className="card" style={{ padding: '40px' }} onSubmit={handleSubmit} noValidate>
+          {submissionError && <div className="alert alert-error mb-24">{submissionError}</div>}
           <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
             Personal Information
           </h3>
@@ -198,7 +220,7 @@ export default function VacancyDetailPage() {
             <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 32 }}>
               {[
                 [Briefcase, vacancy.type], [MapPin, vacancy.location],
-                [Banknote, vacancy.salary], [Clock, `Closes ${formatDate(vacancy.deadline)}`]
+                [Banknote, vacancy.salary || vacancy.salaryRange || 'Compensation discussed during the process'], [Clock, `Closes ${formatDate(vacancy.deadline)}`]
               ].map(([Icon, text]) => (
                 <span key={text} style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#94a3b8', fontSize: '0.875rem' }}>
                   <Icon size={14} color="var(--teal-500)" /> {text}
@@ -213,22 +235,22 @@ export default function VacancyDetailPage() {
 
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
               <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Responsibilities</h3>
-              {vacancy.responsibilities.map(r => (
+              {responsibilities.length ? responsibilities.map(r => (
                 <div key={r} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
                   <CheckCircle size={15} color="var(--teal-500)" style={{ marginTop: 3, flexShrink: 0 }} />
                   <span style={{ color: '#cbd5e1', fontSize: '0.9rem' }}>{r}</span>
                 </div>
-              ))}
+              )) : <p style={{ color: '#94a3b8', margin: 0 }}>Responsibilities will be discussed during the interview process.</p>}
             </div>
 
             <div className="card" style={{ padding: '28px' }}>
               <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Requirements</h3>
-              {vacancy.requirements.map(r => (
+              {requirements.length ? requirements.map(r => (
                 <div key={r} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
                   <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#8b5cf6', marginTop: 7, flexShrink: 0 }} />
                   <span style={{ color: '#cbd5e1', fontSize: '0.9rem' }}>{r}</span>
                 </div>
-              ))}
+              )) : <p style={{ color: '#94a3b8', margin: 0 }}>Requirements are listed in the role description.</p>}
             </div>
           </div>
 

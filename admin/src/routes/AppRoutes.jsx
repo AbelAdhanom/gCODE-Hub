@@ -9,6 +9,7 @@ import AdminProductFormPage from '../pages/admin/AdminProductFormPage';
 import AdminSyncLogs from '../pages/admin/AdminSyncLogs';
 import AdminSettings from '../pages/admin/AdminSettings';
 import AdminVacancyListPage from '../pages/admin/AdminVacancyListPage';
+import InternshipManagementPage from '../pages/admin/InternshipManagementPage';
 import VacancyFormPage from '../pages/admin/VacancyFormPage';
 import VacancyApplicantsPage from '../pages/admin/VacancyApplicantsPage';
 import ApplicantKanbanPage from '../pages/admin/ApplicantKanbanPage';
@@ -63,9 +64,11 @@ export default function AppRoutes() {
         <Route path="/logs" element={<AdminSyncLogs />} />
         <Route path="/settings" element={<AdminSettings />} />
         <Route path="/vacancies" element={<AdminVacancyListPage />} />
+        <Route path="/internships" element={<InternshipManagementPage />} />
         <Route path="/vacancies/create" element={<VacancyFormPage />} />
         <Route path="/vacancies/:id/edit" element={<VacancyFormPage />} />
         <Route path="/vacancies/:vacancyId/applicants" element={<VacancyApplicantsPage />} />
+        <Route path="/internships/:vacancyId/applicants" element={<VacancyApplicantsPage />} />
         <Route path="/vacancies/:vacancyId/applicants/:applicantId" element={<ApplicantDetailPage />} />
         <Route path="/tenders" element={<AdminTenderListPage />} />
         <Route path="/tenders/create" element={<TenderFormPage />} />

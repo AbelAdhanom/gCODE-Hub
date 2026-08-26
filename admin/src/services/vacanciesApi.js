@@ -1,6 +1,15 @@
 import { API_BASE_URL } from './api';
 
 export const vacanciesApi = {
+  async getAll(params = {}) {
+    const queryParams = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies${queryParams ? `?${queryParams}` : ''}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token') || ''}` },
+    });
+    if (!response.ok) throw new Error(`Failed to fetch vacancies (${response.status})`);
+    return response.json();
+  },
+
   async getVacancyById(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies/${id}`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
@@ -59,6 +68,19 @@ export const vacanciesApi = {
       headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
     });
     if (!response.ok) throw new Error('Failed to delete vacancy');
+    return response.json();
+  },
+
+  async updateApplicantStatus(applicantId, status, notes) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/${applicantId}/status`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('admin_auth_token') || ''}`,
+      },
+      body: JSON.stringify({ status, ...(notes ? { notes } : {}) }),
+    });
+    if (!response.ok) throw new Error(`Failed to update application status (${response.status})`);
     return response.json();
   },
 };

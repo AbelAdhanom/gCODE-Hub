@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query, HttpCode, UseGuards } from '@nestjs/common';
 import { ApplicantsService } from './applicants.service';
-import { CreateApplicantDto, UpdateApplicantDto, QueryApplicantDto, ApplicantWithUser, PaginatedApplicantResponse, PipelineCountByStage } from './dto';
+import { CreateApplicantDto, QueryApplicantDto, ApplicantWithUser, PaginatedApplicantResponse, PipelineCountByStage, UpdateApplicantStatusDto } from './dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
 
@@ -76,7 +76,7 @@ export class ApplicantsController {
   @HttpCode(200)
   async updateStatus(
     @Param('applicantId') applicantId: string,
-    @Body() body: { status: string; notes?: string },
+    @Body() body: UpdateApplicantStatusDto,
   ): Promise<{ success: boolean; message: string; data: ApplicantWithUser }> {
     const data = await this.service.updateStatus(applicantId, body.status, body.notes);
     return {

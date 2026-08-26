@@ -9,7 +9,7 @@ export class ApiService {
         'Authorization': `Bearer ${localStorage.getItem('admin_auth_token') || ''}`,
       },
     });
-    if (!response.ok) throw new Error(`API error: ${response.statusText}`);
+    if (!response.ok) throw new Error(`API error ${response.status}: ${await this.getErrorMessage(response)}`);
     return await response.json();
   }
 
@@ -22,7 +22,7 @@ export class ApiService {
       },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw new Error(`API error: ${response.statusText}`);
+    if (!response.ok) throw new Error(`API error ${response.status}: ${await this.getErrorMessage(response)}`);
     return await response.json();
   }
 
@@ -35,7 +35,7 @@ export class ApiService {
       },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw new Error(`API error: ${response.statusText}`);
+    if (!response.ok) throw new Error(`API error ${response.status}: ${await this.getErrorMessage(response)}`);
     return await response.json();
   }
 
@@ -48,7 +48,7 @@ export class ApiService {
       },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw new Error(`API error: ${response.statusText}`);
+    if (!response.ok) throw new Error(`API error ${response.status}: ${await this.getErrorMessage(response)}`);
     return await response.json();
   }
 
@@ -59,8 +59,19 @@ export class ApiService {
         'Authorization': `Bearer ${localStorage.getItem('admin_auth_token') || ''}`,
       },
     });
-    if (!response.ok) throw new Error(`API error: ${response.statusText}`);
+    if (!response.ok) throw new Error(`API error ${response.status}: ${await this.getErrorMessage(response)}`);
     return await response.json();
+  }
+
+  async getErrorMessage(response) {
+    const fallback = response.statusText || 'Request failed';
+    try {
+      const payload = await response.json();
+      if (Array.isArray(payload?.message)) return payload.message.join(', ');
+      return payload?.message || fallback;
+    } catch {
+      return fallback;
+    }
   }
 }
 

@@ -1,15 +1,18 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useParams, Link, Navigate } from 'react-router-dom';
+import { useParams, Link, Navigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Download, CheckCircle, Clock, X } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { API_BASE_URL } from '../../services/api';
+import { vacanciesApi } from '../../services/vacanciesApi';
 import { formatDateTime } from '../../utils';
 
 const normalizeStatus = (status) => {
   switch (status) {
     case 'submitted':
       return 'new';
+    case 'under_review':
+      return 'reviewed';
     case 'reviewed':
       return 'reviewed';
     case 'shortlisted':
@@ -21,12 +24,26 @@ const normalizeStatus = (status) => {
   }
 };
 
+const apiStatusFor = (status) => ({
+  new: 'submitted',
+  reviewed: 'under_review',
+  shortlisted: 'shortlisted',
+  rejected: 'rejected',
+  hired: 'hired',
+}[status] || 'submitted');
+
 export default function VacancyApplicantsPage() {
   const { vacancyId } = useParams();
+  const location = useLocation();
+  const isInternshipApplicants = location.pathname.startsWith('/internships/');
+  const managementPath = isInternshipApplicants ? '/internships' : '/vacancies';
+  const managementLabel = isInternshipApplicants ? 'Internship Management' : 'Vacancies';
   const [vacancy, setVacancy] = useState(null);
   const [vacancyApplicants, setVacancyApplicants] = useState([]);
   const [selectedApplicant, setSelectedApplicant] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [statusError, setStatusError] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -85,7 +102,7 @@ export default function VacancyApplicantsPage() {
     loadData();
   }, [vacancyId]);
 
-  if (!loading && !vacancy) return <Navigate to="/vacancies" replace />;
+  if (!loading && !vacancy) return <Navigate to={managementPath} replace />;
 
   const filtered = useMemo(() => {
     return vacancyApplicants.filter((a) => {
@@ -141,6 +158,28 @@ export default function VacancyApplicantsPage() {
     setStatusFilter('all');
   };
 
+  const updateApplicantStatus = async (status) => {
+    if (!selectedApplicant || status === selectedApplicant.status) return;
+
+    setUpdatingStatus(true);
+    setStatusError('');
+    try {
+      const response = await vacanciesApi.updateApplicantStatus(selectedApplicant.id, apiStatusFor(status));
+      const updated = response?.data;
+      const nextStatus = normalizeStatus(updated?.status || apiStatusFor(status));
+      const applyUpdate = (applicant) => applicant.id === selectedApplicant.id
+        ? { ...applicant, status: nextStatus, rawStatus: updated?.status || apiStatusFor(status) }
+        : applicant;
+
+      setVacancyApplicants((current) => current.map(applyUpdate));
+      setSelectedApplicant((current) => current ? applyUpdate(current) : current);
+    } catch (error) {
+      setStatusError(error.message || 'Unable to update this application status.');
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
   const getStatusIcon = (status) => {
     switch (status) {
       case 'shortlisted': return <CheckCircle size={14} color="#10b981" />;
@@ -188,14 +227,14 @@ export default function VacancyApplicantsPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader 
-          badge={{ label: 'APPLICANTS', className: 'badge-orange' }}
+          badge={{ label: isInternshipApplicants ? 'INTERNSHIP APPLICANTS' : 'APPLICANTS', className: 'badge-orange' }}
           title={vacancy?.title || 'Applicants'}
           subtitle={vacancy ? `${vacancy.applicantCount ?? vacancyApplicants.length} applicants for ${vacancy.department || 'department'}` : 'Loading applicants...'}
         >
           <button className="btn btn-primary btn-sm" onClick={exportApplicantsCsv} disabled={!vacancyApplicants.length}>
             Export CSV
           </button>
-          <Link to="/vacancies" className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> Back to Vacancies</Link>
+          <Link to={managementPath} className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> Back to {managementLabel}</Link>
           <Link to="/" className="btn btn-ghost btn-sm">← Dashboard</Link>
         </PageHeader>
 
@@ -350,12 +389,19 @@ export default function VacancyApplicantsPage() {
                         </div>
                         <div>
                           <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Status</div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {getStatusIcon(selectedApplicant.status)}
-                            <span className={`badge badge-${selectedApplicant.status === 'shortlisted' ? 'green' : selectedApplicant.status === 'reviewed' ? 'amber' : selectedApplicant.status === 'rejected' ? 'red' : 'slate'}`}>
-                              {selectedApplicant.status}
-                            </span>
-                          </div>
+                          <select
+                            className="select"
+                            value={selectedApplicant.status}
+                            disabled={updatingStatus}
+                            onChange={(event) => updateApplicantStatus(event.target.value)}
+                          >
+                            <option value="new">New</option>
+                            <option value="reviewed">Under review</option>
+                            <option value="shortlisted">Shortlisted</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="hired">Hired</option>
+                          </select>
+                          {statusError && <p className="error-msg mt-4">{statusError}</p>}
                         </div>
                         <div>
                           <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Experience</div>
