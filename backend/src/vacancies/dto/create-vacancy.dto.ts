@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsDateString, IsArray, MinLength, MaxLength } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsDateString, IsArray, IsIn, MinLength, MaxLength } from 'class-validator';
 
 export class CreateVacancyDto {
   @IsString()
@@ -53,4 +53,8 @@ export class CreateVacancyDto {
   @IsDateString()
   @IsOptional()
   deadline?: string;
+
+  @IsOptional()
+  @IsIn(['draft', 'published', 'closed'])
+  status?: 'draft' | 'published' | 'closed';
 }

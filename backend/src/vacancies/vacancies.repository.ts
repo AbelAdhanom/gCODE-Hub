@@ -21,7 +21,9 @@ export class VacanciesRepository {
         tags: dto.tags || [],
         categoryId: dto.categoryId,
         deadline: dto.deadline ? new Date(dto.deadline) : null,
-        status: 'draft',
+        status: dto.status || 'draft',
+        publishedAt: dto.status === 'published' ? new Date() : null,
+        closedAt: dto.status === 'closed' ? new Date() : null,
       },
       include: { category: true },
     });

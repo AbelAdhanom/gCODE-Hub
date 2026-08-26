@@ -61,6 +61,7 @@ export default function AppRoutes() {
         <Route path="/" element={<HomeEntry />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/:id" element={<ProductDetailPage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route path="/vacancies" element={<VacanciesPage />} />

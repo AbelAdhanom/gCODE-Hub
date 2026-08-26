@@ -99,7 +99,7 @@ export default function ServicesPage() {
         ) : (
           <div className="grid-3 stagger">
             {filtered.map(product => (
-              <Link key={product.id} to={`/products/${product.slug}`} style={{ textDecoration: 'none', display: 'flex' }}>
+              <Link key={product.id} to={`/services/${product.slug}`} style={{ textDecoration: 'none', display: 'flex' }}>
                 <div className="card" style={{ padding: '28px', width: '100%', display: 'flex', flexDirection: 'column' }}>
                   {product.featured && (
                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>

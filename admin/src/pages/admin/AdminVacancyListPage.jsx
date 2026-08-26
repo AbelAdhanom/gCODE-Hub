@@ -37,7 +37,9 @@ export default function AdminVacancyListPage() {
 
       const payload = await response.json();
       const list = payload?.data?.data ?? payload?.data ?? [];
-      setVacancies(list.map((vacancy) => ({
+      setVacancies(list
+        .filter((vacancy) => String(vacancy.type || '').toLowerCase() !== 'internship')
+        .map((vacancy) => ({
         id: vacancy.id,
         title: vacancy.title,
         department: vacancy.department || 'General',

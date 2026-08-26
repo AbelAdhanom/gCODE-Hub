@@ -5,7 +5,7 @@ import { vacancies as mockVacancies } from '../../data/mockData';
 import { formatDate, daysUntil } from '../../utils';
 import { vacanciesApi } from '../../services/vacanciesApi';
 
-const types = ['Full-time', 'Contract', 'Part-time'];
+const types = ['Full-time', 'Contract', 'Part-time', 'Internship'];
 const sortOptions = [
   { value: 'relevance', label: 'Most Relevant' },
   { value: 'newest', label: 'Newest First' },
@@ -21,8 +21,13 @@ export default function VacanciesPage() {
     async function loadVacancies() {
       try {
         const res = await vacanciesApi.getPublishedVacancies();
-        if (res && res.data && res.data.items && res.data.items.length > 0) {
-          setVacanciesList(res.data.items);
+        const vacancies = res?.data?.data ?? res?.data?.items ?? [];
+        if (Array.isArray(vacancies)) {
+          setVacanciesList(vacancies.map((vacancy) => ({
+            ...vacancy,
+            salary: vacancy.salary || vacancy.salaryRange || 'Competitive',
+            postedDate: vacancy.createdAt || vacancy.publishedAt,
+          })));
         }
       } catch (err) {
         console.warn('Using fallback vacancies list:', err);
@@ -56,7 +61,9 @@ export default function VacanciesPage() {
   const filtered = useMemo(() => {
     let result = vacanciesList.filter(v => {
       const matchDept = selectedDepts.length === 0 || selectedDepts.includes(v.department);
-      const matchType = selectedTypes.length === 0 || selectedTypes.includes(v.type);
+      const matchType = selectedTypes.length === 0 || selectedTypes.some(
+        (type) => type.toLowerCase() === String(v.type || '').toLowerCase(),
+      );
       const matchSearch = !search || 
         v.title.toLowerCase().includes(search.toLowerCase()) || 
         (v.department && v.department.toLowerCase().includes(search.toLowerCase())) ||
@@ -89,7 +96,7 @@ export default function VacanciesPage() {
     }
 
     return result;
-  }, [search, selectedDepts, selectedTypes, sortBy]);
+  }, [vacanciesList, search, selectedDepts, selectedTypes, sortBy]);
 
   const urgentCount = filtered.filter(v => daysUntil(v.deadline) <= 14).length;
   const activeFiltersCount = selectedDepts.length + selectedTypes.length + (search ? 1 : 0);
@@ -325,7 +332,7 @@ export default function VacanciesPage() {
             {filtered.map(v => {
               const days = daysUntil(v.deadline);
               return (
-                <Link key={v.id} to={`/vacancies/${v.id}`} className="vacancy-row">
+                <Link key={v.id} to={`/vacancies/${v.slug || v.id}`} className="vacancy-row">
                   <div className="vacancy-main">
                     <div className="vacancy-badges">
                       <span className="badge badge-teal">{v.department}</span>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, Link, useLocation } from 'react-router-dom';
 import { Save, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { vacanciesApi } from '../../services/vacanciesApi';
@@ -20,13 +20,15 @@ const initialForm = {
 export default function VacancyFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const isEditing = !!id;
 
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => ({ ...initialForm, type: location.state?.type || initialForm.type }));
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const isInternshipForm = form.type === 'Internship';
 
   useEffect(() => {
     if (!isEditing) return;
@@ -109,7 +111,7 @@ export default function VacancyFormPage() {
         <PageHeader
           badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-orange' }}
           title={isEditing ? 'Edit Vacancy' : 'Create Vacancy'}
-          subtitle={isEditing ? 'Update the vacancy details' : 'Add a new job opening'}
+          subtitle={isInternshipForm ? 'Create or update an internship programme' : isEditing ? 'Update the vacancy details' : 'Add a new job opening'}
         >
           <Link to="/vacancies" className="btn btn-ghost btn-sm">← Back to Vacancies</Link>
         </PageHeader>
@@ -156,12 +158,12 @@ export default function VacancyFormPage() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="type">Employment Type</label>
+                  <label htmlFor="type">{isInternshipForm ? 'Programme Type' : 'Employment Type'}</label>
                   <select id="type" name="type" value={form.type} onChange={handleChange} className="form-input" disabled={saving}>
                     <option value="Full-time">Full-time</option>
                     <option value="Part-time">Part-time</option>
                     <option value="Contract">Contract</option>
-                    <option value="Internship">Internship</option>
+                    {isInternshipForm && <option value="Internship">Internship</option>}
                   </select>
                 </div>
               </div>

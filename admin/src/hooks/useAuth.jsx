@@ -8,8 +8,34 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setUser(authApi.getCurrentUser());
-    setLoading(false);
+    let active = true;
+
+    const restoreSession = async () => {
+      const savedUser = authApi.getCurrentUser();
+      const token = authApi.getToken();
+
+      if (!savedUser || !token) {
+        if (active) {
+          setUser(null);
+          setLoading(false);
+        }
+        return;
+      }
+
+      try {
+        const verifiedUser = await authApi.getMe();
+        if (active) setUser(verifiedUser);
+      } catch {
+        // A user record without a valid token must not unlock protected pages.
+        await authApi.logout();
+        if (active) setUser(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    restoreSession();
+    return () => { active = false; };
   }, []);
 
   const login = async (email, password) => {
