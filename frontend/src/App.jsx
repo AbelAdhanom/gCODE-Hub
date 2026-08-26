@@ -2,11 +2,10 @@ import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider } from './hooks/useAuth';
-import Navbar from './components/layout/Navbar';
-import Footer from './components/layout/Footer';
 import AppRoutes from './routes/AppRoutes';
 import ScrollToTop from './components/common/ScrollToTop';
 import './styles/global.css';
+import './pages/styles/sprint3-public.css';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {

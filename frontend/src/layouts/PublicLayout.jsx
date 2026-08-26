@@ -6,7 +6,7 @@ export default function PublicLayout() {
   return (
     <div className="public-site-shell site-shell" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: '#fff' }}>
       <Navbar />
-      <main style={{ flex: 1, paddingTop: 68 }}>
+      <main style={{ flex: 1, paddingTop: 0 }}>
         <Outlet />
       </main>
       <Footer />

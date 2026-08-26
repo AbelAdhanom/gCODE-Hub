@@ -124,20 +124,14 @@ export default function CourseDetailPage() {
           <div className="divider" />
 
           {/* Payment method */}
-          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 20 }}>Payment Method</h3>
+          <h3 className="course-section-title">Payment Method</h3>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
+          <div className="course-payment-methods">
             {['Telebirr', 'CBE Birr', 'Bank Transfer (Commercial Bank of Ethiopia)', 'Corporate Invoice'].map(method => (
-              <label key={method} style={{
-                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
-                borderRadius: 10,
-                border: `1.5px solid ${form.paymentMethod === method ? '#a78bfa' : 'rgba(255,255,255,0.1)'}`,
-                background: form.paymentMethod === method ? 'rgba(124,58,237,0.15)' : 'rgba(255,255,255,0.03)',
-                cursor: 'pointer', transition: 'all 0.15s',
-              }}>
+              <label key={method} className={`course-payment-option ${form.paymentMethod === method ? 'selected' : ''}`}>
                 <input type="radio" name="payment" value={method} checked={form.paymentMethod === method}
-                  onChange={() => setForm(p => ({ ...p, paymentMethod: method }))} style={{ accentColor: '#8b5cf6' }} />
-                <span style={{ fontSize: '0.9rem', color: form.paymentMethod === method ? '#e2e8f0' : '#94a3b8', fontWeight: form.paymentMethod === method ? 600 : 400 }}>
+                  onChange={() => setForm(p => ({ ...p, paymentMethod: method }))} className="course-payment-radio" />
+                <span className="course-payment-label">
                   {method}
                 </span>
               </label>
@@ -228,11 +222,11 @@ export default function CourseDetailPage() {
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
                 <GraduationCap size={16} color="#8b5cf6" />
-                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>Course Modules</h3>
+                <h3 className="course-section-title">Course Modules</h3>
                 <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>LMS sourced</span>
               </div>
               {course.modules.map((mod, i) => (
-                <div key={mod} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', marginBottom: 14 }}>
+                <div key={mod} className="course-module-row">
                   <div style={{
                     width: 28, height: 28, borderRadius: 8, flexShrink: 0,
                     background: 'linear-gradient(135deg, #7c3aed, #8b5cf6)',
@@ -241,7 +235,7 @@ export default function CourseDetailPage() {
                   }}>
                     {String(i + 1).padStart(2, '0')}
                   </div>
-                  <div style={{ paddingTop: 5, color: '#cbd5e1', fontSize: '0.9rem' }}>{mod}</div>
+                  <div className="course-module-text">{mod}</div>
                 </div>
               ))}
             </div>
