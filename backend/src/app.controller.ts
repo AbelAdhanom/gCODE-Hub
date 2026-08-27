@@ -17,9 +17,18 @@ export class AppController {
   }
 
   @Get('health')
-  getHealth() {
+  async getHealth() {
+    let database = 'ok';
+
+    try {
+      await this.db.$queryRaw`SELECT 1`;
+    } catch {
+      database = 'degraded';
+    }
+
     return {
-      status: 'ok',
+      status: database === 'ok' ? 'ok' : 'degraded',
+      database,
       timestamp: new Date().toISOString(),
       service: 'gCODE-Hub Backend',
       version: '1.0.0',
