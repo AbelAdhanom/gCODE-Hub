@@ -10,7 +10,7 @@ export class ConsultationsService {
   create(userId: string, dto: CreateConsultationDto) {
     return this.db.consultancyRequest.create({
       data: {
-        userId,
+        userId: dto.userId || userId, // Use provided userId or fall back to authenticated user
         subject: dto.subject,
         description: dto.description,
         contactPhone: dto.contactPhone,
@@ -24,8 +24,70 @@ export class ConsultationsService {
     return this.db.consultancyRequest.findMany({ where: { userId }, orderBy: { createdAt: 'desc' } });
   }
 
+  async findMineById(userId: string, id: string) {
+    return this.db.consultancyRequest.findFirst({ 
+      where: { id, userId },
+      include: { user: { select: { id: true, fullName: true, email: true } } }
+    });
+  }
+
+  async updateMine(userId: string, id: string, dto: Partial<CreateConsultationDto>) {
+    const consultation = await this.db.consultancyRequest.findFirst({ where: { id, userId } });
+    if (!consultation) throw new NotFoundException('Consultation not found');
+    
+    return this.db.consultancyRequest.update({
+      where: { id },
+      data: {
+        ...(dto.subject && { subject: dto.subject }),
+        ...(dto.description && { description: dto.description }),
+        ...(dto.contactPhone !== undefined && { contactPhone: dto.contactPhone }),
+        ...(dto.preferredDate && { preferredDate: new Date(dto.preferredDate) }),
+        ...(dto.attachmentUrl !== undefined && { attachmentUrl: dto.attachmentUrl }),
+      },
+    });
+  }
+
+  async deleteMine(userId: string, id: string) {
+    const consultation = await this.db.consultancyRequest.findFirst({ where: { id, userId } });
+    if (!consultation) return false;
+    
+    await this.db.consultancyRequest.delete({ where: { id } });
+    return true;
+  }
+
   findAll() {
     return this.db.consultancyRequest.findMany({ include: { user: { select: { id: true, fullName: true, email: true } } }, orderBy: { createdAt: 'desc' } });
+  }
+
+  async findById(id: string) {
+    return this.db.consultancyRequest.findUnique({ 
+      where: { id },
+      include: { user: { select: { id: true, fullName: true, email: true } } }
+    });
+  }
+
+  async update(id: string, dto: Partial<CreateConsultationDto>) {
+    const consultation = await this.db.consultancyRequest.findUnique({ where: { id } });
+    if (!consultation) throw new NotFoundException('Consultation not found');
+    
+    return this.db.consultancyRequest.update({
+      where: { id },
+      data: {
+        ...(dto.subject && { subject: dto.subject }),
+        ...(dto.description && { description: dto.description }),
+        ...(dto.contactPhone !== undefined && { contactPhone: dto.contactPhone }),
+        ...(dto.preferredDate && { preferredDate: new Date(dto.preferredDate) }),
+        ...(dto.attachmentUrl !== undefined && { attachmentUrl: dto.attachmentUrl }),
+      },
+    });
+  }
+
+  async delete(id: string) {
+    const consultation = await this.db.consultancyRequest.findUnique({ where: { id } });
+    if (!consultation) return false;
+    
+    await this.db.consultancyRequest.delete({ where: { id } });
+    return true;
   }
 
   async updateStatus(id: string, dto: UpdateConsultationStatusDto) {
@@ -36,7 +98,7 @@ export class ConsultationsService {
       data: {
         status: dto.status,
         meetingNotes: dto.meetingNotes,
-        scheduledAt: dto.status === 'in_progress' ? new Date() : undefined,
+        scheduledAt: (dto.status === 'in_progress' || dto.status === 'contacted') ? new Date() : undefined,
       },
     });
   }

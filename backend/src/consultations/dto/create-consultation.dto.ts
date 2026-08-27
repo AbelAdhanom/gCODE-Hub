@@ -1,6 +1,10 @@
-import { IsDateString, IsNotEmpty, IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsOptional, IsString, IsUrl, MaxLength, IsUUID } from 'class-validator';
 
 export class CreateConsultationDto {
+  @IsOptional()
+  @IsUUID()
+  userId?: string;
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)

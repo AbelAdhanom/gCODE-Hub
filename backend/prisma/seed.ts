@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, LeadStatus, UserStatus } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -183,6 +183,73 @@ async function main() {
     categoryMap.set(category.slug, record.id);
   }
 
+  // Use an existing user for consultations or create one
+  let testUser = await prisma.user.findFirst({ where: { email: 'test.consultant@example.com' } });
+  
+  if (!testUser) {
+    // Get the first available role
+    const firstRole = await prisma.role.findFirst();
+    if (!firstRole) {
+      console.log('No roles found, skipping consultation seed');
+      return;
+    }
+    
+    testUser = await prisma.user.create({
+      data: {
+        email: 'test.consultant@example.com',
+        passwordHash: 'hashed_password_here',
+        fullName: 'Test Consultant User',
+        status: UserStatus.active,
+        roleId: firstRole.id,
+      },
+    });
+    console.log(`Test user created: ${testUser.email} (Role ID: ${testUser.roleId})`);
+  } else {
+    console.log(`Using existing user: ${testUser.email} (Role ID: ${testUser.roleId})`);
+  }
+
+  // Create sample consultation requests
+  const consultations = [
+    {
+      userId: testUser.id,
+      subject: 'Digital Transformation Strategy',
+      description: 'We need help developing a comprehensive digital transformation roadmap for our manufacturing business. Looking for guidance on cloud migration, process automation, and digital customer experience.',
+      contactPhone: '+251 911 234 567',
+      preferredDate: new Date('2026-09-15'),
+      status: LeadStatus.new,
+    },
+    {
+      userId: testUser.id,
+      subject: 'ERP System Assessment',
+      description: 'Request for assessment of our current ERP system and recommendations for modernization. Current system is legacy and needs urgent upgrade.',
+      contactPhone: '+251 922 345 678',
+      preferredDate: new Date('2026-09-20'),
+      status: LeadStatus.in_progress,
+      meetingNotes: 'Initial meeting scheduled with technical team for system audit.',
+      scheduledAt: new Date('2026-08-30'),
+    },
+    {
+      userId: testUser.id,
+      subject: 'Training Program Inquiry',
+      description: 'Interested in corporate training programs for our IT team. Focus areas: cybersecurity, cloud computing, and agile methodologies.',
+      contactPhone: '+251 933 456 789',
+      preferredDate: new Date('2026-10-01'),
+      status: LeadStatus.closed_won,
+      meetingNotes: 'Training proposal sent and approved. 3-day workshop scheduled.',
+    },
+  ];
+
+  // Check if consultations already exist to avoid duplicates
+  const existingCount = await prisma.consultancyRequest.count({ where: { userId: testUser.id } });
+  if (existingCount === 0) {
+    for (const consultation of consultations) {
+      await prisma.consultancyRequest.create({ data: consultation });
+    }
+    console.log(`Created ${consultations.length} sample consultation requests.`);
+  } else {
+    console.log(`Consultation requests already exist for test user (${existingCount} found).`);
+  }
+
   for (const item of products) {
     const slug = slugify(item.title);
     await prisma.product.upsert({
@@ -247,7 +314,7 @@ async function main() {
     });
   }
 
-  console.log(`Seeded ${products.length} products and ${services.length} services.`);
+  console.log(`Seeded ${products.length} products, ${services.length} services, and sample consultation requests.`);
 }
 
 main()
