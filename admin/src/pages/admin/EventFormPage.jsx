@@ -1,0 +1,20 @@
+import { useEffect, useState } from 'react';
+import { ArrowLeft, CalendarDays, Save } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import PageHeader from '../../components/common/PageHeader';
+import { eventsApi } from '../../services/eventsApi';
+
+const initial = { title: '', description: '', date: '', endDate: '', location: '', status: 'draft', image: '' };
+const unwrapOne = (r) => r?.data?.data ?? r?.data ?? r;
+
+export default function EventFormPage() {
+  const { id } = useParams(); const edit = Boolean(id); const navigate = useNavigate();
+  const [form, setForm] = useState(initial); const [loading, setLoading] = useState(edit); const [saving, setSaving] = useState(false); const [error, setError] = useState('');
+  useEffect(() => { if (!edit) return; eventsApi.getById(id).then((r) => setForm({ ...initial, ...unwrapOne(r) })).catch((e) => setError(e.message || 'Unable to load event.')).finally(() => setLoading(false)); }, [edit, id]);
+  const change = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  const submit = async (e) => { e.preventDefault(); if (!form.title.trim()) { setError('Event title is required.'); return; } try { setSaving(true); setError(''); if (edit) await eventsApi.update(id, form); else await eventsApi.create(form); navigate('/events'); } catch (err) { setError(err.message || 'Unable to save event.'); } finally { setSaving(false); } };
+  return <div className="admin-page admin-content-page"><div className="page-container"><PageHeader badge={{ label: edit ? 'EDIT EVENT' : 'NEW EVENT', className: 'badge-orange' }} title={edit ? 'Edit Event' : 'Create Event'} subtitle="Keep event information clear, accurate, and ready for publication."><Link to="/events" className="btn btn-ghost"><ArrowLeft size={16} /> Back to Events</Link></PageHeader>
+    {error && <div className="admin-alert admin-alert--error">{error}</div>}
+    {loading ? <div className="admin-empty-state"><div className="spinner" /><p>Loading event…</p></div> : <form className="editor-card" onSubmit={submit}><div className="editor-heading"><div className="content-icon"><CalendarDays size={19} /></div><div><h2>Event details</h2><p>Information displayed to visitors on the public website.</p></div></div><div className="form-grid"><div className="form-group full"><label>Event title *</label><input className="input" name="title" value={form.title} onChange={change} placeholder="e.g. Digital Transformation Workshop" required /></div><div className="form-group"><label>Start date</label><input className="input" type="datetime-local" name="date" value={form.date?.slice?.(0,16) || ''} onChange={change} /></div><div className="form-group"><label>End date</label><input className="input" type="datetime-local" name="endDate" value={form.endDate?.slice?.(0,16) || ''} onChange={change} /></div><div className="form-group"><label>Location / venue</label><input className="input" name="location" value={form.location} onChange={change} placeholder="Add venue or online location" /></div><div className="form-group"><label>Publication status</label><select className="select" name="status" value={form.status} onChange={change}><option value="draft">Draft</option><option value="published">Published</option><option value="cancelled">Cancelled</option></select></div><div className="form-group full"><label>Image URL</label><input className="input" name="image" value={form.image} onChange={change} placeholder="https://…" /></div><div className="form-group full"><label>Description</label><textarea className="textarea editor-textarea" name="description" value={form.description} onChange={change} placeholder="Describe the event, agenda, audience, or other useful details…" /></div></div><div className="editor-actions"><Link to="/events" className="btn btn-ghost">Cancel</Link><button className="btn btn-primary" disabled={saving}><Save size={16} /> {saving ? 'Saving…' : edit ? 'Save Changes' : 'Create Event'}</button></div></form>}
+  </div></div>;
+}
