@@ -20,6 +20,12 @@ import ApplicantDetailPage from '../pages/admin/ApplicantDetailPage';
 import AdminTenderListPage from '../pages/admin/AdminTenderListPage';
 import TenderFormPage from '../pages/admin/TenderFormPage';
 import TenderProposalsPage from '../pages/admin/TenderProposalsPage';
+import EventManagementPage from '../pages/admin/EventManagementPage';
+import EventFormPage from '../pages/admin/EventFormPage';
+import EventDetailPage from '../pages/admin/EventDetailPage';
+import NewsManagementPage from '../pages/admin/NewsManagementPage';
+import NewsFormPage from '../pages/admin/NewsFormPage';
+import NewsDetailPage from '../pages/admin/NewsDetailPage';
 import AdminLayout from '../layouts/AdminLayout';
 import { useAuth } from '../hooks/useAuth';
 
@@ -82,6 +88,14 @@ export default function AppRoutes() {
         <Route path="/tenders/:id/edit" element={<TenderFormPage />} />
         <Route path="/tenders/:tenderId/bidders" element={<TenderProposalsPage />} />
         <Route path="/tenders/:tenderId/proposals" element={<TenderProposalsPage />} />
+        <Route path="/events" element={<EventManagementPage />} />
+        <Route path="/events/create" element={<EventFormPage />} />
+        <Route path="/events/:id/edit" element={<EventFormPage />} />
+        <Route path="/events/:id" element={<EventDetailPage />} />
+        <Route path="/news" element={<NewsManagementPage />} />
+        <Route path="/news/create" element={<NewsFormPage />} />
+        <Route path="/news/:id/edit" element={<NewsFormPage />} />
+        <Route path="/news/:id" element={<NewsDetailPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
