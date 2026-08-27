@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Query, Param, Body, HttpCode, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Query, Param, Body, HttpCode, NotFoundException, Req, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { VacanciesService } from './vacancies.service';
 import { QueryVacancyDto, PaginatedVacancyResponse, VacancyWithCategory, InternshipApplicationDto } from './dto';
 import { DatabaseService } from '../database/database.service';
@@ -18,6 +19,46 @@ export class PublicVacanciesController {
     return {
       success: true,
       message: 'Vacancies retrieved successfully',
+      data,
+    };
+  }
+
+  @Get('internships')
+  @HttpCode(200)
+  async findInternships(@Query() query: QueryVacancyDto): Promise<{ success: boolean; message: string; data: PaginatedVacancyResponse }> {
+    const internshipQuery = { ...query, type: 'internship' };
+    const data = await this.service.findPublished(internshipQuery);
+    return {
+      success: true,
+      message: 'Internships retrieved successfully',
+      data,
+    };
+  }
+
+  @Get('internships/:id')
+  @HttpCode(200)
+  async findInternshipById(@Param('id') id: string): Promise<{ success: boolean; message: string; data: VacancyWithCategory }> {
+    const vacancy = await this.service.findById(id);
+    if (vacancy.type?.toLowerCase() !== 'internship') {
+      throw new NotFoundException('Internship not found');
+    }
+    return {
+      success: true,
+      message: 'Internship retrieved successfully',
+      data: vacancy,
+    };
+  }
+
+  @Post('internships/:id/applications')
+  @HttpCode(201)
+  async applyToInternship(
+    @Param('id') internshipId: string,
+    @Body() dto: InternshipApplicationDto,
+  ) {
+    const data = await this.service.submitInternshipApplication(internshipId, dto);
+    return {
+      success: true,
+      message: 'Internship application submitted successfully',
       data,
     };
   }
@@ -133,17 +174,45 @@ export class PublicVacanciesController {
     };
   }
 
-  @Post('internship-applications/:vacancyId')
-  @HttpCode(201)
-  async applyForInternship(
-    @Param('vacancyId') vacancyId: string,
-    @Body() dto: InternshipApplicationDto,
-  ) {
-    const data = await this.service.submitInternshipApplication(vacancyId, dto);
+  @Get('internship-applications/me')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(200)
+  async getMyInternshipApplications(@Req() req: any) {
+    const email = req.user?.email;
+    if (!email) {
+      throw new NotFoundException('User not authenticated');
+    }
+    
+    const user = await this.db.user.findUnique({
+      where: { email: email.toLowerCase() },
+      include: {
+        vacancyApplications: {
+          include: {
+            vacancy: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const applications = user.vacancyApplications
+      .filter(app => app.vacancy && app.vacancy.type?.toLowerCase() === 'internship')
+      .map(app => ({
+        id: app.id,
+        internshipId: app.vacancyId,
+        internshipTitle: app.vacancy.title,
+        status: app.status,
+        submittedAt: app.appliedAt,
+        referenceNumber: `APP-${app.id.substring(0, 6).toUpperCase()}`,
+      }));
+
     return {
       success: true,
-      message: 'Internship application submitted successfully',
-      data,
+      message: 'Internship applications retrieved successfully',
+      data: applications,
     };
   }
 }

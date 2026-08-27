@@ -17,11 +17,9 @@ export default function InternshipManagementPage() {
     try {
       setLoading(true);
       setError('');
-      const response = await vacanciesApi.getAll({ limit: 100 });
-      const vacancies = response?.data?.data ?? response?.data ?? [];
-      setInternships(Array.isArray(vacancies)
-        ? vacancies.filter((vacancy) => String(vacancy.type || '').toLowerCase() === 'internship')
-        : []);
+      const response = await vacanciesApi.getInternships({ limit: 100 });
+      const internshipsData = response?.data?.data ?? response?.data ?? [];
+      setInternships(Array.isArray(internshipsData) ? internshipsData : []);
     } catch (err) {
       setError(err.message || 'Failed to load internship programmes.');
       setInternships([]);

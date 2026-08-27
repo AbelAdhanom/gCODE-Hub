@@ -10,6 +10,15 @@ export const vacanciesApi = {
     return response.json();
   },
 
+  async getInternships(params = {}) {
+    const queryParams = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies/internships${queryParams ? `?${queryParams}` : ''}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token') || ''}` },
+    });
+    if (!response.ok) throw new Error(`Failed to fetch internships (${response.status})`);
+    return response.json();
+  },
+
   async getVacancyById(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies/${id}`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },

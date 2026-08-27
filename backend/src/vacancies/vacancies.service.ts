@@ -58,6 +58,19 @@ export class VacanciesService {
     }
   }
 
+  async findInternships(query: QueryVacancyDto): Promise<PaginatedVacancyResponse> {
+    const internshipQuery = { ...query, type: 'internship' };
+    return this.repository.findPublished(internshipQuery);
+  }
+
+  async findInternshipById(id: string): Promise<VacancyWithCategory> {
+    const vacancy = await this.repository.findById(id);
+    if (vacancy.type?.toLowerCase() !== 'internship') {
+      throw new NotFoundException('Internship not found');
+    }
+    return vacancy;
+  }
+
   async create(dto: CreateVacancyDto): Promise<VacancyWithCategory> {
     try {
       return await this.repository.create(dto);

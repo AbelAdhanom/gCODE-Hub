@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { Activity, BookOpen, LayoutDashboard, LogOut, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap } from 'lucide-react';
+import { Activity, BookOpen, LayoutDashboard, LogOut, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, MessageSquare } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 // Logo URL - served from public folder or external CDN
@@ -12,6 +12,7 @@ const links = [
   { to: '/products-services', label: 'Products & Services', icon: Package },
   { to: '/vacancies', label: 'Vacancies Management', icon: Briefcase },
   { to: '/internships', label: 'Internship Management', icon: GraduationCap },
+  { to: '/consultations', label: 'Consultations Management', icon: MessageSquare },
   { to: '/tenders', label: 'Tenders Management', icon: FileText },
   { to: '/logs', label: 'Sync Logs', icon: Activity },
   { to: '/settings', label: 'Account Settings', icon: Settings },

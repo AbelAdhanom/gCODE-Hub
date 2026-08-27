@@ -14,7 +14,11 @@ import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import PublicLayout from '../layouts/PublicLayout';
 import { useAuth } from '../hooks/useAuth';
-import { InternshipsPage, InternshipDetailsPage, InternshipApplicationPage, MyApplicationsPage, ConsultationsPage, ConsultationDetailsPage, ConsultationBookingPage, MyConsultationsPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
+import { InternshipsPage, InternshipDetailsPage, InternshipApplicationPage, MyApplicationsPage, ConsultationsPage, ConsultationDetailsPage, ConsultationBookingPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
+import MyConsultationsPage from '../pages/MyConsultationsPage';
+import ConsultationFormPage from '../pages/ConsultationFormPage';
+import ConsultationDetailPage from '../pages/ConsultationDetailPage';
+import ConsultationEditPage from '../pages/ConsultationEditPage';
 
 
 function RequireAuth({ children }) {
@@ -88,6 +92,9 @@ export default function AppRoutes() {
         <Route path="/consultations/:id" element={<ConsultationDetailsPage />} />
         <Route path="/consultations/:id/book" element={<ConsultationBookingPage />} />
         <Route path="/my-consultations" element={<RequireAuth><MyConsultationsPage /></RequireAuth>} />
+        <Route path="/consultations/create" element={<RequireAuth><ConsultationFormPage /></RequireAuth>} />
+        <Route path="/consultations/:id/view" element={<RequireAuth><ConsultationDetailPage /></RequireAuth>} />
+        <Route path="/consultations/:id/edit" element={<RequireAuth><ConsultationEditPage /></RequireAuth>} />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:id" element={<EventDetailsPage />} />
         <Route path="/events/:id/register" element={<EventRegistrationPage />} />

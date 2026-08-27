@@ -20,6 +20,18 @@ export class AdminVacanciesController {
     };
   }
 
+  @Get('internships')
+  @HttpCode(200)
+  async findInternships(@Query() query: QueryVacancyDto): Promise<{ success: boolean; message: string; data: PaginatedVacancyResponse }> {
+    const internshipQuery = { ...query, type: 'internship' };
+    const data = await this.service.findAll(internshipQuery);
+    return {
+      success: true,
+      message: 'Internships retrieved successfully',
+      data,
+    };
+  }
+
   @Get(':id')
   @HttpCode(200)
   async findById(@Param('id') id: string): Promise<{ success: boolean; message: string; data: VacancyWithCategory }> {
