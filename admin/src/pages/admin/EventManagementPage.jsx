@@ -16,10 +16,10 @@ const normalize = (item) => ({
   id: item.id ?? item._id,
   title: item.title ?? item.name ?? '',
   description: item.description ?? item.summary ?? '',
-  date: item.date ?? item.startDate ?? '',
-  endDate: item.endDate ?? '',
+  date: item.startsAt ?? item.date ?? item.startDate ?? '',
+  endDate: item.endsAt ?? item.endDate ?? '',
   location: item.location ?? item.venue ?? '',
-  status: item.status ?? (item.isPublished ? 'published' : 'draft'),
+  status: item.isPublished ? 'published' : (item.status === 'cancelled' ? 'cancelled' : 'draft'),
   image: item.image ?? item.imageUrl ?? '',
 });
 

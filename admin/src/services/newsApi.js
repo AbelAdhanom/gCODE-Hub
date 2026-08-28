@@ -1,9 +1,9 @@
-import apiService from './api';
+import { apiService } from './api';
 
 export const newsApi = {
-  getAll: () => apiService.get('/news'),
-  getById: (id) => apiService.get(`/news/${id}`),
-  create: (data) => apiService.post('/news', data),
-  update: (id, data) => apiService.put(`/news/${id}`, data),
-  delete: (id) => apiService.delete(`/news/${id}`),
+  getAll: () => apiService.get('/v1/admin/content/news'),
+  getById: (id) => apiService.get(`/v1/admin/content/news/${id}`),
+  create: (data) => apiService.post('/v1/admin/content/news', data),
+  update: (id, data) => apiService.patch(`/v1/admin/content/news/${id}`, data),
+  delete: (id) => apiService.delete(`/v1/admin/content/news/${id}`),
 };

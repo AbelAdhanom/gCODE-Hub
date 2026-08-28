@@ -1,4 +1,5 @@
 import { PrismaClient, LeadStatus, UserStatus } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
@@ -162,6 +163,35 @@ const services = [
 ];
 
 async function main() {
+  // Create admin role and user first
+  let adminRole = await prisma.role.findUnique({ where: { name: 'admin' } });
+  if (!adminRole) {
+    adminRole = await prisma.role.create({
+      data: { name: 'admin', description: 'Administrator role' },
+    });
+    console.log('Admin role created');
+  }
+
+  // Create admin user
+  const adminEmail = 'admin@example.com';
+  let adminUser = await prisma.user.findUnique({ where: { email: adminEmail } });
+  if (!adminUser) {
+    const passwordHash = await bcrypt.hash('admin123', 10);
+    adminUser = await prisma.user.create({
+      data: {
+        email: adminEmail,
+        passwordHash: passwordHash,
+        fullName: 'Admin User',
+        status: UserStatus.active,
+        roleId: adminRole.id,
+        emailVerified: true,
+      },
+    });
+    console.log('Admin user created:', adminEmail);
+  } else {
+    console.log('Admin user already exists:', adminEmail);
+  }
+
   const categoryMap = new Map<string, string>();
 
   for (const category of categories) {

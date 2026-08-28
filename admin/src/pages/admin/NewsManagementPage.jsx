@@ -5,7 +5,7 @@ import PageHeader from '../../components/common/PageHeader';
 import { newsApi } from '../../services/newsApi';
 
 const unwrap = (response) => Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : Array.isArray(response?.data?.data) ? response.data.data : response?.data && typeof response.data === 'object' ? [response.data] : [];
-const normalize = (item) => ({ id: item.id ?? item._id, title: item.title ?? '', summary: item.summary ?? item.description ?? '', author: item.author?.name ?? item.author ?? '', publishedAt: item.publishedAt ?? item.date ?? item.createdAt ?? '', status: item.status ?? (item.isPublished ? 'published' : 'draft'), image: item.image ?? item.imageUrl ?? '' });
+const normalize = (item) => ({ id: item.id ?? item._id, title: item.title ?? '', summary: item.excerpt ?? item.description ?? '', author: item.authorName ?? item.author?.name ?? item.author ?? '', publishedAt: item.publishedAt ?? item.date ?? item.createdAt ?? '', status: item.isPublished ? 'published' : 'draft', image: item.coverImageUrl ?? item.image ?? item.imageUrl ?? '' });
 const statusClass = { published: 'badge-green', draft: 'badge-slate', archived: 'badge-amber' };
 
 export default function NewsManagementPage() {

@@ -1,7 +1,12 @@
-import { Controller, Post, Get, Body, Param, HttpCode } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, HttpCode, UseGuards, Query, Delete } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AdminGuard } from '../auth/guards/admin.guard';
+import { CreateNotificationDto } from './dto/create-notification.dto';
+import { BulkNotificationDto } from './dto/bulk-notification.dto';
 
 @Controller('v1/admin/notifications')
+@UseGuards(JwtAuthGuard, AdminGuard)
 export class NotificationsController {
   constructor(private service: NotificationsService) {}
 
@@ -40,6 +45,55 @@ export class NotificationsController {
       success: true,
       message: 'Notification templates retrieved',
       data: templates,
+    };
+  }
+
+  @Get()
+  @HttpCode(200)
+  async getAllNotifications(@Query('userId') userId?: string) {
+    return this.service.getAllNotifications(userId);
+  }
+
+  @Post()
+  @HttpCode(201)
+  async createNotification(@Body() dto: CreateNotificationDto) {
+    return this.service.createAdminNotification(dto);
+  }
+
+  @Get(':id')
+  @HttpCode(200)
+  async getNotificationById(@Param('id') id: string) {
+    return this.service.getNotificationById(id);
+  }
+
+  @Delete(':id')
+  @HttpCode(200)
+  async deleteNotification(@Param('id') id: string) {
+    return this.service.deleteNotification(id);
+  }
+
+  @Post('bulk')
+  @HttpCode(201)
+  async sendBulkNotification(@Body() dto: BulkNotificationDto) {
+    await this.service.sendBulkNotification(
+      dto.userIds,
+      dto.title,
+      dto.message,
+      dto.channel,
+    );
+    return {
+      success: true,
+      message: `Bulk notification sent to ${dto.userIds.length} users`,
+    };
+  }
+
+  @Post('welcome/:userId')
+  @HttpCode(201)
+  async sendWelcomeNotification(@Param('userId') userId: string) {
+    await this.service.sendWelcomeNotification(userId);
+    return {
+      success: true,
+      message: 'Welcome notification sent',
     };
   }
 }

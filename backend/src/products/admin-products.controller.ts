@@ -10,18 +10,15 @@ import {
   HttpCode,
   HttpStatus,
   UseGuards,
+  Request,
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { CreateProductDto, UpdateProductDto, QueryProductsDto } from './dto';
-// Note: Uncomment these when JwtAuthGuard and RolesGuard are implemented
-// import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-// import { RolesGuard } from '../common/guards/roles.guard';
-// import { Roles } from '../common/decorators/roles.decorator';
-// import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AdminGuard } from '../auth/guards/admin.guard';
 
 @Controller('v1/admin/products')
-// @UseGuards(JwtAuthGuard, RolesGuard)
-// @Roles('admin', 'staff')
+@UseGuards(JwtAuthGuard, AdminGuard)
 export class AdminProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
@@ -46,10 +43,8 @@ export class AdminProductsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() dto: CreateProductDto) {
-    // @CurrentUser() user: any
-    // const product = await this.productsService.create(dto, user.id);
-    const product = await this.productsService.create(dto, 'temp-user-id');
+  async create(@Body() dto: CreateProductDto, @Request() req) {
+    const product = await this.productsService.create(dto, req.user.userId);
     return {
       success: true,
       message: 'Product created successfully',
@@ -59,10 +54,8 @@ export class AdminProductsController {
 
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
-  async update(@Param('id') id: string, @Body() dto: UpdateProductDto) {
-    // @CurrentUser() user: any
-    // const product = await this.productsService.update(id, dto, user.id);
-    const product = await this.productsService.update(id, dto, 'temp-user-id');
+  async update(@Param('id') id: string, @Body() dto: UpdateProductDto, @Request() req) {
+    const product = await this.productsService.update(id, dto, req.user.userId);
     return {
       success: true,
       message: 'Product updated successfully',
@@ -72,10 +65,8 @@ export class AdminProductsController {
 
   @Patch(':id/archive')
   @HttpCode(HttpStatus.OK)
-  async archive(@Param('id') id: string) {
-    // @CurrentUser() user: any
-    // const product = await this.productsService.archive(id, user.id);
-    const product = await this.productsService.archive(id, 'temp-user-id');
+  async archive(@Param('id') id: string, @Request() req) {
+    const product = await this.productsService.archive(id, req.user.userId);
     return {
       success: true,
       message: 'Product archived successfully',
@@ -85,10 +76,8 @@ export class AdminProductsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  async delete(@Param('id') id: string) {
-    // @CurrentUser() user: any
-    // await this.productsService.delete(id, user.id);
-    await this.productsService.delete(id, 'temp-user-id');
+  async delete(@Param('id') id: string, @Request() req) {
+    await this.productsService.delete(id, req.user.userId);
     return {
       success: true,
       message: 'Product deleted successfully',

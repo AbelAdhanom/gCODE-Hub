@@ -31,7 +31,7 @@ export default function ConsultationEditPage() {
     try {
       setLoading(true);
       setError('');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/v1/consultations/mine/${id}`, {
+      const response = await fetch(`/api/v1/consultations/mine/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -100,7 +100,7 @@ export default function ConsultationEditPage() {
     setSubmitting(true);
     try {
       const token = localStorage.getItem('auth_token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/v1/consultations/mine/${id}`, {
+      const response = await fetch(`/api/v1/consultations/mine/${id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -145,7 +145,7 @@ export default function ConsultationEditPage() {
             <button 
               className="btn btn-primary" 
               onClick={() => navigate('/my-consultations')}
-              style={{ display: 'inline-flex', alignItems: center', gap: 8 }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
             >
               <MessageSquare size={14} />
               View My Consultations
@@ -257,7 +257,7 @@ export default function ConsultationEditPage() {
               type="submit" 
               className="btn btn-primary"
               disabled={submitting}
-              style={{ display: 'inline-flex', alignItems: center', gap: 8 }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
             >
               {submitting ? (
                 <>

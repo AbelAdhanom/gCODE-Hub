@@ -1,0 +1,214 @@
+import { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Edit2, Trash2, Plus } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import SearchBar from '../../components/common/SearchBar';
+import { productsApi } from '../../services/productsApi';
+
+function mapProduct(item) {
+  return {
+    id: item.id,
+    title: item.name || item.title || '',
+    description: item.description || '',
+    price: item.price != null ? `${Number(item.price).toLocaleString()} ${item.currency || 'ETB'}` : '—',
+    category: item.category?.name || 'Uncategorized',
+    tags: Array.isArray(item.tags) ? item.tags.join(', ') : (item.tags || ''),
+    featured: item.featured ?? item.isPublished ?? false,
+    status: item.isArchived ? 'archived' : 'active',
+  };
+}
+
+function extractList(response) {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  if (Array.isArray(response?.data?.data)) return response.data.data;
+  return [];
+}
+
+export default function ProductManagementPage() {
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const response = await productsApi.getAll({ limit: 100 });
+      const list = extractList(response).map(mapProduct);
+      setProducts(list);
+    } catch (err) {
+      setError('Failed to load products. Please try again.');
+      setProducts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = useMemo(() => products.filter(product => {
+    const matchSearch = !search ||
+      product.title.toLowerCase().includes(search.toLowerCase());
+    const matchStatus = statusFilter === 'all' || product.status === statusFilter;
+    const matchCategory = categoryFilter === 'all' || product.category === categoryFilter;
+    return matchSearch && matchStatus && matchCategory;
+  }), [products, search, statusFilter, categoryFilter]);
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Are you sure you want to delete this product?')) {
+      try {
+        await productsApi.delete(id);
+        setProducts(products.filter(product => product.id !== id));
+      } catch (err) {
+        setError('Failed to delete product. Please try again.');
+        console.error('Error deleting product:', err);
+      }
+    }
+  };
+
+  const clearAll = () => {
+    setSearch('');
+    setStatusFilter('all');
+    setCategoryFilter('all');
+  };
+
+  return (
+    <div style={{ paddingTop: 32 }}>
+      <div className="page-container">
+        <PageHeader
+          badge={{ label: 'PRODUCTS', className: 'badge-orange' }}
+          title="Product Management"
+          subtitle="Manage all product offerings"
+        >
+          <Link 
+            to="/products/create" 
+            state={{ type: 'product' }}
+            className="btn btn-primary btn-sm"
+          >
+            <Plus size={14} /> Add New Product
+          </Link>
+          <Link to="/dashboard" className="btn btn-ghost btn-sm">← Dashboard</Link>
+        </PageHeader>
+
+        {error && (
+          <div className="alert alert-error" style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span>⚠️</span>
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Filters */}
+        <div className="admin-course-filters" style={{ marginBottom: 20 }}>
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder="Search products…"
+            style={{ maxWidth: 320 }}
+          />
+
+          <select
+            className="select"
+            style={{ width: 'auto', minWidth: 140 }}
+            value={statusFilter}
+            onChange={e => setStatusFilter(e.target.value)}
+          >
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="archived">Archived</option>
+          </select>
+          <select className="select" style={{ width: 'auto', minWidth: 160 }} value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+            <option value="all">All Categories</option>
+            {[...new Set(products.map(product => product.category))].sort().map(category => <option key={category} value={category}>{category}</option>)}
+          </select>
+          {(search || statusFilter !== 'all' || categoryFilter !== 'all') && (
+            <button className="btn btn-ghost btn-sm" onClick={clearAll}>Clear filters</button>
+          )}
+        </div>
+
+        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
+          {loading ? 'Loading...' : `Showing ${filtered.length} of ${products.length} products`}
+        </p>
+
+        {loading && (
+          <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+            <div className="spinner" style={{ marginBottom: 20 }} />
+            <p>Loading products…</p>
+          </div>
+        )}
+
+        {!loading && filtered.length > 0 ? (
+          <div className="table-wrap admin-course-table-wrap">
+            <table className="admin-course-table">
+              <thead className="admin-course-table-head">
+                <tr>
+                  <th>Title</th>
+                  <th>Price</th>
+                  <th>Category</th>
+                  <th>Featured</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(product => (
+                  <tr key={product.id}>
+                    <td>
+                      <div className="admin-course-title">{product.title}</div>
+                    </td>
+                    <td style={{ fontSize: '0.9rem', color: '#a78bfa', fontWeight: 600 }}>
+                      {product.price}
+                    </td>
+                    <td>
+                      <span className="badge badge-blue">{product.category}</span>
+                    </td>
+                    <td>
+                      <span className={`badge ${product.featured ? 'badge-amber' : 'badge-slate'}`}>
+                        {product.featured ? 'Featured' : 'Regular'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`badge ${product.status === 'active' ? 'badge-green' : 'badge-slate'}`}>
+                        {product.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                        <Link
+                          to={`/products/${product.id}/edit`}
+                          className="btn btn-secondary btn-sm"
+                          title="Edit"
+                        >
+                          <Edit2 size={14} />
+                        </Link>
+                        <button
+                          className="btn btn-danger btn-sm"
+                          onClick={() => handleDelete(product.id)}
+                          title="Delete"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : !loading && (
+          <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+            <p>No products found.</p>
+            <Link to="/products/create" className="btn btn-primary mt-16">
+              <Plus size={14} /> Create First Product
+            </Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

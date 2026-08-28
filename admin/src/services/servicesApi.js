@@ -1,6 +1,4 @@
-import { ApiService } from './api';
-
-const apiService = new ApiService();
+import { apiService } from './api';
 
 function parsePrice(value) {
   if (value == null || value === '') return undefined;

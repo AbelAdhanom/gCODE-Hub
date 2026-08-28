@@ -159,7 +159,7 @@ export default function ConsultationFormPage() {
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
               <button 
                 className="btn btn-primary" 
-                onClick={() => navigate('/consultations')}
+                onClick={() => navigate('/services/consultancy/requests')}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
               >
                 <MessageSquare size={14} />
@@ -167,11 +167,11 @@ export default function ConsultationFormPage() {
               </button>
               <button 
                 className="btn btn-secondary" 
-                onClick={() => navigate('/consultations/create')}
+                onClick={() => navigate('/services/consultancy')}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
               >
-                <Save size={14} />
-                Create Another
+                <MessageSquare size={14} />
+                Back to Consultancy
               </button>
             </div>
           </div>
@@ -184,17 +184,17 @@ export default function ConsultationFormPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: isEdit ? 'EDIT CONSULTATION' : 'NEW CONSULTATION', className: 'badge-orange' }}
-          title={isEdit ? 'Edit Consultation' : 'Create Consultation'}
+          badge={{ label: isEdit ? 'EDIT REQUEST' : 'NEW REQUEST', className: 'badge-orange' }}
+          title={isEdit ? 'Edit Consultation Request' : 'Create Consultation Request'}
           subtitle={isEdit ? 'Update consultation request details' : 'Create a new consultation request'}
         >
           <button 
             className="btn btn-ghost btn-sm" 
-            onClick={() => navigate('/consultations')}
+            onClick={() => navigate('/services/consultancy/requests')}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
           >
             <ArrowLeft size={14} />
-            Back to Consultations
+            Back to Consultation Requests
           </button>
         </PageHeader>
 
@@ -317,7 +317,7 @@ export default function ConsultationFormPage() {
               <button 
                 type="button" 
                 className="btn btn-secondary"
-                onClick={() => navigate('/consultations')}
+                onClick={() => navigate('/services/consultancy/requests')}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
               >
                 <ArrowLeft size={14} />

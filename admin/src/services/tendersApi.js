@@ -1,11 +1,17 @@
 import { API_BASE_URL } from './api';
 
+const getAuthToken = () => {
+  const token = localStorage.getItem('auth_token') || localStorage.getItem('admin_auth_token') || '';
+  // Remove Bearer prefix if it exists, as we add it in the Authorization header
+  return token.replace('Bearer ', '').trim();
+};
+
 export const tendersApi = {
   // Get all tenders (admin)
   async getAllTenders(params = {}) {
     const queryParams = new URLSearchParams(params).toString();
     const response = await fetch(`${API_BASE_URL}/v1/admin/tenders?${queryParams}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to fetch tenders');
     return response.json();
@@ -14,7 +20,7 @@ export const tendersApi = {
   // Get tender by ID (admin)
   async getTenderById(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to fetch tender');
     return response.json();
@@ -23,7 +29,7 @@ export const tendersApi = {
   // Get proposals for a tender
   async getProposalsByTender(tenderId) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${tenderId}/proposals`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to fetch proposals');
     return response.json();
@@ -35,7 +41,7 @@ export const tendersApi = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(tender),
     });
@@ -49,7 +55,7 @@ export const tendersApi = {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(tender),
     });
@@ -61,7 +67,7 @@ export const tendersApi = {
   async publishTender(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}/publish`, {
       method: 'PATCH',
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to publish tender');
     return response.json();
@@ -71,7 +77,7 @@ export const tendersApi = {
   async closeTender(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}/close`, {
       method: 'PATCH',
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to close tender');
     return response.json();
@@ -83,7 +89,7 @@ export const tendersApi = {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(winnerData),
     });
@@ -95,7 +101,7 @@ export const tendersApi = {
   async deleteTender(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/${id}`, {
       method: 'DELETE',
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to delete tender');
     return response.json();

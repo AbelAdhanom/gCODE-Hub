@@ -15,12 +15,21 @@ export class AdminContentController {
   @Get('events')
   getEvents() { return this.service.getAllEvents(); }
 
+  @Get('events/:id')
+  getEvent(@Param('id') id: string) { return this.service.getEvent(id); }
+
+  @Get('events/:id/rsvps')
+  getEventRsvps(@Param('id') id: string) { return this.service.getEventRsvps(id); }
+
+  @Get('events/:id/registrations')
+  getEventRegistrations(@Param('id') id: string) { return this.service.getEventRegistrations(id); }
+
   @Post('events')
   @HttpCode(HttpStatus.CREATED)
-  createEvent(@Body() dto: CreateEventDto) { return this.service.createEvent(dto); }
+  createEvent(@Body() dto: any) { return this.service.createEvent(dto); }
 
   @Patch('events/:id')
-  updateEvent(@Param('id') id: string, @Body() dto: Partial<CreateEventDto>) { return this.service.updateEvent(id, dto); }
+  updateEvent(@Param('id') id: string, @Body() dto: any) { return this.service.updateEvent(id, dto); }
 
   @Delete('events/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -29,12 +38,15 @@ export class AdminContentController {
   @Get('news')
   getNews() { return this.service.getAllNews(); }
 
+  @Get('news/:id')
+  getNewsArticle(@Param('id') id: string) { return this.service.getNews(id); }
+
   @Post('news')
   @HttpCode(HttpStatus.CREATED)
-  createNews(@Body() dto: CreateNewsDto) { return this.service.createNews(dto); }
+  createNews(@Body() dto: any) { return this.service.createNews(dto); }
 
   @Patch('news/:id')
-  updateNews(@Param('id') id: string, @Body() dto: Partial<CreateNewsDto>) { return this.service.updateNews(id, dto); }
+  updateNews(@Param('id') id: string, @Body() dto: any) { return this.service.updateNews(id, dto); }
 
   @Delete('news/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
