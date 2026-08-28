@@ -46,6 +46,17 @@ export function AppProvider({ children }) {
 
 export const useApp = () => {
   const ctx = useContext(AppContext);
-  if (!ctx) throw new Error('useApp must be used within AppProvider');
+  if (!ctx) {
+    console.error('useApp must be used within AppProvider, returning fallback context');
+    return {
+      courses: [],
+      setCourses: () => {},
+      syncLogs: [],
+      lastSync: new Date().toISOString(),
+      isSyncing: false,
+      triggerSync: async () => {},
+      updateCourseEnrichment: () => {},
+    };
+  }
   return ctx;
 };

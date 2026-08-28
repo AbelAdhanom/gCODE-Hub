@@ -167,31 +167,62 @@ export default function AdminProductListPage() {
             placeholder="Search products or services…"
             style={{ maxWidth: 320 }}
           />
-          <select
-            className="select"
-            style={{ width: 'auto', minWidth: 140 }}
-            value={typeFilter}
-            onChange={e => {
-              setTypeFilter(e.target.value);
-              setServiceTypeFilter('all');
-            }}
-          >
-            <option value="all">All Types</option>
-            <option value="product">Product</option>
-            <option value="service">Service</option>
-          </select>
+          
+          {/* Tab-style Type Filter */}
+          <div className="tab-bar">
+            {[
+              { key: 'all', label: 'All' },
+              { key: 'product', label: 'Products' },
+              { key: 'service', label: 'Services' },
+            ].map(({ key, label }) => (
+              <button
+                key={key}
+                className={`tab-btn ${typeFilter === key ? 'active' : ''}`}
+                onClick={() => {
+                  setTypeFilter(key);
+                  setServiceTypeFilter('all');
+                }}
+              >
+                {label}
+                <span style={{
+                  marginLeft: 5,
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  color: typeFilter === key ? 'rgba(255,255,255,0.7)' : '#64748b',
+                }}>
+                  {key === 'all' ? items.length : items.filter(item => item.type === key).length}
+                </span>
+              </button>
+            ))}
+          </div>
 
+          {/* Tab-style Service Type Filter (only shown when Service is selected) */}
           {typeFilter === 'service' && (
-            <select
-              className="select"
-              style={{ width: 'auto', minWidth: 160 }}
-              value={serviceTypeFilter}
-              onChange={e => setServiceTypeFilter(e.target.value)}
-            >
-              <option value="all">All Service Types</option>
-              <option value="consultancy">Consultancy</option>
-              <option value="training">Training</option>
-            </select>
+            <div className="tab-bar">
+              {[
+                { key: 'all', label: 'All Services' },
+                { key: 'consultancy', label: 'Consultancy' },
+                { key: 'training', label: 'Training' },
+              ].map(({ key, label }) => (
+                <button
+                  key={key}
+                  className={`tab-btn ${serviceTypeFilter === key ? 'active' : ''}`}
+                  onClick={() => setServiceTypeFilter(key)}
+                >
+                  {label}
+                  <span style={{
+                    marginLeft: 5,
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    color: serviceTypeFilter === key ? 'rgba(255,255,255,0.7)' : '#64748b',
+                  }}>
+                    {key === 'all' 
+                      ? items.filter(item => item.type === 'service').length 
+                      : items.filter(item => item.type === 'service' && item.serviceType === key).length}
+                  </span>
+                </button>
+              ))}
+            </div>
           )}
 
           <select

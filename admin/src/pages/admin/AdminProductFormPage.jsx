@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { productsApi } from '../../services/productsApi';
@@ -19,6 +19,7 @@ const serviceTypeLabels = {
 export default function AdminProductFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const isEditing = Boolean(id);
 
   const [formData, setFormData] = useState({
@@ -43,6 +44,31 @@ export default function AdminProductFormPage() {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => { categoriesApi.getAll(formData.type).then(r => setCategories(r.data || [])).catch(() => setCategories([])); }, [formData.type]);
+
+  // Check if we're coming from service management and set defaults
+  useEffect(() => {
+    const path = location.pathname;
+    const state = location.state;
+    
+    if (state?.type) {
+      setFormData(prev => ({ ...prev, type: state.type }));
+    }
+    
+    if (state?.serviceType) {
+      setFormData(prev => ({ 
+        ...prev, 
+        type: 'service',
+        serviceType: state.serviceType 
+      }));
+    } else if (path.includes('/services/')) {
+      setFormData(prev => ({ ...prev, type: 'service' }));
+      if (path.includes('/consultancy')) {
+        setFormData(prev => ({ ...prev, serviceType: 'consultancy' }));
+      } else if (path.includes('/training')) {
+        setFormData(prev => ({ ...prev, serviceType: 'training' }));
+      }
+    }
+  }, [location.pathname, location.state]);
 
   // Load item data when editing
   useEffect(() => {
@@ -153,8 +179,12 @@ export default function AdminProductFormPage() {
       const itemType = formData.type === 'product' ? 'Product' : 'Service';
       console.log(`${itemType} ${action} successfully!`);
 
-      // Navigate back to products list
-      navigate('/products-services');
+      // Navigate back to appropriate list
+      if (formData.type === 'product') {
+        navigate('/products');
+      } else {
+        navigate('/services');
+      }
     } catch (err) {
       setError(`Failed to save. ${err.message || 'Please try again.'}`);
       console.error('Error saving:', err);
@@ -179,10 +209,13 @@ export default function AdminProductFormPage() {
       <div className="page-container">
         <PageHeader
           badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-blue' }}
-          title={isEditing ? 'Edit Product/Service' : 'Create New Product/Service'}
+          title={isEditing 
+            ? (formData.type === 'product' ? 'Edit Product' : formData.serviceType === 'consultancy' ? 'Edit Consultancy' : 'Edit Training')
+            : (formData.type === 'product' ? 'Create New Product' : formData.serviceType === 'consultancy' ? 'Create New Consultancy' : 'Create New Training')
+          }
           subtitle="Fill in the details to manage your product or service offering"
         >
-          <Link to="/products-services" className="btn btn-ghost btn-sm">
+          <Link to={formData.type === 'product' ? '/products' : '/services'} className="btn btn-ghost btn-sm">
             <ArrowLeft size={14} /> Back to List
           </Link>
         </PageHeader>

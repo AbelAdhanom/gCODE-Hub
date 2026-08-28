@@ -61,7 +61,7 @@ export default function ConsultationFormPage() {
     setLoading(true);
     try {
       const token = localStorage.getItem('auth_token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/v1/consultations`, {
+      const response = await fetch(`/api/v1/consultations`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -117,7 +117,7 @@ export default function ConsultationFormPage() {
             <button 
               className="btn btn-secondary" 
               onClick={() => navigate('/')}
-              style={{ display: 'inline-flex', alignItems: center', gap: 8 }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
             >
               <ArrowLeft size={14} />
               Back to Home

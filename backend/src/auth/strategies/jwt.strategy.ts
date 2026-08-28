@@ -13,6 +13,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
+    // Development mode: accept mock tokens
+    if (process.env.NODE_ENV === 'development' && payload.mock === true) {
+      return {
+        userId: payload.userId || 'mock-admin-id',
+        email: payload.email || 'admin@gcode.com.et',
+        role: payload.role || 'admin',
+      };
+    }
+
     return {
       userId: payload.sub,
       email: payload.email,

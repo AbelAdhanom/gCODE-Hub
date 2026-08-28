@@ -1,6 +1,4 @@
-import { ApiService } from './api';
-
-const apiService = new ApiService();
+import { apiService } from './api';
 
 function parsePrice(value) {
   if (value == null || value === '') return undefined;
@@ -35,7 +33,7 @@ export class ProductsApiService {
       categoryId: data.categoryId || undefined,
       price: parsePrice(data.price),
       currency: 'ETB',
-      duration: data.duration.trim(),
+      duration: data.duration?.trim() || undefined,
       tags: data.tags ? data.tags.split(',').map(t => t.trim()) : [],
       isPublished: data.status === 'published',
       isArchived: false,
@@ -51,7 +49,7 @@ export class ProductsApiService {
       categoryId: data.categoryId || undefined,
       price: parsePrice(data.price),
       currency: 'ETB',
-      duration: data.duration.trim(),
+      duration: data.duration?.trim() || undefined,
       tags: data.tags ? data.tags.split(',').map(t => t.trim()) : [],
       isPublished: data.status === 'published',
       isArchived: false,

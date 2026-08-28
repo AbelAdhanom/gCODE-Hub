@@ -52,10 +52,11 @@ export class EmailService {
       );
       console.log(`✅ Email sent successfully to ${vendorEmail}`);
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       this.logger.warn(
-        `⚠️  Failed to send email to ${vendorEmail}: ${error.message}`,
+        `⚠️  Failed to send email to ${vendorEmail}: ${errorMessage}`,
       );
-      console.warn(`⚠️  Email sending failed (non-critical):`, error.message);
+      console.warn(`⚠️  Email sending failed (non-critical):`, errorMessage);
       // Don't throw - email failure shouldn't block proposal submission
     }
   }
@@ -91,8 +92,45 @@ export class EmailService {
         `📧 Applicant notification email sent to ${applicantEmail} - Message ID: ${info.messageId}`,
       );
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       this.logger.warn(
-        `⚠️  Failed to send email to ${applicantEmail}: ${error.message}`,
+        `⚠️  Failed to send email to ${applicantEmail}: ${errorMessage}`,
+      );
+    }
+  }
+
+  async sendGenericNotification(
+    email: string,
+    name: string,
+    title: string,
+    message: string,
+  ): Promise<void> {
+    const emailBody = `
+<p>Dear ${name},</p>
+
+<p>${message}</p>
+
+<p>Best regards,<br/>
+<strong>gCODE Hub Team</strong><br/>
+gCODE Technologies Ethiopia</p>
+    `;
+
+    const mailOptions = {
+      from: process.env.SMTP_FROM || 'noreply@gcode.com.et',
+      to: email,
+      subject: title,
+      html: emailBody,
+    };
+
+    try {
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(
+        `📧 Generic notification email sent to ${email} - Message ID: ${info.messageId}`,
+      );
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.warn(
+        `⚠️  Failed to send email to ${email}: ${errorMessage}`,
       );
     }
   }
@@ -136,8 +174,9 @@ gCODE Technologies Ethiopia</p>
         `📧 Interview notification email sent to ${applicantEmail} - Message ID: ${info.messageId}`,
       );
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       this.logger.warn(
-        `⚠️  Failed to send email to ${applicantEmail}: ${error.message}`,
+        `⚠️  Failed to send email to ${applicantEmail}: ${errorMessage}`,
       );
     }
   }

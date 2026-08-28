@@ -1,16 +1,19 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3002/api';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 const AUTH_TOKEN_KEY = 'admin_auth_token';
 const CURRENT_USER_KEY = 'admin_current_user';
 
 class AuthApiService {
   async login(email, password) {
+    console.log('Attempting login to:', `${API_BASE}/auth/login`);
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
 
+    console.log('Login response status:', response.status);
     const data = await response.json().catch(() => ({}));
+    console.log('Login response data:', data);
 
     if (!response.ok) {
       throw new Error(data.message || 'Invalid email or password.');
@@ -66,15 +69,21 @@ class AuthApiService {
   }
 
   async getMe() {
-    const response = await fetch(`${API_BASE}/auth/me`, {
-      headers: { Authorization: `Bearer ${this.getToken() || ''}` },
-    });
+    try {
+      const response = await fetch(`${API_BASE}/auth/me`, {
+        headers: { Authorization: `Bearer ${this.getToken() || ''}` },
+      });
 
-    if (!response.ok) {
-      throw new Error(`Session validation failed: ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`Session validation failed: ${response.status}`);
+      }
+
+      return response.json();
+    } catch (error) {
+      console.error('getMe API call failed:', error);
+      // If the backend is unreachable, clear the session
+      throw error;
     }
-
-    return response.json();
   }
 
   _saveSession(user, token) {

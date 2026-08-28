@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Calendar, CheckCircle2, Clock, Edit2, Eye, RefreshCw, User, Phone, MessageSquare, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, Calendar, CheckCircle2, Clock, Edit2, Eye, RefreshCw, User, Phone, MessageSquare, Plus, Trash2, ArrowLeft } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { consultationsApi } from '../../services/consultationsApi';
@@ -97,14 +97,13 @@ export default function ConsultationManagementPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: 'CONSULTATIONS', className: 'badge-orange' }}
-          title="Consultation Management"
+          badge={{ label: 'REQUESTS', className: 'badge-orange' }}
+          title="Consultation Requests"
           subtitle={`Manage ${consultations.length} consultation requests`}
         >
-          <button className="btn btn-primary btn-sm" onClick={() => navigate('/consultations/create')}>
-            <Plus size={14} />
-            Create Consultation
-          </button>
+          <Link to="/services/consultancy" className="btn btn-ghost btn-sm">
+            <ArrowLeft size={14} /> Back to Consultancy
+          </Link>
           <button className="btn btn-ghost btn-sm" onClick={loadConsultations} disabled={loading}>
             <RefreshCw size={14} style={{ animation: loading ? 'spin 0.8s linear infinite' : 'none' }} />
             {loading ? 'Loading…' : 'Refresh'}
@@ -242,14 +241,14 @@ export default function ConsultationManagementPage() {
                           </select>
                           <button
                             className="btn btn-ghost btn-sm"
-                            onClick={() => navigate(`/consultations/${consultation.id}`)}
+                            onClick={() => navigate(`/services/consultancy/requests/${consultation.id}`)}
                             title="View Details"
                           >
                             <Eye size={14} />
                           </button>
                           <button
                             className="btn btn-ghost btn-sm"
-                            onClick={() => navigate(`/consultations/${consultation.id}/edit`)}
+                            onClick={() => navigate(`/services/consultancy/requests/${consultation.id}/edit`)}
                             title="Edit"
                           >
                             <Edit2 size={14} />

@@ -77,7 +77,7 @@ export default function ConsultationDetailPage() {
             <AlertCircle size={48} color="#dc2626" style={{ marginBottom: 16 }} />
             <h3 style={{ color: '#030359', marginBottom: 8 }}>Error</h3>
             <p style={{ color: '#64748b', marginBottom: 16 }}>{error || 'Consultation not found'}</p>
-            <Link to="/consultations" className="btn btn-primary">← Back to Consultations</Link>
+            <Link to="/services/consultancy/requests" className="btn btn-primary">← Back to Consultation Requests</Link>
           </div>
         </div>
       </div>
@@ -90,13 +90,13 @@ export default function ConsultationDetailPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: 'CONSULTATION', className: 'badge-orange' }}
+          badge={{ label: 'REQUEST', className: 'badge-orange' }}
           title={consultation.subject}
           subtitle={`Requested by ${consultation.user?.fullName || 'Unknown'}`}
         >
-          <Link to="/consultations" className="btn btn-ghost btn-sm">
+          <Link to="/services/consultancy/requests" className="btn btn-ghost btn-sm">
             <ArrowLeft size={14} style={{ marginRight: 4 }} />
-            Back to Consultations
+            Back to Consultation Requests
           </Link>
         </PageHeader>
 
@@ -281,11 +281,11 @@ export default function ConsultationDetailPage() {
             </button>
             <button
               className="btn btn-secondary"
-              onClick={() => navigate(`/consultations/${consultation.id}/edit`)}
+              onClick={() => navigate(`/services/consultancy/requests/${consultation.id}/edit`)}
               style={{ display: 'flex', alignItems: 'center', gap: 8 }}
             >
               <Edit2 size={14} />
-              Edit Consultation
+              Edit Request
             </button>
           </div>
         </div>

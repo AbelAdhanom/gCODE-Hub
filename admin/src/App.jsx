@@ -22,10 +22,16 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ color: 'red', padding: '20px', fontFamily: 'monospace', background: '#fff' }}>
+        <div style={{ color: 'red', padding: '20px', fontFamily: 'monospace', background: '#fff', minHeight: '100vh' }}>
           <h2>Something went wrong</h2>
           <p>{this.state.error?.message}</p>
           <pre>{this.state.error?.stack}</pre>
+          <button 
+            onClick={() => window.location.reload()} 
+            style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}
+          >
+            Reload Page
+          </button>
         </div>
       );
     }
@@ -35,6 +41,7 @@ class ErrorBoundary extends React.Component {
 }
 
 export default function App() {
+  console.log('App component rendering...');
   return (
     <ErrorBoundary>
       <BrowserRouter>

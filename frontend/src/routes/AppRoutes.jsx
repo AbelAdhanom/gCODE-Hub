@@ -14,11 +14,12 @@ import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import PublicLayout from '../layouts/PublicLayout';
 import { useAuth } from '../hooks/useAuth';
-import { InternshipsPage, InternshipDetailsPage, InternshipApplicationPage, MyApplicationsPage, ConsultationsPage, ConsultationDetailsPage, ConsultationBookingPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
+import { InternshipsPage, InternshipDetailsPage, InternshipApplicationPage, MyApplicationsPage, ConsultationDetailsPage, ConsultationBookingPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
 import MyConsultationsPage from '../pages/MyConsultationsPage';
 import ConsultationFormPage from '../pages/ConsultationFormPage';
 import ConsultationDetailPage from '../pages/ConsultationDetailPage';
 import ConsultationEditPage from '../pages/ConsultationEditPage';
+import ConsultationsListingPage from '../pages/ConsultationsListingPage';
 
 
 function RequireAuth({ children }) {
@@ -88,7 +89,7 @@ export default function AppRoutes() {
         <Route path="/internships/:id" element={<InternshipDetailsPage />} />
         <Route path="/internships/:id/apply" element={<InternshipApplicationPage />} />
         <Route path="/my-applications" element={<RequireAuth><MyApplicationsPage /></RequireAuth>} />
-        <Route path="/consultations" element={<ConsultationsPage />} />
+        <Route path="/consultations" element={<ConsultationsListingPage />} />
         <Route path="/consultations/:id" element={<ConsultationDetailsPage />} />
         <Route path="/consultations/:id/book" element={<ConsultationBookingPage />} />
         <Route path="/my-consultations" element={<RequireAuth><MyConsultationsPage /></RequireAuth>} />

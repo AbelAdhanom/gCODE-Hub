@@ -28,10 +28,71 @@ export class ContentRepository {
   createEvent(data: any) { return this.db.event.create({ data: { ...data, slug: this.slug(data.title), startsAt: new Date(data.startsAt), endsAt: data.endsAt ? new Date(data.endsAt) : undefined } }); }
   updateEvent(id: string, data: any) { return this.db.event.update({ where: { id }, data: { ...data, startsAt: data.startsAt ? new Date(data.startsAt) : undefined, endsAt: data.endsAt ? new Date(data.endsAt) : undefined } }); }
   deleteEvent(id: string) { return this.db.event.delete({ where: { id } }); }
-  createNews(data: any) { return this.db.news.create({ data: { ...data, slug: this.slug(data.title), publishedAt: data.isPublished ? new Date() : undefined } }); }
+  createNews(data: any) {
+    const publishedAt = data.publishedAt ? new Date(data.publishedAt) : (data.isPublished ? new Date() : undefined);
+    return this.db.news.create({ data: { ...data, slug: this.slug(data.title), publishedAt } });
+  }
   updateNews(id: string, data: any) {
-    const publication = data.isPublished === undefined ? {} : { publishedAt: data.isPublished ? new Date() : null };
+    let publication = {};
+    if (data.isPublished !== undefined) {
+      if (data.isPublished && !data.publishedAt) {
+        publication = { publishedAt: new Date() };
+      } else if (!data.isPublished) {
+        publication = { publishedAt: null };
+      } else if (data.publishedAt) {
+        publication = { publishedAt: new Date(data.publishedAt) };
+      }
+    } else if (data.publishedAt) {
+      publication = { publishedAt: new Date(data.publishedAt) };
+    }
     return this.db.news.update({ where: { id }, data: { ...data, ...publication } });
   }
   deleteNews(id: string) { return this.db.news.delete({ where: { id } }); }
+  
+  findEventRsvp(eventId: string, userId: string) {
+    return this.db.eventRsvp.findUnique({ where: { eventId_userId: { eventId, userId } } });
+  }
+  
+  findEventRsvps(eventId: string) {
+    return this.db.eventRsvp.findMany({ 
+      where: { eventId },
+      include: { user: { include: { profile: true } } },
+      orderBy: { createdAt: 'desc' }
+    });
+  }
+  
+  createEventRsvp(eventId: string, userId: string) {
+    return this.db.eventRsvp.create({ data: { eventId, userId } });
+  }
+  
+  deleteEventRsvp(eventId: string, userId: string) {
+    return this.db.eventRsvp.delete({ where: { eventId_userId: { eventId, userId } } });
+  }
+  
+  findUserEventRsvps(userId: string) {
+    return this.db.eventRsvp.findMany({
+      where: { userId },
+      include: { event: { include: { branch: true } } },
+      orderBy: { createdAt: 'desc' }
+    });
+  }
+
+  createEventRegistration(eventId: string, data: any) {
+    return this.db.eventRegistration.create({
+      data: {
+        eventId,
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        message: data.message
+      }
+    });
+  }
+
+  findEventRegistrations(eventId: string) {
+    return this.db.eventRegistration.findMany({
+      where: { eventId },
+      orderBy: { createdAt: 'desc' }
+    });
+  }
 }

@@ -792,6 +792,40 @@ body {
   color: #ff8a00;
 }
 
+.admin-nav__submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 36px;
+  margin-top: 4px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.admin-nav__submenu-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.admin-nav__submenu-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+}
+
+.admin-nav__submenu-link.active {
+  background: rgba(255, 138, 0, 0.1);
+  color: #ff8a00;
+  font-weight: 600;
+}
+
 .admin-main {
   display: flex;
   flex-direction: column;
@@ -953,6 +987,15 @@ body {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* ─── Text utilities ─────────────────────────────────────────── */
+.text-center {
+  text-align: center;
+}
+
+.text-muted {
+  color: #64748b;
 }
 
 /* ─── Course Management Page ─────────────────────────────────── */

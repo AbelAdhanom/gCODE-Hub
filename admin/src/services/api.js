@@ -1,12 +1,18 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3002/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export { API_BASE_URL };
+
+const getAuthToken = () => {
+  const token = localStorage.getItem('auth_token') || localStorage.getItem('admin_auth_token') || '';
+  // Remove Bearer prefix if it exists, as we add it in the Authorization header
+  return token.replace('Bearer ', '').trim();
+};
 
 export class ApiService {
   async get(endpoint) {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('admin_auth_token') || ''}`,
+        'Authorization': `Bearer ${getAuthToken()}`,
       },
     });
     if (!response.ok) throw new Error(`API error ${response.status}: ${await this.getErrorMessage(response)}`);
@@ -18,7 +24,7 @@ export class ApiService {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('admin_auth_token') || ''}`,
+        'Authorization': `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(data),
     });
@@ -31,7 +37,7 @@ export class ApiService {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('admin_auth_token') || ''}`,
+        'Authorization': `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(data),
     });
@@ -44,7 +50,7 @@ export class ApiService {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('admin_auth_token') || ''}`,
+        'Authorization': `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(data),
     });
@@ -56,7 +62,7 @@ export class ApiService {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       method: 'DELETE',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('admin_auth_token') || ''}`,
+        'Authorization': `Bearer ${getAuthToken()}`,
       },
     });
     if (!response.ok) throw new Error(`API error ${response.status}: ${await this.getErrorMessage(response)}`);

@@ -15,8 +15,9 @@ function mapService(item) {
     category: categorySlug.includes('training') ? 'training' : 'consultancy',
     title: item.name,
     description: item.description || '',
-    price: 'Contact us',
-    duration: '—',
+    price: item.price ? `${item.price} ${item.currency || 'ETB'}` : 'Contact us',
+    duration: item.duration || '60 minutes',
+    targetAudience: item.targetAudience || '',
     tags: item.tags || [],
     featured: item.isPublished,
   };
@@ -116,6 +117,11 @@ export default function ServicesPage() {
                   <p style={{ color: '#94a3b8', fontSize: '0.875rem', lineHeight: 1.7, flex: 1, marginBottom: 20 }}>
                     {product.description}
                   </p>
+                  {product.targetAudience && (
+                    <div style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: 8 }}>
+                      <span style={{ fontWeight: 500 }}>For:</span> {product.targetAudience}
+                    </div>
+                  )}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
                     {product.tags.map(t => (
                       <span key={t} style={{
