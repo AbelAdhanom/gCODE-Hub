@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link, useLocation } from 'react-router-dom';
-import { Save, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Save, AlertCircle, CheckCircle2, RefreshCw, Briefcase } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { vacanciesApi } from '../../services/vacanciesApi';
 
@@ -22,8 +22,12 @@ export default function VacancyFormPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const isEditing = !!id;
+  const isInternshipPath = location.pathname.startsWith('/internships');
 
-  const [form, setForm] = useState(() => ({ ...initialForm, type: location.state?.type || initialForm.type }));
+  const [form, setForm] = useState(() => ({
+    ...initialForm,
+    type: isInternshipPath ? 'Internship' : location.state?.type || initialForm.type,
+  }));
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -97,7 +101,7 @@ export default function VacancyFormPage() {
       }
 
       setSuccess(true);
-      setTimeout(() => navigate('/vacancies'), 1200);
+      setTimeout(() => navigate(isInternshipForm ? '/internships' : '/vacancies'), 1200);
     } catch (err) {
       setError(err.message || 'Something went wrong');
     } finally {
@@ -110,10 +114,10 @@ export default function VacancyFormPage() {
       <div className="page-container">
         <PageHeader
           badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-orange' }}
-          title={isEditing ? 'Edit Vacancy' : 'Create Vacancy'}
+          title={isInternshipForm ? (isEditing ? 'Edit Internship' : 'Create Internship') : (isEditing ? 'Edit Vacancy' : 'Create Vacancy')}
           subtitle={isInternshipForm ? 'Create or update an internship programme' : isEditing ? 'Update the vacancy details' : 'Add a new job opening'}
         >
-          <Link to="/vacancies" className="btn btn-ghost btn-sm">← Back to Vacancies</Link>
+          <Link to={isInternshipForm ? '/internships' : '/vacancies'} className="btn btn-ghost btn-sm">← Back to {isInternshipForm ? 'Internships' : 'Vacancies'}</Link>
         </PageHeader>
 
         {error && (
@@ -126,7 +130,7 @@ export default function VacancyFormPage() {
         {success && (
           <div className="alert alert-success mb-24">
             <CheckCircle2 size={15} />
-            <span>Vacancy {isEditing ? 'updated' : 'created'} successfully! Redirecting...</span>
+            <span>{isInternshipForm ? 'Internship' : 'Vacancy'} {isEditing ? 'updated' : 'created'} successfully! Redirecting...</span>
           </div>
         )}
 
@@ -136,14 +140,17 @@ export default function VacancyFormPage() {
             <p style={{ color: '#94a3b8' }}>Loading vacancy...</p>
           </div>
         ) : (
-          <div className="card" style={{ padding: 32 }}>
-            <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="title">Job Title *</label>
+          <form onSubmit={handleSubmit} className="editor-card vacancy-editor-card">
+              <div className="editor-heading">
+                <div className="content-icon"><Briefcase size={19} /></div>
+                <div><h2>{isInternshipForm ? 'Internship details' : 'Vacancy details'}</h2><p>Provide clear information so applicants can understand the opportunity.</p></div>
+              </div>
+              <div className="form-group full">
+                <label htmlFor="title">{isInternshipForm ? 'Programme Title *' : 'Job Title *'}</label>
                 <input id="title" name="title" value={form.title} onChange={handleChange} className="form-input" placeholder="Senior Frontend Developer" disabled={saving} />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="form-grid">
                 <div className="form-group">
                   <label htmlFor="department">Department</label>
                   <select id="department" name="department" value={form.department} onChange={handleChange} className="form-input" disabled={saving}>
@@ -168,7 +175,7 @@ export default function VacancyFormPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="form-grid">
                 <div className="form-group">
                   <label htmlFor="location">Location</label>
                   <input id="location" name="location" value={form.location} onChange={handleChange} className="form-input" placeholder="Addis Ababa, Ethiopia" disabled={saving} />
@@ -180,7 +187,7 @@ export default function VacancyFormPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="form-grid">
                 <div className="form-group">
                   <label htmlFor="requiredEducation">Required Education</label>
                   <input id="requiredEducation" name="requiredEducation" value={form.requiredEducation} onChange={handleChange} className="form-input" placeholder="Bachelor's degree in Computer Science" disabled={saving} />
@@ -192,12 +199,12 @@ export default function VacancyFormPage() {
                 </div>
               </div>
 
-              <div className="form-group">
+              <div className="form-group full">
                 <label htmlFor="description">Description *</label>
                 <textarea id="description" name="description" value={form.description} onChange={handleChange} className="form-input" rows={7} placeholder="Describe the role and responsibilities" disabled={saving} />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="form-grid">
                 <div className="form-group">
                   <label htmlFor="deadline">Application Deadline *</label>
                   <input id="deadline" name="deadline" type="date" value={form.deadline} onChange={handleChange} className="form-input" disabled={saving} />
@@ -213,17 +220,16 @@ export default function VacancyFormPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
-                <Link to="/vacancies" className="btn btn-ghost">
+              <div className="editor-actions">
+                <Link to={isInternshipForm ? '/internships' : '/vacancies'} className="btn btn-ghost">
                   Cancel
                 </Link>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
                   <Save size={15} />
-                  {saving ? 'Saving...' : isEditing ? 'Update Vacancy' : 'Create Vacancy'}
+                  {saving ? 'Saving...' : isEditing ? (isInternshipForm ? 'Update Internship' : 'Update Vacancy') : (isInternshipForm ? 'Create Internship' : 'Create Vacancy')}
                 </button>
               </div>
-            </form>
-          </div>
+          </form>
         )}
       </div>
     </div>

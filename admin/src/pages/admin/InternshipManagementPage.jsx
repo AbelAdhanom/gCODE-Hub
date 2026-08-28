@@ -43,7 +43,7 @@ export default function InternshipManagementPage() {
           title="Internship Management"
           subtitle={`Manage ${internships.length} internship programme${internships.length === 1 ? '' : 's'} and their applicants`}
         >
-          <Link to="/vacancies/create" state={{ type: 'Internship' }} className="btn btn-primary btn-sm"><Plus size={14} /> Create Internship</Link>
+          <Link to="/internships/create" className="btn btn-primary btn-sm"><Plus size={14} /> Create Internship</Link>
           <button className="btn btn-ghost btn-sm" onClick={loadInternships} disabled={loading}><RefreshCw size={14} /> Refresh</button>
         </PageHeader>
 
@@ -69,7 +69,7 @@ export default function InternshipManagementPage() {
                     <td><span className={`badge ${internship.status === 'published' ? 'badge-green' : internship.status === 'closed' ? 'badge-red' : 'badge-slate'}`}>{internship.status}</span></td>
                     <td>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/vacancies/${internship.id}/edit`)}><Pencil size={14} /> Edit</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/internships/${internship.id}/edit`)}><Pencil size={14} /> Edit</button>
                         <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/internships/${internship.id}/applicants`)}><Eye size={14} /> View Applicants</button>
                       </div>
                     </td>
@@ -77,7 +77,7 @@ export default function InternshipManagementPage() {
                 ))}</tbody>
               </table>
             </div>
-          ) : <div className="card" style={{ padding: 40, textAlign: 'center', color: '#64748b' }}><p>No internship programmes found.</p><Link to="/vacancies/create" state={{ type: 'Internship' }} className="btn btn-primary mt-16"><Plus size={14} /> Create Internship</Link></div>}
+          ) : <div className="card" style={{ padding: 40, textAlign: 'center', color: '#64748b' }}><p>No internship programmes found.</p><Link to="/internships/create" className="btn btn-primary mt-16"><Plus size={14} /> Create Internship</Link></div>}
       </div>
     </div>
   );

@@ -100,6 +100,8 @@ export default function AppRoutes() {
         <Route path="/internships" element={<InternshipManagementPage />} />
         <Route path="/vacancies/create" element={<VacancyFormPage />} />
         <Route path="/vacancies/:id/edit" element={<VacancyFormPage />} />
+        <Route path="/internships/create" element={<VacancyFormPage />} />
+        <Route path="/internships/:id/edit" element={<VacancyFormPage />} />
         <Route path="/vacancies/:vacancyId/applicants" element={<VacancyApplicantsPage />} />
         <Route path="/internships/:vacancyId/applicants" element={<VacancyApplicantsPage />} />
         <Route path="/vacancies/:vacancyId/applicants/:applicantId" element={<ApplicantDetailPage />} />

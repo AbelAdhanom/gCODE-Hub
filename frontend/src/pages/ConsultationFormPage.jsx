@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Calendar, CheckCircle2, Clock, MessageSquare, Phone, Save, ArrowLeft, AlertCircle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { API_BASE_URL } from '../services/api';
 
 export default function ConsultationFormPage() {
   const { user } = useAuth();
@@ -61,7 +62,7 @@ export default function ConsultationFormPage() {
     setLoading(true);
     try {
       const token = localStorage.getItem('auth_token');
-      const response = await fetch(`/api/v1/consultations`, {
+      const response = await fetch(`${API_BASE_URL}/v1/consultations`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

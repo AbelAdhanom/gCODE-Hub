@@ -11,7 +11,7 @@ npm install
 
 2. Create `.env.local` from `.env.example`:
 ```bash
-cp .env.example .env.local
+Copy-Item .env.example .env.local
 ```
 
 3. Run the development server:
@@ -20,6 +20,8 @@ npm run dev
 ```
 
 The admin will run on `http://localhost:5174`
+
+The backend must be running at `http://localhost:3002` for API requests.
 
 ## Building for Production
 

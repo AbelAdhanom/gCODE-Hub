@@ -163,7 +163,7 @@ export default function HomePage() {
           </div>
           <div className="reference-why-choose__visual">
             <div className="reference-why-choose__image"><img src={whyChooseUsImage} alt="gCODE Technologies team working together on digital systems" /></div>
-            <div className="reference-why-choose__badge"><strong>100%</strong><span>Practical delivery with knowledge transfer and support built into every engagement.</span></div>
+            <div className="reference-why-choose__badge"><strong>98.5%</strong><span>Practical delivery with knowledge transfer and support built into every engagement.</span></div>
           </div>
         </div>
       </section>

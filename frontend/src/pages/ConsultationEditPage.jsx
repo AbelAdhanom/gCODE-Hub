@@ -31,7 +31,7 @@ export default function ConsultationEditPage() {
     try {
       setLoading(true);
       setError('');
-      const response = await fetch(`/api/v1/consultations/mine/${id}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/v1/consultations/mine/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -100,7 +100,7 @@ export default function ConsultationEditPage() {
     setSubmitting(true);
     try {
       const token = localStorage.getItem('auth_token');
-      const response = await fetch(`/api/v1/consultations/mine/${id}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/v1/consultations/mine/${id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

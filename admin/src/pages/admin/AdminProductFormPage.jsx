@@ -220,8 +220,11 @@ export default function AdminProductFormPage() {
           </Link>
         </PageHeader>
 
-        <div style={{ maxWidth: 800 }}>
-          <form onSubmit={handleSubmit} className="form">
+        <form onSubmit={handleSubmit} className="editor-card service-editor-card">
+            <div className="editor-heading">
+              <div className="content-icon"><Save size={19} /></div>
+              <div><h2>{formData.type === 'product' ? 'Product details' : formData.serviceType === 'consultancy' ? 'Consultancy details' : 'Training details'}</h2><p>Manage the information visitors will see for this offering.</p></div>
+            </div>
             {/* Error Alert */}
             {error && (
               <div className="alert alert-error" style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -231,7 +234,7 @@ export default function AdminProductFormPage() {
             )}
 
             {/* Type Selection */}
-            <div className="form-group">
+            <div className="form-group full">
               <label htmlFor="type" className="form-label">
                 Item Type *
               </label>
@@ -251,7 +254,7 @@ export default function AdminProductFormPage() {
 
             {/* Service Type (conditional) */}
             {formData.type === 'service' && (
-              <div className="form-group">
+              <div className="form-group full">
                 <label htmlFor="serviceType" className="form-label">
                   Service Type *
                 </label>
@@ -308,7 +311,7 @@ export default function AdminProductFormPage() {
             </div>
 
             {/* Two Column Layout */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+            <div className="form-grid">
               {/* Price */}
               <div className="form-group">
                 <label htmlFor="price" className="form-label">
@@ -388,7 +391,7 @@ export default function AdminProductFormPage() {
             </div>
 
             {/* Status and Featured */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+            <div className="form-grid">
               <div className="form-group">
                 <label htmlFor="status" className="form-label">
                   Status
@@ -420,7 +423,7 @@ export default function AdminProductFormPage() {
             </div>
 
             {/* Submit Buttons */}
-            <div style={{ display: 'flex', gap: 12, marginTop: 32 }}>
+            <div className="editor-actions">
               <button
                 type="submit"
                 className="btn btn-primary"
@@ -437,12 +440,11 @@ export default function AdminProductFormPage() {
                   </>
                 )}
               </button>
-              <Link to="/products-services" className="btn btn-ghost" style={{ pointerEvents: saving ? 'none' : 'auto', opacity: saving ? 0.6 : 1 }}>
+              <Link to={formData.type === 'product' ? '/products' : '/services'} className="btn btn-ghost" style={{ pointerEvents: saving ? 'none' : 'auto', opacity: saving ? 0.6 : 1 }}>
                 Cancel
               </Link>
             </div>
-          </form>
-        </div>
+        </form>
       </div>
     </div>
   );
