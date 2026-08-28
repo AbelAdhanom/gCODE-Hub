@@ -198,7 +198,11 @@ export default function ConsultationFormPage() {
           </button>
         </PageHeader>
 
-        <div className="card" style={{ maxWidth: 800, margin: '0 auto' }}>
+        <form className="editor-card consultation-editor-card" onSubmit={handleSubmit}>
+          <div className="editor-heading">
+            <div className="content-icon"><MessageSquare size={19} /></div>
+            <div><h2>Consultation details</h2><p>Capture the client request clearly so it can be reviewed and managed efficiently.</p></div>
+          </div>
           {error && (
             <div className="alert alert-error" style={{ marginBottom: 24 }}>
               <AlertCircle size={15} />
@@ -206,7 +210,7 @@ export default function ConsultationFormPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="form-group">
+          <div className="form-grid">
             <div className="form-group">
               <label htmlFor="userId">Client (Optional)</label>
               <select
@@ -242,7 +246,7 @@ export default function ConsultationFormPage() {
               />
             </div>
 
-            <div className="form-group">
+            <div className="form-group full">
               <label htmlFor="description">Description *</label>
               <textarea
                 id="description"
@@ -295,7 +299,9 @@ export default function ConsultationFormPage() {
               />
             </div>
 
-            <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
+          </div>
+
+          <div className="editor-actions">
               <button 
                 type="submit" 
                 className="btn btn-primary"
@@ -323,9 +329,8 @@ export default function ConsultationFormPage() {
                 <ArrowLeft size={14} />
                 Cancel
               </button>
-            </div>
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
     </div>
   );

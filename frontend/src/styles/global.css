@@ -1069,7 +1069,7 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .rotate-180 { transform:rotate(180deg); }
 .public-dropdown {
-  position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%);
+  position:absolute; top:100%; left:50%; transform:translateX(-50%);
   min-width:200px; padding:6px; border-radius:10px; background:#f0f7fb;
   border:1px solid rgba(14,116,144,.18); box-shadow:0 12px 36px rgba(0,60,90,.14);
 }
@@ -1562,8 +1562,20 @@ h1, h2, h3, h4, h5, h6,
   color: var(--brand-secondary) !important;
 }
 
-.public-dropdown__item span {
+.public-dropdown__item .public-dropdown__dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
   background: var(--brand-secondary) !important;
+}
+
+.public-dropdown__item .public-notification-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  color: var(--brand-secondary) !important;
+  stroke-width: 2;
 }
 
 .public-menu-btn {
@@ -1819,6 +1831,12 @@ tbody tr:hover {
 .public-site-shell main {
   background: #fff !important;
   color: #1f2937 !important;
+}
+
+/* The navbar is fixed. Offset only the public content area so the
+   homepage hero starts directly below it without an extra white band. */
+.public-site-shell main {
+  padding-top: 68px !important;
 }
 
 /* Public content surfaces */
@@ -3734,7 +3752,7 @@ input, select, textarea, button { max-width: 100%; }
   min-width: 0 !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: flex-end !important;
+  justify-content: flex-start !important;
   gap: 3px !important;
   overflow: visible !important;
 }
@@ -5453,4 +5471,394 @@ body { color: var(--ref-ink); }
   line-height: 1.15 !important;
   font-weight: 800 !important;
   margin: 0 0 7px !important;
+}
+
+/* ================================================================
+   FINAL RESPONSIVE NAVBAR OFFSET FIX
+   Keep the content offset exactly equal to the real navbar height
+   at every responsive breakpoint. This prevents the small white
+   strip that can appear below the fixed navbar on narrow/half-width
+   browser windows.
+   ================================================================ */
+:root {
+  --public-navbar-height: 68px;
+}
+
+.public-site-shell .public-navbar {
+  height: var(--public-navbar-height) !important;
+}
+
+.public-site-shell .public-navbar__inner {
+  height: var(--public-navbar-height) !important;
+  min-height: var(--public-navbar-height) !important;
+}
+
+.public-site-shell main {
+  padding-top: var(--public-navbar-height) !important;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --public-navbar-height: 64px;
+  }
+
+  .public-site-shell .public-navbar,
+  .public-site-shell .public-navbar__inner {
+    height: var(--public-navbar-height) !important;
+    min-height: var(--public-navbar-height) !important;
+  }
+
+  .public-site-shell main {
+    padding-top: var(--public-navbar-height) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --public-navbar-height: 62px;
+  }
+
+  .public-site-shell .public-navbar,
+  .public-site-shell .public-navbar__inner {
+    height: var(--public-navbar-height) !important;
+    min-height: var(--public-navbar-height) !important;
+  }
+
+  .public-site-shell main {
+    padding-top: var(--public-navbar-height) !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Notification navigation control
+   Replaces the former My Area menu with a focused notification panel.
+   ------------------------------------------------------------------ */
+.public-notification-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: 2px;
+  /* Keep the trigger and panel as one continuous hover target. */
+  z-index: 10021;
+}
+
+.public-notification-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255,255,255,.92);
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.public-notification-trigger:hover,
+.public-notification-trigger:focus-visible,
+.public-notification-trigger.is-open {
+  color: #fff;
+  background: #f27c22;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.public-notification-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #030359;
+  border-radius: 999px;
+  background: #f27c22;
+  color: #fff;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.public-notification-trigger:hover .public-notification-badge,
+.public-notification-trigger.is-open .public-notification-badge {
+  border-color: #f27c22;
+}
+
+.public-notification-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10022;
+  width: min(380px, calc(100vw - 20px));
+  max-width: calc(100vw - 20px);
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 45px rgba(3,3,89,.18);
+  color: #030359;
+  animation: public-notification-dropdown-in .16s ease-out;
+  transform-origin: top right;
+}
+
+/* Invisible hover bridge: prevents accidental close while moving from the bell to the panel. */
+.public-notification-item::after {
+  content: '';
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 100%;
+  height: 12px;
+}
+
+
+.public-notification-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: 13px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-left: 1px solid #e2e8f0;
+  border-top: 1px solid #e2e8f0;
+  transform: rotate(45deg);
+}
+
+.public-notification-dropdown__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-bottom: 1px solid #edf0f5;
+  background: #fff;
+}
+
+.public-notification-dropdown__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.public-notification-dropdown__head strong {
+  font-size: .95rem;
+  font-weight: 800;
+  color: #030359;
+}
+
+.public-notification-dropdown__head span {
+  font-size: .75rem;
+  color: #64748b;
+}
+
+.public-notification-dropdown__head > svg { color: #f27c22; }
+
+.public-notification-dropdown__list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.public-notification-dropdown__item {
+  display: flex;
+  gap: 10px;
+  padding: 13px 16px;
+  text-decoration: none;
+  border-bottom: 1px solid #f0f2f6;
+  background: #fff;
+  transition: background .16s ease;
+}
+
+.public-notification-dropdown__item:hover { background: #fff7f0; }
+.public-notification-dropdown__item.is-unread { background: #fffaf5; }
+
+.public-notification-dropdown__dot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.public-notification-dropdown__item.is-unread .public-notification-dropdown__dot { background: #f27c22; }
+
+.public-notification-dropdown__content {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.public-notification-dropdown__content strong {
+  overflow: hidden;
+  color: #030359;
+  font-size: .83rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-notification-dropdown__content > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #64748b;
+  font-size: .76rem;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.public-notification-dropdown__content small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: #94a3b8;
+  font-size: .68rem;
+}
+
+.public-notification-dropdown__state {
+  padding: 28px 18px;
+  text-align: center;
+  color: #64748b;
+  font-size: .82rem;
+}
+
+.public-notification-dropdown__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-top: 1px solid #edf0f5;
+  color: #030359;
+  background: #fff;
+  text-decoration: none;
+  font-size: .78rem;
+  font-weight: 750;
+  transition: background .16s ease, color .16s ease;
+}
+
+.public-notification-dropdown__footer:hover {
+  color: #fff;
+  background: #f27c22;
+}
+
+.public-mobile-notifications { display: none; }
+.public-mobile-notification-label { display: inline-flex; align-items: center; gap: 9px; }
+
+@keyframes public-notification-dropdown-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1180px) {
+  .public-nav-desktop { display: none !important; }
+  .public-mobile-notifications {
+    display: block;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e8edf5;
+  }
+  .public-mobile-notification-trigger {
+    width: 100%;
+    justify-content: space-between;
+    color: #34445a;
+    background: transparent;
+  }
+  .public-mobile-notification-trigger:hover,
+  .public-mobile-notification-trigger:focus-visible,
+  .public-mobile-notification-trigger.active {
+    color: #030359;
+    background: #fff0e2;
+    transform: none;
+  }
+  .public-mobile-notifications .public-notification-dropdown {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    margin-top: 4px;
+    box-shadow: none;
+    border-radius: 10px;
+  }
+  .public-mobile-notifications .public-notification-dropdown::before { display: none; }
+}
+
+@media (max-width: 620px) {
+  .public-notification-dropdown { width: min(350px, calc(100vw - 30px)); }
+}
+
+/* Navbar action area: notification button stays aligned with the main links. */
+.public-navbar__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1180px) {
+  .public-navbar__actions { margin-left: auto; }
+  .public-navbar__actions .public-notification-item { display: flex; }
+  .public-navbar__actions .public-menu-btn { display: inline-flex !important; }
+  .public-notification-dropdown { right: 0; }
+}
+
+@media (min-width: 1181px) {
+  .public-navbar__actions .public-menu-btn { display: none !important; }
+}
+
+
+/* Notification dropdown: keep it inside the viewport on compact screens. */
+@media (max-width: 900px) {
+  .public-notification-dropdown {
+    width: min(360px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 640px) {
+  .public-notification-dropdown {
+    position: fixed;
+    top: calc(var(--public-navbar-height, 68px) + 6px);
+    right: 12px;
+    left: auto;
+    width: min(360px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+  }
+
+  .public-notification-dropdown::before {
+    right: 14px;
+  }
+
+  .public-notification-item::after {
+    display: none;
+  }
+}
+
+/* Professional desktop navbar spacing: keep navigation left-aligned with
+   a deliberate breathing space after the logo. No navigation functionality
+   or styling is changed here. */
+@media (min-width: 1181px) {
+  .public-navbar__inner {
+    justify-content: flex-start !important;
+  }
+
+  .public-nav-desktop {
+    justify-content: flex-start !important;
+    margin-left: clamp(190px, 13vw, 220px) !important;
+  }
+
+  .public-navbar__actions {
+    margin-left: auto !important;
+  }
 }

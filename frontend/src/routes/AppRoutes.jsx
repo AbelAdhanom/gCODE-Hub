@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import HomePage from '../pages/home/HomePage';
 import AboutPage from '../pages/home/AboutPage';
 import ServicesPage from '../pages/services/ServicesPage';
+import ServiceDetailPage from '../pages/services/ServiceDetailPage';
 import ProductsPage from '../pages/products/ProductsPage';
 import ProductDetailPage from '../pages/products/ProductDetailPage';
 import VacanciesPage from '../pages/vacancies/VacanciesPage';
@@ -14,12 +15,11 @@ import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import PublicLayout from '../layouts/PublicLayout';
 import { useAuth } from '../hooks/useAuth';
-import { InternshipsPage, InternshipDetailsPage, InternshipApplicationPage, MyApplicationsPage, ConsultationDetailsPage, ConsultationBookingPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
+import { InternshipsPage, InternshipDetailsPage, InternshipApplicationPage, MyApplicationsPage, ConsultationsPage, ConsultationDetailsPage, ConsultationBookingPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
 import MyConsultationsPage from '../pages/MyConsultationsPage';
 import ConsultationFormPage from '../pages/ConsultationFormPage';
 import ConsultationDetailPage from '../pages/ConsultationDetailPage';
 import ConsultationEditPage from '../pages/ConsultationEditPage';
-import ConsultationsListingPage from '../pages/ConsultationsListingPage';
 
 
 function RequireAuth({ children }) {
@@ -76,7 +76,7 @@ export default function AppRoutes() {
         <Route path="/" element={<HomeEntry />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/services" element={<ServicesPage />} />
-        <Route path="/services/:id" element={<ProductDetailPage />} />
+        <Route path="/services/:id" element={<ServiceDetailPage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route path="/vacancies" element={<VacanciesPage />} />
@@ -89,7 +89,7 @@ export default function AppRoutes() {
         <Route path="/internships/:id" element={<InternshipDetailsPage />} />
         <Route path="/internships/:id/apply" element={<InternshipApplicationPage />} />
         <Route path="/my-applications" element={<RequireAuth><MyApplicationsPage /></RequireAuth>} />
-        <Route path="/consultations" element={<ConsultationsListingPage />} />
+        <Route path="/consultations" element={<ConsultationsPage />} />
         <Route path="/consultations/:id" element={<ConsultationDetailsPage />} />
         <Route path="/consultations/:id/book" element={<ConsultationBookingPage />} />
         <Route path="/my-consultations" element={<RequireAuth><MyConsultationsPage /></RequireAuth>} />

@@ -231,7 +231,44 @@ body {
   transition: all var(--transition-fast);
 }
 
-.select {
+/* Shared admin form controls. These aliases keep older admin forms visually
+   consistent with the newer Event/News editor forms. */
+.form-control, .form-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  background: #ffffff;
+  border: 1px solid #dbe1ea;
+  border-radius: 9px;
+  color: #030359;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.form-control:focus, .form-input:focus {
+  outline: none;
+  border-color: #f27c22;
+  box-shadow: 0 0 0 3px rgba(242, 124, 34, 0.12);
+}
+
+.form-control::placeholder, .form-input::placeholder {
+  color: #94a3b8;
+}
+
+.form-control:disabled, .form-input:disabled {
+  background: #f8fafc;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.form-control.is-invalid, .form-input.is-invalid {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+}
+
+.select, .form-control:where(select), .form-input:where(select) {
   cursor: pointer;
   appearance: none;
   background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23030359' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
@@ -252,7 +289,7 @@ body {
   box-shadow: 0 0 0 3px rgba(255, 138, 0, 0.1);
 }
 
-.textarea {
+.textarea, .form-control:where(textarea), .form-input:where(textarea) {
   resize: vertical;
   min-height: 100px;
 }
@@ -1278,6 +1315,21 @@ body {
 .admin-empty-state p { font-size: .85rem; }
 .spin-icon { animation: spin .8s linear infinite; }
 .editor-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 8px 30px rgba(3,3,89,.06); padding: 28px; }
+.vacancy-editor-card, .service-editor-card, .consultation-editor-card {
+  width: 100%;
+  max-width: 100%;
+}
+
+.vacancy-editor-card .form-group, .service-editor-card .form-group, .consultation-editor-card .form-group {
+  min-width: 0;
+}
+
+.vacancy-editor-card .form-control, .vacancy-editor-card .form-input,
+.service-editor-card .form-control, .service-editor-card .form-input,
+.consultation-editor-card .form-control, .consultation-editor-card .form-input {
+  width: 100%;
+}
+
 .editor-heading { display: flex; gap: 12px; align-items: center; padding-bottom: 22px; margin-bottom: 24px; border-bottom: 1px solid #edf0f4; }
 .editor-heading h2 { color: #030359; font-size: 1.05rem; margin-bottom: 2px; }
 .editor-heading p { color: #64748b; font-size: .82rem; }
@@ -1305,6 +1357,9 @@ body {
   .detail-card { padding: 24px; }
 }
 @media (max-width: 480px) {
+  .vacancy-editor-card, .service-editor-card, .consultation-editor-card { padding: 16px; }
+  .vacancy-editor-card .editor-actions, .service-editor-card .editor-actions, .consultation-editor-card .editor-actions { flex-direction: column-reverse; }
+  .vacancy-editor-card .editor-actions .btn, .service-editor-card .editor-actions .btn, .consultation-editor-card .editor-actions .btn { width: 100%; justify-content: center; }
   .admin-content-page .page-header-actions { width: 100%; }
   .admin-content-page .page-header-actions .btn { flex: 1; justify-content: center; }
   .editor-actions { flex-direction: column-reverse; }

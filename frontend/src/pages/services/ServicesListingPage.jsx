@@ -33,7 +33,10 @@ export default function ServicesListingPage() {
       try {
         const response = await publicApi.getCategories({ type: 'service' });
         if (response.data) {
-          setCategories([{ id: 'all', name: 'All Services', slug: 'all' }, ...response.data]);
+          const trainingCategories = response.data.filter(category =>
+            String(category.slug || '').toLowerCase().includes('training')
+          );
+          setCategories([{ id: 'all', name: 'All Services', slug: 'all' }, ...trainingCategories]);
         }
       } catch (err) {
         console.error('Failed to fetch categories:', err);
@@ -82,7 +85,11 @@ export default function ServicesListingPage() {
       const response = await servicesApi.getAllServices(cleanFilters);
 
       if (response.data) {
-        setServices(response.data);
+        // Consultancy is handled by the dedicated Consultations area.
+        const trainingOnly = response.data.filter(service =>
+          String(service.category?.slug || '').toLowerCase().includes('training')
+        );
+        setServices(trainingOnly);
         setPagination({
           page: response.page || 1,
           limit: response.limit || 12,
