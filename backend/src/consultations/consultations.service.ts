@@ -66,6 +66,57 @@ export class ConsultationsService {
     });
   }
 
+  findAllPublic() {
+    return this.db.consultancyRequest.findMany({ 
+      include: { user: { select: { id: true, fullName: true } } }, // Exclude email for public
+      orderBy: { createdAt: 'desc' } 
+    }).then(requests => requests.map(req => ({
+      id: req.id,
+      title: req.subject,
+      category: this.mapStatusToCategory(req.status),
+      duration: '60 minutes',
+      description: req.description,
+      consultant: req.user?.fullName || 'gCODE Hub Advisory Team',
+      status: req.status,
+      preferredDate: req.preferredDate,
+      scheduledAt: req.scheduledAt,
+      createdAt: req.createdAt
+    })));
+  }
+
+  async findByIdPublic(id: string) {
+    const req = await this.db.consultancyRequest.findUnique({ 
+      where: { id },
+      include: { user: { select: { id: true, fullName: true } } } // Exclude email for public
+    });
+    
+    if (!req) return null;
+    
+    return {
+      id: req.id,
+      title: req.subject,
+      category: this.mapStatusToCategory(req.status),
+      duration: '60 minutes',
+      description: req.description,
+      consultant: req.user?.fullName || 'gCODE Hub Advisory Team',
+      status: req.status,
+      preferredDate: req.preferredDate,
+      scheduledAt: req.scheduledAt,
+      createdAt: req.createdAt
+    };
+  }
+
+  private mapStatusToCategory(status: string): string {
+    const statusMap: Record<string, string> = {
+      'new': 'General',
+      'contacted': 'Strategy',
+      'in_progress': 'Technology',
+      'closed_won': 'Business',
+      'closed_lost': 'General'
+    };
+    return statusMap[status] || 'General';
+  }
+
   async update(id: string, dto: Partial<CreateConsultationDto>) {
     const consultation = await this.db.consultancyRequest.findUnique({ where: { id } });
     if (!consultation) throw new NotFoundException('Consultation not found');

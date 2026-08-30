@@ -35,9 +35,9 @@ export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedMenus, setExpandedMenus] = useState({});
 
-  // Auto-expand Service Management when on consultation request pages
+  // Auto-expand Service Management when on service-related pages
   useEffect(() => {
-    if (location.pathname.startsWith('/services/consultancy/requests')) {
+    if (location.pathname.startsWith('/services')) {
       setExpandedMenus(prev => ({ ...prev, '/services': true }));
     }
   }, [location.pathname]);
@@ -86,14 +86,6 @@ export default function AdminLayout() {
           <div>
             <strong>gCODE<span>-Hub</span></strong>
             <small>Admin</small>
-          </div>
-        </div>
-
-        <div className="admin-user">
-          <div className="admin-avatar">{(user?.name || 'A').charAt(0).toUpperCase()}</div>
-          <div>
-            <strong>{user?.name || 'Administrator'}</strong>
-            <small>{user?.email}</small>
           </div>
         </div>
 

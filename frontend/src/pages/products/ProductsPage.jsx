@@ -13,10 +13,11 @@ function formatPrice(product) {
 }
 
 function mapProduct(item) {
+  const categorySlug = item.category?.slug || item.category?.name?.toLowerCase() || 'development';
   return {
     id: item.id,
     slug: item.slug,
-    category: item.category?.slug || 'development',
+    category: categorySlug,
     title: item.name,
     description: item.description || '',
     price: formatPrice(item),
@@ -28,6 +29,7 @@ function mapProduct(item) {
 
 export default function ProductsPage() {
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -57,8 +59,21 @@ export default function ProductsPage() {
       const matchSearch = !search ||
         p.title.toLowerCase().includes(search.toLowerCase()) ||
         p.description.toLowerCase().includes(search.toLowerCase());
-      return matchSearch;
-    }), [products, search]);
+      const matchCategory = categoryFilter === 'all' || p.category === categoryFilter;
+      return matchSearch && matchCategory;
+    }), [products, search, categoryFilter]);
+
+  const categories = useMemo(() => {
+    const uniqueCategories = [...new Set(products.map(p => p.category))];
+    return ['all', ...uniqueCategories.sort()];
+  }, [products]);
+
+  const categoryLabels = {
+    all: 'All Categories',
+    development: 'Development',
+    software: 'Software',
+    electronics: 'Electronics',
+  };
 
   return (
     <div className="wave-bg" style={{ paddingTop: 32 }}>
@@ -71,6 +86,19 @@ export default function ProductsPage() {
 
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 32, alignItems: 'center' }}>
           <SearchBar value={search} onChange={setSearch} placeholder="Search products…" style={{ flex: 1, minWidth: 200, maxWidth: 340 }} />
+          <select
+            className="select"
+            style={{ width: 'auto', minWidth: 160 }}
+            value={categoryFilter}
+            onChange={e => setCategoryFilter(e.target.value)}
+          >
+            {categories.map(cat => (
+              <option key={cat} value={cat}>{categoryLabels[cat] || cat}</option>
+            ))}
+          </select>
+          {(search || categoryFilter !== 'all') && (
+            <button className="btn btn-ghost btn-sm" onClick={() => { setSearch(''); setCategoryFilter('all'); }}>Clear filters</button>
+          )}
         </div>
 
         {error && (
@@ -103,7 +131,7 @@ export default function ProductsPage() {
                     </div>
                   )}
                   <span className="badge badge-sky" style={{ marginBottom: 14, alignSelf: 'flex-start' }}>
-                    Development
+                    {product.category.charAt(0).toUpperCase() + product.category.slice(1)}
                   </span>
                   <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--purple-300)', marginBottom: 10, lineHeight: 1.3 }}>
                     {product.title}

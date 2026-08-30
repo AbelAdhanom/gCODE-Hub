@@ -1,17 +1,127 @@
 import { apiService } from './api.js';
-const unwrap=r=>r&&typeof r==='object'&&'data' in r?r.data:r;
-const collection=r=>{const v=unwrap(r);if(Array.isArray(v))return v;if(v&&Array.isArray(v.items))return v.items;if(v&&Array.isArray(v.results))return v.results;if(v&&Array.isArray(v.data))return v.data;return[]};
-const auth=()=>{const token=localStorage.getItem('auth_token');return token?{headers:{Authorization:`Bearer ${token}`}}:{}};
-const resource=r=>{const v=unwrap(r);if(v&&v.item&&typeof v.item==='object')return v.item;if(v&&v.result&&typeof v.result==='object')return v.result;return v};
-export const isNetworkError=e=>{const m=String(e?.message||'').toLowerCase();return m.includes('failed to fetch')||m.includes('networkerror')||m.includes('network request failed')||m.includes('load failed')};
-class PublicApiService{
- async getCourses(){return collection(await apiService.get('/v1/public/courses'))} async getCourse(slug){return resource(await apiService.get(`/v1/public/courses/${slug}`))} async enrollCourse(id,data){return resource(await apiService.post(`/v1/public/courses/${id}/enroll`,data))}
- async getTestimonials(){return collection(await apiService.get('/testimonials'))} async getTeam(){return collection(await apiService.get('/team'))} async getPortfolio(){return collection(await apiService.get('/portfolio'))} async getProducts(){return collection(await apiService.get('/products'))} async getProduct(slug){return resource(await apiService.get(`/products/${slug}`))}
- async getTenders(){return collection(await apiService.get('/tenders'))} async getTender(slug){return resource(await apiService.get(`/tenders/${slug}`))} async getJobs(){return collection(await apiService.get('/jobs'))} async getJob(slug){return resource(await apiService.get(`/jobs/${slug}`))}
- async getInternships(){return collection(await apiService.get('/v1/public/vacancies/internships'))} async getInternship(id){return resource(await apiService.get(`/v1/public/vacancies/internships/${id}`))} async applyInternship(id,data){return resource(await apiService.post(`/v1/public/vacancies/internships/${id}/applications`,data,auth()))} async getMyApplications(){return collection(await apiService.get('/v1/public/vacancies/internship-applications/me',auth()))}
- async getConsultations(){return collection(await apiService.get('/v1/public/consultations'))} async getConsultation(id){return resource(await apiService.get(`/v1/public/consultations/${id}`))} async bookConsultation(id,data){return resource(await apiService.post(`/v1/public/consultations/${id}/bookings`,data,auth()))} async getMyConsultations(){return collection(await apiService.get('/v1/consultations/mine',auth()))}
- async getEvents(){return collection(await apiService.get('/v1/public/events'))} async getEvent(id){return resource(await apiService.get(`/v1/public/events/${id}`))} async registerEvent(id,data){return resource(await apiService.post(`/v1/public/events/${id}/registrations`,data,auth()))} async getNews(){return collection(await apiService.get('/v1/public/news'))} async getNewsItem(id){return resource(await apiService.get(`/v1/public/news/${id}`))}
- async getNotifications(){return collection(await apiService.get('/v1/public/notifications',auth()))} async markNotificationRead(id){return resource(await apiService.patch(`/v1/public/notifications/${id}/read`,undefined,auth()))} async markAllNotificationsRead(){return resource(await apiService.patch('/v1/public/notifications/read-all',undefined,auth()))} async sendCommunication(data){return resource(await apiService.post('/v1/public/communications',data,auth()))}
- async health(){return apiService.get('/health')}
+
+const unwrap = r => r && typeof r === 'object' && 'data' in r ? r.data : r;
+const collection = r => {
+  const v = unwrap(r);
+  if (Array.isArray(v)) return v;
+  if (v && Array.isArray(v.items)) return v.items;
+  if (v && Array.isArray(v.results)) return v.results;
+  if (v && Array.isArray(v.data)) return v.data;
+  return [];
+};
+const auth = () => {
+  const token = localStorage.getItem('auth_token');
+  return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
+};
+const resource = r => {
+  const v = unwrap(r);
+  if (v && v.item && typeof v.item === 'object') return v.item;
+  if (v && v.result && typeof v.result === 'object') return v.result;
+  return v;
+};
+export const isNetworkError = e => {
+  const m = String(e?.message || '').toLowerCase();
+  return m.includes('failed to fetch') || m.includes('networkerror') || m.includes('network request failed') || m.includes('load failed');
+};
+
+class PublicApiService {
+  async getCourses() {
+    return collection(await apiService.get('/v1/public/courses'));
+  }
+  async getCourse(slug) {
+    return resource(await apiService.get(`/v1/public/courses/${slug}`));
+  }
+  async enrollCourse(id, data) {
+    return resource(await apiService.post(`/v1/public/courses/${id}/enroll`, data));
+  }
+  async getTestimonials() {
+    return collection(await apiService.get('/testimonials'));
+  }
+  async getTeam() {
+    return collection(await apiService.get('/team'));
+  }
+  async getPortfolio() {
+    return collection(await apiService.get('/portfolio'));
+  }
+  async getProducts() {
+    return collection(await apiService.get('/products'));
+  }
+  async getProduct(slug) {
+    return resource(await apiService.get(`/products/${slug}`));
+  }
+  async getTenders() {
+    return collection(await apiService.get('/tenders'));
+  }
+  async getTender(slug) {
+    return resource(await apiService.get(`/tenders/${slug}`));
+  }
+  async getJobs() {
+    return collection(await apiService.get('/jobs'));
+  }
+  async getJob(slug) {
+    return resource(await apiService.get(`/jobs/${slug}`));
+  }
+  async getInternships() {
+    const data = collection(await apiService.get('/v1/public/vacancies/internships'));
+    return data.filter(item => (item.type || '').toLowerCase() === 'internship');
+  }
+  async getInternship(id) {
+    return resource(await apiService.get(`/v1/public/vacancies/${id}`));
+  }
+  async applyInternship(id, data) {
+    return resource(await apiService.post(`/v1/public/vacancies/internships/${id}/applications`, data, auth()));
+  }
+  async getMyApplications() {
+    return collection(await apiService.get('/v1/public/vacancies/internship-applications/me', auth()));
+  }
+  async getServices() {
+    return collection(await apiService.get('/v1/public/services'));
+  }
+  async getService(slug) {
+    return resource(await apiService.get(`/v1/public/services/${slug}`));
+  }
+  async getConsultations() {
+    return collection(await apiService.get('/v1/public/consultations'));
+  }
+  async getConsultation(id) {
+    return resource(await apiService.get(`/v1/public/consultations/${id}`));
+  }
+  async bookConsultation(id, data) {
+    return resource(await apiService.post(`/v1/public/consultations/${id}/bookings`, data, auth()));
+  }
+  async getMyConsultations() {
+    return collection(await apiService.get('/v1/consultations/mine', auth()));
+  }
+  async getEvents() {
+    return collection(await apiService.get('/v1/public/events'));
+  }
+  async getEvent(id) {
+    return resource(await apiService.get(`/v1/public/events/${id}`));
+  }
+  async registerEvent(id, data) {
+    return resource(await apiService.post(`/v1/public/events/${id}/registrations`, data, auth()));
+  }
+  async getNews() {
+    return collection(await apiService.get('/v1/public/news'));
+  }
+  async getNewsItem(id) {
+    return resource(await apiService.get(`/v1/public/news/${id}`));
+  }
+  async getNotifications() {
+    return collection(await apiService.get('/v1/public/notifications', auth()));
+  }
+  async markNotificationRead(id) {
+    return resource(await apiService.patch(`/v1/public/notifications/${id}/read`, undefined, auth()));
+  }
+  async markAllNotificationsRead() {
+    return resource(await apiService.patch('/v1/public/notifications/read-all', undefined, auth()));
+  }
+  async sendCommunication(data) {
+    return resource(await apiService.post('/v1/public/communications', data, auth()));
+  }
+  async health() {
+    return apiService.get('/health');
+  }
 }
-export const publicApi=new PublicApiService();
+
+export const publicApi = new PublicApiService();

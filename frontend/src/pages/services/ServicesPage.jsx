@@ -46,24 +46,39 @@ export default function ServicesPage() {
       try {
         setLoading(true);
         setError('');
-        const [serviceResponse, consultationResponse] = await Promise.allSettled([
+        const [serviceResponse, consultationsResponse] = await Promise.allSettled([
           servicesApi.getAllServices({ limit: 100, sortBy: 'sortOrder', sortOrder: 'asc' }),
-          publicApi.getConsultations(),
+          publicApi.getServices(),
         ]);
 
         if (serviceResponse.status === 'fulfilled') {
           const list = Array.isArray(serviceResponse.value?.data) ? serviceResponse.value.data : [];
-          setServices(list.map(mapService).filter(service => service.category === 'training'));
+          const mappedServices = list.map(mapService);
+          setServices(mappedServices.filter(service => service.serviceType === 'training'));
         } else {
           console.error('Failed to fetch services:', serviceResponse.reason);
           setServices([]);
         }
 
-        if (consultationResponse.status === 'fulfilled' && Array.isArray(consultationResponse.value)) {
-          setConsultations(consultationResponse.value);
-        } else if (consultationResponse.status === 'rejected') {
-          console.error('Failed to fetch consultations:', consultationResponse.reason);
-          // Keep the built-in consultation data available when the API is unavailable.
+        if (consultationsResponse.status === 'fulfilled' && Array.isArray(consultationsResponse.value)) {
+          const mappedConsultations = consultationsResponse.value.map(item => ({
+            id: item.id,
+            title: item.name,
+            description: item.description,
+            category: item.category?.name || 'Consultancy',
+            duration: item.duration || '60 minutes',
+            consultant: 'gCODE Hub Advisory Team',
+            featured: item.isPublished,
+            itemType: 'consultation'
+          }));
+          const filteredConsultations = mappedConsultations.filter(item => {
+            const categoryName = item.category?.name?.toLowerCase() || '';
+            const categorySlug = item.category?.slug?.toLowerCase() || '';
+            return categoryName.includes('consultancy') || categorySlug.includes('consultancy');
+          });
+          setConsultations(filteredConsultations);
+        } else if (consultationsResponse.status === 'rejected') {
+          console.error('Failed to fetch consultations:', consultationsResponse.reason);
           setConsultations(consultationSeed);
         }
       } catch (err) {

@@ -741,9 +741,7 @@ body {
 }
 
 .admin-brand strong {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: inline;
   color: #ffffff;
 }
 
