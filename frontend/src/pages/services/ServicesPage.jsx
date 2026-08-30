@@ -11,10 +11,21 @@ const categoryLabels = { all: 'All Services', training: 'Training', consultation
 
 function mapService(item) {
   const categorySlug = (item.category?.slug || '').toLowerCase();
+  const categoryName = (item.category?.name || '').toLowerCase();
+  
+  // More precise category detection
+  let category = null;
+  if (categorySlug.includes('training') || categoryName.includes('training')) {
+    category = 'training';
+  } else if (categorySlug.includes('consultancy') || categorySlug.includes('consultation') || 
+             categoryName.includes('consultancy') || categoryName.includes('consultation')) {
+    category = 'consultations';
+  }
+  
   return {
     id: item.id,
     slug: item.slug,
-    category: categorySlug.includes('training') ? 'training' : null,
+    category: category,
     title: item.name,
     description: item.description || '',
     price: 'Contact us',
@@ -46,40 +57,27 @@ export default function ServicesPage() {
       try {
         setLoading(true);
         setError('');
-        const [serviceResponse, consultationsResponse] = await Promise.allSettled([
-          servicesApi.getAllServices({ limit: 100, sortBy: 'sortOrder', sortOrder: 'asc' }),
-          publicApi.getServices(),
-        ]);
+        const serviceResponse = await servicesApi.getAllServices({ limit: 100, sortBy: 'sortOrder', sortOrder: 'asc' });
 
-        if (serviceResponse.status === 'fulfilled') {
-          const list = Array.isArray(serviceResponse.value?.data) ? serviceResponse.value.data : [];
+        if (serviceResponse) {
+          const list = Array.isArray(serviceResponse?.data) ? serviceResponse.data : [];
           const mappedServices = list.map(mapService);
-          setServices(mappedServices.filter(service => service.serviceType === 'training'));
+          
+          // Split into training and consultations based on category
+          const trainingServices = mappedServices.filter(s => s.category === 'training');
+          const consultationServices = mappedServices.filter(s => s.category === 'consultations');
+          
+          setServices(trainingServices);
+          setConsultations(consultationServices.map(s => ({
+            ...s,
+            itemType: 'consultation',
+            duration: s.duration || '60 minutes',
+            consultant: 'gCODE Hub Advisory Team'
+          })));
         } else {
-          console.error('Failed to fetch services:', serviceResponse.reason);
+          console.error('Failed to fetch services');
           setServices([]);
-        }
-
-        if (consultationsResponse.status === 'fulfilled' && Array.isArray(consultationsResponse.value)) {
-          const mappedConsultations = consultationsResponse.value.map(item => ({
-            id: item.id,
-            title: item.name,
-            description: item.description,
-            category: item.category?.name || 'Consultancy',
-            duration: item.duration || '60 minutes',
-            consultant: 'gCODE Hub Advisory Team',
-            featured: item.isPublished,
-            itemType: 'consultation'
-          }));
-          const filteredConsultations = mappedConsultations.filter(item => {
-            const categoryName = item.category?.name?.toLowerCase() || '';
-            const categorySlug = item.category?.slug?.toLowerCase() || '';
-            return categoryName.includes('consultancy') || categorySlug.includes('consultancy');
-          });
-          setConsultations(filteredConsultations);
-        } else if (consultationsResponse.status === 'rejected') {
-          console.error('Failed to fetch consultations:', consultationsResponse.reason);
-          setConsultations(consultationSeed);
+          setConsultations([]);
         }
       } catch (err) {
         console.error('Failed to fetch services:', err);
@@ -96,12 +94,16 @@ export default function ServicesPage() {
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
+    
+    // Only show items that truly belong to the selected category
     const trainingItems = services
+      .filter(p => p.category === 'training') // Strict category check
       .filter(p => activeCat === 'all' || activeCat === 'training')
       .filter(p => !term || p.title.toLowerCase().includes(term) || p.description.toLowerCase().includes(term))
       .map(p => ({ ...p, itemType: 'training' }));
 
     const consultationItems = consultations
+      .filter(p => p.category === 'consultations') // Strict category check
       .filter(p => activeCat === 'all' || activeCat === 'consultations')
       .filter(p => !term || p.title.toLowerCase().includes(term) || p.description.toLowerCase().includes(term) || String(p.category || '').toLowerCase().includes(term))
       .map(p => ({ ...p, itemType: 'consultation' }));
