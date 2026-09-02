@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
-import { CreateProductDto, UpdateProductDto, QueryProductsDto } from './dto';
+import { CreateProductDto, UpdateProductDto, QueryProductsDto, LeadStatus } from './dto';
 import { Product } from '@prisma/client';
 
 @Injectable()
@@ -233,5 +233,120 @@ export class ProductsRepository {
       .replace(/[^\w\s-]/g, '')
       .replace(/\s+/g, '-')
       .replace(/-+/g, '-');
+  }
+
+  // Software Inquiry methods
+  async createSoftwareInquiry(userId: string | null, dto: any) {
+    return this.prisma.softwareInquiry.create({
+      data: {
+        userId,
+        projectName: dto.projectName,
+        scope: dto.scope,
+        budget: dto.budget ? parseFloat(String(dto.budget)) : null,
+        timeline: dto.timeline,
+        contactPhone: dto.contactPhone,
+        company: dto.company,
+        contactName: dto.contactName,
+        contactEmail: dto.contactEmail,
+        attachmentUrl: dto.attachmentUrl,
+        status: 'new',
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      },
+    });
+  }
+
+  async findAllSoftwareInquiries(query: any = {}) {
+    const { search, status, page = 1, limit = 10 } = query;
+
+    const where: any = {};
+
+    if (search) {
+      where.OR = [
+        { projectName: { contains: search, mode: 'insensitive' } },
+        { user: { fullName: { contains: search, mode: 'insensitive' } } },
+        { user: { email: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+
+    if (status && status !== 'all') {
+      where.status = status;
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [inquiries, total] = await Promise.all([
+      this.prisma.softwareInquiry.findMany({
+        where,
+        include: {
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.softwareInquiry.count({ where }),
+    ]);
+
+    return {
+      data: inquiries.map(i => ({
+        ...i,
+        budget: i.budget ? Number(i.budget) : undefined,
+      })),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  async findSoftwareInquiryById(id: string) {
+    return this.prisma.softwareInquiry.findUnique({
+      where: { id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      },
+    });
+  }
+
+  async updateSoftwareInquiryStatus(id: string, status: LeadStatus) {
+    return this.prisma.softwareInquiry.update({
+      where: { id },
+      data: { status: status as any },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      },
+    });
+  }
+
+  async deleteSoftwareInquiry(id: string) {
+    return this.prisma.softwareInquiry.delete({
+      where: { id },
+    });
   }
 }

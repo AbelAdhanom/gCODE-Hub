@@ -64,6 +64,30 @@ export class ProductsApiService {
   async archive(id) {
     return apiService.patch(`/v1/admin/products/${id}/archive`, {});
   }
+
+  // Software Inquiry methods
+  async getInquiries(query = {}) {
+    const params = new URLSearchParams();
+    if (query.search) params.append('search', query.search);
+    if (query.status) params.append('status', query.status);
+    if (query.page) params.append('page', query.page);
+    if (query.limit) params.append('limit', query.limit);
+
+    const endpoint = `/v1/admin/inquiries${params.toString() ? '?' + params.toString() : ''}`;
+    return apiService.get(endpoint);
+  }
+
+  async getInquiryById(id) {
+    return apiService.get(`/v1/admin/inquiries/${id}`);
+  }
+
+  async updateInquiryStatus(id, status) {
+    return apiService.patch(`/v1/admin/inquiries/${id}/status`, { status });
+  }
+
+  async deleteInquiry(id) {
+    return apiService.delete(`/v1/admin/inquiries/${id}`);
+  }
 }
 
 export const productsApi = new ProductsApiService();

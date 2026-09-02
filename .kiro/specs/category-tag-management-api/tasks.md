@@ -354,6 +354,22 @@ This plan implements a complete category management system for gCODE-Hub, includ
   - Verify all audit logs are created correctly
   - Ensure all tests pass, ask the user if questions arise.
 
+## Task Dependency Graph
+
+```
+1 (DTOs & Module) → 2 (Repository) → 3 (Service Logic) → 4 (Checkpoint)
+                                   ↓
+                    5 (Service CRUD) → 6 (Public Query) → 7 (Admin Query) → 8 (Checkpoint)
+                                                        ↓
+                                          9 (Public Controller) → 10 (Admin Controller) → 11 (Module Registration)
+                                                                                        ↓
+                                                          12 (Auth/Authz Tests) → 13 (Error Tests)
+                                                                                ↓
+                                                                 14 (DTO Validation) → 15 (Search Accuracy) → 16 (Final Checkpoint)
+```
+
+All property-based tests (marked with Property #) run alongside their corresponding implementation tasks.
+
 ## Notes
 
 - Tasks marked with `*` are optional testing tasks for comprehensive coverage

@@ -34,7 +34,7 @@ export default function AdminProductFormPage() {
     categoryId: '',
     tags: '',
     featured: false,
-    status: 'published',
+    status: 'published', // Default to published so items appear on public side
   });
 
   const [submitted, setSubmitted] = useState(false);
@@ -69,6 +69,21 @@ export default function AdminProductFormPage() {
       }
     }
   }, [location.pathname, location.state]);
+
+  // Auto-assign category based on service type
+  useEffect(() => {
+    if (formData.type === 'service' && formData.serviceType && categories.length > 0) {
+      const serviceType = formData.serviceType; // 'training' or 'consultancy'
+      const matchingCategory = categories.find(cat => 
+        cat.slug?.toLowerCase() === serviceType || 
+        cat.name?.toLowerCase() === serviceType
+      );
+      
+      if (matchingCategory && !formData.categoryId) {
+        setFormData(prev => ({ ...prev, categoryId: matchingCategory.id }));
+      }
+    }
+  }, [formData.serviceType, formData.type, categories, formData.categoryId]);
 
   // Load item data when editing
   useEffect(() => {
@@ -168,10 +183,22 @@ export default function AdminProductFormPage() {
           await productsApi.create(formData);
         }
       } else {
+        // For services, ensure category matches service type
+        let serviceData = { ...formData };
+        if (formData.serviceType && categories.length > 0) {
+          const matchingCategory = categories.find(cat => 
+            cat.slug?.toLowerCase() === formData.serviceType || 
+            cat.name?.toLowerCase() === formData.serviceType
+          );
+          if (matchingCategory) {
+            serviceData.categoryId = matchingCategory.id;
+          }
+        }
+        
         if (isEditing) {
-          await servicesApi.update(id, formData);
+          await servicesApi.update(id, serviceData);
         } else {
-          await servicesApi.create(formData);
+          await servicesApi.create(serviceData);
         }
       }
 

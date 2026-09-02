@@ -153,4 +153,20 @@ export class ConsultationsService {
       },
     });
   }
+
+  async createFromBooking(consultationId: string, userId: string, bookingData: any) {
+    // This creates a new consultancy request from a public consultation booking
+    // In a real implementation, you might want to link this to the original consultation
+    return this.db.consultancyRequest.create({
+      data: {
+        userId: userId,
+        subject: bookingData.consultationTitle || 'Consultation Booking',
+        description: bookingData.message || 'Consultation request via public booking',
+        contactPhone: bookingData.phone || '',
+        preferredDate: bookingData.date ? new Date(bookingData.date) : undefined,
+        scheduledAt: bookingData.time ? new Date(`${bookingData.date}T${bookingData.time}`) : undefined,
+        status: 'new',
+      },
+    });
+  }
 }

@@ -14,6 +14,7 @@ import InternshipManagementPage from '../pages/admin/InternshipManagementPage';
 import ConsultationManagementPage from '../pages/admin/ConsultationManagementPage';
 import ConsultationDetailPage from '../pages/admin/ConsultationDetailPage';
 import ConsultationFormPage from '../pages/admin/ConsultationFormPage';
+import ConsultationApplicationsPage from '../pages/admin/ConsultationApplicationsPage';
 import VacancyFormPage from '../pages/admin/VacancyFormPage';
 import VacancyApplicantsPage from '../pages/admin/VacancyApplicantsPage';
 import ApplicantKanbanPage from '../pages/admin/ApplicantKanbanPage';
@@ -27,6 +28,8 @@ import EventDetailPage from '../pages/admin/EventDetailPage';
 import NewsManagementPage from '../pages/admin/NewsManagementPage';
 import NewsFormPage from '../pages/admin/NewsFormPage';
 import NewsDetailPage from '../pages/admin/NewsDetailPage';
+import ProductInquiriesPage from '../pages/admin/ProductInquiriesPage';
+import TrainingApplicationsPage from '../pages/admin/TrainingApplicationsPage';
 import AdminLayout from '../layouts/AdminLayout';
 import { useAuth } from '../hooks/useAuth';
 
@@ -85,12 +88,15 @@ export default function AppRoutes() {
         <Route path="/products" element={<ProductManagementPage />} />
         <Route path="/products/create" element={<AdminProductFormPage />} />
         <Route path="/products/:id/edit" element={<AdminProductFormPage />} />
+        <Route path="/products/inquiries" element={<ProductInquiriesPage />} />
         
         {/* Service Management */}
         <Route path="/services" element={<ServiceManagementPage />} />
         <Route path="/services/consultancy" element={<ServiceManagementPage />} />
         <Route path="/services/consultancy/requests" element={<ConsultationManagementPage />} />
+        <Route path="/services/consultancy/applications" element={<ConsultationApplicationsPage />} />
         <Route path="/services/training" element={<ServiceManagementPage />} />
+        <Route path="/services/training/applications" element={<TrainingApplicationsPage />} />
         <Route path="/services/create" element={<AdminProductFormPage />} />
         <Route path="/services/:id/edit" element={<AdminProductFormPage />} />
         

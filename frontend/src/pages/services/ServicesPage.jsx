@@ -154,8 +154,8 @@ export default function ServicesPage() {
           <div className="grid-3 stagger">
             {filtered.map(item => {
               const isConsultation = item.itemType === 'consultation';
-              const href = isConsultation ? `/consultations/${item.id}` : `/services/${item.slug}`;
-              const label = isConsultation ? 'Consultation' : 'Training';
+              const href = isConsultation ? `/services/${item.slug}/consultancy-apply` : `/services/${item.slug}/apply`;
+              const label = isConsultation ? 'Consultancy' : 'Training';
               return (
                 <Link key={`${item.itemType}-${item.id}`} to={href} style={{ textDecoration: 'none', display: 'flex' }}>
                   <div className="card" style={{ padding: '28px', width: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -193,7 +193,7 @@ export default function ServicesPage() {
                         <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{isConsultation ? `Duration: ${item.duration || '60 minutes'}` : item.duration}</div>
                       </div>
                       <span style={{ color: '#f27c22', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
-                        {isConsultation ? 'View consultation' : 'Enquire'} <ArrowRight size={13} />
+                        {isConsultation ? 'View consultancy' : 'Enquire'} <ArrowRight size={13} />
                       </span>
                     </div>
                   </div>

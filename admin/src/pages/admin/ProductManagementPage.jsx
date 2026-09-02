@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Edit2, Trash2, Plus } from 'lucide-react';
+import { Edit2, Trash2, Plus, MessageSquare } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { productsApi } from '../../services/productsApi';
@@ -92,6 +92,9 @@ export default function ProductManagementPage() {
             className="btn btn-primary btn-sm"
           >
             <Plus size={14} /> Add New Product
+          </Link>
+          <Link to="/products/inquiries" className="btn btn-secondary btn-sm">
+            <MessageSquare size={14} /> View Inquiries
           </Link>
           <Link to="/dashboard" className="btn btn-ghost btn-sm">← Dashboard</Link>
         </PageHeader>

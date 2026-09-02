@@ -358,18 +358,63 @@ export function ConsultationDetailsPage(){
   const{x,loading,error}=useRemoteItem(seed,()=>publicApi.getConsultation(id),`consultation:${id}`);
   
   if(loading&&!x)return <Shell kicker="Expert guidance" title="Consultation"><Loading/></Shell>;
-  if(!x)return <Shell kicker="Expert guidance" title="Consultation not found"><Empty>{error||'The requested consultation could not be found.'} <Link to="/services?cat=consultations">View consultations</Link>.</Empty></Shell>;
+  if(!x)return <Shell kicker="Expert guidance" title="Consultation not found">
+    <Empty>
+      <div className="s3-error-message">
+        <h3>Consultation Not Found</h3>
+        <p>{error||'The requested consultation could not be found. It may have been removed or the link is incorrect.'}</p>
+        <div className="s3-actions">
+          <Link className="s3-btn" to="/services?cat=consultations">Browse Available Consultations</Link>
+          <Link className="s3-btn secondary" to="/">Return Home</Link>
+        </div>
+      </div>
+    </Empty>
+  </Shell>;
   
   return <Shell kicker={x.category||'Consultation'} title={x.title} subtitle={x.duration||'60 minutes'}>
     {error&&<ErrorBox message={error}/>}
     <div className="s3-detail">
       <Card>
-        <h2>What you will get</h2>
-        <p>{x.description}</p>
-        <p><strong>Consultant:</strong> {x.consultant||'gCODE Hub Advisory Team'}</p>
+        <div className="s3-consultation-header">
+          <Pill>{x.category||'Consultation'}</Pill>
+          <span className="s3-consultation-duration">{x.duration||'60 minutes'}</span>
+        </div>
+        
+        <h2>About This Consultation</h2>
+        <p className="s3-consultation-description">{x.description}</p>
+        
+        <div className="s3-consultation-meta">
+          <div className="s3-consultation-meta-item">
+            <strong>Consultant:</strong>
+            <span>{x.consultant||'gCODE Hub Advisory Team'}</span>
+          </div>
+          {x.preferredDate && (
+            <div className="s3-consultation-meta-item">
+              <strong>Available From:</strong>
+              <span>{fmt(x.preferredDate)}</span>
+            </div>
+          )}
+          {x.status && (
+            <div className="s3-consultation-meta-item">
+              <strong>Status:</strong>
+              <span className={`s3-status s3-status--badge ${x.status.toLowerCase()}`}>{x.status}</span>
+            </div>
+          )}
+        </div>
+        
+        <div className="s3-consultation-features">
+          <h3>What You'll Get</h3>
+          <ul className="s3-list">
+            <li>Expert guidance from experienced consultants</li>
+            <li>Personalized advice tailored to your needs</li>
+            <li>Actionable recommendations and next steps</li>
+            <li>Follow-up support and resources</li>
+          </ul>
+        </div>
+        
         <div className="s3-actions">
-          <Link className="s3-btn" to={`/consultations/${x.id}/book`}>Book consultation</Link>
-          <Link className="s3-btn secondary" to="/services?cat=consultations">All consultations</Link>
+          <Link className="s3-btn" to={`/consultations/${x.id}/book`}>Book This Consultation</Link>
+          <Link className="s3-btn secondary" to="/services?cat=consultations">View All Consultations</Link>
         </div>
       </Card>
     </div>
@@ -381,7 +426,7 @@ export function ConsultationBookingPage(){
   const{user}=useAuth();
   const seed=consultations.find(v=>String(v.id)===id);
   const{x,loading,error:loadError}=useRemoteItem(seed,()=>publicApi.getConsultation(id),`consultation-book:${id}`);
-  const[form,setForm]=useState({name:user?.name||'',email:user?.email||'',date:'',time:'',message:''});
+  const[form,setForm]=useState({name:user?.name||'',email:user?.email||'',phone:'',date:'',time:'',message:''});
   const[done,setDone]=useState(false);
   const[refNumber,setRefNumber]=useState('');
   const[error,setError]=useState('');
@@ -405,6 +450,14 @@ export function ConsultationBookingPage(){
       setError('Please enter a valid email address.');
       return
     }
+    if(!form.phone.trim()){
+      setError('Phone number is required.');
+      return
+    }
+    if(!/^\+?[0-9\s().-]{7,20}$/.test(form.phone.trim())){
+      setError('Please enter a valid phone number.');
+      return
+    }
     if(!form.date){
       setError('Please select a preferred date.');
       return
@@ -420,7 +473,7 @@ export function ConsultationBookingPage(){
     
     setSubmitting(true);
     try{
-      await publicApi.bookConsultation(id,form);
+      await publicApi.bookConsultation(id,{...form,consultationTitle:x.title});
       setRefNumber(makeRef('CON'));
       setDone(true)
     }catch(err){
@@ -460,6 +513,9 @@ export function ConsultationBookingPage(){
           </label>
           <label>Email *
             <input type="email" name="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required/>
+          </label>
+          <label>Phone *
+            <input type="tel" name="phone" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} required/>
           </label>
           <label>Preferred date *
             <input type="date" name="date" value={form.date} min={new Date().toISOString().slice(0,10)} onChange={e=>setForm({...form,date:e.target.value})} required/>
