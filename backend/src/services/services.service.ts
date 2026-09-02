@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { ServiceOfferingsRepository } from './services.repository';
-import { CreateServiceOfferingDto, UpdateServiceOfferingDto, QueryServiceOfferingsDto, ApiResponse, PaginatedServiceOfferings } from './dto';
-import { ServiceOffering } from '@prisma/client';
+import { CreateServiceOfferingDto, UpdateServiceOfferingDto, QueryServiceOfferingsDto, ApiResponse, PaginatedServiceOfferings, CreateTrainingApplicationDto, UpdateTrainingApplicationDto, CreateConsultancyApplicationDto } from './dto';
+import { ServiceOffering, TrainingApplication } from '@prisma/client';
 
 @Injectable()
 export class ServiceOfferingsService {
@@ -85,5 +85,48 @@ export class ServiceOfferingsService {
       .replace(/[^\w\s-]/g, '')
       .replace(/\s+/g, '-')
       .replace(/-+/g, '-');
+  }
+
+  // Training Applications
+  async createTrainingApplication(dto: CreateTrainingApplicationDto): Promise<TrainingApplication> {
+    // Verify service exists
+    await this.findById(dto.serviceId);
+    
+    return this.repository.createTrainingApplication(dto);
+  }
+
+  async findAllTrainingApplications(): Promise<TrainingApplication[]> {
+    return this.repository.findAllTrainingApplications();
+  }
+
+  async findTrainingApplicationById(id: string): Promise<TrainingApplication> {
+    const application = await this.repository.findTrainingApplicationById(id);
+    if (!application) {
+      throw new NotFoundException(`Training application with ID ${id} not found`);
+    }
+    return application;
+  }
+
+  async updateTrainingApplication(id: string, dto: UpdateTrainingApplicationDto): Promise<TrainingApplication> {
+    await this.findTrainingApplicationById(id);
+    return this.repository.updateTrainingApplication(id, dto);
+  }
+
+  async updateTrainingApplicationStatus(id: string, status: string): Promise<TrainingApplication> {
+    await this.findTrainingApplicationById(id);
+    return this.repository.updateTrainingApplicationStatus(id, status);
+  }
+
+  async deleteTrainingApplication(id: string): Promise<void> {
+    await this.findTrainingApplicationById(id);
+    return this.repository.deleteTrainingApplication(id);
+  }
+
+  // Consultancy Applications
+  async createConsultancyApplication(dto: CreateConsultancyApplicationDto): Promise<any> {
+    // Verify service exists
+    await this.findById(dto.serviceId);
+    
+    return this.repository.createConsultancyApplication(dto);
   }
 }

@@ -44,8 +44,13 @@ function useNotifications() {
         setItems(next);
         localStorage.setItem(key, JSON.stringify(next));
       } catch (err) {
-        if (isNetworkError(err)) local();
-        else if (active) setItems([]);
+        console.error('Failed to load notifications:', err);
+        // Handle both network errors and auth errors (401)
+        if (isNetworkError(err) || err.message?.includes('Unauthorized') || err.message?.includes('401')) {
+          local();
+        } else if (active) {
+          setItems([]);
+        }
       } finally {
         if (active) setLoading(false);
       }

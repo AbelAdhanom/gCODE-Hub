@@ -178,6 +178,7 @@ model User {
   chatMessages        ChatMessage[]        @relation("ChatSender")
   chatReceived        ChatMessage[]        @relation("ChatReceiver")
   vacancyApplications VacancyApplicant[]
+  trainingApplications TrainingApplication[]
 
   @@index([email])
   @@index([roleId])
@@ -575,8 +576,8 @@ model News {
 
 model ConsultancyRequest {
   id            String     @id @default(uuid()) @db.Uuid
-  userId        String     @db.Uuid
-  user          User       @relation(fields: [userId], references: [id])
+  userId        String?    @db.Uuid
+  user          User?      @relation(fields: [userId], references: [id])
   subject       String     @db.VarChar(255)
   description   String
   attachmentUrl String?
@@ -596,12 +597,16 @@ model ConsultancyRequest {
 
 model SoftwareInquiry {
   id            String     @id @default(uuid()) @db.Uuid
-  userId        String     @db.Uuid
-  user          User       @relation(fields: [userId], references: [id])
+  userId        String?    @db.Uuid
+  user          User?      @relation(fields: [userId], references: [id])
   projectName   String     @db.VarChar(255)
   scope         String
   budget        Decimal?   @db.Decimal(12, 2)
   timeline      String?    @db.VarChar(100)
+  contactPhone  String?    @db.VarChar(20)
+  company       String?    @db.VarChar(255)
+  contactName   String?    @db.VarChar(255)
+  contactEmail  String?    @db.VarChar(255)
   attachmentUrl String?
   status        LeadStatus @default(new)
   createdAt     DateTime   @default(now()) @db.Timestamptz
@@ -930,9 +935,37 @@ model ServiceOffering {
   createdAt   DateTime  @default(now()) @db.Timestamptz
   updatedAt   DateTime  @updatedAt @db.Timestamptz
 
+  trainingApplications TrainingApplication[]
+
   @@index([categoryId])
   @@index([isArchived])
   @@map("service_offerings")
+}
+
+model TrainingApplication {
+  id                  String     @id @default(uuid()) @db.Uuid
+  serviceId           String     @db.Uuid
+  service             ServiceOffering @relation(fields: [serviceId], references: [id])
+  userId              String?    @db.Uuid
+  user                User?      @relation(fields: [userId], references: [id])
+  name                String     @db.VarChar(255)
+  email               String     @db.VarChar(255)
+  phone               String     @db.VarChar(30)
+  organization        String     @db.VarChar(255)
+  participantCount    Int
+  preferredDates      String     @db.VarChar(255)
+  specialRequirements String?    @db.Text
+  message             String?    @db.Text
+  referenceNumber     String     @unique @db.VarChar(50)
+  status              LeadStatus @default(new)
+  createdAt           DateTime   @default(now()) @db.Timestamptz
+  updatedAt           DateTime   @updatedAt @db.Timestamptz
+
+  @@index([serviceId])
+  @@index([userId])
+  @@index([status])
+  @@index([referenceNumber])
+  @@map("training_applications")
 }
 
 // ─────────────────────────────────────────────

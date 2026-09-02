@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Edit2, Trash2, Plus, MessageSquare } from 'lucide-react';
+import { Edit2, Trash2, Plus, MessageSquare, Users } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { servicesApi } from '../../services/servicesApi';
@@ -120,6 +120,11 @@ export default function ServiceManagementPage() {
           {serviceTypeFilter === 'consultancy' && (
             <Link to="/services/consultancy/requests" className="btn btn-secondary btn-sm">
               <MessageSquare size={14} /> Consultation Requests
+            </Link>
+          )}
+          {serviceTypeFilter === 'training' && (
+            <Link to="/services/training/applications" className="btn btn-secondary btn-sm">
+              <Users size={14} /> Training Applications
             </Link>
           )}
           <Link to="/dashboard" className="btn btn-ghost btn-sm">← Dashboard</Link>

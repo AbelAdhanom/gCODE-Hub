@@ -3,6 +3,9 @@ import HomePage from '../pages/home/HomePage';
 import AboutPage from '../pages/home/AboutPage';
 import ServicesPage from '../pages/services/ServicesPage';
 import ServiceDetailPage from '../pages/services/ServiceDetailPage';
+import TrainingApplicationPage from '../pages/services/TrainingApplicationPage';
+import ConsultancyServiceDetailPage from '../pages/services/ConsultancyServiceDetailPage';
+import ConsultancyServiceApplicationPage from '../pages/services/ConsultancyServiceApplicationPage';
 import ProductsPage from '../pages/products/ProductsPage';
 import ProductDetailPage from '../pages/products/ProductDetailPage';
 import VacanciesPage from '../pages/vacancies/VacanciesPage';
@@ -20,6 +23,8 @@ import MyConsultationsPage from '../pages/MyConsultationsPage';
 import ConsultationFormPage from '../pages/ConsultationFormPage';
 import ConsultationDetailPage from '../pages/ConsultationDetailPage';
 import ConsultationEditPage from '../pages/ConsultationEditPage';
+import ConsultationDetailPageNew from '../pages/consultations/ConsultationDetailPage';
+import ConsultationApplicationPage from '../pages/consultations/ConsultationApplicationPage';
 
 
 function RequireAuth({ children }) {
@@ -76,7 +81,10 @@ export default function AppRoutes() {
         <Route path="/" element={<HomeEntry />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/services" element={<ServicesPage />} />
-        <Route path="/services/:id" element={<ServiceDetailPage />} />
+        <Route path="/services/:slug" element={<ServiceDetailPage />} />
+        <Route path="/services/:slug/apply" element={<TrainingApplicationPage />} />
+        <Route path="/services/:slug/consultancy" element={<ConsultancyServiceDetailPage />} />
+        <Route path="/services/:slug/consultancy-apply" element={<ConsultancyServiceApplicationPage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route path="/vacancies" element={<VacanciesPage />} />
@@ -90,7 +98,8 @@ export default function AppRoutes() {
         <Route path="/internships/:id/apply" element={<InternshipApplicationPage />} />
         <Route path="/my-applications" element={<RequireAuth><MyApplicationsPage /></RequireAuth>} />
         <Route path="/consultations" element={<ConsultationsPage />} />
-        <Route path="/consultations/:id" element={<ConsultationDetailsPage />} />
+        <Route path="/consultations/:id" element={<ConsultationDetailPageNew />} />
+        <Route path="/consultations/:id/apply" element={<ConsultationApplicationPage />} />
         <Route path="/consultations/:id/book" element={<ConsultationBookingPage />} />
         <Route path="/my-consultations" element={<RequireAuth><MyConsultationsPage /></RequireAuth>} />
         <Route path="/consultations/create" element={<RequireAuth><ConsultationFormPage /></RequireAuth>} />

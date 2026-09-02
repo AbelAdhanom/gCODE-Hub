@@ -51,6 +51,22 @@ class ServicesApiService {
 
     return params;
   }
+
+  // Training applications
+  async applyForTraining(serviceId, applicationData) {
+    return this.apiService.post('/v1/public/training-applications', {
+      serviceId,
+      ...applicationData
+    });
+  }
+
+  // Consultancy applications
+  async applyForConsultancy(serviceId, applicationData) {
+    return this.apiService.post('/v1/public/services/consultancy-applications', {
+      serviceId,
+      ...applicationData
+    });
+  }
 }
 
 export const servicesApi = new ServicesApiService(apiService);

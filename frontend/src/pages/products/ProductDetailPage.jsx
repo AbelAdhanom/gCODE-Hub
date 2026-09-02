@@ -5,6 +5,7 @@ import { productsApi } from '../../services/productsApi';
 import { servicesApi } from '../../services/servicesApi';
 import ConfirmScreen from '../../components/common/ConfirmScreen';
 import { generateRef } from '../../utils';
+import { useAuth } from '../../hooks/useAuth';
 
 const formTitles = { consultancy: 'Request a Consultation', development: 'Submit a Dev Enquiry', training: 'Training Enquiry' };
 const categoryLabels = { consultancy: 'Consultancy', development: 'Development', training: 'Training' };
@@ -36,12 +37,14 @@ function mapApiItem(item, kind) {
 
 export default function ProductDetailPage() {
   const { id: slug } = useParams();
+  const { user } = useAuth();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', company: '', phone: '', budget: '', timeline: '', message: '' });
   const [errors, setErrors] = useState({});
   const [refNumber, setRefNumber] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const loadItem = async () => {
@@ -97,11 +100,42 @@ export default function ProductDetailPage() {
     return e;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const e2 = validate();
     if (Object.keys(e2).length) { setErrors(e2); return; }
-    setRefNumber(generateRef(product.category === 'consultancy' ? 'CON' : product.category === 'development' ? 'DEV' : 'TRN'));
+
+    try {
+      setSubmitting(true);
+      
+      // Parse budget from string to number
+      let budgetValue = undefined;
+      if (form.budget) {
+        const match = form.budget.match(/[\d,]+/);
+        if (match) {
+          budgetValue = parseFloat(match[0].replace(/,/g, ''));
+        }
+      }
+
+      const inquiryData = {
+        projectName: product.title,
+        scope: form.message,
+        budget: budgetValue,
+        timeline: form.timeline,
+        contactPhone: form.phone,
+        company: form.company,
+        contactName: form.name,
+        contactEmail: form.email,
+      };
+
+      await productsApi.submitInquiry(inquiryData);
+      setRefNumber(generateRef(product.category === 'consultancy' ? 'CON' : product.category === 'development' ? 'DEV' : 'TRN'));
+    } catch (err) {
+      console.error('Failed to submit inquiry:', err);
+      alert('Failed to submit enquiry: ' + (err.message || 'Please try again'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const backLink = product.category === 'development' ? '/products' : '/services';
@@ -231,8 +265,8 @@ export default function ProductDetailPage() {
                   {errors.message && <p className="error-msg mt-4">{errors.message}</p>}
                 </div>
 
-                <button type="submit" className="btn btn-primary w-full" style={{ justifyContent: 'center', marginTop: 8 }}>
-                  Submit Enquiry
+                <button type="submit" className="btn btn-primary w-full" style={{ justifyContent: 'center', marginTop: 8 }} disabled={submitting}>
+                  {submitting ? 'Submitting…' : 'Submit Enquiry'}
                 </button>
                 <p style={{ fontSize: '0.75rem', color: '#64748b', textAlign: 'center' }}>
                   We respond within 1–2 business days

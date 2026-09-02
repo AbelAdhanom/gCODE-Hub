@@ -1,6 +1,7 @@
-import { Controller, Get, Query, Param, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Query, Param, HttpCode, HttpStatus, Post, Body, UseGuards, Req } from '@nestjs/common';
 import { ServiceOfferingsService } from './services.service';
-import { QueryServiceOfferingsDto } from './dto';
+import { QueryServiceOfferingsDto, CreateConsultancyApplicationDto } from './dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('v1/public/services')
 export class PublicServiceOfferingsController {
@@ -31,6 +32,17 @@ export class PublicServiceOfferingsController {
       success: true,
       message: 'Service offering retrieved successfully',
       data: service,
+    };
+  }
+
+  @Post('consultancy-applications')
+  @HttpCode(HttpStatus.CREATED)
+  async createConsultancyApplication(@Body() dto: CreateConsultancyApplicationDto) {
+    const application = await this.servicesService.createConsultancyApplication(dto);
+    return {
+      success: true,
+      message: 'Consultancy application submitted successfully',
+      data: application,
     };
   }
 }

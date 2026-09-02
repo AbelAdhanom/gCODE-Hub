@@ -1,0 +1,135 @@
+/* Consultation Detail Page Custom Styles */
+.consultation-detail-page {
+  background: linear-gradient(180deg, #f8fbff 0%, #fff 45%);
+  min-height: 100vh;
+}
+
+.consultant-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.consultation-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 32px;
+  align-items: start;
+}
+
+.consultation-hero {
+  padding: 32px 20px 40px;
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  color: white;
+  margin-bottom: 32px;
+}
+
+.consultation-hero h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 12px 0;
+  line-height: 1.2;
+}
+
+.consultation-hero p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  max-width: 800px;
+  line-height: 1.6;
+}
+
+.benefit-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.benefit-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(124, 58, 237, 0.15);
+}
+
+.consultant-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.booking-sidebar {
+  position: sticky;
+  top: 100px;
+}
+
+.related-consultation-item {
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.related-consultation-item:hover {
+  background: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+  transform: translateX(4px);
+}
+
+.consultation-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.consultation-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-new { background: #dbeafe; color: #1e40af; }
+.status-contacted { background: #fef3c7; color: #92400e; }
+.status-in_progress { background: #f3e8ff; color: #6b21a8; }
+.status-closed_won { background: #dcfce7; color: #166534; }
+.status-closed_lost { background: #fee2e2; color: #991b1b; }
+
+@media (max-width: 1024px) {
+  .consultation-detail-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .booking-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .consultation-hero {
+    padding: 24px 16px 32px;
+  }
+  
+  .consultation-hero h1 {
+    font-size: 1.8rem;
+  }
+  
+  .benefit-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .consultation-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}

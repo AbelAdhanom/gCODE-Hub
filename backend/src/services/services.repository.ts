@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
-import { CreateServiceOfferingDto, UpdateServiceOfferingDto, QueryServiceOfferingsDto } from './dto';
-import { ServiceOffering } from '@prisma/client';
+import { CreateServiceOfferingDto, UpdateServiceOfferingDto, QueryServiceOfferingsDto, CreateTrainingApplicationDto, UpdateTrainingApplicationDto, CreateConsultancyApplicationDto } from './dto';
+import { ServiceOffering, TrainingApplication } from '@prisma/client';
 
 @Injectable()
 export class ServiceOfferingsRepository {
@@ -229,5 +229,172 @@ export class ServiceOfferingsRepository {
       .replace(/[^\w\s-]/g, '')
       .replace(/\s+/g, '-')
       .replace(/-+/g, '-');
+  }
+
+  // Training Applications
+  async createTrainingApplication(dto: CreateTrainingApplicationDto): Promise<TrainingApplication> {
+    const referenceNumber = this.generateReferenceNumber();
+    
+    return this.prisma.trainingApplication.create({
+      data: {
+        serviceId: dto.serviceId,
+        userId: dto.userId,
+        name: dto.name,
+        email: dto.email,
+        phone: dto.phone,
+        organization: dto.organization,
+        participantCount: dto.participantCount,
+        preferredDates: dto.preferredDates,
+        specialRequirements: dto.specialRequirements,
+        message: dto.message,
+        referenceNumber,
+        status: 'new',
+      },
+      include: {
+        service: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      },
+    });
+  }
+
+  async findAllTrainingApplications(): Promise<TrainingApplication[]> {
+    return this.prisma.trainingApplication.findMany({
+      include: {
+        service: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async findTrainingApplicationById(id: string): Promise<TrainingApplication | null> {
+    return this.prisma.trainingApplication.findUnique({
+      where: { id },
+      include: {
+        service: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      },
+    });
+  }
+
+  async updateTrainingApplication(id: string, dto: UpdateTrainingApplicationDto): Promise<TrainingApplication> {
+    return this.prisma.trainingApplication.update({
+      where: { id },
+      data: dto,
+      include: {
+        service: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      },
+    });
+  }
+
+  async updateTrainingApplicationStatus(id: string, status: string): Promise<TrainingApplication> {
+    return this.prisma.trainingApplication.update({
+      where: { id },
+      data: { status: status as any },
+      include: {
+        service: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      },
+    });
+  }
+
+  async deleteTrainingApplication(id: string): Promise<void> {
+    await this.prisma.trainingApplication.delete({
+      where: { id },
+    });
+  }
+
+  // Consultancy Applications
+  async createConsultancyApplication(dto: CreateConsultancyApplicationDto): Promise<any> {
+    // Create consultancy request instead of service-specific application
+    return this.prisma.consultancyRequest.create({
+      data: {
+        userId: dto.userId || null,
+        subject: dto.subject,
+        description: dto.message || `${dto.consultancyName} application from ${dto.organization}`,
+        contactPhone: dto.phone,
+        preferredDate: dto.preferredDate ? new Date(dto.preferredDate) : null,
+        scheduledAt: dto.preferredTime ? new Date(`${dto.preferredDate}T${dto.preferredTime}`) : null,
+        status: 'new',
+      },
+      include: dto.userId ? {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      } : false,
+    });
+  }
+
+  private generateReferenceNumber(): string {
+    const timestamp = Date.now().toString(36).toUpperCase();
+    const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+    return `TRN-${timestamp}-${random}`;
   }
 }

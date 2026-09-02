@@ -1,6 +1,6 @@
-import { Controller, Get, Query, Param, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Query, Param, HttpCode, HttpStatus, Post, Body } from '@nestjs/common';
 import { ProductsService } from './products.service';
-import { QueryProductsDto } from './dto';
+import { QueryProductsDto, CreateSoftwareInquiryDto } from './dto';
 
 @Controller('v1/public/products')
 export class PublicProductsController {
@@ -31,6 +31,17 @@ export class PublicProductsController {
       success: true,
       message: 'Product retrieved successfully',
       data: product,
+    };
+  }
+
+  @Post('inquiries')
+  @HttpCode(HttpStatus.CREATED)
+  async createInquiry(@Body() dto: CreateSoftwareInquiryDto) {
+    const inquiry = await this.productsService.createSoftwareInquiry(null, dto);
+    return {
+      success: true,
+      message: 'Inquiry submitted successfully',
+      data: inquiry,
     };
   }
 }

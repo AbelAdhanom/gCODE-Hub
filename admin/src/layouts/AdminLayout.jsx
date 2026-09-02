@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { Activity, BookOpen, LayoutDashboard, LogOut, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, MessageSquare, CalendarDays, Newspaper, ChevronRight } from 'lucide-react';
+import { Activity, BookOpen, LayoutDashboard, LogOut, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, CalendarDays, Newspaper, ChevronRight } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 // Logo URL - served from public folder or external CDN
@@ -19,7 +19,7 @@ const links = [
       { to: '/services/training', label: 'Training Services' },
     ]
   },
-  { to: '/vacancies', label: 'Vacancies Management', icon: GraduationCap },
+  { to: '/vacancies', label: 'Vacancies Management', icon: FileText },
   { to: '/internships', label: 'Internship Management', icon: GraduationCap },
   { to: '/tenders', label: 'Tenders Management', icon: FileText },
   { to: '/events', label: 'Events Management', icon: CalendarDays },
@@ -95,8 +95,9 @@ export default function AdminLayout() {
               <NavLink 
                 to={to} 
                 end={end} 
-                onClick={() => {
+                onClick={(e) => {
                   if (children) {
+                    e.preventDefault();
                     toggleMenu(to);
                   } else {
                     setSidebarOpen(false);

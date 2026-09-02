@@ -1,17 +1,37 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Clock, Tag } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { servicesApi } from '../../services/servicesApi';
 
 function isTrainingService(item) {
-  return String(item?.category?.slug || '').toLowerCase().includes('training');
+  const categorySlug = String(item?.category?.slug || '').toLowerCase();
+  const categoryName = String(item?.category?.name || '').toLowerCase();
+  const itemName = String(item?.name || '').toLowerCase();
+  
+  return categorySlug.includes('training') || 
+         categoryName.includes('training') ||
+         itemName.includes('training') ||
+         itemName.includes('tran'); // Handle "sport-traning" typo
+}
+
+function isConsultancyService(item) {
+  const categorySlug = String(item?.category?.slug || '').toLowerCase();
+  const categoryName = String(item?.category?.name || '').toLowerCase();
+  const itemName = String(item?.name || '').toLowerCase();
+  
+  return categorySlug.includes('consultancy') || 
+         categorySlug.includes('consultation') ||
+         categoryName.includes('consultancy') || 
+         categoryName.includes('consultation') ||
+         itemName.includes('consultancy') ||
+         itemName.includes('consultation');
 }
 
 export default function ServiceDetailPage() {
   const { id: slug } = useParams();
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [redirect, setRedirect] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -19,22 +39,30 @@ export default function ServiceDetailPage() {
     const loadService = async () => {
       try {
         setLoading(true);
-        setNotFound(false);
         const response = await servicesApi.getServiceBySlug(slug);
-        const item = response?.data;
+        const item = response?.data?.data || response?.data;
 
         if (!active) return;
 
-        // Consultancy is no longer a service on this public route.
-        if (!item || !isTrainingService(item)) {
-          setNotFound(true);
-          return;
+        if (item) {
+          // Service found - determine type and redirect to apply page
+          if (isConsultancyService(item)) {
+            setRedirect(`/services/${slug}/consultancy-apply`);
+          } else if (isTrainingService(item)) {
+            setRedirect(`/services/${slug}/apply`);
+          } else {
+            // Default to training apply page
+            setRedirect(`/services/${slug}/apply`);
+          }
+        } else {
+          // No data returned
+          setRedirect('/services');
         }
-
-        setService(item);
       } catch (error) {
         console.error('Failed to load service:', error);
-        if (active) setNotFound(true);
+        if (active) {
+          setRedirect('/services');
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -54,8 +82,11 @@ export default function ServiceDetailPage() {
     );
   }
 
-  if (notFound || !service) return <Navigate to="/services" replace />;
+  if (redirect) return <Navigate to={redirect} replace />;
 
+  if (!service) return <Navigate to="/services" replace />;
+
+  // Render training service detail (the original component)
   return (
     <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
@@ -66,7 +97,6 @@ export default function ServiceDetailPage() {
         >
           <ArrowLeft size={15} /> Back to Services
         </Link>
-
         <div style={{ maxWidth: 980, margin: '0 auto' }}>
           <div className="page-header" style={{ textAlign: 'left', marginBottom: 28 }}>
             <span className="badge badge-slate" style={{ marginBottom: 14 }}>Training</span>
@@ -90,7 +120,9 @@ export default function ServiceDetailPage() {
                 'A clear path to applying the skills in practice',
               ].map(item => (
                 <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
-                  <CheckCircle2 size={17} color="#f27c22" style={{ marginTop: 3, flexShrink: 0 }} />
+                  <div style={{ width: 17, height: 17, borderRadius: '50%', background: '#f27c22', display: 'grid', placeItems: 'center', marginTop: 3, flexShrink: 0 }}>
+                    <span style={{ color: 'white', fontSize: '10px', fontWeight: 'bold' }}>✓</span>
+                  </div>
                   <span style={{ color: '#475569', lineHeight: 1.6 }}>{item}</span>
                 </div>
               ))}
@@ -99,7 +131,7 @@ export default function ServiceDetailPage() {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 22 }}>
                   {service.tags.map(tag => (
                     <span key={tag} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 999, background: '#fff7ed', color: '#c65b0d', border: '1px solid rgba(242,124,34,.25)', fontSize: '.8rem', fontWeight: 700 }}>
-                      <Tag size={13} /> {tag}
+                      {tag}
                     </span>
                   ))}
                 </div>
@@ -115,15 +147,21 @@ export default function ServiceDetailPage() {
                 </div>
                 <div>
                   <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>Duration</span>
-                  <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#030359' }}><Clock size={15} /> Contact us</strong>
+                  <strong style={{ color: '#030359' }}>{service.duration || 'Contact us'}</strong>
                 </div>
+                {service.price && (
+                  <div>
+                    <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>Price</span>
+                    <strong style={{ color: '#030359' }}>{service.currency} {Number(service.price).toLocaleString()}</strong>
+                  </div>
+                )}
               </div>
               <Link
-                to="/services?cat=consultations"
+                to={`/services/${service.slug}/apply`}
                 className="btn btn-primary"
-                style={{ width: '100%', justifyContent: 'center', marginTop: 24 }}
+                style={{ display: 'block', textAlign: 'center', textDecoration: 'none', marginTop: 24 }}
               >
-                Need guidance? View Consultations
+                Apply for Training
               </Link>
             </aside>
           </div>
