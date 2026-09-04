@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Clock, Banknote, CheckCircle, Briefcase } from 'lucide-react';
-import { vacancies as mockVacancies } from '../../data/mockData';
 import UploadZone from '../../components/common/UploadZone';
 import ConfirmScreen from '../../components/common/ConfirmScreen';
 import { formatDate, daysUntil, generateRef } from '../../utils';
@@ -9,7 +8,7 @@ import { vacanciesApi } from '../../services/vacanciesApi';
 
 export default function VacancyDetailPage() {
   const { id } = useParams();
-  const [vacancy, setVacancy] = useState(() => mockVacancies.find(v => v.id === Number(id) || v.id === id));
+  const [vacancy, setVacancy] = useState(null);
   const [loadingVacancy, setLoadingVacancy] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState('detail'); // detail | apply | confirm
@@ -28,7 +27,7 @@ export default function VacancyDetailPage() {
           setVacancy(res.data);
         }
       } catch (err) {
-        console.warn('Using fallback vacancy detail:', err);
+        console.error('Failed to load vacancy:', err);
       } finally {
         setLoadingVacancy(false);
       }

@@ -43,27 +43,21 @@ export default function AdminDashboard() {
       const servicesCount = servicesData.status === 'fulfilled' ? 
         (Array.isArray(servicesData.value) ? servicesData.value.length : servicesData.value?.data?.length || 0) : 0;
 
-      // Use mock data for now for other stats
+      // Initialize with real data we have, rest will be 0 until APIs are implemented
       setStats({
-        courses: { total: 12 },
-        vacancies: { published: 5 },
-        applicants: { total: 45 },
-        users: { total: 156 },
+        courses: { total: 0 },
+        vacancies: { published: 0 },
+        applicants: { total: 0 },
+        users: { total: 0 },
         products: { total: productsCount },
         services: { total: servicesCount },
-        events: { total: 8 },
-        news: { total: 15 },
-        consultations: { total: 23 },
+        events: { total: 0 },
+        news: { total: 0 },
+        consultations: { total: 0 },
       });
 
-      // Mock recent activity
-      setRecentActivity([
-        { type: 'product', message: 'New product added: Professional Laptop', time: '2 hours ago', icon: Package },
-        { type: 'service', message: 'New training service: Web Development Bootcamp', time: '5 hours ago', icon: BookOpen },
-        { type: 'consultation', message: 'New consultation request received', time: '1 day ago', icon: MessageSquare },
-        { type: 'event', message: 'Upcoming event: Tech Summit 2024', time: '2 days ago', icon: CalendarDays },
-        { type: 'news', message: 'New article published: AI Trends in 2024', time: '3 days ago', icon: Newspaper },
-      ]);
+      // Set empty recent activity until real API is implemented
+      setRecentActivity([]);
     } catch (err) {
       console.error('Failed to load dashboard data', err);
       setStats({

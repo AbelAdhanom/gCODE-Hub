@@ -18,6 +18,7 @@ export class VacanciesRepository {
         requiredExperience: dto.requiredExperience,
         salaryRange: dto.salaryRange,
         location: dto.location,
+        imageUrl: dto.imageUrl,
         tags: dto.tags || [],
         categoryId: dto.categoryId,
         deadline: dto.deadline ? new Date(dto.deadline) : null,
@@ -91,6 +92,7 @@ export class VacanciesRepository {
     if (dto.requiredExperience) updateData.requiredExperience = dto.requiredExperience;
     if (dto.salaryRange) updateData.salaryRange = dto.salaryRange;
     if (dto.location) updateData.location = dto.location;
+    if (dto.imageUrl !== undefined) updateData.imageUrl = dto.imageUrl;
     if (dto.tags) updateData.tags = dto.tags;
     if (dto.categoryId) updateData.categoryId = dto.categoryId;
     if (dto.deadline) updateData.deadline = new Date(dto.deadline);
@@ -169,6 +171,10 @@ export class VacanciesRepository {
       where.categoryId = query.categoryId;
     }
 
+    if (query.type) {
+      where.type = { contains: query.type, mode: 'insensitive' };
+    }
+
     return where;
   }
 
@@ -204,6 +210,7 @@ export class VacanciesRepository {
       requiredExperience: vacancy.requiredExperience,
       salaryRange: vacancy.salaryRange,
       location: vacancy.location,
+      imageUrl: vacancy.imageUrl,
       tags: vacancy.tags,
       status: vacancy.status,
       publishedAt: vacancy.publishedAt,

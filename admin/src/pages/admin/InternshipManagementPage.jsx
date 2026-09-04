@@ -62,7 +62,30 @@ export default function InternshipManagementPage() {
                 <thead className="admin-course-table-head"><tr><th>Programme</th><th>Department</th><th>Deadline</th><th>Applicants</th><th>Status</th><th>Actions</th></tr></thead>
                 <tbody>{filtered.map((internship) => (
                   <tr key={internship.id}>
-                    <td><strong style={{ color: '#030359' }}>{internship.title}</strong><div style={{ color: '#64748b', fontSize: '0.8rem', marginTop: 4 }}>{internship.location || 'Location not set'}</div></td>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        {internship.imageUrl && (
+                          <img 
+                            src={internship.imageUrl} 
+                            alt={internship.title} 
+                            style={{ 
+                              width: 48, 
+                              height: 48, 
+                              objectFit: 'cover', 
+                              borderRadius: 8,
+                              border: '1px solid #e2e8f0'
+                            }}
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <div>
+                          <strong style={{ color: '#030359' }}>{internship.title}</strong>
+                          <div style={{ color: '#64748b', fontSize: '0.8rem', marginTop: 4 }}>{internship.location || 'Location not set'}</div>
+                        </div>
+                      </div>
+                    </td>
                     <td>{internship.department || 'General'}</td>
                     <td>{internship.deadline ? formatDate(internship.deadline) : 'No deadline'}</td>
                     <td><span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Users size={14} color="#ff8a00" />{internship.applicantCount || 0}</span></td>

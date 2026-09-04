@@ -32,6 +32,7 @@ function mapService(item) {
     duration: '—',
     tags: item.tags || [],
     featured: item.isPublished,
+    imageUrl: item.imageUrl || '',
   };
 }
 
@@ -159,6 +160,31 @@ export default function ServicesPage() {
               return (
                 <Link key={`${item.itemType}-${item.id}`} to={href} style={{ textDecoration: 'none', display: 'flex' }}>
                   <div className="card" style={{ padding: '28px', width: '100%', display: 'flex', flexDirection: 'column' }}>
+                    {/* Service Image */}
+                    {item.imageUrl && (
+                      <div style={{ 
+                        width: '100%', 
+                        height: '180px', 
+                        marginBottom: 16, 
+                        borderRadius: '8px', 
+                        overflow: 'hidden',
+                        background: '#f1f5f9'
+                      }}>
+                        <img 
+                          src={item.imageUrl} 
+                          alt={item.title}
+                          style={{ 
+                            width: '100%', 
+                            height: '100%', 
+                            objectFit: 'cover',
+                          }}
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    )}
+                    
                     {item.featured && (
                       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
                         <span className="badge badge-amber"><Star size={10} /> Featured</span>

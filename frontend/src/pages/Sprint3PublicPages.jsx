@@ -5,32 +5,12 @@ import { useAuth } from '../hooks/useAuth';
 import { isNetworkError, publicApi } from '../services/publicApi';
 import './styles/sprint3-public.css';
 
-export const internships = [
-  {id:1,title:'Frontend Developer Intern',department:'Engineering',location:'Addis Ababa / Hybrid',type:'Internship',deadline:'2026-09-20',duration:'3 months',description:'Join the product team and help build accessible, responsive web experiences using React.',requirements:['React fundamentals','HTML, CSS and JavaScript','Git/GitHub basics','Good communication'],responsibilities:['Build UI components','Fix frontend issues','Collaborate with designers and developers','Write maintainable code']},
-  {id:2,title:'Software Engineering Intern',department:'Technology',location:'Addis Ababa / Hybrid',type:'Internship',deadline:'2026-10-05',duration:'4 months',description:'Work with engineers on real-world software projects, testing and API integration.',requirements:['Programming fundamentals','REST API knowledge','Git basics','Problem-solving skills'],responsibilities:['Implement features','Test applications','Document work','Participate in reviews']}
-];
-
-export const consultations = [
-  {id:1,title:'Digital Transformation Consultation',category:'Strategy',duration:'60 minutes',description:'A focused session to identify digital opportunities, priorities and a practical transformation roadmap.',consultant:'gCODE Technology Advisory Team'},
-  {id:2,title:'Technology & Product Consultation',category:'Technology',duration:'60 minutes',description:'Get expert guidance on software architecture, product development, cloud and technology choices.',consultant:'gCODE Technology Engineering Team'},
-  {id:3,title:'Business Growth Consultation',category:'Business',duration:'45 minutes',description:'Discuss technology-enabled growth, process improvement and digital customer experiences.',consultant:'gCODE Business Advisory Team'}
-];
-
-export const events = [
-  {id:1,title:'Digital Skills & Innovation Forum',date:'2026-09-12',time:'9:00 AM – 3:00 PM',location:'Addis Ababa',category:'Technology',description:'A practical forum bringing together professionals, students and technology leaders to explore digital innovation.',capacity:120},
-  {id:2,title:'Frontend Development Workshop',date:'2026-09-26',time:'10:00 AM – 2:00 PM',location:'gCODE Hub / Online',category:'Training',description:'Hands-on workshop covering modern frontend development, responsive design and React application structure.',capacity:60}
-];
-
-export const news = [
-  {id:1,title:'gCODE Hub expands digital skills programs',date:'2026-08-18',category:'Company',excerpt:'New learning opportunities are being introduced to help professionals build practical digital skills.',content:'gCODE Hub continues to expand practical technology and professional development opportunities. The new programs focus on skills that teams and individuals can immediately apply.'},
-  {id:2,title:'Technology services designed for growing businesses',date:'2026-08-10',category:'Technology',excerpt:'Discover how modern software, cloud and digital strategy can support sustainable business growth.',content:'Modern businesses need technology that is reliable, scalable and easy to use. Our services bring strategy, engineering and practical delivery together.'}
-];
-
-const seedNotifications=[
-  {id:1,title:'Welcome to gCODE Hub',message:'Your public account is ready. Explore internships, consultations, events and courses.',date:'2026-08-20T09:00:00Z',read:false},
-  {id:2,title:'New internship opportunity',message:'A Frontend Developer Intern opportunity is now available.',date:'2026-08-19T10:30:00Z',read:false},
-  {id:3,title:'Upcoming event',message:'Frontend Development Workshop registration is open.',date:'2026-08-17T12:00:00Z',read:true}
-];
+// All data will be fetched from database
+export const internships = [];
+export const consultations = [];
+export const events = [];
+export const news = [];
+const seedNotifications = [];
 
 const fmt=d=>d?new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
 const fmtTime=d=>d?new Date(d).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
@@ -58,7 +38,7 @@ function useRemoteList(seed,loader,key){
 }
 
 function useRemoteItem(seed,loader,key){
-  const [data,setData]=useState(seed||null);
+  const [data,setData]=useState(null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
   useEffect(()=>{
@@ -107,6 +87,17 @@ export function InternshipsPage(){
     {!loading&&!internshipData.length?<Empty>No internships are currently available.</Empty>:
     <div className="s3-grid">
       {internshipData.map(x=><Card key={x.id}>
+        {x.imageUrl && (
+          <div className="s3-image">
+            <img 
+              src={x.imageUrl} 
+              alt={x.title} 
+              onError={(e) => {
+                e.target.style.display = 'none';
+              }}
+            />
+          </div>
+        )}
         <div className="s3-meta">
           <Pill>{x.type||'Internship'}</Pill>
           <Pill>{x.department||'Technology'}</Pill>
@@ -125,8 +116,7 @@ export function InternshipsPage(){
 
 export function InternshipDetailsPage(){
   const{id}=useParams();
-  const seed=internships.find(v=>String(v.id)===id||v.slug===id);
-  const{x,loading,error}=useRemoteItem(seed,()=>publicApi.getInternship(id),`internship:${id}`);
+  const{x,loading,error}=useRemoteItem(null,()=>publicApi.getInternship(id),`internship:${id}`);
   
   if(loading&&!x)return <Shell kicker="Career opportunities" title="Internship"><Loading/></Shell>;
   if(!x)return <Shell kicker="Career opportunities" title="Internship not found"><Empty>{error||'The requested internship could not be found.'} <Link to="/internships">View internships</Link>.</Empty></Shell>;
@@ -158,8 +148,7 @@ export function InternshipDetailsPage(){
 export function InternshipApplicationPage(){
   const{id}=useParams();
   const{user}=useAuth();
-  const seed=internships.find(v=>String(v.id)===id||v.slug===id);
-  const{x,loading,error:loadError}=useRemoteItem(seed,()=>publicApi.getInternship(id),`internship-apply:${id}`);
+  const{x,loading,error:loadError}=useRemoteItem(null,()=>publicApi.getInternship(id),`internship-apply:${id}`);
   const[form,setForm]=useState({firstName:'',lastName:'',email:user?.email||'',phone:'',coverLetter:''});
   const[cvFiles,setCvFiles]=useState([]);
   const[done,setDone]=useState(false);
@@ -592,12 +581,35 @@ export function EventsPage(){
     {!loading&&!data.length?<Empty>No upcoming events are currently available.</Empty>:
     <div className="s3-grid">
       {data.map(x=><Card key={x.id}>
+        {x.imageUrl && (
+          <div style={{ 
+            width: '100%', 
+            height: '180px', 
+            marginBottom: 16, 
+            borderRadius: '8px', 
+            overflow: 'hidden',
+            background: '#f1f5f9'
+          }}>
+            <img 
+              src={x.imageUrl} 
+              alt={x.title}
+              style={{ 
+                width: '100%', 
+                height: '100%', 
+                objectFit: 'cover',
+              }}
+              onError={(e) => {
+                e.target.style.display = 'none';
+              }}
+            />
+          </div>
+        )}
         <Pill>{x.category||'Event'}</Pill>
         <h2>{x.title}</h2>
         <p>{x.description}</p>
         <div className="s3-meta">
-          <span><Calendar size={14}/> {x.date?fmt(x.date):'Date TBA'}</span>
-          <span><Clock size={14}/> {x.time||'Time TBA'}</span>
+          <span><Calendar size={14}/> {x.startsAt||x.date?fmt(x.startsAt||x.date):'Date TBA'}</span>
+          <span><Clock size={14}/> {x.startsAt?new Date(x.startsAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):(x.time||'Time TBA')}</span>
           <span><MapPin size={14}/> {x.location||'Location TBA'}</span>
         </div>
         <Link className="s3-btn" to={`/events/${x.id}`}>View event</Link>
@@ -614,11 +626,36 @@ export function EventDetailsPage(){
   if(loading&&!x)return <Shell kicker="Event" title="Event"><Loading/></Shell>;
   if(!x)return <Shell kicker="Event" title="Event not found"><Empty>{error||'The requested event could not be found.'} <Link to="/events">View events</Link>.</Empty></Shell>;
   
-  return <Shell kicker={x.category||'Event'} title={x.title} subtitle={`${x.date?fmt(x.date):'Date TBA'} • ${x.time||'Time TBA'}`}>
+  return <Shell kicker={x.category||'Event'} title={x.title} subtitle={`${x.startsAt||x.date?fmt(x.startsAt||x.date):'Date TBA'} • ${x.startsAt?new Date(x.startsAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):(x.time||'Time TBA')}`}>
     {error&&<ErrorBox message={error}/>}
     <div className="s3-detail">
       <Card>
+        {x.imageUrl && (
+          <div style={{ 
+            width: '100%', 
+            maxHeight: '300px', 
+            marginBottom: 20, 
+            borderRadius: '8px', 
+            overflow: 'hidden',
+            background: '#f1f5f9'
+          }}>
+            <img 
+              src={x.imageUrl} 
+              alt={x.title}
+              style={{ 
+                width: '100%', 
+                height: '100%', 
+                objectFit: 'cover',
+              }}
+              onError={(e) => {
+                e.target.style.display = 'none';
+              }}
+            />
+          </div>
+        )}
         <p>{x.description}</p>
+        <p><strong>Start Date:</strong> {x.startsAt?fmt(x.startsAt):'TBA'}</p>
+        {x.endsAt && <p><strong>End Date:</strong> {fmt(x.endsAt)}</p>}
         <p><strong>Location:</strong> {x.location||'TBA'}</p>
         <p><strong>Capacity:</strong> {x.capacity||'Open'}</p>
         <div className="s3-actions">
@@ -691,7 +728,7 @@ export function EventRegistrationPage(){
     }
   };
   
-  return <Shell kicker="Event registration" title={`Register for ${x.title}`}>
+  return <Shell kicker="Event registration" title={`Register for ${x.title}`} subtitle={`${x.startsAt?fmt(x.startsAt):'Date TBA'} • ${x.startsAt?new Date(x.startsAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):(x.time||'Time TBA')}`}>
     <div className="s3-detail">
       <Card>
         {done?<Sprint3Success 
@@ -729,6 +766,29 @@ export function NewsPage(){
     {!loading&&!data.length?<Empty>No news articles are currently available.</Empty>:
     <div className="s3-grid">
       {data.map(x=><Card key={x.id}>
+        {x.imageUrl && (
+          <div style={{ 
+            width: '100%', 
+            height: '180px', 
+            marginBottom: 16, 
+            borderRadius: '8px', 
+            overflow: 'hidden',
+            background: '#f1f5f9'
+          }}>
+            <img 
+              src={x.imageUrl} 
+              alt={x.title}
+              style={{ 
+                width: '100%', 
+                height: '100%', 
+                objectFit: 'cover',
+              }}
+              onError={(e) => {
+                e.target.style.display = 'none';
+              }}
+            />
+          </div>
+        )}
         <Pill>{x.category||'News'}</Pill>
         <h2>{x.title}</h2>
         <p>{x.excerpt||x.description||''}</p>
@@ -753,6 +813,29 @@ export function NewsDetailsPage(){
     {error&&<ErrorBox message={error}/>}
     <div className="s3-detail">
       <Card>
+        {x.imageUrl && (
+          <div style={{ 
+            width: '100%', 
+            maxHeight: '400px', 
+            marginBottom: 20, 
+            borderRadius: '8px', 
+            overflow: 'hidden',
+            background: '#f1f5f9'
+          }}>
+            <img 
+              src={x.imageUrl} 
+              alt={x.title}
+              style={{ 
+                width: '100%', 
+                height: '100%', 
+                objectFit: 'cover',
+              }}
+              onError={(e) => {
+                e.target.style.display = 'none';
+              }}
+            />
+          </div>
+        )}
         <p className="s3-article">{x.content||x.body||x.description||x.excerpt}</p>
         <Link className="s3-btn secondary" to="/news">← All news</Link>
       </Card>

@@ -9,6 +9,7 @@ export interface VacancyWithCategory {
   requiredExperience?: string;
   salaryRange?: string;
   location?: string;
+  imageUrl?: string;
   tags: string[];
   status: string;
   publishedAt?: Date;

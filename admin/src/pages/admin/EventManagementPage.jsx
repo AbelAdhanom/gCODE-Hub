@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Edit3, Eye, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
+import { CalendarDays, Edit3, Eye, Plus, RefreshCw, Search, Trash2, Image as ImageIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import { eventsApi } from '../../services/eventsApi';
@@ -72,8 +72,40 @@ export default function EventManagementPage() {
       </section>
 
       {loading ? <div className="admin-empty-state"><div className="spinner" /><p>Loading events…</p></div> : filtered.length === 0 ? <div className="admin-empty-state"><CalendarDays size={34} /><h3>No events found</h3><p>{search || status !== 'all' ? 'Try changing your filters.' : 'Create your first event to get started.'}</p><Link to="/events/create" className="btn btn-primary"><Plus size={16} /> Create Event</Link></div> :
-        <div className="admin-content-table-wrap"><table className="admin-content-table"><thead><tr><th>Event</th><th>Date</th><th>Location</th><th>Status</th><th className="actions-col">Actions</th></tr></thead><tbody>
+        <div className="admin-content-table-wrap"><table className="admin-content-table"><thead><tr><th>Image</th><th>Event</th><th>Date</th><th>Location</th><th>Status</th><th className="actions-col">Actions</th></tr></thead><tbody>
           {filtered.map((item) => <tr key={item.id}>
+            <td>
+              {item.image ? (
+                <img 
+                  src={item.image} 
+                  alt={item.title}
+                  style={{ 
+                    width: '48px', 
+                    height: '48px', 
+                    objectFit: 'cover',
+                    borderRadius: '6px',
+                    border: '1px solid #e2e8f0'
+                  }}
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                  }}
+                />
+              ) : (
+                <div style={{ 
+                  width: '48px', 
+                  height: '48px', 
+                  background: '#f1f5f9',
+                  borderRadius: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#94a3b8',
+                  fontSize: '0.75rem'
+                }}>
+                  <ImageIcon size={16} />
+                </div>
+              )}
+            </td>
             <td><div className="content-primary"><div className="content-icon"><CalendarDays size={18} /></div><div><strong>{item.title || 'Untitled event'}</strong><span>{item.description || 'No description'}</span></div></div></td>
             <td>{item.date ? new Date(item.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}</td>
             <td>{item.location || '—'}</td>

@@ -983,6 +983,7 @@ model Vacancy {
   requiredExperience String?              @db.VarChar(100)
   salaryRange       String?               @db.VarChar(100)
   location          String?               @db.VarChar(255)
+  imageUrl          String?               @db.VarChar(500)
   tags              String[]
   categoryId        String?               @db.Uuid
   category          Category?             @relation("VacancyCategory", fields: [categoryId], references: [id])

@@ -53,13 +53,15 @@ export class VacanciesService {
         referenceNumber: `APP-${applicant.id.substring(0, 6).toUpperCase()}`,
       };
     } catch (error) {
-      if (error.code === 'P2002') throw new ConflictException('You have already applied for this internship.');
+      if (error && typeof error === 'object' && 'code' in error && (error as { code: string }).code === 'P2002') {
+        throw new ConflictException('You have already applied for this internship.');
+      }
       throw error;
     }
   }
 
   async findInternships(query: QueryVacancyDto): Promise<PaginatedVacancyResponse> {
-    const internshipQuery = { ...query, type: 'internship' };
+    const internshipQuery = { ...query, type: 'Internship' };
     return this.repository.findPublished(internshipQuery);
   }
 
@@ -75,7 +77,7 @@ export class VacanciesService {
     try {
       return await this.repository.create(dto);
     } catch (error) {
-      if (error.code === 'P2002') {
+      if (error && typeof error === 'object' && 'code' in error && (error as { code: string }).code === 'P2002') {
         throw new ConflictException('Vacancy with this title already exists');
       }
       throw error;

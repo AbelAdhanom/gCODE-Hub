@@ -23,7 +23,7 @@ export class AdminVacanciesController {
   @Get('internships')
   @HttpCode(200)
   async findInternships(@Query() query: QueryVacancyDto): Promise<{ success: boolean; message: string; data: PaginatedVacancyResponse }> {
-    const internshipQuery = { ...query, type: 'internship' };
+    const internshipQuery = { ...query, type: 'Internship' };
     const data = await this.service.findAll(internshipQuery);
     return {
       success: true,

@@ -24,6 +24,7 @@ function mapService(item) {
     tags: Array.isArray(item.tags) ? item.tags.join(', ') : (item.tags || ''),
     featured: item.featured ?? item.isPublished ?? false,
     status: item.isArchived ? 'archived' : 'active',
+    imageUrl: item.imageUrl || '',
   };
 }
 
@@ -206,6 +207,7 @@ export default function ServiceManagementPage() {
             <table className="admin-course-table">
               <thead className="admin-course-table-head">
                 <tr>
+                  <th>Image</th>
                   <th>Title</th>
                   <th>Service Type</th>
                   <th>Price</th>
@@ -219,6 +221,38 @@ export default function ServiceManagementPage() {
               <tbody>
                 {filtered.map(service => (
                   <tr key={service.id}>
+                    <td>
+                      {service.imageUrl ? (
+                        <img 
+                          src={service.imageUrl} 
+                          alt={service.title}
+                          style={{ 
+                            width: '48px', 
+                            height: '48px', 
+                            objectFit: 'cover',
+                            borderRadius: '6px',
+                            border: '1px solid #e2e8f0'
+                          }}
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <div style={{ 
+                          width: '48px', 
+                          height: '48px', 
+                          background: '#f1f5f9',
+                          borderRadius: '6px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#94a3b8',
+                          fontSize: '0.75rem'
+                        }}>
+                          No Image
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <div className="admin-course-title">{service.title}</div>
                     </td>

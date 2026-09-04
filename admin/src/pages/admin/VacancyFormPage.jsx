@@ -9,6 +9,7 @@ const initialForm = {
   department: 'Engineering',
   type: 'Full-time',
   location: '',
+  imageUrl: '',
   salaryRange: '',
   requiredEducation: '',
   requiredExperience: '',
@@ -47,6 +48,7 @@ export default function VacancyFormPage() {
           department: vacancy.department || 'Engineering',
           type: vacancy.type || 'Full-time',
           location: vacancy.location || '',
+          imageUrl: vacancy.imageUrl || '',
           salaryRange: vacancy.salaryRange || '',
           requiredEducation: vacancy.requiredEducation || '',
           requiredExperience: vacancy.requiredExperience || '',
@@ -86,6 +88,7 @@ export default function VacancyFormPage() {
         department: form.department,
         type: form.type,
         location: form.location.trim(),
+        imageUrl: form.imageUrl.trim(),
         salaryRange: form.salaryRange.trim(),
         requiredEducation: form.requiredEducation.trim(),
         requiredExperience: form.requiredExperience.trim(),
@@ -202,6 +205,29 @@ export default function VacancyFormPage() {
               <div className="form-group full">
                 <label htmlFor="description">Description *</label>
                 <textarea id="description" name="description" value={form.description} onChange={handleChange} className="form-input" rows={7} placeholder="Describe the role and responsibilities" disabled={saving} />
+              </div>
+
+              <div className="form-group full">
+                <label htmlFor="imageUrl">Opportunity Image</label>
+                <input id="imageUrl" name="imageUrl" value={form.imageUrl} onChange={handleChange} className="form-input" placeholder="https://example.com/internship-image.jpg" disabled={saving} />
+                {form.imageUrl && (
+                  <div style={{ marginTop: '12px' }}>
+                    <img 
+                      src={form.imageUrl} 
+                      alt="Preview" 
+                      style={{ 
+                        maxWidth: '200px', 
+                        maxHeight: '150px', 
+                        objectFit: 'cover',
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0'
+                      }} 
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                      }}
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="form-grid">
