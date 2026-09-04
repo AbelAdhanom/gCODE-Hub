@@ -1,5 +1,10 @@
 import { apiService } from './api';
 
+const auth = () => {
+  const token = localStorage.getItem('auth_token');
+  return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
+};
+
 class ProductsApiService {
   constructor(apiService) {
     this.apiService = apiService;
@@ -17,6 +22,11 @@ class ProductsApiService {
 
   async getProductTags() {
     return this.apiService.get('/v1/public/products/tags');
+  }
+
+  // Submit inquiry - public endpoint (no authentication required)
+  async submitInquiry(inquiryData) {
+    return this.apiService.post('/v1/public/products/inquiries', inquiryData);
   }
 
   // Admin endpoints - requires authentication

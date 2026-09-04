@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ServiceOfferingsService } from './services.service';
-import { CreateServiceOfferingDto, UpdateServiceOfferingDto, QueryServiceOfferingsDto } from './dto';
+import { CreateServiceOfferingDto, UpdateServiceOfferingDto, QueryServiceOfferingsDto, CreateTrainingApplicationDto, UpdateTrainingApplicationDto, UpdateTrainingApplicationStatusDto } from './dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
 

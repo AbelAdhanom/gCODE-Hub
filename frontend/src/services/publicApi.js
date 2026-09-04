@@ -122,6 +122,12 @@ class PublicApiService {
   async getMyConsultations() {
     return collection(await apiService.get('/v1/consultations/mine', auth()));
   }
+  async getMyTrainingApplications() {
+    return collection(await apiService.get('/v1/training-applications/mine', auth()));
+  }
+  async applyForTraining(serviceId, data) {
+    return resource(await apiService.post(`/v1/public/services/${serviceId}/applications`, data, auth()));
+  }
   async getEvents() {
     return normalizeEvents(collection(await apiService.get('/v1/public/events')));
   }

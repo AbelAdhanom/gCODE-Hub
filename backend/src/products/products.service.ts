@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { ProductsRepository } from './products.repository';
-import { CreateProductDto, UpdateProductDto, QueryProductsDto, ApiResponse, PaginatedProducts } from './dto';
+import { CreateProductDto, UpdateProductDto, QueryProductsDto, ApiResponse, PaginatedProducts, LeadStatus } from './dto';
 import { Product } from '@prisma/client';
 
 @Injectable()
@@ -85,5 +85,32 @@ export class ProductsService {
       .replace(/[^\w\s-]/g, '')
       .replace(/\s+/g, '-')
       .replace(/-+/g, '-');
+  }
+
+  // Software Inquiry methods
+  async createSoftwareInquiry(userId: string, dto: any) {
+    return this.repository.createSoftwareInquiry(userId, dto);
+  }
+
+  async findAllSoftwareInquiries(query: any = {}) {
+    return this.repository.findAllSoftwareInquiries(query);
+  }
+
+  async findSoftwareInquiryById(id: string) {
+    const inquiry = await this.repository.findSoftwareInquiryById(id);
+    if (!inquiry) {
+      throw new NotFoundException(`Software inquiry with ID ${id} not found`);
+    }
+    return inquiry;
+  }
+
+  async updateSoftwareInquiryStatus(id: string, status: any) {
+    await this.findSoftwareInquiryById(id);
+    return this.repository.updateSoftwareInquiryStatus(id, status);
+  }
+
+  async deleteSoftwareInquiry(id: string) {
+    await this.findSoftwareInquiryById(id);
+    return this.repository.deleteSoftwareInquiry(id);
   }
 }
