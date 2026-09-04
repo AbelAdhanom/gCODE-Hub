@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Bell, Calendar, CheckCheck, CheckCircle, Clock, MapPin, Send } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../context/LanguageContext';
 import { isNetworkError, publicApi } from '../services/publicApi';
 import './styles/sprint3-public.css';
 
@@ -575,10 +576,11 @@ export function MyConsultationsPage(){
 
 export function EventsPage(){
   const{data,loading,error}=useRemoteList(events,publicApi.getEvents,'events');
-  return <Shell kicker="What's happening" title="Events" subtitle="Discover upcoming events, workshops and community activities.">
+  const{t}=useLanguage();
+  return <Shell kicker="What's happening" title={t('events.title')} subtitle={t('events.subtitle')}>
     {error&&<ErrorBox message={error}/>}
     {loading&&<Loading/>}
-    {!loading&&!data.length?<Empty>No upcoming events are currently available.</Empty>:
+    {!loading&&!data.length?<Empty>{t('events.noEvents')}</Empty>:
     <div className="s3-grid">
       {data.map(x=><Card key={x.id}>
         {x.imageUrl && (
@@ -612,7 +614,7 @@ export function EventsPage(){
           <span><Clock size={14}/> {x.startsAt?new Date(x.startsAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):(x.time||'Time TBA')}</span>
           <span><MapPin size={14}/> {x.location||'Location TBA'}</span>
         </div>
-        <Link className="s3-btn" to={`/events/${x.id}`}>View event</Link>
+        <Link className="s3-btn" to={`/events/${x.id}`}>{t('events.viewEvent')}</Link>
       </Card>)}
     </div>}
   </Shell>
@@ -760,10 +762,11 @@ export function EventRegistrationPage(){
 
 export function NewsPage(){
   const{data,loading,error}=useRemoteList(news,publicApi.getNews,'news');
-  return <Shell kicker="Updates & insights" title="News" subtitle="Read the latest stories, announcements and technology insights from gCODE Hub.">
+  const{t}=useLanguage();
+  return <Shell kicker="Updates & insights" title={t('news.title')} subtitle={t('news.subtitle')}>
     {error&&<ErrorBox message={error}/>}
     {loading&&<Loading/>}
-    {!loading&&!data.length?<Empty>No news articles are currently available.</Empty>:
+    {!loading&&!data.length?<Empty>{t('news.noNews')}</Empty>:
     <div className="s3-grid">
       {data.map(x=><Card key={x.id}>
         {x.imageUrl && (
@@ -794,7 +797,7 @@ export function NewsPage(){
         <p>{x.excerpt||x.description||''}</p>
         <small>{x.date?fmt(x.date):''}</small>
         <div className="s3-actions">
-          <Link className="s3-btn" to={`/news/${x.id}`}>Read article</Link>
+          <Link className="s3-btn" to={`/news/${x.id}`}>{t('news.readArticle')}</Link>
         </div>
       </Card>)}
     </div>}

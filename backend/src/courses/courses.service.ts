@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CoursesRepository } from './courses.repository';
 import { CreateCourseDto } from './dto/create-course.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PartialType } from '@nestjs/mapped-types';
 
 @Injectable()
 export class CoursesService {
-  constructor(private readonly repo: CoursesRepository) {}
+  constructor(
+    private readonly repo: CoursesRepository,
+    private notificationsService: NotificationsService,
+  ) {}
 
   getPublished(params: any) {
     return this.repo.findAllPublished(params);
@@ -27,13 +31,23 @@ export class CoursesService {
     return course;
   }
 
-  create(dto: CreateCourseDto) {
-    return this.repo.create(dto);
+  async create(dto: CreateCourseDto) {
+    const course = await this.repo.create(dto);
+    // Trigger notification if published
+    if (dto.isPublished) {
+      await this.notificationsService.notifyNewCourse(course.id, course.title);
+    }
+    return course;
   }
 
   async update(id: string, dto: Partial<CreateCourseDto>) {
     await this.getById(id);
-    return this.repo.update(id, dto);
+    const course = await this.repo.update(id, dto);
+    // Trigger notification if status changed to published
+    if (dto.isPublished) {
+      await this.notificationsService.notifyNewCourse(course.id, course.title);
+    }
+    return course;
   }
 
   async delete(id: string) {

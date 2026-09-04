@@ -10,6 +10,23 @@ const collection = r => {
   return [];
 };
 
+/**
+ * Get the current language from localStorage or default to 'en'
+ */
+const getLanguage = () => {
+  return localStorage.getItem('gcode-language') || 'en';
+};
+
+/**
+ * Add language parameter to URL if language is not English
+ */
+const withLanguage = (url, language) => {
+  const lang = language || getLanguage();
+  if (!lang || lang === 'en') return url;
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}language=${lang}`;
+};
+
 const normalizeEvent = (event) => {
   if (!event) return event;
   const startsAt = event.startsAt || event.date;
@@ -56,10 +73,10 @@ export const isNetworkError = e => {
 
 class PublicApiService {
   async getCourses() {
-    return collection(await apiService.get('/v1/public/courses'));
+    return collection(await apiService.get(withLanguage('/v1/public/courses')));
   }
   async getCourse(slug) {
-    return resource(await apiService.get(`/v1/public/courses/${slug}`));
+    return resource(await apiService.get(withLanguage(`/v1/public/courses/${slug}`)));
   }
   async enrollCourse(id, data) {
     return resource(await apiService.post(`/v1/public/courses/${id}/enroll`, data));
@@ -74,29 +91,29 @@ class PublicApiService {
     return collection(await apiService.get('/portfolio'));
   }
   async getProducts() {
-    return collection(await apiService.get('/products'));
+    return collection(await apiService.get(withLanguage('/products')));
   }
   async getProduct(slug) {
-    return resource(await apiService.get(`/products/${slug}`));
+    return resource(await apiService.get(withLanguage(`/products/${slug}`)));
   }
   async getTenders() {
-    return collection(await apiService.get('/tenders'));
+    return collection(await apiService.get(withLanguage('/tenders')));
   }
   async getTender(slug) {
-    return resource(await apiService.get(`/tenders/${slug}`));
+    return resource(await apiService.get(withLanguage(`/tenders/${slug}`)));
   }
   async getJobs() {
-    return collection(await apiService.get('/jobs'));
+    return collection(await apiService.get(withLanguage('/jobs')));
   }
   async getJob(slug) {
-    return resource(await apiService.get(`/jobs/${slug}`));
+    return resource(await apiService.get(withLanguage(`/jobs/${slug}`)));
   }
   async getInternships() {
-    const data = collection(await apiService.get('/v1/public/vacancies/internships'));
+    const data = collection(await apiService.get(withLanguage('/v1/public/vacancies/internships')));
     return data.filter(item => (item.type || '').toLowerCase() === 'internship');
   }
   async getInternship(id) {
-    return resource(await apiService.get(`/v1/public/vacancies/${id}`));
+    return resource(await apiService.get(withLanguage(`/v1/public/vacancies/${id}`)));
   }
   async applyInternship(id, data) {
     return resource(await apiService.post(`/v1/public/vacancies/internships/${id}/applications`, data, auth()));
@@ -105,16 +122,16 @@ class PublicApiService {
     return collection(await apiService.get('/v1/public/vacancies/internship-applications/me', auth()));
   }
   async getServices() {
-    return collection(await apiService.get('/v1/public/services'));
+    return collection(await apiService.get(withLanguage('/v1/public/services')));
   }
   async getService(slug) {
-    return resource(await apiService.get(`/v1/public/services/${slug}`));
+    return resource(await apiService.get(withLanguage(`/v1/public/services/${slug}`)));
   }
   async getConsultations() {
-    return collection(await apiService.get('/v1/public/consultations'));
+    return collection(await apiService.get(withLanguage('/v1/public/consultations')));
   }
   async getConsultation(id) {
-    return resource(await apiService.get(`/v1/public/consultations/${id}`));
+    return resource(await apiService.get(withLanguage(`/v1/public/consultations/${id}`)));
   }
   async bookConsultation(id, data) {
     return resource(await apiService.post(`/v1/public/consultations/${id}/bookings`, data, auth()));
@@ -129,19 +146,19 @@ class PublicApiService {
     return resource(await apiService.post(`/v1/public/services/${serviceId}/applications`, data, auth()));
   }
   async getEvents() {
-    return normalizeEvents(collection(await apiService.get('/v1/public/events')));
+    return normalizeEvents(collection(await apiService.get(withLanguage('/v1/public/events'))));
   }
   async getEvent(id) {
-    return normalizeEvent(resource(await apiService.get(`/v1/public/events/${id}`)));
+    return normalizeEvent(resource(await apiService.get(withLanguage(`/v1/public/events/${id}`))));
   }
   async registerEvent(id, data) {
     return resource(await apiService.post(`/v1/public/events/${id}/registrations`, data, auth()));
   }
   async getNews() {
-    return normalizeNewsList(collection(await apiService.get('/v1/public/news')));
+    return normalizeNewsList(collection(await apiService.get(withLanguage('/v1/public/news'))));
   }
   async getNewsItem(id) {
-    return normalizeNews(resource(await apiService.get(`/v1/public/news/${id}`)));
+    return normalizeNews(resource(await apiService.get(withLanguage(`/v1/public/news/${id}`))));
   }
   async getNotifications() {
     return collection(await apiService.get('/v1/public/notifications', auth()));

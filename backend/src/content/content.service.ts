@@ -23,13 +23,18 @@ export class ContentService {
     this.validateEventDates(mappedDto);
     const event = await this.repo.createEvent(mappedDto);
     
-    // Create notification for new event
-    await this.notificationsService.createBroadcastNotification(
-      'event',
-      `New Event: ${mappedDto.title}`,
-      `A new event "${mappedDto.title}" has been added. Check it out!`,
-      event.id
-    );
+    try {
+      // Create notification for new event
+      await this.notificationsService.createBroadcastNotification(
+        'event',
+        `New Event: ${mappedDto.title}`,
+        `A new event "${mappedDto.title}" has been added. Check it out!`,
+        event.id
+      );
+    } catch (error) {
+      console.error('Failed to create event notification:', error);
+      // Don't fail the event creation if notification fails
+    }
     
     return event;
   }
@@ -38,13 +43,18 @@ export class ContentService {
     const mappedDto = this.mapNewsDto(dto);
     const news = await this.repo.createNews(mappedDto);
     
-    // Create notification for new news
-    await this.notificationsService.createBroadcastNotification(
-      'news',
-      `New Article: ${mappedDto.title}`,
-      `A new article "${mappedDto.title}" has been published. Read it now!`,
-      news.id
-    );
+    try {
+      // Create notification for new news
+      await this.notificationsService.createBroadcastNotification(
+        'news',
+        `New Article: ${mappedDto.title}`,
+        `A new article "${mappedDto.title}" has been published. Read it now!`,
+        news.id
+      );
+    } catch (error) {
+      console.error('Failed to create news notification:', error);
+      // Don't fail the news creation if notification fails
+    }
     
     return news;
   }

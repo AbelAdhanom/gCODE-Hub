@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { ServiceOfferingsRepository } from './services.repository';
 import { CreateServiceOfferingDto, UpdateServiceOfferingDto, QueryServiceOfferingsDto, ApiResponse, PaginatedServiceOfferings, CreateTrainingApplicationDto, UpdateTrainingApplicationDto, CreateConsultancyApplicationDto } from './dto';
+import { NotificationsService } from '../notifications/notifications.service';
 import { ServiceOffering, TrainingApplication } from '@prisma/client';
 
 @Injectable()
 export class ServiceOfferingsService {
-  constructor(private repository: ServiceOfferingsRepository) {}
+  constructor(
+    private repository: ServiceOfferingsRepository,
+    private notificationsService: NotificationsService,
+  ) {}
 
   async create(dto: CreateServiceOfferingDto, actorId: string): Promise<ServiceOffering> {
     // Generate slug if not provided
@@ -14,7 +18,12 @@ export class ServiceOfferingsService {
     }
 
     try {
-      return await this.repository.create(dto);
+      const service = await this.repository.create(dto);
+      // Trigger notification if published
+      if (dto.isPublished) {
+        await this.notificationsService.notifyNewService(service.id, service.name);
+      }
+      return service;
     } catch (error: any) {
       if (error.code === 'P2002' && error.meta?.target?.includes('slug')) {
         throw new ConflictException('A service offering with this slug already exists');
@@ -49,25 +58,40 @@ export class ServiceOfferingsService {
 
   async update(id: string, dto: UpdateServiceOfferingDto, actorId: string): Promise<ServiceOffering> {
     // Verify service exists
-    await this.findById(id);
+    const existing = await this.findById(id);
 
     // If slug is provided, ensure it's unique
     if (dto.slug) {
-      const existing = await this.repository.findBySlug(dto.slug);
-      if (existing && existing.id !== id) {
+      const existingSlug = await this.repository.findBySlug(dto.slug);
+      if (existingSlug && existingSlug.id !== id) {
         throw new ConflictException('A service offering with this slug already exists');
       }
     }
 
-    return this.repository.update(id, dto);
+    const service = await this.repository.update(id, dto);
+    // Trigger notification if status changed to published
+    if (!existing.isPublished && dto.isPublished) {
+      await this.notificationsService.notifyNewService(service.id, service.name);
+    }
+    return service;
   }
 
   async archive(id: string, actorId: string): Promise<ServiceOffering> {
     await this.findById(id);
     return this.repository.archive(id);
   }
-  async setPublished(id: string, isPublished: boolean): Promise<ServiceOffering> { await this.findById(id); return this.repository.setPublished(id, isPublished); }
-  async reorder(items: Array<{ id: string; sortOrder: number }>) { return this.repository.reorder(items); }
+  async setPublished(id: string, isPublished: boolean): Promise<ServiceOffering> {
+    const existing = await this.findById(id);
+    const service = await this.repository.setPublished(id, isPublished);
+    // Trigger notification if being published
+    if (!existing.isPublished && isPublished) {
+      await this.notificationsService.notifyNewService(service.id, service.name);
+    }
+    return service;
+  }
+  async reorder(items: Array<{ id: string; sortOrder: number }>) {
+    return this.repository.reorder(items);
+  }
 
   async delete(id: string, actorId: string): Promise<void> {
     await this.findById(id);

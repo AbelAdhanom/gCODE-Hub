@@ -309,6 +309,82 @@ export class NotificationsService {
   }
 
   // ─────────────────────────────────────────────────────────────────
+  // NEW ITEM TRACKING
+  // ─────────────────────────────────────────────────────────────────
+
+  async notifyNewVacancy(vacancyId: string, title: string): Promise<void> {
+    await this.createBroadcastNotification(
+      'vacancy',
+      `New Job Vacancy: ${title}`,
+      `A new job vacancy "${title}" has been posted. Check it out!`,
+      vacancyId,
+    );
+  }
+
+  async notifyNewInternship(internshipId: string, title: string): Promise<void> {
+    await this.createBroadcastNotification(
+      'internship',
+      `New Internship: ${title}`,
+      `A new internship opportunity "${title}" is now available!`,
+      internshipId,
+    );
+  }
+
+  async notifyNewTender(tenderId: string, title: string): Promise<void> {
+    await this.createBroadcastNotification(
+      'tender',
+      `New Tender: ${title}`,
+      `A new tender "${title}" has been published. Review the details!`,
+      tenderId,
+    );
+  }
+
+  async notifyNewNews(newsId: string, title: string): Promise<void> {
+    await this.createBroadcastNotification(
+      'news',
+      `New Article: ${title}`,
+      `A new article "${title}" has been published. Read it now!`,
+      newsId,
+    );
+  }
+
+  async notifyNewEvent(eventId: string, title: string): Promise<void> {
+    await this.createBroadcastNotification(
+      'event',
+      `New Event: ${title}`,
+      `A new event "${title}" has been scheduled. Reserve your spot!`,
+      eventId,
+    );
+  }
+
+  async notifyNewCourse(courseId: string, title: string): Promise<void> {
+    await this.createBroadcastNotification(
+      'course',
+      `New Course: ${title}`,
+      `A new course "${title}" is now available for enrollment!`,
+      courseId,
+    );
+  }
+
+  async notifyNewProduct(productId: string, title: string): Promise<void> {
+    await this.createBroadcastNotification(
+      'product',
+      `New Product: ${title}`,
+      `A new product "${title}" has been released. Explore it now!`,
+      productId,
+    );
+  }
+
+  async notifyNewService(serviceId: string, title: string): Promise<void> {
+    await this.createBroadcastNotification(
+      'service',
+      `New Service: ${title}`,
+      `A new service "${title}" is now available!`,
+      serviceId,
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────────
   // PRIVATE HELPERS
   // ─────────────────────────────────────────────────────────────────
 

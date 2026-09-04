@@ -2,10 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { TendersRepository } from './tenders.repository';
 import { CreateTenderDto } from './dto/create-tender.dto';
 import { UpdateTenderDto } from './dto/update-tender.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class TendersService {
-  constructor(private readonly repo: TendersRepository) {}
+  constructor(
+    private readonly repo: TendersRepository,
+    private notificationsService: NotificationsService,
+  ) {}
 
   getPublished(params: any) {
     return this.repo.findAllPublished(params);
@@ -27,18 +31,31 @@ export class TendersService {
     return tender;
   }
 
-  create(dto: CreateTenderDto) {
-    return this.repo.create(dto);
+  async create(dto: CreateTenderDto) {
+    const tender = await this.repo.create(dto);
+    // Trigger notification if published
+    if (dto.status === 'published') {
+      await this.notificationsService.notifyNewTender(tender.id, tender.title);
+    }
+    return tender;
   }
 
   async update(id: string, dto: UpdateTenderDto) {
     await this.getById(id);
-    return this.repo.update(id, dto);
+    const tender = await this.repo.update(id, dto);
+    // Trigger notification if status changed to published
+    if (dto.status === 'published') {
+      await this.notificationsService.notifyNewTender(tender.id, tender.title);
+    }
+    return tender;
   }
 
   async publish(id: string) {
     await this.getById(id);
-    return this.repo.publish(id);
+    const tender = await this.repo.publish(id);
+    // Trigger notification
+    await this.notificationsService.notifyNewTender(tender.id, tender.title);
+    return tender;
   }
 
   async close(id: string) {

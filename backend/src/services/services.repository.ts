@@ -370,7 +370,7 @@ export class ServiceOfferingsRepository {
   // Consultancy Applications
   async createConsultancyApplication(dto: CreateConsultancyApplicationDto): Promise<any> {
     // Create consultancy request instead of service-specific application
-    return this.prisma.consultancyRequest.create({
+    const result = await this.prisma.consultancyRequest.create({
       data: {
         userId: dto.userId || null,
         subject: dto.subject,
@@ -380,16 +380,25 @@ export class ServiceOfferingsRepository {
         scheduledAt: dto.preferredTime ? new Date(`${dto.preferredDate}T${dto.preferredTime}`) : null,
         status: 'new',
       },
-      include: dto.userId ? {
-        user: {
-          select: {
-            id: true,
-            fullName: true,
-            email: true,
+    });
+
+    // Fetch with relation if userId exists
+    if (dto.userId) {
+      return this.prisma.consultancyRequest.findUnique({
+        where: { id: result.id },
+        include: {
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+            },
           },
         },
-      } : false,
-    });
+      });
+    }
+
+    return result;
   }
 
   private generateReferenceNumber(): string {

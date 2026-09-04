@@ -81,4 +81,11 @@ export class QueryServiceOfferingsDto {
   @Max(100, { message: 'Limit cannot exceed 100' })
   @Type(() => Number)
   limit?: number = 10;
+
+  @IsOptional()
+  @IsString()
+  @IsIn(['en', 'am'], {
+    message: 'Language must be en (English) or am (Amharic)'
+  })
+  language?: 'en' | 'am' = 'en';
 }

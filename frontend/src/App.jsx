@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider } from './hooks/useAuth';
+import { LanguageProvider } from './context/LanguageContext';
+import { useLanguage } from './context/LanguageContext';
 import AppRoutes from './routes/AppRoutes';
 import ScrollToTop from './components/common/ScrollToTop';
 import './styles/global.css';
@@ -36,15 +38,34 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+function AppContent() {
+  const { language } = useLanguage();
+
+  useEffect(() => {
+    // Set RTL/LTR direction and language
+    document.documentElement.dir = language === 'am' ? 'rtl' : 'ltr';
+    document.documentElement.lang = language;
+    document.body.style.direction = language === 'am' ? 'rtl' : 'ltr';
+  }, [language]);
+
+  return (
+    <>
+      <ScrollToTop />
+      <AppRoutes />
+    </>
+  );
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
         <AuthProvider>
-          <AppProvider>
-            <ScrollToTop />
-            <AppRoutes />
-          </AppProvider>
+          <LanguageProvider>
+            <AppProvider>
+              <AppContent />
+            </AppProvider>
+          </LanguageProvider>
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>
