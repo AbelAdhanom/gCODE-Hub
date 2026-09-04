@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ChevronDown, Bell, Clock3, Globe } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { useLanguage } from '../../context/LanguageContext';
+import { useNotificationPolling } from '../../hooks/useNotificationPolling';
 import { isNetworkError, publicApi } from '../../services/publicApi';
 import logo from '../../assets/gcode-hub-logo.png';
 
@@ -22,9 +22,12 @@ function useNotifications() {
   const { user } = useAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(Boolean(user));
+  const pollingIntervalRef = useRef(null);
 
   useEffect(() => {
-    if (!user) {
+    // Only fetch if user exists AND has an auth token
+    const token = localStorage.getItem('auth_token');
+    if (!user || !token) {
       setItems([]);
       setLoading(false);
       return undefined;
@@ -60,6 +63,15 @@ function useNotifications() {
     local();
     load();
 
+    // Set up polling every 15 seconds (only if user is authenticated)
+    if (user && token) {
+      pollingIntervalRef.current = setInterval(() => {
+        if (active) {
+          load();
+        }
+      }, 15000);
+    }
+
     const onUpdate = event => {
       if (typeof event.detail?.unread === 'number') {
         setItems(current => current.map(item => ({ ...item })));
@@ -70,6 +82,9 @@ function useNotifications() {
     window.addEventListener('gcode:notifications-updated', onUpdate);
     return () => {
       active = false;
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+      }
       window.removeEventListener('gcode:notifications-updated', onUpdate);
     };
   }, [user?.email]);
@@ -77,28 +92,28 @@ function useNotifications() {
   return { items, loading, user };
 }
 
-function NavLinks({ t }) {
+function NavLinks() {
   return [
-    { label: t('nav.home'), to: '/' },
-    { label: t('nav.about'), to: '/about' },
+    { label: 'Home', to: '/' },
+    { label: 'About', to: '/about' },
     {
-      label: t('nav.services'), to: '/services',
+      label: 'Services', to: '/services',
       children: [
-        { label: t('nav.allServices'), to: '/services' },
-        { label: t('nav.training'), to: '/services?cat=training' },
-        { label: t('nav.consultations'), to: '/services?cat=consultations' },
+        { label: 'All Services', to: '/services' },
+        { label: 'Training', to: '/services?cat=training' },
+        { label: 'Consultations', to: '/services?cat=consultations' },
       ],
     },
-    { label: t('nav.products'), to: '/products' },
-    { label: t('nav.vacancies'), to: '/vacancies' },
-    { label: t('nav.tenders'), to: '/tenders' },
-    { label: t('nav.courses'), to: '/courses' },
-    { label: t('nav.internships'), to: '/internships' },
+    { label: 'Products', to: '/products' },
+    { label: 'Vacancies', to: '/vacancies' },
+    { label: 'Tenders', to: '/tenders' },
+    { label: 'Courses', to: '/courses' },
+    { label: 'Internships', to: '/internships' },
     {
-      label: t('nav.events'), to: '/events',
+      label: 'Events', to: '/events',
       children: [
-        { label: t('nav.allEvents'), to: '/events' },
-        { label: t('nav.news'), to: '/news' },
+        { label: 'All Events', to: '/events' },
+        { label: 'News', to: '/news' },
       ],
     },
   ];
@@ -111,7 +126,7 @@ function formatNotificationDate(value) {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function NotificationDropdown({ items, loading, onClose, t }) {
+function NotificationDropdown({ items, loading, onClose }) {
   const latest = items.slice(0, 5);
   const unread = items.filter(item => !item.read).length;
 
@@ -124,15 +139,15 @@ function NotificationDropdown({ items, loading, onClose, t }) {
     >
       <div className="public-notification-dropdown__head">
         <div>
-          <strong>{t('nav.notifications')}</strong>
-          <span>{unread ? `${unread} ${t('nav.unread')}` : t('nav.allCaughtUp')}</span>
+          <strong>Notifications</strong>
+          <span>{unread ? `${unread} unread` : 'All caught up'}</span>
         </div>
         <Bell size={18} aria-hidden="true" />
       </div>
 
       <div className="public-notification-dropdown__list">
         {loading && !items.length ? (
-          <div className="public-notification-dropdown__state">{t('nav.loadingNotifications')}</div>
+          <div className="public-notification-dropdown__state">Loading notifications...</div>
         ) : latest.length ? (
           latest.map(item => (
             <Link
@@ -143,25 +158,25 @@ function NotificationDropdown({ items, loading, onClose, t }) {
             >
               <span className="public-notification-dropdown__dot" aria-hidden="true" />
               <span className="public-notification-dropdown__content">
-                <strong>{item.title || t('nav.notifications')}</strong>
+                <strong>{item.title || 'Notifications'}</strong>
                 <span>{item.message || 'You have a new update.'}</span>
                 <small><Clock3 size={12} aria-hidden="true" /> {formatNotificationDate(item.date || item.createdAt)}</small>
               </span>
             </Link>
           ))
         ) : (
-          <div className="public-notification-dropdown__state">{t('nav.noNotifications')}</div>
+          <div className="public-notification-dropdown__state">No notifications</div>
         )}
       </div>
 
       <Link to="/notifications" className="public-notification-dropdown__footer" onClick={onClose}>
-        {t('nav.viewAllNotifications')}
+        View all notifications
       </Link>
     </div>
   );
 }
 
-function LanguageDropdown({ isOpen, onClose, currentLanguage, onLanguageChange, t }) {
+function LanguageDropdown({ isOpen, onClose }) {
   const languages = [
     { code: 'en', name: 'English', flag: '🇬🇧' },
     { code: 'am', name: 'አማርኛ', flag: '🇪🇹' },
@@ -171,7 +186,7 @@ function LanguageDropdown({ isOpen, onClose, currentLanguage, onLanguageChange, 
     <div
       className={`public-language-dropdown ${isOpen ? 'open' : ''}`}
       role="dialog"
-      aria-label={t('nav.language')}
+      aria-label="Language"
       onClick={event => event.stopPropagation()}
     >
       <div className="public-language-dropdown__list">
@@ -179,15 +194,14 @@ function LanguageDropdown({ isOpen, onClose, currentLanguage, onLanguageChange, 
           <button
             key={lang.code}
             type="button"
-            className={`public-language-dropdown__item ${currentLanguage === lang.code ? 'active' : ''}`}
+            className={`public-language-dropdown__item ${lang.code === 'en' ? 'active' : ''}`}
             onClick={() => {
-              onLanguageChange(lang.code);
               onClose();
             }}
           >
             <span className="public-language-dropdown__flag">{lang.flag}</span>
             <span className="public-language-dropdown__name">{lang.name}</span>
-            {currentLanguage === lang.code && <span className="public-language-dropdown__check">✓</span>}
+            {lang.code === 'en' && <span className="public-language-dropdown__check">✓</span>}
           </button>
         ))}
       </div>
@@ -206,16 +220,16 @@ export default function Navbar() {
   const notificationRef = useRef(null);
   const languageRef = useRef(null);
   const notificationCloseTimer = useRef(null);
-  const { logout } = useAuth();
-  const { language, changeLanguage, t } = useLanguage();
-  const { items: notifications, loading: notificationsLoading, user } = useNotifications();
-  const unread = notifications.filter(item => !item.read).length;
-  const navLinks = NavLinks({ t });
+  const { logout, user } = useAuth();
+  const { items: notifications, loading: notificationsLoading, user: notificationUser } = useNotifications();
+  const { unreadCount: pollingUnreadCount } = useNotificationPolling(user?.id, !!user && !!user.id);
+  const unread = notifications.filter(item => !item.read).length || (user && pollingUnreadCount);
+  const navLinks = NavLinks();
 
   // Sync local language state with context
   useEffect(() => {
     // This ensures the dropdown reflects the current language from context
-  }, [language]);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -316,20 +330,17 @@ export default function Navbar() {
               <button
                 type="button"
                 className={`public-language-trigger ${languageOpen ? 'is-open' : ''}`}
-                aria-label={t('nav.language')}
+                aria-label="Language"
                 aria-expanded={languageOpen}
                 aria-haspopup="dialog"
                 onClick={() => setLanguageOpen(v => !v)}
               >
                 <Globe size={19} strokeWidth={2.1} aria-hidden="true" />
-                <span className="public-language-current">{language === 'am' ? 'አማርኛ' : 'EN'}</span>
+                <span className="public-language-current">EN</span>
               </button>
               <LanguageDropdown
                 isOpen={languageOpen}
                 onClose={() => setLanguageOpen(false)}
-                currentLanguage={language}
-                onLanguageChange={changeLanguage}
-                t={t}
               />
             </div>
 
@@ -354,7 +365,7 @@ export default function Navbar() {
               <button
                 type="button"
                 className={`public-notification-trigger ${notificationsOpen || location.pathname === '/notifications' ? 'is-open' : ''}`}
-                aria-label={`${t('nav.notifications')}${unread ? `, ${unread} ${t('nav.unread')}` : ''}`}
+                aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
                 aria-expanded={notificationsOpen}
                 aria-haspopup="dialog"
                 onClick={() => {
@@ -363,14 +374,13 @@ export default function Navbar() {
                 }}
               >
                 <Bell size={19} strokeWidth={2.1} aria-hidden="true" />
-                {unread > 0 && <span className="public-notification-badge" aria-label={`${unread} ${t('nav.unread')} ${t('nav.notifications')}`}>{unread > 99 ? '99+' : unread}</span>}
+                {unread > 0 && <span className="public-notification-badge" aria-label={`${unread} unread notifications`}>{unread > 99 ? '99+' : unread}</span>}
               </button>
               {notificationsOpen && (
                 <NotificationDropdown
                   items={notifications}
                   loading={notificationsLoading}
                   onClose={() => setNotificationsOpen(false)}
-                  t={t}
                 />
               )}
             </div>
@@ -426,23 +436,23 @@ export default function Navbar() {
           {/* Language selector in mobile drawer */}
           <div className="public-drawer__group">
             <div className="public-drawer__link" style={{ cursor: 'default' }}>
-              <span>{t('nav.language')}</span>
+              <span>Language</span>
               <Globe size={16} aria-hidden="true" />
             </div>
             <div className="public-drawer__sublinks">
               <button
                 type="button"
-                className={`public-drawer__sublink ${language === 'en' ? 'active' : ''}`}
-                onClick={() => changeLanguage('en')}
+                className="public-drawer__sublink active"
                 style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer' }}
+                disabled
               >
                 <span>🇬🇧 English</span>
               </button>
               <button
                 type="button"
-                className={`public-drawer__sublink ${language === 'am' ? 'active' : ''}`}
-                onClick={() => changeLanguage('am')}
+                className="public-drawer__sublink"
                 style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer' }}
+                disabled
               >
                 <span>🇪🇹 አማርኛ</span>
               </button>

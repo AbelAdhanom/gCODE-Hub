@@ -2,11 +2,16 @@ import { Injectable, NotFoundException, ConflictException, BadRequestException }
 import { VacanciesRepository } from './vacancies.repository';
 import { CreateVacancyDto, UpdateVacancyDto, QueryVacancyDto, VacancyWithCategory, PaginatedVacancyResponse, InternshipApplicationDto } from './dto';
 import { DatabaseService } from '../database/database.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class VacanciesService {
-  constructor(private repository: VacanciesRepository, private db: DatabaseService) {}
+  constructor(
+    private repository: VacanciesRepository,
+    private db: DatabaseService,
+    private notificationsService: NotificationsService,
+  ) {}
 
   async submitInternshipApplication(vacancyIdOrSlug: string, dto: InternshipApplicationDto) {
     const vacancy = await this.db.vacancy.findFirst({
@@ -75,7 +80,12 @@ export class VacanciesService {
 
   async create(dto: CreateVacancyDto): Promise<VacancyWithCategory> {
     try {
-      return await this.repository.create(dto);
+      const vacancy = await this.repository.create(dto);
+      // Trigger notification if published
+      if (dto.status === 'published') {
+        await this.notificationsService.notifyNewVacancy(vacancy.id, vacancy.title);
+      }
+      return vacancy;
     } catch (error) {
       if (error && typeof error === 'object' && 'code' in error && (error as { code: string }).code === 'P2002') {
         throw new ConflictException('Vacancy with this title already exists');
@@ -111,7 +121,12 @@ export class VacanciesService {
   async update(id: string, dto: UpdateVacancyDto): Promise<VacancyWithCategory> {
     try {
       await this.repository.findById(id);
-      return await this.repository.update(id, dto);
+      const vacancy = await this.repository.update(id, dto);
+      // Trigger notification if status changed to published
+      if (dto.status === 'published') {
+        await this.notificationsService.notifyNewVacancy(vacancy.id, vacancy.title);
+      }
+      return vacancy;
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
       throw new NotFoundException(`Vacancy with ID ${id} not found`);
@@ -130,8 +145,11 @@ export class VacanciesService {
 
   async publish(id: string): Promise<VacancyWithCategory> {
     try {
-      await this.repository.findById(id);
-      return await this.repository.publish(id);
+      const vacancy = await this.repository.findById(id);
+      const updated = await this.repository.publish(id);
+      // Trigger notification
+      await this.notificationsService.notifyNewVacancy(updated.id, updated.title);
+      return updated;
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
       throw new NotFoundException(`Vacancy with ID ${id} not found`);

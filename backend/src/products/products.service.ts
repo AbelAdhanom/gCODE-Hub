@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { ProductsRepository } from './products.repository';
 import { CreateProductDto, UpdateProductDto, QueryProductsDto, ApiResponse, PaginatedProducts, LeadStatus } from './dto';
+import { NotificationsService } from '../notifications/notifications.service';
 import { Product } from '@prisma/client';
 
 @Injectable()
 export class ProductsService {
-  constructor(private repository: ProductsRepository) {}
+  constructor(
+    private repository: ProductsRepository,
+    private notificationsService: NotificationsService,
+  ) {}
 
   async create(dto: CreateProductDto, actorId: string): Promise<Product> {
     // Generate slug if not provided
@@ -14,7 +18,12 @@ export class ProductsService {
     }
 
     try {
-      return await this.repository.create(dto);
+      const product = await this.repository.create(dto);
+      // Trigger notification if published
+      if (dto.isPublished) {
+        await this.notificationsService.notifyNewProduct(product.id, product.name);
+      }
+      return product;
     } catch (error: any) {
       if (error.code === 'P2002' && error.meta?.target?.includes('slug')) {
         throw new ConflictException('A product with this slug already exists');
@@ -49,25 +58,40 @@ export class ProductsService {
 
   async update(id: string, dto: UpdateProductDto, actorId: string): Promise<Product> {
     // Verify product exists
-    await this.findById(id);
+    const existing = await this.findById(id);
 
     // If slug is provided, ensure it's unique
     if (dto.slug) {
-      const existing = await this.repository.findBySlug(dto.slug);
-      if (existing && existing.id !== id) {
+      const existingSlug = await this.repository.findBySlug(dto.slug);
+      if (existingSlug && existingSlug.id !== id) {
         throw new ConflictException('A product with this slug already exists');
       }
     }
 
-    return this.repository.update(id, dto);
+    const product = await this.repository.update(id, dto);
+    // Trigger notification if status changed to published
+    if (!existing.isPublished && dto.isPublished) {
+      await this.notificationsService.notifyNewProduct(product.id, product.name);
+    }
+    return product;
   }
 
   async archive(id: string, actorId: string): Promise<Product> {
     await this.findById(id);
     return this.repository.archive(id);
   }
-  async setPublished(id: string, isPublished: boolean): Promise<Product> { await this.findById(id); return this.repository.setPublished(id, isPublished); }
-  async reorder(items: Array<{ id: string; sortOrder: number }>) { return this.repository.reorder(items); }
+  async setPublished(id: string, isPublished: boolean): Promise<Product> {
+    const existing = await this.findById(id);
+    const product = await this.repository.setPublished(id, isPublished);
+    // Trigger notification if being published
+    if (!existing.isPublished && isPublished) {
+      await this.notificationsService.notifyNewProduct(product.id, product.name);
+    }
+    return product;
+  }
+  async reorder(items: Array<{ id: string; sortOrder: number }>) {
+    return this.repository.reorder(items);
+  }
 
   async delete(id: string, actorId: string): Promise<void> {
     await this.findById(id);
