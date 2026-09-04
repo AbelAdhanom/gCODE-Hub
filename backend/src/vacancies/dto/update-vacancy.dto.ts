@@ -42,6 +42,11 @@ export class UpdateVacancyDto {
   @MaxLength(255)
   location?: string;
 
+  @IsString()
+  @IsOptional()
+  @MaxLength(500)
+  imageUrl?: string;
+
   @IsArray()
   @IsOptional()
   tags?: string[];

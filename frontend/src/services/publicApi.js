@@ -9,6 +9,36 @@ const collection = r => {
   if (v && Array.isArray(v.data)) return v.data;
   return [];
 };
+
+const normalizeEvent = (event) => {
+  if (!event) return event;
+  const startsAt = event.startsAt || event.date;
+  const dateObj = startsAt ? new Date(startsAt) : null;
+  return {
+    ...event,
+    date: dateObj ? dateObj.toISOString().split('T')[0] : null,
+    time: dateObj ? dateObj.toTimeString().slice(0, 5) : null,
+    imageUrl: event.imageUrl || event.image,
+  };
+};
+
+const normalizeEvents = (events) => {
+  if (!Array.isArray(events)) return events;
+  return events.map(normalizeEvent);
+};
+
+const normalizeNews = (news) => {
+  if (!news) return news;
+  return {
+    ...news,
+    imageUrl: news.coverImageUrl || news.image,
+  };
+};
+
+const normalizeNewsList = (news) => {
+  if (!Array.isArray(news)) return news;
+  return news.map(normalizeNews);
+};
 const auth = () => {
   const token = localStorage.getItem('auth_token');
   return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
@@ -93,19 +123,19 @@ class PublicApiService {
     return collection(await apiService.get('/v1/consultations/mine', auth()));
   }
   async getEvents() {
-    return collection(await apiService.get('/v1/public/events'));
+    return normalizeEvents(collection(await apiService.get('/v1/public/events')));
   }
   async getEvent(id) {
-    return resource(await apiService.get(`/v1/public/events/${id}`));
+    return normalizeEvent(resource(await apiService.get(`/v1/public/events/${id}`)));
   }
   async registerEvent(id, data) {
     return resource(await apiService.post(`/v1/public/events/${id}/registrations`, data, auth()));
   }
   async getNews() {
-    return collection(await apiService.get('/v1/public/news'));
+    return normalizeNewsList(collection(await apiService.get('/v1/public/news')));
   }
   async getNewsItem(id) {
-    return resource(await apiService.get(`/v1/public/news/${id}`));
+    return normalizeNews(resource(await apiService.get(`/v1/public/news/${id}`)));
   }
   async getNotifications() {
     return collection(await apiService.get('/v1/public/notifications', auth()));

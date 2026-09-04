@@ -7,6 +7,7 @@ import AdminCourseEdit from '../pages/admin/AdminCourseEdit';
 import ProductManagementPage from '../pages/admin/ProductManagementPage';
 import ServiceManagementPage from '../pages/admin/ServiceManagementPage';
 import AdminProductFormPage from '../pages/admin/AdminProductFormPage';
+import ServiceFormPage from '../pages/admin/ServiceFormPage';
 import AdminSyncLogs from '../pages/admin/AdminSyncLogs';
 import AdminSettings from '../pages/admin/AdminSettings';
 import AdminVacancyListPage from '../pages/admin/AdminVacancyListPage';
@@ -91,8 +92,8 @@ export default function AppRoutes() {
         <Route path="/services/consultancy" element={<ServiceManagementPage />} />
         <Route path="/services/consultancy/requests" element={<ConsultationManagementPage />} />
         <Route path="/services/training" element={<ServiceManagementPage />} />
-        <Route path="/services/create" element={<AdminProductFormPage />} />
-        <Route path="/services/:id/edit" element={<AdminProductFormPage />} />
+        <Route path="/services/create" element={<ServiceFormPage />} />
+        <Route path="/services/:id/edit" element={<ServiceFormPage />} />
         
         <Route path="/logs" element={<AdminSyncLogs />} />
         <Route path="/settings" element={<AdminSettings />} />

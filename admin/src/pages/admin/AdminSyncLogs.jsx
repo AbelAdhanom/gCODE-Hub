@@ -9,13 +9,12 @@ import PageHeader from '../../components/common/PageHeader';
  * GCH-152: View Sync Error/Status Log
  */
 export default function AdminSyncLogs() {
-  const { syncLogs: mockLogs, lastSync, triggerSync, isSyncing } = useApp();
-  const [logs, setLogs] = useState(mockLogs || []);
+  const { lastSync, triggerSync, isSyncing } = useApp();
+  const [logs, setLogs] = useState([]);
   const [stats, setStats] = useState(null);
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
-  const [useApiData, setUseApiData] = useState(false);
 
   useEffect(() => {
     // Try to fetch from API, fallback to mock data
@@ -28,8 +27,7 @@ export default function AdminSyncLogs() {
       const token = localStorage.getItem('admin_auth_token');
       
       if (!token) {
-        // Use mock data if no token
-        setLogs(mockLogs || []);
+        setLogs([]);
         setLoading(false);
         return;
       }
@@ -41,7 +39,6 @@ export default function AdminSyncLogs() {
       if (statusRes.ok) {
         const statusData = await statusRes.json();
         setStatus(statusData.data);
-        setUseApiData(true);
       }
 
       // Fetch sync logs
@@ -53,7 +50,7 @@ export default function AdminSyncLogs() {
         const logsData = await logsRes.json();
         setLogs(logsData.data || []);
       } else {
-        setLogs(mockLogs || []);
+        setLogs([]);
       }
 
       // Fetch statistics
@@ -65,35 +62,30 @@ export default function AdminSyncLogs() {
         setStats(statsData.data);
       }
     } catch (error) {
-      console.warn('API not available, using mock data:', error);
-      setLogs(mockLogs || []);
+      console.error('Failed to fetch sync logs:', error);
+      setLogs([]);
     } finally {
       setLoading(false);
     }
   };
 
   const handleSync = async () => {
-    if (useApiData) {
-      try {
-        const token = localStorage.getItem('admin_auth_token');
-        const response = await fetch('/api/v1/admin/lms/sync/trigger', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await response.json();
-        
-        if (data.success) {
-          alert('✅ Sync triggered successfully! Check logs for progress.');
-          fetchData();
-        } else {
-          alert(`❌ Sync failed: ${data.message}`);
-        }
-      } catch (error) {
-        alert(`❌ Error: ${error.message}`);
+    try {
+      const token = localStorage.getItem('admin_auth_token');
+      const response = await fetch('/api/v1/admin/lms/sync/trigger', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        alert('✅ Sync triggered successfully! Check logs for progress.');
+        fetchData();
+      } else {
+        alert(`❌ Sync failed: ${data.message}`);
       }
-    } else {
-      // Use mock trigger
-      await triggerSync();
+    } catch (error) {
+      alert(`❌ Error: ${error.message}`);
     }
   };
 
@@ -117,7 +109,7 @@ export default function AdminSyncLogs() {
         <PageHeader 
           badge={{ label: 'LOGS', className: 'badge-orange' }}
           title="Sync Logs & Status Dashboard"
-          subtitle={useApiData ? "LMS synchronization history from backend" : "LMS synchronization history (mock data)"}
+          subtitle="LMS synchronization history from backend"
         >
           <button 
             className="btn btn-primary btn-sm"

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CheckCircle, Target, Eye, Heart } from 'lucide-react';
-import { teamMembers } from '../../data/mockData';
+import { publicApi } from '../../services/publicApi';
 import aboutImage from '../../assets/reference/about.webp';
 import gallery1 from '../../assets/reference/gallery-1.webp';
 import gallery2 from '../../assets/reference/gallery-2.webp';
@@ -15,6 +15,22 @@ export default function AboutPage() {
   const [form, setForm] = useState({ name: '', email: '', organisation: '', message: '', type: '' });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [teamMembers, setTeamMembers] = useState([]);
+
+  useEffect(() => {
+    async function loadTeamMembers() {
+      try {
+        const members = await publicApi.getTeam();
+        if (Array.isArray(members)) {
+          setTeamMembers(members);
+        }
+      } catch (err) {
+        console.error('Failed to load team members:', err);
+        setTeamMembers([]);
+      }
+    }
+    loadTeamMembers();
+  }, []);
 
   const validate = () => {
     const e = {};

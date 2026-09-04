@@ -20,6 +20,10 @@ export class QueryVacancyDto {
 
   @IsString()
   @IsOptional()
+  type?: string; // internship | vacancy
+
+  @IsString()
+  @IsOptional()
   sortBy?: string; // createdAt | title | applicantCount | deadline
 
   @IsString()

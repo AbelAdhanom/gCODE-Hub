@@ -1,11 +1,23 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, FileText, Save } from 'lucide-react';
+import { ArrowLeft, FileText, Save, Image as ImageIcon } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
+import UploadZone from '../../components/common/UploadZone';
 import { newsApi } from '../../services/newsApi';
 
-const initial = { title: '', summary: '', content: '', author: '', publishedAt: '', status: 'draft', image: '' };
+const initial = { title: '', summary: '', content: '', author: '', publishedAt: '', status: 'draft', image: '', imageFile: null };
 const unwrapOne = (r) => r?.data?.data ?? r?.data ?? r;
+
+const normalizeNews = (data) => ({
+  title: data.title ?? '',
+  summary: data.excerpt ?? data.summary ?? '',
+  content: data.content ?? data.body ?? '',
+  author: data.authorName ?? data.author ?? '',
+  publishedAt: data.publishedAt ?? data.date ?? '',
+  status: data.isPublished ? 'published' : 'draft',
+  image: data.coverImageUrl ?? data.image ?? '',
+  imageFile: null,
+});
 
 export default function NewsFormPage() {
   const { id } = useParams();
@@ -19,12 +31,31 @@ export default function NewsFormPage() {
   useEffect(() => {
     if (!edit) return;
     newsApi.getById(id)
-      .then((r) => setForm({ ...initial, ...unwrapOne(r) }))
+      .then((r) => setForm(normalizeNews(unwrapOne(r))))
       .catch((e) => setError(e.message || 'Unable to load article.'))
       .finally(() => setLoading(false));
   }, [edit, id]);
 
   const change = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  const handleImageUpload = (files) => {
+    if (files.length > 0) {
+      const file = files[0];
+      setForm(prev => ({
+        ...prev,
+        imageFile: file,
+        image: '', // Clear URL when file is uploaded
+      }));
+    }
+  };
+
+  const handleImageUrlChange = (e) => {
+    setForm(prev => ({
+      ...prev,
+      image: e.target.value,
+      imageFile: null, // Clear file when URL is entered
+    }));
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -40,10 +71,26 @@ export default function NewsFormPage() {
     try {
       setSaving(true);
       setError('');
+      
+      // Handle image upload
+      let finalImage = form.image;
+      if (form.imageFile) {
+        // Convert file to base64 for storage
+        const reader = new FileReader();
+        finalImage = await new Promise((resolve, reject) => {
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(form.imageFile);
+        });
+      }
+
+      const formData = { ...form, image: finalImage };
+      delete formData.imageFile; // Remove file from data sent to API
+
       if (edit) {
-        await newsApi.update(id, form);
+        await newsApi.update(id, formData);
       } else {
-        await newsApi.create(form);
+        await newsApi.create(formData);
       }
       navigate('/news');
     } catch (err) {
@@ -134,15 +181,130 @@ export default function NewsFormPage() {
                 />
               </div>
 
-              <div className="form-group">
-                <label>Image URL</label>
-                <input
-                  className="input"
-                  name="image"
-                  value={form.image}
-                  onChange={change}
-                  placeholder="https://…"
-                />
+              {/* Image Upload Section */}
+              <div className="form-group full" style={{ background: '#f8fafc', padding: '20px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontWeight: 600, color: '#030359' }}>
+                  <ImageIcon size={18} />
+                  Article Image
+                </label>
+                
+                {/* Tab selection for image source */}
+                <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                  <button
+                    type="button"
+                    onClick={() => setForm(prev => ({ ...prev, imageFile: null }))}
+                    style={{
+                      padding: '8px 16px',
+                      background: !form.imageFile ? '#8b5cf6' : '#e2e8f0',
+                      color: !form.imageFile ? 'white' : '#64748b',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      fontSize: '0.85rem',
+                      fontWeight: 500
+                    }}
+                  >
+                    URL
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setForm(prev => ({ ...prev, image: '' }))}
+                    style={{
+                      padding: '8px 16px',
+                      background: form.imageFile ? '#8b5cf6' : '#e2e8f0',
+                      color: form.imageFile ? 'white' : '#64748b',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      fontSize: '0.85rem',
+                      fontWeight: 500
+                    }}
+                  >
+                    Upload File
+                  </button>
+                </div>
+
+                {/* URL Input */}
+                {!form.imageFile && (
+                  <div>
+                    <label htmlFor="image" className="form-label" style={{ fontSize: '0.85rem' }}>Image URL</label>
+                    <input
+                      id="image"
+                      type="url"
+                      name="image"
+                      value={form.image}
+                      onChange={handleImageUrlChange}
+                      placeholder="https://example.com/news-image.jpg"
+                      className="input"
+                      style={{ marginBottom: 12 }}
+                    />
+                    {form.image && (
+                      <div style={{ marginTop: 12 }}>
+                        <img 
+                          src={form.image} 
+                          alt="Preview" 
+                          style={{ 
+                            maxWidth: '200px', 
+                            maxHeight: '150px', 
+                            objectFit: 'cover',
+                            borderRadius: '8px',
+                            border: '1px solid #e2e8f0'
+                          }}
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* File Upload */}
+                {form.imageFile === null && (
+                  <UploadZone
+                    label="Upload Image File"
+                    accept="image/*"
+                    multiple={false}
+                    files={form.imageFile ? [form.imageFile] : []}
+                    setFiles={handleImageUpload}
+                  />
+                )}
+
+                {form.imageFile && (
+                  <div style={{ marginTop: 12 }}>
+                    <img 
+                      src={URL.createObjectURL(form.imageFile)} 
+                      alt="Preview" 
+                      style={{ 
+                        maxWidth: '200px', 
+                        maxHeight: '150px', 
+                        objectFit: 'cover',
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setForm(prev => ({ ...prev, imageFile: null }))}
+                      style={{
+                        marginTop: 8,
+                        padding: '6px 12px',
+                        background: '#ef4444',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontSize: '0.8rem'
+                      }}
+                    >
+                      Remove Image
+                    </button>
+                  </div>
+                )}
+
+                <small style={{ color: '#64748b', fontSize: '0.8rem', marginTop: 12, display: 'block' }}>
+                  Recommended: Landscape image (16:9 ratio), max 2MB. Supports JPG, PNG, GIF.
+                </small>
               </div>
 
               <div className="form-group full">

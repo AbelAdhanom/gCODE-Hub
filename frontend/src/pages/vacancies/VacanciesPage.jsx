@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MapPin, Clock, Banknote, ArrowRight, Filter, X, Search } from 'lucide-react';
-import { vacancies as mockVacancies } from '../../data/mockData';
 import { formatDate, daysUntil } from '../../utils';
 import { vacanciesApi } from '../../services/vacanciesApi';
 
@@ -15,7 +14,7 @@ const sortOptions = [
 
 export default function VacanciesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [vacanciesList, setVacanciesList] = useState(mockVacancies);
+  const [vacanciesList, setVacanciesList] = useState([]);
 
   useEffect(() => {
     async function loadVacancies() {
@@ -30,7 +29,8 @@ export default function VacanciesPage() {
           })));
         }
       } catch (err) {
-        console.warn('Using fallback vacancies list:', err);
+        console.error('Failed to load vacancies:', err);
+        setVacanciesList([]);
       }
     }
     loadVacancies();

@@ -1,14 +1,29 @@
-import { createContext, useContext, useState, useCallback } from 'react';
-import { courses as initialCourses, syncLogs as initialLogs } from '../data/mockData';
+import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { publicApi } from '../services/publicApi';
 import { formatDateTime } from '../utils';
 
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [courses, setCourses] = useState(initialCourses);
-  const [syncLogs, setSyncLogs] = useState(initialLogs);
-  const [lastSync, setLastSync] = useState('2026-08-06T08:00:00Z');
+  const [courses, setCourses] = useState([]);
+  const [syncLogs, setSyncLogs] = useState([]);
+  const [lastSync, setLastSync] = useState(null);
   const [isSyncing, setIsSyncing] = useState(false);
+
+  // Load courses from database on mount
+  useEffect(() => {
+    async function loadCourses() {
+      try {
+        const coursesData = await publicApi.getCourses();
+        if (Array.isArray(coursesData)) {
+          setCourses(coursesData);
+        }
+      } catch (err) {
+        console.error('Failed to load courses:', err);
+      }
+    }
+    loadCourses();
+  }, []);
 
   const triggerSync = useCallback(async () => {
     setIsSyncing(true);
