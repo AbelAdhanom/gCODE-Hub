@@ -300,8 +300,10 @@ model Trainer {
 model Course {
   id            String    @id @default(uuid()) @db.Uuid
   title         String    @db.VarChar(255)
+  titleAm       String?   @db.VarChar(255)
   slug          String    @unique @db.VarChar(255)
   description   String?
+  descriptionAm String?
   category      String?   @db.VarChar(100)
   level         String?   @db.VarChar(50)
   deliveryMode  String?   @db.VarChar(50)
@@ -456,11 +458,13 @@ model JobApplication {
 model Tender {
   id                String       @id @default(uuid()) @db.Uuid
   title             String       @db.VarChar(255)
+  titleAm           String?      @db.VarChar(255)
   slug              String       @unique @db.VarChar(255)
   description       String?
+  descriptionAm     String?
   rfpUrl            String?
-  requiredDocuments String[]                          // list of required doc names
-  legalDocuments    String[]                          // legal/compliance doc names
+  requiredDocuments String[]
+  legalDocuments    String[]
   estimatedBudget   Decimal?     @db.Decimal(14, 2)
   currency          String       @default("ETB") @db.VarChar(10)
   referenceNumber   String?      @unique @db.VarChar(100)
@@ -502,8 +506,10 @@ model TenderProposal {
 model Event {
   id          String      @id @default(uuid()) @db.Uuid
   title       String      @db.VarChar(255)
+  titleAm     String?     @db.VarChar(255)
   slug        String      @unique @db.VarChar(255)
   description String?
+  descriptionAm String?
   location    String?     @db.VarChar(255)
   branchId    Int?
   branch      Branch?     @relation(fields: [branchId], references: [id])
@@ -556,9 +562,12 @@ model EventRegistration {
 model News {
   id            String    @id @default(uuid()) @db.Uuid
   title         String    @db.VarChar(255)
+  titleAm       String?   @db.VarChar(255)
   slug          String    @unique @db.VarChar(255)
   excerpt       String?   @db.VarChar(500)
+  excerptAm     String?   @db.VarChar(500)
   content       String
+  contentAm     String?
   coverImageUrl String?
   authorName    String?   @db.VarChar(255)
   isPublished   Boolean   @default(false)
@@ -579,7 +588,9 @@ model ConsultancyRequest {
   userId        String?    @db.Uuid
   user          User?      @relation(fields: [userId], references: [id])
   subject       String     @db.VarChar(255)
+  subjectAm     String?    @db.VarChar(255)
   description   String
+  descriptionAm String?
   attachmentUrl String?
   contactPhone  String?    @db.VarChar(30)
   preferredDate DateTime?  @db.Timestamptz
@@ -892,8 +903,10 @@ model Category {
 model Product {
   id          String    @id @default(uuid()) @db.Uuid
   name        String    @db.VarChar(255)
+  nameAm      String?   @db.VarChar(255)
   slug        String    @unique @db.VarChar(255)
   description String?
+  descriptionAm String?
   imageUrl    String?
   price       Decimal?  @db.Decimal(12, 2)
   currency    String    @default("ETB") @db.VarChar(10)
@@ -919,8 +932,10 @@ model Product {
 model ServiceOffering {
   id          String    @id @default(uuid()) @db.Uuid
   name        String    @db.VarChar(255)
+  nameAm      String?   @db.VarChar(255)
   slug        String    @unique @db.VarChar(255)
   description String?
+  descriptionAm String?
   iconUrl     String?
   price       Decimal?  @db.Decimal(12, 2)
   currency    String    @default("ETB") @db.VarChar(10)
@@ -975,8 +990,10 @@ model TrainingApplication {
 model Vacancy {
   id                String                @id @default(uuid()) @db.Uuid
   title             String                @db.VarChar(255)
+  titleAm           String?               @db.VarChar(255)
   slug              String                @unique @db.VarChar(255)
   description       String?
+  descriptionAm     String?
   department        String?               @db.VarChar(100)
   type              String?               @db.VarChar(50)      // full-time | part-time | contract | internship
   requiredEducation String?               @db.VarChar(255)

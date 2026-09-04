@@ -1,17 +1,19 @@
 import { useState, useEffect } from 'react';
 import { CheckCircle, Target, Eye, Heart } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { publicApi } from '../../services/publicApi';
 import aboutImage from '../../assets/reference/about.webp';
 import gallery1 from '../../assets/reference/gallery-1.webp';
 import gallery2 from '../../assets/reference/gallery-2.webp';
 
-const pillars = [
-  { icon: Target, title: 'Our Mission', color: '#8b5cf6', text: 'Offer cutting-edge training for individuals and organizations, Develop innovative software solutions, Bridge the digital divide through access and empowerment, Support holistic development through tech & personal growth.' },
-  { icon: Eye, title: 'Our Vision', color: 'var(--sky-500)', text: 'To be the premier provider of technology-driven solutions for business and personal development within the nation.' },
-  { icon: Heart, title: 'Motto', color: '#8b5cf6', text: '" Pioneering the path to tomorrow "' },
-];
-
 export default function AboutPage() {
+  const { t } = useLanguage();
+
+  const pillars = [
+    { icon: Target, title: t('about.ourMission'), color: '#8b5cf6', text: 'Offer cutting-edge training for individuals and organizations, Develop innovative software solutions, Bridge the digital divide through access and empowerment, Support holistic development through tech & personal growth.' },
+    { icon: Eye, title: t('about.ourVision'), color: 'var(--sky-500)', text: 'To be the premier provider of technology-driven solutions for business and personal development within the nation.' },
+    { icon: Heart, title: 'Motto', color: '#8b5cf6', text: '" Pioneering the path to tomorrow "' },
+  ];
   const [form, setForm] = useState({ name: '', email: '', organisation: '', message: '', type: '' });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -52,7 +54,7 @@ export default function AboutPage() {
       <div className="page-container">
         {/* Header */}
         <div className="page-header text-center" style={{ maxWidth: 640, margin: '0 auto 40px' }}>
-          <div className="badge badge-teal mb-16">About gCODE</div>
+          <div className="badge badge-teal mb-16">{t('about.aboutUs')}</div>
           <h1 className="page-title">Built on expertise, powered by purpose</h1>
           <p className="page-subtitle" style={{ margin: '0 auto' }}>
             We are a technology, consultancy, and learning company founded to close the gap between ambition and execution for organisations across Ethiopia and the wider region.
@@ -79,7 +81,7 @@ export default function AboutPage() {
         <div className="divider" />
         <div className="about-story" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 40, alignItems: 'stretch', margin: '48px 0' }}>
           <div className="about-story-copy" style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 'var(--radius-xl)', padding: 'clamp(24px, 4vw, 40px)', boxShadow: '0 8px 24px rgba(3,3,89,0.06)' }}>
-            <div className="badge badge-sky mb-16">Our Story</div>
+            <div className="badge badge-sky mb-16">{t('about.ourStory')}</div>
             <h2 style={{ fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)', fontSize: 'clamp(1.5rem, 3vw, 1.9rem)', fontWeight: 800, color: '#03035b', marginBottom: 20, lineHeight: 1.3 }}>
               A decade of building what matters
             </h2>
@@ -126,7 +128,7 @@ export default function AboutPage() {
         <div style={{ margin: '48px 0' }}>
           <div className="text-center mb-32">
             <div className="badge badge-teal mb-16">The Team</div>
-            <h2 className="section-title">People who make it happen</h2>
+            <h2 className="section-title">{t('about.ourTeam')}</h2>
           </div>
           <div className="grid-4 stagger">
             {teamMembers.map(member => (
@@ -166,7 +168,7 @@ export default function AboutPage() {
               <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', color: 'var(--purple-300)', marginBottom: 8 }}>Message received!</h3>
               <p style={{ color: '#94a3b8' }}>Thank you for reaching out. A member of our team will get back to you within 1–2 business days.</p>
               <button className="btn btn-primary mt-24" onClick={() => { setSubmitted(false); setForm({ name: '', email: '', organisation: '', message: '', type: '' }); }}>
-                Send another message
+                {t('common.submit')}
               </button>
             </div>
           ) : (
@@ -212,7 +214,7 @@ export default function AboutPage() {
                 {errors.message && <p className="error-msg mt-4">{errors.message}</p>}
               </div>
               <button type="submit" className="btn btn-primary w-full mt-24" style={{ justifyContent: 'center' }}>
-                Send Message
+                {t('common.submit')}
               </button>
             </form>
           )}
