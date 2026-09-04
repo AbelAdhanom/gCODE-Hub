@@ -92,6 +92,7 @@ export default function AppRoutes() {
         <Route path="/services/consultancy" element={<ServiceManagementPage />} />
         <Route path="/services/consultancy/requests" element={<ConsultationManagementPage />} />
         <Route path="/services/training" element={<ServiceManagementPage />} />
+        <Route path="/services/training/applications" element={<ServiceManagementPage />} />
         <Route path="/services/create" element={<ServiceFormPage />} />
         <Route path="/services/:id/edit" element={<ServiceFormPage />} />
         
