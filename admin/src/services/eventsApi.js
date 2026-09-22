@@ -1,6 +1,6 @@
 import { apiService } from './api';
 
-const BASE_ENDPOINT = '/v1/admin/events';
+const BASE_ENDPOINT = '/v1/admin/content/events';
 
 export const eventsApi = {
   getAll: () => apiService.get(BASE_ENDPOINT),

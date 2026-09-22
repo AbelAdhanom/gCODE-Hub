@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Edit3, Eye, FileText, Plus, RefreshCw, Search, Trash2, Image as ImageIcon } from 'lucide-react';
+import { Edit3, Eye, FileText, Plus, RefreshCw, Search, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import { newsApi } from '../../services/newsApi';
+
+const ITEMS_PER_PAGE = 3;
 
 const unwrap = (response) => Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : Array.isArray(response?.data?.data) ? response.data.data : response?.data && typeof response.data === 'object' ? [response.data] : [];
 const normalize = (item) => ({ id: item.id ?? item._id, title: item.title ?? '', summary: item.excerpt ?? item.description ?? '', author: item.authorName ?? item.author?.name ?? item.author ?? '', publishedAt: item.publishedAt ?? item.date ?? item.createdAt ?? '', status: item.isPublished ? 'published' : 'draft', image: item.coverImageUrl ?? item.image ?? item.imageUrl ?? '' });
@@ -14,6 +16,7 @@ export default function NewsManagementPage() {
   const [status, setStatus] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
 
   const load = async () => {
     try {
@@ -36,6 +39,18 @@ export default function NewsManagementPage() {
     return (!q || `${item.title} ${item.author}`.toLowerCase().includes(q)) &&
       (status === 'all' || item.status === status);
   }), [items, search, status]);
+
+  // Pagination logic
+  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
+  const paginatedItems = filtered.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, status]);
 
   const remove = async (id) => {
     if (!window.confirm('Delete this news article? This action cannot be undone.')) return;
@@ -65,23 +80,44 @@ export default function NewsManagementPage() {
 
         {error && <div className="admin-alert admin-alert--error">{error}</div>}
 
-        <section className="content-toolbar">
+        <section className="content-toolbar" style={{ 
+          marginBottom: 20,
+          padding: '16px 20px',
+          backgroundColor: '#f8fafc',
+          borderRadius: '8px',
+          border: '1px solid #e2e8f0',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '12px',
+          alignItems: 'center'
+        }}>
           <div className="admin-search">
             <Search size={17} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search headlines or authors…"
+              style={{ minWidth: 200, maxWidth: 280 }}
             />
           </div>
-          <select className="select" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select className="select" value={status} onChange={(e) => setStatus(e.target.value)} style={{ 
+            width: 'auto',
+            minWidth: 200,
+            padding: '8px 12px', 
+            borderRadius: '6px', 
+            border: '1px solid #cbd5e1', 
+            backgroundColor: 'white', 
+            fontSize: '0.9rem', 
+            cursor: 'pointer', 
+            transition: 'all 0.2s' 
+          }}>
             <option value="all">All statuses</option>
             <option value="published">Published</option>
             <option value="draft">Draft</option>
             <option value="archived">Archived</option>
           </select>
           <span className="toolbar-count">
-            {loading ? 'Loading…' : `${filtered.length} article${filtered.length === 1 ? '' : 's'}`}
+            {loading ? 'Loading…' : `${filtered.length} article${filtered.length === 1 ? '' : 's'}`}{totalPages > 1 && <span style={{ marginLeft: 12 }}>• Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></span>}
           </span>
         </section>
 
@@ -100,83 +136,201 @@ export default function NewsManagementPage() {
             </Link>
           </div>
         ) : (
-          <div className="admin-content-table-wrap">
-            <table className="admin-content-table">
-              <thead>
-                <tr>
-                  <th>Image</th>
-                  <th>Article</th>
-                  <th>Published</th>
-                  <th>Author</th>
-                  <th>Status</th>
-                  <th className="actions-col">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      {item.image ? (
-                        <img 
-                          src={item.image} 
-                          alt={item.title}
-                          style={{ 
+          <>
+            <div className="admin-content-table-wrap">
+              <table className="admin-content-table">
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Article</th>
+                    <th>Published</th>
+                    <th>Author</th>
+                    <th>Status</th>
+                    <th className="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedItems.map((item) => (
+                    <tr key={item.id}>
+                      <td>
+                        {item.image ? (
+                          <img 
+                            src={item.image} 
+                            alt={item.title}
+                            style={{ 
+                              width: '48px', 
+                              height: '48px', 
+                              objectFit: 'cover',
+                              borderRadius: '6px',
+                              border: '1px solid #e2e8f0'
+                            }}
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                            }}
+                          />
+                        ) : (
+                          <div style={{ 
                             width: '48px', 
                             height: '48px', 
-                            objectFit: 'cover',
+                            background: '#f1f5f9',
                             borderRadius: '6px',
-                            border: '1px solid #e2e8f0'
-                          }}
-                          onError={(e) => {
-                            e.target.style.display = 'none';
-                          }}
-                        />
-                      ) : (
-                        <div style={{ 
-                          width: '48px', 
-                          height: '48px', 
-                          background: '#f1f5f9',
-                          borderRadius: '6px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#94a3b8',
-                          fontSize: '0.75rem'
-                        }}>
-                          <ImageIcon size={16} />
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#94a3b8',
+                            fontSize: '0.75rem'
+                          }}>
+                            <ImageIcon size={16} />
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <div className="content-primary">
+                          <div className="content-icon"><FileText size={18} /></div>
+                          <div>
+                            <strong>{item.title || 'Untitled article'}</strong>
+                            <span>{item.summary || 'No summary'}</span>
+                          </div>
                         </div>
-                      )}
-                    </td>
-                    <td>
-                      <div className="content-primary">
-                        <div className="content-icon"><FileText size={18} /></div>
-                        <div>
-                          <strong>{item.title || 'Untitled article'}</strong>
-                          <span>{item.summary || 'No summary'}</span>
+                      </td>
+                      <td>{item.publishedAt ? new Date(item.publishedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}</td>
+                      <td>{item.author || '—'}</td>
+                      <td><span className={`badge ${statusClass[item.status] || 'badge-slate'}`}>{item.status}</span></td>
+                      <td>
+                        <div className="row-actions">
+                          <Link to={`/news/${item.id}`} className="icon-action" title="View">
+                            <Eye size={16} />
+                          </Link>
+                          <Link to={`/news/${item.id}/edit`} className="icon-action" title="Edit">
+                            <Edit3 size={16} />
+                          </Link>
+                          <button className="icon-action danger" onClick={() => remove(item.id)} title="Delete">
+                            <Trash2 size={16} />
+                          </button>
                         </div>
-                      </div>
-                    </td>
-                    <td>{item.publishedAt ? new Date(item.publishedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}</td>
-                    <td>{item.author || '—'}</td>
-                    <td><span className={`badge ${statusClass[item.status] || 'badge-slate'}`}>{item.status}</span></td>
-                    <td>
-                      <div className="row-actions">
-                        <Link to={`/news/${item.id}`} className="icon-action" title="View">
-                          <Eye size={16} />
-                        </Link>
-                        <Link to={`/news/${item.id}/edit`} className="icon-action" title="Edit">
-                          <Edit3 size={16} />
-                        </Link>
-                        <button className="icon-action danger" onClick={() => remove(item.id)} title="Delete">
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: 12,
+                marginTop: 24,
+                paddingTop: 28,
+                paddingBottom: 16,
+                borderTop: '1px solid #e2e8f0',
+              }}>
+                <button
+                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                  disabled={currentPage === 1}
+                  style={{
+                    padding: '8px 12px',
+                    border: '1px solid #e2e8f0',
+                    background: currentPage === 1 ? '#f1f5f9' : 'white',
+                    borderRadius: 4,
+                    cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                    color: currentPage === 1 ? '#cbd5e1' : '#030359',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (currentPage !== 1) {
+                      e.target.style.background = '#f1f5f9';
+                      e.target.style.borderColor = '#cbd5e1';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (currentPage !== 1) {
+                      e.target.style.background = 'white';
+                      e.target.style.borderColor = '#e2e8f0';
+                    }
+                  }}
+                >
+                  <ChevronLeft size={16} /> Previous
+                </button>
+
+                {/* Page Numbers */}
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+                    <button
+                      key={pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                      style={{
+                        width: 32,
+                        height: 32,
+                        border: currentPage === pageNum ? 'none' : '1px solid #e2e8f0',
+                        background: currentPage === pageNum ? '#030359' : 'white',
+                        color: currentPage === pageNum ? 'white' : '#030359',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        fontWeight: 500,
+                        fontSize: '13px',
+                        transition: 'all 0.2s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        if (currentPage !== pageNum) {
+                          e.target.style.background = '#f1f5f9';
+                          e.target.style.borderColor = '#cbd5e1';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (currentPage !== pageNum) {
+                          e.target.style.background = 'white';
+                          e.target.style.borderColor = '#e2e8f0';
+                        }
+                      }}
+                    >
+                      {pageNum}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                  disabled={currentPage === totalPages}
+                  style={{
+                    padding: '8px 12px',
+                    border: '1px solid #e2e8f0',
+                    background: currentPage === totalPages ? '#f1f5f9' : 'white',
+                    borderRadius: 4,
+                    cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                    color: currentPage === totalPages ? '#cbd5e1' : '#030359',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (currentPage !== totalPages) {
+                      e.target.style.background = '#f1f5f9';
+                      e.target.style.borderColor = '#cbd5e1';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (currentPage !== totalPages) {
+                      e.target.style.background = 'white';
+                      e.target.style.borderColor = '#e2e8f0';
+                    }
+                  }}
+                >
+                  Next <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

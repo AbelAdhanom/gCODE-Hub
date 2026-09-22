@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Bell, Calendar, CheckCheck, CheckCircle, Clock, MapPin, Send } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { useLanguage } from '../context/LanguageContext';
 import { isNetworkError, publicApi } from '../services/publicApi';
 import './styles/sprint3-public.css';
 
@@ -27,7 +26,7 @@ function useRemoteList(seed,loader,key){
   useEffect(()=>{
     let active=true;
     loader().then(v=>{
-      if(active)return;
+      if(!active)return;
       setData(Array.isArray(v)?v:[]);
       setError('')
     }).catch(e=>{
@@ -45,7 +44,7 @@ function useRemoteItem(seed,loader,key){
   useEffect(()=>{
     let active=true;
     loader().then(v=>{
-      if(active)return;
+      if(!active)return;
       setData(v||null);
       setError('')
     }).catch(e=>{
@@ -82,12 +81,110 @@ function makeRef(prefix){
 export function InternshipsPage(){
   const{data,loading,error}=useRemoteList(internships,publicApi.getInternships,'internships');
   const internshipData=data.filter(x=>(x.type||'').toLowerCase()==='internship');
+  const [search, setSearch] = useState('');
+  const [departmentFilter, setDepartmentFilter] = useState('all');
+  const [durationFilter, setDurationFilter] = useState('all');
+
+  const departments = useMemo(() => {
+    const depts = new Set(internshipData.map(i => i.department || 'Technology'));
+    return ['all', ...Array.from(depts).sort()];
+  }, [internshipData]);
+
+  const durations = useMemo(() => {
+    const durs = new Set(internshipData.map(i => i.duration || 'Flexible'));
+    return ['all', ...Array.from(durs).sort()];
+  }, [internshipData]);
+
+  const filtered = useMemo(() => {
+    return internshipData.filter(item => {
+      const matchSearch = !search || item.title?.toLowerCase().includes(search.toLowerCase()) || item.location?.toLowerCase().includes(search.toLowerCase());
+      const matchDept = departmentFilter === 'all' || item.department === departmentFilter;
+      const matchDuration = durationFilter === 'all' || item.duration === durationFilter;
+      return matchSearch && matchDept && matchDuration;
+    });
+  }, [internshipData, search, departmentFilter, durationFilter]);
+
   return <Shell kicker="Career opportunities" title="Internships" subtitle="Explore practical internship opportunities and start your application.">
     {error&&<ErrorBox message={error}/>}
+    
+    {/* Filters Section */}
+    {!loading && internshipData.length > 0 && (
+      <div style={{ 
+        marginBottom: 24,
+        padding: '16px 20px',
+        backgroundColor: '#f8fafc',
+        borderRadius: '8px',
+        border: '1px solid #e2e8f0',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '12px',
+        alignItems: 'center'
+      }}>
+        <input 
+          type="text"
+          placeholder="Search internships or locations…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            maxWidth: 280,
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'white',
+            fontSize: '0.9rem',
+            fontFamily: 'inherit'
+          }}
+        />
+        <select 
+          value={departmentFilter}
+          onChange={(e) => setDepartmentFilter(e.target.value)}
+          style={{
+            width: 'auto',
+            minWidth: 200,
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'white',
+            fontSize: '0.9rem',
+            cursor: 'pointer'
+          }}
+        >
+          {departments.map(dept => (
+            <option key={dept} value={dept}>
+              {dept === 'all' ? 'All Departments' : dept}
+            </option>
+          ))}
+        </select>
+        <select 
+          value={durationFilter}
+          onChange={(e) => setDurationFilter(e.target.value)}
+          style={{
+            width: 'auto',
+            minWidth: 180,
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'white',
+            fontSize: '0.9rem',
+            cursor: 'pointer'
+          }}
+        >
+          {durations.map(dur => (
+            <option key={dur} value={dur}>
+              {dur === 'all' ? 'All Durations' : dur}
+            </option>
+          ))}
+        </select>
+        <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
+          Showing {filtered.length} of {internshipData.length}
+        </span>
+      </div>
+    )}
+
     {loading&&<Loading/>}
-    {!loading&&!internshipData.length?<Empty>No internships are currently available.</Empty>:
+    {!loading&&!filtered.length?<Empty>No internships match your filters</Empty>:
     <div className="s3-grid">
-      {internshipData.map(x=><Card key={x.id}>
+      {filtered.map(x=><Card key={x.id}>
         {x.imageUrl && (
           <div className="s3-image">
             <img 
@@ -326,12 +423,83 @@ export function MyApplicationsPage(){
 
 export function ConsultationsPage(){
   const{data,loading,error}=useRemoteList(consultations,publicApi.getConsultations,'consultations');
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+
+  const categories = useMemo(() => {
+    const cats = new Set(data.map(c => c.category || 'Consultation'));
+    return ['all', ...Array.from(cats).sort()];
+  }, [data]);
+
+  const filtered = useMemo(() => {
+    return data.filter(item => {
+      const matchSearch = !search || item.title?.toLowerCase().includes(search.toLowerCase()) || item.description?.toLowerCase().includes(search.toLowerCase());
+      const matchCategory = categoryFilter === 'all' || item.category === categoryFilter;
+      return matchSearch && matchCategory;
+    });
+  }, [data, search, categoryFilter]);
+
   return <Shell kicker="Expert guidance" title="Consultations" subtitle="Choose a consultation and request a session with our advisory team.">
     {error&&<ErrorBox message={error}/>}
+    
+    {/* Filters Section */}
+    {!loading && data.length > 0 && (
+      <div style={{ 
+        marginBottom: 24,
+        padding: '16px 20px',
+        backgroundColor: '#f8fafc',
+        borderRadius: '8px',
+        border: '1px solid #e2e8f0',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '12px',
+        alignItems: 'center'
+      }}>
+        <input 
+          type="text"
+          placeholder="Search consultations…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            maxWidth: 280,
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'white',
+            fontSize: '0.9rem',
+            fontFamily: 'inherit'
+          }}
+        />
+        <select 
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          style={{
+            width: 'auto',
+            minWidth: 200,
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'white',
+            fontSize: '0.9rem',
+            cursor: 'pointer'
+          }}
+        >
+          {categories.map(cat => (
+            <option key={cat} value={cat}>
+              {cat === 'all' ? 'All Categories' : cat}
+            </option>
+          ))}
+        </select>
+        <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
+          Showing {filtered.length} of {data.length}
+        </span>
+      </div>
+    )}
+
     {loading&&<Loading/>}
-    {!loading&&!data.length?<Empty>No consultations are currently available.</Empty>:
+    {!loading&&!filtered.length?<Empty>No consultations match your filters</Empty>:
     <div className="s3-grid">
-      {data.map(x=><Card key={x.id}>
+      {filtered.map(x=><Card key={x.id}>
         <Pill>{x.category||'Consultation'}</Pill>
         <h2>{x.title}</h2>
         <p>{x.description}</p>
@@ -576,13 +744,83 @@ export function MyConsultationsPage(){
 
 export function EventsPage(){
   const{data,loading,error}=useRemoteList(events,publicApi.getEvents,'events');
-  const{t}=useLanguage();
-  return <Shell kicker="What's happening" title={t('events.title')} subtitle={t('events.subtitle')}>
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+
+  const categories = useMemo(() => {
+    const cats = new Set(data.map(e => e.category || 'Event'));
+    return ['all', ...Array.from(cats).sort()];
+  }, [data]);
+
+  const filtered = useMemo(() => {
+    return data.filter(item => {
+      const matchSearch = !search || item.title?.toLowerCase().includes(search.toLowerCase()) || item.location?.toLowerCase().includes(search.toLowerCase());
+      const matchCategory = categoryFilter === 'all' || item.category === categoryFilter;
+      return matchSearch && matchCategory;
+    });
+  }, [data, search, categoryFilter]);
+
+  return <Shell kicker="What's happening" title="Events" subtitle="Discover upcoming events, workshops and community activities">
     {error&&<ErrorBox message={error}/>}
+    
+    {/* Filters Section */}
+    {!loading && data.length > 0 && (
+      <div style={{ 
+        marginBottom: 24,
+        padding: '16px 20px',
+        backgroundColor: '#f8fafc',
+        borderRadius: '8px',
+        border: '1px solid #e2e8f0',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '12px',
+        alignItems: 'center'
+      }}>
+        <input 
+          type="text"
+          placeholder="Search events or locations…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            maxWidth: 280,
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'white',
+            fontSize: '0.9rem',
+            fontFamily: 'inherit'
+          }}
+        />
+        <select 
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          style={{
+            width: 'auto',
+            minWidth: 200,
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'white',
+            fontSize: '0.9rem',
+            cursor: 'pointer'
+          }}
+        >
+          {categories.map(cat => (
+            <option key={cat} value={cat}>
+              {cat === 'all' ? 'All Categories' : cat}
+            </option>
+          ))}
+        </select>
+        <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
+          Showing {filtered.length} of {data.length}
+        </span>
+      </div>
+    )}
+
     {loading&&<Loading/>}
-    {!loading&&!data.length?<Empty>{t('events.noEvents')}</Empty>:
+    {!loading&&!filtered.length?<Empty>No events match your filters</Empty>:
     <div className="s3-grid">
-      {data.map(x=><Card key={x.id}>
+      {filtered.map(x=><Card key={x.id}>
         {x.imageUrl && (
           <div style={{ 
             width: '100%', 
@@ -614,7 +852,7 @@ export function EventsPage(){
           <span><Clock size={14}/> {x.startsAt?new Date(x.startsAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):(x.time||'Time TBA')}</span>
           <span><MapPin size={14}/> {x.location||'Location TBA'}</span>
         </div>
-        <Link className="s3-btn" to={`/events/${x.id}`}>{t('events.viewEvent')}</Link>
+        <Link className="s3-btn" to={`/events/${x.id}`}>View Event</Link>
       </Card>)}
     </div>}
   </Shell>
@@ -762,13 +1000,83 @@ export function EventRegistrationPage(){
 
 export function NewsPage(){
   const{data,loading,error}=useRemoteList(news,publicApi.getNews,'news');
-  const{t}=useLanguage();
-  return <Shell kicker="Updates & insights" title={t('news.title')} subtitle={t('news.subtitle')}>
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+
+  const categories = useMemo(() => {
+    const cats = new Set(data.map(n => n.category || 'News'));
+    return ['all', ...Array.from(cats).sort()];
+  }, [data]);
+
+  const filtered = useMemo(() => {
+    return data.filter(item => {
+      const matchSearch = !search || item.title?.toLowerCase().includes(search.toLowerCase()) || item.excerpt?.toLowerCase().includes(search.toLowerCase());
+      const matchCategory = categoryFilter === 'all' || item.category === categoryFilter;
+      return matchSearch && matchCategory;
+    });
+  }, [data, search, categoryFilter]);
+
+  return <Shell kicker="Updates & insights" title="News" subtitle="Read the latest stories, announcements and technology insights from gCODE Hub">
     {error&&<ErrorBox message={error}/>}
+    
+    {/* Filters Section */}
+    {!loading && data.length > 0 && (
+      <div style={{ 
+        marginBottom: 24,
+        padding: '16px 20px',
+        backgroundColor: '#f8fafc',
+        borderRadius: '8px',
+        border: '1px solid #e2e8f0',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '12px',
+        alignItems: 'center'
+      }}>
+        <input 
+          type="text"
+          placeholder="Search articles…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            maxWidth: 280,
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'white',
+            fontSize: '0.9rem',
+            fontFamily: 'inherit'
+          }}
+        />
+        <select 
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          style={{
+            width: 'auto',
+            minWidth: 200,
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'white',
+            fontSize: '0.9rem',
+            cursor: 'pointer'
+          }}
+        >
+          {categories.map(cat => (
+            <option key={cat} value={cat}>
+              {cat === 'all' ? 'All Categories' : cat}
+            </option>
+          ))}
+        </select>
+        <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
+          Showing {filtered.length} of {data.length}
+        </span>
+      </div>
+    )}
+
     {loading&&<Loading/>}
-    {!loading&&!data.length?<Empty>{t('news.noNews')}</Empty>:
+    {!loading&&!filtered.length?<Empty>No articles match your filters</Empty>:
     <div className="s3-grid">
-      {data.map(x=><Card key={x.id}>
+      {filtered.map(x=><Card key={x.id}>
         {x.imageUrl && (
           <div style={{ 
             width: '100%', 
@@ -797,7 +1105,7 @@ export function NewsPage(){
         <p>{x.excerpt||x.description||''}</p>
         <small>{x.date?fmt(x.date):''}</small>
         <div className="s3-actions">
-          <Link className="s3-btn" to={`/news/${x.id}`}>{t('news.readArticle')}</Link>
+          <Link className="s3-btn" to={`/news/${x.id}`}>Read Article</Link>
         </div>
       </Card>)}
     </div>}

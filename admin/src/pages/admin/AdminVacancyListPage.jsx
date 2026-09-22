@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Clock, DollarSign, Edit2, Eye, RefreshCw, Trash2, Users } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, DollarSign, Edit2, Eye, RefreshCw, Trash2, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { API_BASE_URL } from '../../services/api';
 import { formatDate } from '../../utils';
+
+const ITEMS_PER_PAGE = 3;
 
 export default function AdminVacancyListPage() {
   const navigate = useNavigate();
@@ -15,6 +17,7 @@ export default function AdminVacancyListPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [departmentFilter, setDepartmentFilter] = useState('all');
   const [deleting, setDeleting] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const loadVacancies = async () => {
     const token = localStorage.getItem('admin_auth_token');
@@ -80,6 +83,18 @@ export default function AdminVacancyListPage() {
     });
   }, [vacancies, search, statusFilter, departmentFilter]);
 
+  // Pagination logic
+  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
+  const paginatedVacancies = filtered.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, departmentFilter]);
+
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this vacancy?')) return;
 
@@ -129,7 +144,7 @@ export default function AdminVacancyListPage() {
   };
 
   return (
-    <div style={{ paddingTop: 32 }}>
+    <div style={{ paddingTop: 16 }}>
       <div className="page-container">
         <PageHeader
           badge={{ label: 'MANAGEMENT', className: 'badge-orange' }}
@@ -153,12 +168,22 @@ export default function AdminVacancyListPage() {
           </div>
         )}
 
-        <div className="admin-course-filters" style={{ marginBottom: 20 }}>
+        <div className="admin-course-filters" style={{ 
+          marginBottom: 20,
+          padding: '16px 20px',
+          backgroundColor: '#f8fafc',
+          borderRadius: '8px',
+          border: '1px solid #e2e8f0',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '12px',
+          alignItems: 'center'
+        }}>
           <SearchBar
             value={search}
             onChange={setSearch}
             placeholder="Search by title, department, or location…"
-            style={{ maxWidth: 380 }}
+            style={{ maxWidth: 280 }}
           />
 
           <div className="tab-bar">
@@ -188,7 +213,7 @@ export default function AdminVacancyListPage() {
 
           <select
             className="select"
-            style={{ width: 'auto', minWidth: 180 }}
+            style={{ width: 'auto', minWidth: 200, padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: 'white', fontSize: '0.9rem', cursor: 'pointer', transition: 'all 0.2s' }}
             value={departmentFilter}
             onChange={e => setDepartmentFilter(e.target.value)}
           >
@@ -204,8 +229,9 @@ export default function AdminVacancyListPage() {
           )}
         </div>
 
-        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
-          Showing <strong style={{ color: '#030359' }}>{filtered.length}</strong> of {vacancies.length} vacancies
+        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 12 }}>
+          Showing <strong style={{ color: '#030359' }}>{paginatedVacancies.length}</strong> of {filtered.length} vacancies
+          {totalPages > 1 && <span style={{ marginLeft: 12 }}>• Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></span>}
         </p>
 
         {loading ? (
@@ -213,22 +239,23 @@ export default function AdminVacancyListPage() {
             <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
             <p>Loading vacancies…</p>
           </div>
-        ) : filtered.length > 0 ? (
-          <div className="table-wrap" style={{ overflowX: 'auto' }}>
-            <table className="admin-course-table" style={{ width: '100%' }}>
-              <thead className="admin-course-table-head">
-                <tr>
-                  <th>Title</th>
-                  <th>Department</th>
-                  <th>Salary</th>
-                  <th>Deadline</th>
-                  <th>Applicants</th>
-                  <th>Status</th>
-                  <th style={{ textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((vacancy) => {
+        ) : paginatedVacancies.length > 0 ? (
+          <>
+            <div className="table-wrap" style={{ overflowX: 'auto' }}>
+              <table className="admin-course-table" style={{ width: '100%' }}>
+                <thead className="admin-course-table-head">
+                  <tr>
+                    <th>Title</th>
+                    <th>Department</th>
+                    <th>Salary</th>
+                    <th>Deadline</th>
+                    <th>Applicants</th>
+                    <th>Status</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedVacancies.map((vacancy) => {
                   const status = getStatusBadge(vacancy.status);
                   const deadlineDate = vacancy.deadline ? new Date(vacancy.deadline) : null;
                   const daysLeft = deadlineDate ? Math.ceil((deadlineDate - new Date()) / (1000 * 60 * 60 * 24)) : null;
@@ -311,6 +338,123 @@ export default function AdminVacancyListPage() {
               </tbody>
             </table>
           </div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 12,
+              marginTop: 24,
+              paddingTop: 28,
+              paddingBottom: 16,
+              borderTop: '1px solid #e2e8f0',
+            }}>
+              <button
+                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+                style={{
+                  padding: '8px 12px',
+                  border: '1px solid #e2e8f0',
+                  background: currentPage === 1 ? '#f1f5f9' : 'white',
+                  borderRadius: 4,
+                  cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                  color: currentPage === 1 ? '#cbd5e1' : '#030359',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  if (currentPage !== 1) {
+                    e.target.style.background = '#f1f5f9';
+                    e.target.style.borderColor = '#cbd5e1';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (currentPage !== 1) {
+                    e.target.style.background = 'white';
+                    e.target.style.borderColor = '#e2e8f0';
+                  }
+                }}
+              >
+                <ChevronLeft size={16} /> Previous
+              </button>
+
+              {/* Page Numbers */}
+              <div style={{ display: 'flex', gap: 6 }}>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+                  <button
+                    key={pageNum}
+                    onClick={() => setCurrentPage(pageNum)}
+                    style={{
+                      width: 32,
+                      height: 32,
+                      border: currentPage === pageNum ? 'none' : '1px solid #e2e8f0',
+                      background: currentPage === pageNum ? '#030359' : 'white',
+                      color: currentPage === pageNum ? 'white' : '#030359',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                      fontWeight: 500,
+                      fontSize: '13px',
+                      transition: 'all 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (currentPage !== pageNum) {
+                        e.target.style.background = '#f1f5f9';
+                        e.target.style.borderColor = '#cbd5e1';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (currentPage !== pageNum) {
+                        e.target.style.background = 'white';
+                        e.target.style.borderColor = '#e2e8f0';
+                      }
+                    }}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                disabled={currentPage === totalPages}
+                style={{
+                  padding: '8px 12px',
+                  border: '1px solid #e2e8f0',
+                  background: currentPage === totalPages ? '#f1f5f9' : 'white',
+                  borderRadius: 4,
+                  cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                  color: currentPage === totalPages ? '#cbd5e1' : '#030359',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  if (currentPage !== totalPages) {
+                    e.target.style.background = '#f1f5f9';
+                    e.target.style.borderColor = '#cbd5e1';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (currentPage !== totalPages) {
+                    e.target.style.background = 'white';
+                    e.target.style.borderColor = '#e2e8f0';
+                  }
+                }}
+              >
+                Next <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </>
         ) : (
           <div className="card" style={{ padding: 40, textAlign: 'center' }}>
             <p style={{ color: '#94a3b8' }}>No vacancies match the current filters.</p>
