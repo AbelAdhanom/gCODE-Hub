@@ -1,0 +1,108 @@
+/* AdminHeader Component Styles */
+
+.admin-header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: linear-gradient(135deg, var(--purple-900, #030359) 0%, #0a0b4f 100%);
+  border-bottom: 2px solid rgba(255, 138, 0, 0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.admin-header__container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  justify-content: space-between;
+}
+
+/* Logo/Branding Area - Left Side */
+.admin-header__logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: fit-content;
+}
+
+.admin-header__logo svg,
+.admin-header__logo img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+/* Search Bar Container - Center/Flex */
+.admin-header__search-container {
+  flex: 1;
+  min-width: 280px;
+  max-width: 500px;
+  position: relative;
+}
+
+/* Action Buttons - Right Side */
+.admin-header__actions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .admin-header {
+    height: 56px;
+    padding: 0 12px;
+  }
+
+  .admin-header__container {
+    gap: 12px;
+  }
+
+  .admin-header__logo {
+    display: none;
+  }
+
+  .admin-header__search-container {
+    flex: 1;
+    min-width: 200px;
+    max-width: none;
+  }
+
+  .admin-header__actions {
+    position: static;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-header {
+    height: 52px;
+    padding: 0 8px;
+  }
+
+  .admin-header__container {
+    gap: 8px;
+  }
+
+  .admin-header__search-container {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .admin-header__logo {
+    display: none;
+  }
+
+  .admin-header__actions {
+    position: static;
+  }
+}

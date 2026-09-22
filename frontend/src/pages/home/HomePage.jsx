@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Calendar, Users, Code, GraduationCap, Briefcase } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useLanguage } from '../../context/LanguageContext';
 import slide1 from '../../assets/reference/slide-1.webp';
 import slide2 from '../../assets/reference/slide-2.webp';
 import slide3 from '../../assets/reference/slide-3.webp';
@@ -12,26 +11,26 @@ import whyChooseUsImage from '../../assets/reference/slide-1.webp';
 const heroSlides = [
   {
     image: slide3,
-    eyebrowKey: 'hero.slide1.eyebrow',
-    titleKey: 'hero.slide1.title',
-    textKey: 'hero.slide1.text',
-    primaryKey: 'hero.slide1.primary',
+    eyebrow: 'Transform',
+    title: 'Digital Transformation Services',
+    text: 'Expert consultancy for modern systems.',
+    primary: 'Get Consultation',
     to: '/consultations',
   },
   {
     image: slide1,
-    eyebrowKey: 'hero.slide2.eyebrow',
-    titleKey: 'hero.slide2.title',
-    textKey: 'hero.slide2.text',
-    primaryKey: 'hero.slide2.primary',
+    eyebrow: 'Develop',
+    title: 'Custom Software Solutions',
+    text: 'Built for your unique needs.',
+    primary: 'Explore Services',
     to: '/services',
   },
   {
     image: slide2,
-    eyebrowKey: 'hero.slide3.eyebrow',
-    titleKey: 'hero.slide3.title',
-    textKey: 'hero.slide3.text',
-    primaryKey: 'hero.slide3.primary',
+    eyebrow: 'Learn',
+    title: 'Professional Development',
+    text: 'Career-focused training programs.',
+    primary: 'Browse Courses',
     to: '/courses',
   },
 ];
@@ -64,14 +63,13 @@ const newsCards = [
 ];
 
 const serviceCards = [
-  { icon: Code, titleKey: 'serviceCards.digital.title', textKey: 'serviceCards.digital.text', to: '/products' },
-  { icon: Briefcase, titleKey: 'serviceCards.consultancy.title', textKey: 'serviceCards.consultancy.text', to: '/consultations' },
-  { icon: GraduationCap, titleKey: 'serviceCards.training.title', textKey: 'serviceCards.training.text', to: '/courses' },
+  { icon: Code, title: 'Digital Products', text: 'Build modern platforms and tools', to: '/products' },
+  { icon: Briefcase, title: 'Consulting Services', text: 'Strategic guidance for digital systems', to: '/consultations' },
+  { icon: GraduationCap, title: 'Professional Training', text: 'Develop skills for the future', to: '/courses' },
 ];
 
 export default function HomePage() {
   const [activeSlide, setActiveSlide] = useState(0);
-  const { t } = useLanguage();
   useEffect(() => {
     const timer = window.setInterval(() => setActiveSlide(v => (v + 1) % heroSlides.length), 6000);
     return () => window.clearInterval(timer);
@@ -90,12 +88,12 @@ export default function HomePage() {
           </div>
         ))}
         <div className="reference-hero__content">
-          <div className="reference-eyebrow"><span />{t(slide.eyebrowKey)}</div>
-          <h1>{t(slide.titleKey)}</h1>
-          <p>{t(slide.textKey)}</p>
+          <div className="reference-eyebrow"><span />{slide.eyebrow || 'Featured'}</div>
+          <h1>{slide.title || 'Welcome to gCODE'}</h1>
+          <p>{slide.text || 'Discover our services and solutions'}</p>
           <div className="reference-hero__actions">
-            <Link to={slide.to} className="reference-btn reference-btn--orange">{t(slide.primaryKey)}<ArrowRight size={18} /></Link>
-            <Link to="/about" className="reference-btn reference-btn--outline">{t('hero.aboutBtn')}</Link>
+            <Link to={slide.to} className="reference-btn reference-btn--orange">{slide.primary || 'Learn More'}<ArrowRight size={18} /></Link>
+            <Link to="/about" className="reference-btn reference-btn--outline">About Us</Link>
           </div>
         </div>
         <button className="reference-hero__arrow reference-hero__arrow--left" onClick={() => setActiveSlide(v => (v - 1 + heroSlides.length) % heroSlides.length)} aria-label="Previous slide"><ChevronLeft size={22} /></button>
@@ -118,10 +116,10 @@ export default function HomePage() {
         <div className="reference-container">
           <div className="reference-section-head">
             <div>
-              <h2>{t('homepage.newsSection.title')}</h2>
-              <p>{t('homepage.newsSection.subtitle')}</p>
+              <h2>Latest news from gCODE</h2>
+              <p>Stay updated with our newest announcements and developments.</p>
             </div>
-            <Link to="/news" className="reference-text-link">{t('homepage.newsSection.readAll')} <ArrowRight size={17} /></Link>
+            <Link to="/news" className="reference-text-link">Read all news <ArrowRight size={17} /></Link>
           </div>
           <div className="reference-news-grid">
             {newsCards.map(card => (
@@ -131,7 +129,7 @@ export default function HomePage() {
                   <div className="reference-news-card__meta"><Calendar size={15} /> {card.date} <i>·</i> {card.source}</div>
                   <h3>{card.title}</h3>
                   <p>{card.text}</p>
-                  <Link to="/news">{t('homepage.newsSection.readMore')} <ArrowRight size={15} /></Link>
+                  <Link to="/news">Read more <ArrowRight size={15} /></Link>
                 </div>
               </article>
             ))}
@@ -142,10 +140,10 @@ export default function HomePage() {
       <section className="reference-section reference-services">
         <div className="reference-container">
           <div className="reference-section-head centered">
-            <div><span className="reference-kicker">{t('homepage.servicesSection.kicker')}</span><h2>{t('homepage.servicesSection.title')}</h2><p>{t('homepage.servicesSection.subtitle')}</p></div>
+            <div><span className="reference-kicker">OUR SERVICES</span><h2>What we offer</h2><p>Comprehensive solutions for your digital transformation.</p></div>
           </div>
           <div className="reference-service-grid">
-            {serviceCards.map(({ icon: Icon, titleKey, textKey, to }) => <Link className="reference-service-card" to={to} key={titleKey}><span className="reference-service-card__icon"><Icon size={24} /></span><h3>{t(titleKey)}</h3><p>{t(textKey)}</p><span className="reference-service-card__link">{t('homepage.servicesSection.explore')} <ArrowRight size={15} /></span></Link>)}
+            {serviceCards.map(({ icon: Icon, title, text, to }) => <Link className="reference-service-card" to={to} key={title}><span className="reference-service-card__icon"><Icon size={24} /></span><h3>{title}</h3><p>{text}</p><span className="reference-service-card__link">Learn more <ArrowRight size={15} /></span></Link>)}
           </div>
         </div>
       </section>
@@ -153,9 +151,9 @@ export default function HomePage() {
       <section className="reference-section reference-why-choose" aria-label="Why choose gCODE">
         <div className="reference-container reference-why-choose__grid">
           <div className="reference-why-choose__copy">
-            <span className="reference-kicker">{t('homepage.whyChoose.kicker')}</span>
-            <h2>{t('homepage.whyChoose.title')}</h2>
-            <p className="reference-why-choose__intro">{t('homepage.whyChoose.intro')}</p>
+            <span className="reference-kicker">WHY CHOOSE GCODE</span>
+            <h2>Built for impact</h2>
+            <p className="reference-why-choose__intro">We combine technical excellence with deep understanding of local needs.</p>
             <div className="reference-why-choose__points">
               <div className="reference-why-choose__point"><span>01</span><div><h3>Built for local realities</h3><p>Offline-first design, Amharic and Ge’ez support, and low-bandwidth performance are defaults, not add-ons.</p></div></div>
               <div className="reference-why-choose__point"><span>02</span><div><h3>One team, end to end</h3><p>Advisory, engineering, training and support sit under one roof, so accountability never gets handed off.</p></div></div>

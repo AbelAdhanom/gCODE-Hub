@@ -162,6 +162,49 @@ const services = [
   },
 ];
 
+const events = [
+  {
+    title: 'Digital Transformation Workshop 2026',
+    description: 'Join us for an intensive workshop on digital transformation strategies for modern businesses. Learn about cloud migration, process automation, and digital customer experience from industry experts.',
+    location: 'gCODE-Hub Training Center, Addis Ababa',
+    capacity: 50,
+    startsAt: new Date('2026-10-15T09:00:00'),
+    endsAt: new Date('2026-10-15T17:00:00'),
+    isPublished: true,
+    category: 'Workshop',
+  },
+  {
+    title: 'Tech Networking Event',
+    description: 'Connect with fellow tech professionals, startups, and industry leaders. Great opportunity to share ideas, find collaborators, and discover new opportunities in the Ethiopian tech ecosystem.',
+    location: 'Marriott Hotel, Addis Ababa',
+    capacity: 100,
+    startsAt: new Date('2026-11-20T18:00:00'),
+    endsAt: new Date('2026-11-20T21:00:00'),
+    isPublished: true,
+    category: 'Networking',
+  },
+  {
+    title: 'Web Development Bootcamp Info Session',
+    description: 'Learn about our intensive web development bootcamp. Meet the instructors, see the curriculum, and get your questions answered about starting your career in web development.',
+    location: 'Online (Zoom)',
+    capacity: 200,
+    startsAt: new Date('2026-12-05T14:00:00'),
+    endsAt: new Date('2026-12-05T16:00:00'),
+    isPublished: true,
+    category: 'Information Session',
+  },
+  {
+    title: 'AI & Machine Learning Conference',
+    description: 'Annual conference on the latest trends in artificial intelligence and machine learning. Featuring keynote speakers from leading tech companies and hands-on workshops.',
+    location: 'United Nations Conference Center, Addis Ababa',
+    capacity: 300,
+    startsAt: new Date('2027-01-20T09:00:00'),
+    endsAt: new Date('2027-01-21T17:00:00'),
+    isPublished: true,
+    category: 'Conference',
+  },
+];
+
 async function main() {
   // Create admin role and user first
   let adminRole = await prisma.role.findUnique({ where: { name: 'admin' } });
@@ -344,7 +387,36 @@ async function main() {
     });
   }
 
-  console.log(`Seeded ${products.length} products, ${services.length} services, and sample consultation requests.`);
+  // Seed events
+  for (const item of events) {
+    const slug = slugify(item.title);
+    await prisma.event.upsert({
+      where: { slug },
+      update: {
+        title: item.title,
+        description: item.description,
+        location: item.location,
+        capacity: item.capacity,
+        startsAt: item.startsAt,
+        endsAt: item.endsAt,
+        isPublished: item.isPublished,
+        category: item.category,
+      },
+      create: {
+        title: item.title,
+        slug,
+        description: item.description,
+        location: item.location,
+        capacity: item.capacity,
+        startsAt: item.startsAt,
+        endsAt: item.endsAt,
+        isPublished: item.isPublished,
+        category: item.category,
+      },
+    });
+  }
+
+  console.log(`Seeded ${products.length} products, ${services.length} services, ${events.length} events, and sample consultation requests.`);
 }
 
 main()

@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Edit2, Trash2, Eye, AlertCircle, CheckCircle2, Clock, DollarSign, RefreshCw } from 'lucide-react';
+import { Edit2, Trash2, Eye, AlertCircle, CheckCircle2, Clock, DollarSign, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { tendersApi } from '../../services/tendersApi';
 import { formatDate } from '../../utils';
+
+const ITEMS_PER_PAGE = 3;
 
 export default function AdminTenderListPage() {
   const navigate = useNavigate();
@@ -15,6 +17,7 @@ export default function AdminTenderListPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [deleting, setDeleting] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Fetch tenders from API
   useEffect(() => {
@@ -59,6 +62,18 @@ export default function AdminTenderListPage() {
     });
   }, [tenders, search, statusFilter, categoryFilter]);
 
+  // Pagination logic
+  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
+  const paginatedTenders = filtered.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, categoryFilter]);
+
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this tender?')) return;
     
@@ -92,7 +107,7 @@ export default function AdminTenderListPage() {
   const hasActiveFilters = search || statusFilter !== 'all' || categoryFilter !== 'all';
 
   return (
-    <div style={{ paddingTop: 32 }}>
+    <div style={{ paddingTop: 16 }}>
       <div className="page-container">
         <PageHeader 
           badge={{ label: 'MANAGEMENT', className: 'badge-orange' }}
@@ -124,12 +139,22 @@ export default function AdminTenderListPage() {
         )}
 
         {/* Filters */}
-        <div className="admin-course-filters" style={{ marginBottom: 20 }}>
+        <div className="admin-course-filters" style={{ 
+          marginBottom: 20,
+          padding: '16px 20px',
+          backgroundColor: '#f8fafc',
+          borderRadius: '8px',
+          border: '1px solid #e2e8f0',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '12px',
+          alignItems: 'center'
+        }}>
           <SearchBar 
             value={search} 
             onChange={setSearch} 
             placeholder="Search by title, reference number, or description…" 
-            style={{ maxWidth: 380 }} 
+            style={{ maxWidth: 280 }} 
           />
           <div className="tab-bar">
             {[
@@ -155,7 +180,7 @@ export default function AdminTenderListPage() {
           </div>
           <select
             className="select"
-            style={{ width: 'auto', minWidth: 180 }}
+            style={{ width: 'auto', minWidth: 200, padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: 'white', fontSize: '0.9rem', cursor: 'pointer', transition: 'all 0.2s' }}
             value={categoryFilter}
             onChange={e => setCategoryFilter(e.target.value)}
           >
@@ -170,8 +195,9 @@ export default function AdminTenderListPage() {
           )}
         </div>
 
-        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
-          Showing <strong style={{ color: '#030359' }}>{filtered.length}</strong> of {tenders.length} tenders
+        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 12 }}>
+          Showing <strong style={{ color: '#030359' }}>{paginatedTenders.length}</strong> of {filtered.length} tenders
+          {totalPages > 1 && <span style={{ marginLeft: 12 }}>• Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></span>}
         </p>
 
         {/* Table */}
@@ -181,21 +207,22 @@ export default function AdminTenderListPage() {
             <p>Loading tenders…</p>
           </div>
         ) : filtered.length > 0 ? (
-          <div className="table-wrap" style={{ overflowX: 'auto' }}>
-            <table className="admin-course-table" style={{ width: '100%' }}>
-              <thead className="admin-course-table-head">
-                <tr>
-                  <th>Title</th>
-                  <th>Reference #</th>
-                  <th>Category</th>
-                  <th>Budget</th>
-                  <th>Deadline</th>
-                  <th>Status</th>
-                  <th style={{ textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map(tender => {
+          <>
+            <div className="table-wrap" style={{ overflowX: 'auto' }}>
+              <table className="admin-course-table" style={{ width: '100%' }}>
+                <thead className="admin-course-table-head">
+                  <tr>
+                    <th>Title</th>
+                    <th>Reference #</th>
+                    <th>Category</th>
+                    <th>Budget</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedTenders.map(tender => {
                   const status = getStatusBadge(tender.status);
                   const deadlineDate = new Date(tender.deadline);
                   const daysLeft = Math.ceil((deadlineDate - new Date()) / (1000 * 60 * 60 * 24));
@@ -270,6 +297,83 @@ export default function AdminTenderListPage() {
               </tbody>
             </table>
           </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 12,
+              marginTop: 24,
+              paddingTop: 28,
+              paddingBottom: 16,
+              borderTop: '1px solid #e2e8f0',
+            }}>
+              <button
+                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+                style={{
+                  padding: '8px 12px',
+                  border: '1px solid #e2e8f0',
+                  background: currentPage === 1 ? '#f1f5f9' : 'white',
+                  borderRadius: 4,
+                  cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                  color: currentPage === 1 ? '#cbd5e1' : '#030359',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontSize: '13px',
+                  fontWeight: 500,
+                }}
+              >
+                <ChevronLeft size={16} /> Previous
+              </button>
+
+              <div style={{ display: 'flex', gap: 6 }}>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+                  <button
+                    key={pageNum}
+                    onClick={() => setCurrentPage(pageNum)}
+                    style={{
+                      width: 32,
+                      height: 32,
+                      border: currentPage === pageNum ? 'none' : '1px solid #e2e8f0',
+                      background: currentPage === pageNum ? '#030359' : 'white',
+                      color: currentPage === pageNum ? 'white' : '#030359',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                      fontWeight: 500,
+                      fontSize: '13px',
+                    }}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                disabled={currentPage === totalPages}
+                style={{
+                  padding: '8px 12px',
+                  border: '1px solid #e2e8f0',
+                  background: currentPage === totalPages ? '#f1f5f9' : 'white',
+                  borderRadius: 4,
+                  cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                  color: currentPage === totalPages ? '#cbd5e1' : '#030359',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontSize: '13px',
+                  fontWeight: 500,
+                }}
+              >
+                Next <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </>
         ) : (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
             <p>No tenders found</p>

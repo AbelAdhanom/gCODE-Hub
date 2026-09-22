@@ -124,9 +124,24 @@ export default function ProductsPage() {
           <div className="grid-3 stagger">
             {filtered.map(product => (
               <Link key={product.id} to={`/products/${product.slug}`} style={{ textDecoration: 'none', display: 'flex' }}>
-                <div className="card" style={{ padding: '28px', width: '100%', display: 'flex', flexDirection: 'column' }}>
+                <div className="card" style={{ 
+                  padding: '28px', 
+                  width: '100%', 
+                  display: 'flex', 
+                  flexDirection: 'column',
+                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                  cursor: 'pointer'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-8px)';
+                  e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.2)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+                }}>
                   {product.featured && (
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12, animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' }}>
                       <span className="badge badge-amber"><Star size={10} /> Featured</span>
                     </div>
                   )}
@@ -144,6 +159,7 @@ export default function ProductsPage() {
                       <span key={t} style={{
                         padding: '3px 10px', background: 'rgba(255,255,255,0.07)', borderRadius: 100,
                         fontSize: '0.72rem', color: '#cbd5e1', fontWeight: 500,
+                        transition: 'all 0.2s ease'
                       }}>{t}</span>
                     ))}
                   </div>
@@ -152,8 +168,8 @@ export default function ProductsPage() {
                       <div style={{ fontWeight: 700, color: '#a78bfa', fontSize: '0.95rem' }}>{product.price}</div>
                       <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{product.duration}</div>
                     </div>
-                    <span style={{ color: '#8b5cf6', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
-                      Enquire <ArrowRight size={13} />
+                    <span style={{ color: '#8b5cf6', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600, transition: 'all 0.2s ease' }}>
+                      Enquire <ArrowRight size={13} style={{ transition: 'transform 0.2s ease' }} />
                     </span>
                   </div>
                 </div>

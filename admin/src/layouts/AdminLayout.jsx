@@ -1,7 +1,8 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { Activity, BookOpen, LayoutDashboard, LogOut, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, CalendarDays, Newspaper, ChevronRight } from 'lucide-react';
+import { Activity, BookOpen, LayoutDashboard, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, CalendarDays, Newspaper, ChevronRight } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import AdminHeader from '../components/admin/AdminHeader';
 
 // Logo URL - served from public folder or external CDN
 const logo = '/gcode-hub-logo.png';
@@ -29,10 +30,10 @@ const links = [
 ];
 
 export default function AdminLayout() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [expandedMenus, setExpandedMenus] = useState({});
 
   // Auto-expand Service Management when on service-related pages
@@ -56,13 +57,8 @@ export default function AdminLayout() {
     return location.pathname.startsWith(to + '/');
   };
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
-  };
-
   return (
-    <div className={`admin-shell ${sidebarOpen ? 'admin-sidebar-open' : ''}`}>
+    <div className={`admin-shell ${sidebarOpen ? 'admin-sidebar-open' : ''} ${sidebarCollapsed ? 'admin-sidebar-collapsed' : ''}`}>
       <button
         type="button"
         className="admin-mobile-toggle"
@@ -81,12 +77,22 @@ export default function AdminLayout() {
         />
       )}
       <aside className="admin-sidebar">
-        <div className="admin-brand">
-          <img src={logo} alt="gCODE-Hub" className="admin-brand__logo" />
-          <div>
-            <strong>gCODE<span>-Hub</span></strong>
-            <small>Admin</small>
+        <div className="admin-sidebar__header">
+          <div className="admin-brand">
+            <img src={logo} alt="gCODE-Hub" className="admin-brand__logo" />
+            <div className="admin-brand-text">
+              <strong>gCODE<span>-Hub</span></strong>
+              <small>Admin</small>
+            </div>
           </div>
+          <button
+            type="button"
+            className="admin-sidebar__collapse-btn"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          >
+            <ChevronRight size={20} style={{ transform: sidebarCollapsed ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }} />
+          </button>
         </div>
 
         <nav className="admin-nav" aria-label="Admin navigation">
@@ -139,26 +145,7 @@ export default function AdminLayout() {
       </aside>
 
       <main className="admin-main">
-        <div className="admin-topbar">
-          <div className="admin-topbar__info">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span className="badge badge-orange">Admin Portal</span>
-              <span className="admin-topbar__divider">•</span>
-              <span style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 500 }}>Secure Administration</span>
-            </div>
-            <p style={{ margin: '8px 0 0 0', fontSize: '0.8rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: 6 }}>
-              📊 Dashboard Overview • 🔒 Restricted Access
-            </p>
-          </div>
-          <div className="admin-topbar-actions">
-            <NavLink to="/settings" className="admin-profile-link">
-              <Settings size={16} /> Settings
-            </NavLink>
-            <button className="admin-profile-link" onClick={handleLogout}>
-              <LogOut size={16} /> Log out
-            </button>
-          </div>
-        </div>
+        <AdminHeader />
         <Outlet />
       </main>
     </div>
