@@ -3,7 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { Edit2, Trash2, Plus, MessageSquare, Users } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
+import BulkImportModal from '../../components/admin/BulkImportModal';
 import { servicesApi } from '../../services/servicesApi';
+import { bulkImportService } from '../../services/bulkImportService';
 
 const serviceTypeLabels = {
   consultancy: 'Consultancy',
@@ -44,6 +46,7 @@ export default function ServiceManagementPage() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [showBulkImport, setShowBulkImport] = useState(false);
 
   // Set initial filter based on URL path
   useEffect(() => {
@@ -103,6 +106,16 @@ export default function ServiceManagementPage() {
     setCategoryFilter('all');
   };
 
+  const handleBulkImport = async (file, preview) => {
+    try {
+      const result = await bulkImportService.importServices(file, preview);
+      fetchServices();
+      return result;
+    } catch (err) {
+      throw err;
+    }
+  };
+
   return (
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
@@ -118,6 +131,9 @@ export default function ServiceManagementPage() {
           >
             <Plus size={14} /> {serviceTypeFilter === 'consultancy' ? 'Create Consultancy' : serviceTypeFilter === 'training' ? 'Create Training' : 'Add New Service'}
           </Link>
+          <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImport(true)}>
+            📤 Bulk Import
+          </button>
           {serviceTypeFilter === 'consultancy' && (
             <Link to="/services/consultancy/requests" className="btn btn-secondary btn-sm">
               <MessageSquare size={14} /> Consultation Requests
@@ -311,6 +327,14 @@ export default function ServiceManagementPage() {
             </Link>
           </div>
         )}
+
+        <BulkImportModal
+          isOpen={showBulkImport}
+          onClose={() => setShowBulkImport(false)}
+          title="Bulk Import Services"
+          itemType="service"
+          onImport={handleBulkImport}
+        />
       </div>
     </div>
   );

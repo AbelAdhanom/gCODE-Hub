@@ -1,4 +1,6 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, HttpCode, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, HttpCode, UseGuards, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Multer } from 'multer';
 import { VacanciesService } from './vacancies.service';
 import { CreateVacancyDto, UpdateVacancyDto, QueryVacancyDto, VacancyWithCategory, PaginatedVacancyResponse } from './dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -97,6 +99,40 @@ export class AdminVacanciesController {
     return {
       success: true,
       message: 'Vacancy deleted successfully',
+    };
+  }
+
+  @Post('bulk-import')
+  @UseInterceptors(FileInterceptor('file'))
+  @HttpCode(201)
+  async bulkImport(@UploadedFile() file: Multer.File): Promise<any> {
+    if (!file) {
+      throw new BadRequestException('No file provided');
+    }
+
+    const result = await this.service.bulkImport(file);
+    return {
+      success: true,
+      statusCode: 201,
+      message: 'Bulk import successful',
+      data: result,
+    };
+  }
+
+  @Post('internships/bulk-import')
+  @UseInterceptors(FileInterceptor('file'))
+  @HttpCode(201)
+  async bulkImportInternships(@UploadedFile() file: Multer.File): Promise<any> {
+    if (!file) {
+      throw new BadRequestException('No file provided');
+    }
+
+    const result = await this.service.bulkImportInternships(file);
+    return {
+      success: true,
+      statusCode: 201,
+      message: 'Bulk import successful',
+      data: result,
     };
   }
 }

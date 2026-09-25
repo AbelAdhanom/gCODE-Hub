@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Clock, DollarSign, Edit2, Eye, RefreshCw, Trash2, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
+import BulkImportModal from '../../components/admin/BulkImportModal';
 import { API_BASE_URL } from '../../services/api';
+import { bulkImportService } from '../../services/bulkImportService';
 import { formatDate } from '../../utils';
 
 const ITEMS_PER_PAGE = 3;
@@ -18,6 +20,7 @@ export default function AdminVacancyListPage() {
   const [departmentFilter, setDepartmentFilter] = useState('all');
   const [deleting, setDeleting] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [showBulkImport, setShowBulkImport] = useState(false);
 
   const loadVacancies = async () => {
     const token = localStorage.getItem('admin_auth_token');
@@ -59,6 +62,16 @@ export default function AdminVacancyListPage() {
       setVacancies([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleBulkImport = async (file, preview) => {
+    try {
+      const result = await bulkImportService.importVacancies(file, preview);
+      loadVacancies();
+      return result;
+    } catch (err) {
+      throw err;
     }
   };
 
@@ -153,6 +166,9 @@ export default function AdminVacancyListPage() {
         >
           <button className="btn btn-primary btn-sm" onClick={() => navigate('/vacancies/create')}>
             + Create Vacancy
+          </button>
+          <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImport(true)}>
+            📤 Bulk Import
           </button>
           <button className="btn btn-ghost btn-sm" onClick={loadVacancies} disabled={loading}>
             <RefreshCw size={14} style={{ animation: loading ? 'spin 0.8s linear infinite' : 'none' }} />
@@ -460,6 +476,14 @@ export default function AdminVacancyListPage() {
             <p style={{ color: '#94a3b8' }}>No vacancies match the current filters.</p>
           </div>
         )}
+
+        <BulkImportModal
+          isOpen={showBulkImport}
+          onClose={() => setShowBulkImport(false)}
+          title="Bulk Import Vacancies"
+          itemType="vacancy"
+          onImport={handleBulkImport}
+        />
       </div>
     </div>
   );
