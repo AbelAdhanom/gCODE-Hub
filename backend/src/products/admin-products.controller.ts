@@ -11,7 +11,12 @@ import {
   HttpStatus,
   UseGuards,
   Request,
+  UseInterceptors,
+  UploadedFile,
+  BadRequestException,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Multer } from 'multer';
 import { ProductsService } from './products.service';
 import { CreateProductDto, UpdateProductDto, QueryProductsDto } from './dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -81,6 +86,23 @@ export class AdminProductsController {
     return {
       success: true,
       message: 'Product deleted successfully',
+    };
+  }
+
+  @Post('bulk-import')
+  @UseInterceptors(FileInterceptor('file'))
+  @HttpCode(201)
+  async bulkImport(@UploadedFile() file: Multer.File): Promise<any> {
+    if (!file) {
+      throw new BadRequestException('No file provided');
+    }
+
+    const result = await this.productsService.bulkImport(file);
+    return {
+      success: true,
+      statusCode: 201,
+      message: 'Bulk import successful',
+      data: result,
     };
   }
 }

@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, Pencil, Plus, RefreshCw, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
+import BulkImportModal from '../../components/admin/BulkImportModal';
 import { vacanciesApi } from '../../services/vacanciesApi';
+import { bulkImportService } from '../../services/bulkImportService';
 import { formatDate } from '../../utils';
 
 const ITEMS_PER_PAGE = 3;
@@ -17,6 +19,7 @@ export default function InternshipManagementPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [departmentFilter, setDepartmentFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showBulkImport, setShowBulkImport] = useState(false);
 
   const loadInternships = async () => {
     try {
@@ -60,6 +63,16 @@ export default function InternshipManagementPage() {
     setCurrentPage(1);
   }, [search, statusFilter, departmentFilter]);
 
+  const handleBulkImport = async (file, preview) => {
+    try {
+      const result = await bulkImportService.importInternships(file, preview);
+      loadInternships();
+      return result;
+    } catch (err) {
+      throw err;
+    }
+  };
+
   return (
     <div style={{ paddingTop: 16 }}>
       <div className="page-container">
@@ -69,6 +82,9 @@ export default function InternshipManagementPage() {
           subtitle={`Manage ${internships.length} internship programme${internships.length === 1 ? '' : 's'} and their applicants`}
         >
           <Link to="/internships/create" className="btn btn-primary btn-sm"><Plus size={14} /> Create Internship</Link>
+          <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImport(true)}>
+            📤 Bulk Import
+          </button>
           <button className="btn btn-ghost btn-sm" onClick={loadInternships} disabled={loading}><RefreshCw size={14} /> Refresh</button>
         </PageHeader>
 
@@ -266,6 +282,14 @@ export default function InternshipManagementPage() {
             )}
             </>
           ) : <div className="card" style={{ padding: 40, textAlign: 'center', color: '#64748b' }}><p>No internship programmes found.</p><Link to="/internships/create" className="btn btn-primary mt-16"><Plus size={14} /> Create Internship</Link></div>}
+
+        <BulkImportModal
+          isOpen={showBulkImport}
+          onClose={() => setShowBulkImport(false)}
+          title="Bulk Import Internships"
+          itemType="internship"
+          onImport={handleBulkImport}
+        />
       </div>
     </div>
   );

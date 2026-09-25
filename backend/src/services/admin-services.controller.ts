@@ -10,7 +10,12 @@ import {
   HttpCode,
   HttpStatus,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
+  BadRequestException,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Multer } from 'multer';
 import { ServiceOfferingsService } from './services.service';
 import { CreateServiceOfferingDto, UpdateServiceOfferingDto, QueryServiceOfferingsDto, CreateTrainingApplicationDto, UpdateTrainingApplicationDto, UpdateTrainingApplicationStatusDto } from './dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -80,6 +85,23 @@ export class AdminServiceOfferingsController {
     return {
       success: true,
       message: 'Service offering deleted successfully',
+    };
+  }
+
+  @Post('bulk-import')
+  @UseInterceptors(FileInterceptor('file'))
+  @HttpCode(201)
+  async bulkImport(@UploadedFile() file: Multer.File): Promise<any> {
+    if (!file) {
+      throw new BadRequestException('No file provided');
+    }
+
+    const result = await this.servicesService.bulkImport(file);
+    return {
+      success: true,
+      statusCode: 201,
+      message: 'Bulk import successful',
+      data: result,
     };
   }
 }

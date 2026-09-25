@@ -1,8 +1,11 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import type { Multer } from 'multer';
 import { VacanciesRepository } from './vacancies.repository';
 import { CreateVacancyDto, UpdateVacancyDto, QueryVacancyDto, VacancyWithCategory, PaginatedVacancyResponse, InternshipApplicationDto } from './dto';
 import { DatabaseService } from '../database/database.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { CSVParser } from '../common/utils/csv-parser';
+import { DuplicateChecker } from '../common/utils/duplicate-checker';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -164,5 +167,206 @@ export class VacanciesService {
       if (error instanceof NotFoundException) throw error;
       throw new NotFoundException(`Vacancy with ID ${id} not found`);
     }
+  }
+
+  async bulkImport(file: Multer.File): Promise<any> {
+    // Validate file
+    if (!file) {
+      throw new BadRequestException('No file provided');
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      throw new BadRequestException('File size exceeds 10MB limit');
+    }
+
+    const validMimeTypes = [
+      'text/csv',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ];
+
+    if (!validMimeTypes.includes(file.mimetype) && !file.originalname.toLowerCase().endsWith('.csv')) {
+      throw new BadRequestException('Invalid file type. Please upload a CSV or Excel file');
+    }
+
+    // Parse CSV
+    const { data } = CSVParser.parseCSVToObjects(file.buffer);
+
+    if (data.length === 0) {
+      throw new BadRequestException('CSV file contains no data rows');
+    }
+
+    // Check batch duplicates within the import
+    DuplicateChecker.checkBatchDuplicates(data, ['title', 'department'], false);
+
+    // Validate each row and check for existing duplicates
+    const requiredFields = ['title', 'department', 'location'];
+    const records: any[] = [];
+
+    for (let i = 0; i < data.length; i++) {
+      const row = data[i];
+      const rowIndex = i + 2; // +2 because row 1 is headers, and 0-indexed
+
+      // Check required fields
+      for (const field of requiredFields) {
+        if (!row[field] || !row[field].trim()) {
+          throw new BadRequestException(
+            `Row ${rowIndex}: Missing required field '${field}'. Found: ${JSON.stringify(row)}`,
+          );
+        }
+      }
+
+      // Check for duplicates in database by title + department combination
+      const existing = await this.db.vacancy.findFirst({
+        where: {
+          title: row.title?.trim(),
+          department: row.department?.trim(),
+        },
+      });
+
+      if (existing) {
+        throw new BadRequestException(
+          `Row ${rowIndex}: Duplicate found. A vacancy with title "${row.title}" in department "${row.department}" already exists.`,
+        );
+      }
+
+      // Generate unique slug
+      const slug = `${row.title}-${row.department}`.toLowerCase().replace(/\s+/g, '-');
+
+      // Build record
+      records.push({
+        title: row.title?.trim(),
+        titleAm: row.title_am?.trim() || null,
+        slug: `${slug}-${Date.now()}`,
+        description: row.description?.trim() || null,
+        descriptionAm: row.description_am?.trim() || null,
+        department: row.department?.trim(),
+        type: row.type?.trim() || 'full-time',
+        requiredEducation: row.required_education?.trim() || null,
+        requiredExperience: row.required_experience?.trim() || null,
+        salaryRange: row.salary?.trim() || null,
+        location: row.location?.trim(),
+        deadline: row.deadline ? new Date(row.deadline) : null,
+        status: 'draft',
+        categoryId: null,
+      });
+    }
+
+    // Bulk insert in transaction
+    const created = await this.db.$transaction(async (tx) => {
+      const result = await tx.vacancy.createMany({
+        data: records,
+      });
+
+      return result;
+    });
+
+    return {
+      totalRows: data.length,
+      importedCount: records.length,
+      failedCount: 0,
+      createdAt: new Date(),
+    };
+  }
+
+  async bulkImportInternships(file: Multer.File): Promise<any> {
+    // Validate file
+    if (!file) {
+      throw new BadRequestException('No file provided');
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      throw new BadRequestException('File size exceeds 10MB limit');
+    }
+
+    const validMimeTypes = [
+      'text/csv',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ];
+
+    if (!validMimeTypes.includes(file.mimetype) && !file.originalname.toLowerCase().endsWith('.csv')) {
+      throw new BadRequestException('Invalid file type. Please upload a CSV or Excel file');
+    }
+
+    // Parse CSV
+    const { data } = CSVParser.parseCSVToObjects(file.buffer);
+
+    if (data.length === 0) {
+      throw new BadRequestException('CSV file contains no data rows');
+    }
+
+    // Check batch duplicates within the import
+    DuplicateChecker.checkBatchDuplicates(data, ['title', 'department'], false);
+
+    // Validate each row and check for existing duplicates
+    const requiredFields = ['title', 'department', 'location'];
+    const records: any[] = [];
+
+    for (let i = 0; i < data.length; i++) {
+      const row = data[i];
+      const rowIndex = i + 2; // +2 because row 1 is headers, and 0-indexed
+
+      // Check required fields
+      for (const field of requiredFields) {
+        if (!row[field] || !row[field].trim()) {
+          throw new BadRequestException(
+            `Row ${rowIndex}: Missing required field '${field}'. Found: ${JSON.stringify(row)}`,
+          );
+        }
+      }
+
+      // Check for duplicates in database by title + department combination
+      const existing = await this.db.vacancy.findFirst({
+        where: {
+          title: row.title?.trim(),
+          department: row.department?.trim(),
+          type: 'Internship',
+        },
+      });
+
+      if (existing) {
+        throw new BadRequestException(
+          `Row ${rowIndex}: Duplicate found. An internship with title "${row.title}" in department "${row.department}" already exists.`,
+        );
+      }
+
+      // Generate unique slug
+      const slug = `${row.title}-${row.department}`.toLowerCase().replace(/\s+/g, '-');
+
+      // Build record
+      records.push({
+        title: row.title?.trim(),
+        titleAm: row.title_am?.trim() || null,
+        slug: `${slug}-${Date.now()}`,
+        description: row.description?.trim() || null,
+        descriptionAm: row.description_am?.trim() || null,
+        department: row.department?.trim(),
+        type: 'Internship',
+        requiredEducation: row.required_education?.trim() || null,
+        requiredExperience: row.required_experience?.trim() || null,
+        salaryRange: row.salary?.trim() || null,
+        location: row.location?.trim(),
+        deadline: row.deadline ? new Date(row.deadline) : null,
+        status: 'draft',
+        categoryId: null,
+      });
+    }
+
+    // Bulk insert in transaction
+    const created = await this.db.$transaction(async (tx) => {
+      const result = await tx.vacancy.createMany({
+        data: records,
+      });
+
+      return result;
+    });
+
+    return {
+      totalRows: data.length,
+      importedCount: records.length,
+      failedCount: 0,
+      createdAt: new Date(),
+    };
   }
 }

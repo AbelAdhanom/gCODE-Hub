@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Edit2, Trash2, Eye, AlertCircle, CheckCircle2, Clock, DollarSign, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
+import BulkImportModal from '../../components/admin/BulkImportModal';
 import { tendersApi } from '../../services/tendersApi';
+import { bulkImportService } from '../../services/bulkImportService';
 import { formatDate } from '../../utils';
 
 const ITEMS_PER_PAGE = 3;
@@ -18,6 +20,7 @@ export default function AdminTenderListPage() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [deleting, setDeleting] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [showBulkImport, setShowBulkImport] = useState(false);
 
   // Fetch tenders from API
   useEffect(() => {
@@ -106,6 +109,16 @@ export default function AdminTenderListPage() {
 
   const hasActiveFilters = search || statusFilter !== 'all' || categoryFilter !== 'all';
 
+  const handleBulkImport = async (file, preview) => {
+    try {
+      const result = await bulkImportService.importTenders(file, preview);
+      loadTenders();
+      return result;
+    } catch (err) {
+      throw err;
+    }
+  };
+
   return (
     <div style={{ paddingTop: 16 }}>
       <div className="page-container">
@@ -119,6 +132,9 @@ export default function AdminTenderListPage() {
             onClick={() => navigate('/tenders/create')}
           >
             + Create Tender
+          </button>
+          <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImport(true)}>
+            📤 Bulk Import
           </button>
           <button 
             className="btn btn-ghost btn-sm" 
@@ -388,6 +404,14 @@ export default function AdminTenderListPage() {
             )}
           </div>
         )}
+
+        <BulkImportModal
+          isOpen={showBulkImport}
+          onClose={() => setShowBulkImport(false)}
+          title="Bulk Import Tenders"
+          itemType="tender"
+          onImport={handleBulkImport}
+        />
       </div>
 
       <style>{`

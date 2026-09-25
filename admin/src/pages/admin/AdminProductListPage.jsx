@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Edit2, Trash2, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
+import BulkImportModal from '../../components/admin/BulkImportModal';
 import { productsApi } from '../../services/productsApi';
 import { servicesApi } from '../../services/servicesApi';
+import { bulkImportService } from '../../services/bulkImportService';
 
 const ITEMS_PER_PAGE = 3;
 
@@ -68,6 +70,8 @@ export default function AdminProductListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showBulkImportProducts, setShowBulkImportProducts] = useState(false);
+  const [showBulkImportServices, setShowBulkImportServices] = useState(false);
 
   // Fetch items from API
   useEffect(() => {
@@ -153,6 +157,26 @@ export default function AdminProductListPage() {
     setCategoryFilter('all');
   };
 
+  const handleBulkImportProducts = async (file, preview) => {
+    try {
+      const result = await bulkImportService.importProducts(file, preview);
+      fetchItems();
+      return result;
+    } catch (err) {
+      throw err;
+    }
+  };
+
+  const handleBulkImportServices = async (file, preview) => {
+    try {
+      const result = await bulkImportService.importServices(file, preview);
+      fetchItems();
+      return result;
+    } catch (err) {
+      throw err;
+    }
+  };
+
   return (
     <div style={{ paddingTop: 16 }}>
       <div className="page-container">
@@ -164,6 +188,12 @@ export default function AdminProductListPage() {
           <Link to="/products-services/create" className="btn btn-primary btn-sm">
             <Plus size={14} /> Add New
           </Link>
+          <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImportProducts(true)}>
+            📤 Bulk Import Products
+          </button>
+          <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImportServices(true)}>
+            📤 Bulk Import Services
+          </button>
           <Link to="/" className="btn btn-ghost btn-sm">← Dashboard</Link>
         </PageHeader>
 
@@ -410,6 +440,19 @@ export default function AdminProductListPage() {
                   gap: 4,
                   fontSize: '13px',
                   fontWeight: 500,
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  if (currentPage !== 1) {
+                    e.target.style.background = '#f1f5f9';
+                    e.target.style.borderColor = '#cbd5e1';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (currentPage !== 1) {
+                    e.target.style.background = 'white';
+                    e.target.style.borderColor = '#e2e8f0';
+                  }
                 }}
               >
                 <ChevronLeft size={16} /> Previous
@@ -430,6 +473,19 @@ export default function AdminProductListPage() {
                       cursor: 'pointer',
                       fontWeight: 500,
                       fontSize: '13px',
+                      transition: 'all 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (currentPage !== pageNum) {
+                        e.target.style.background = '#f1f5f9';
+                        e.target.style.borderColor = '#cbd5e1';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (currentPage !== pageNum) {
+                        e.target.style.background = 'white';
+                        e.target.style.borderColor = '#e2e8f0';
+                      }
                     }}
                   >
                     {pageNum}
@@ -452,6 +508,19 @@ export default function AdminProductListPage() {
                   gap: 4,
                   fontSize: '13px',
                   fontWeight: 500,
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  if (currentPage !== totalPages) {
+                    e.target.style.background = '#f1f5f9';
+                    e.target.style.borderColor = '#cbd5e1';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (currentPage !== totalPages) {
+                    e.target.style.background = 'white';
+                    e.target.style.borderColor = '#e2e8f0';
+                  }
                 }}
               >
                 Next <ChevronRight size={16} />
@@ -467,6 +536,22 @@ export default function AdminProductListPage() {
             </Link>
           </div>
         )}
+
+        <BulkImportModal
+          isOpen={showBulkImportProducts}
+          onClose={() => setShowBulkImportProducts(false)}
+          title="Bulk Import Products"
+          itemType="product"
+          onImport={handleBulkImportProducts}
+        />
+
+        <BulkImportModal
+          isOpen={showBulkImportServices}
+          onClose={() => setShowBulkImportServices(false)}
+          title="Bulk Import Services"
+          itemType="service"
+          onImport={handleBulkImportServices}
+        />
       </div>
     </div>
   );

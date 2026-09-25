@@ -1,0 +1,25 @@
+{
+  "name": "gcode-hub",
+  "version": "1.0.0",
+  "description": "gCODE Hub - Full Stack Application",
+  "private": true,
+  "scripts": {
+    "dev:all": "npm run dev:backend & npm run dev:admin & npm run dev:frontend",
+    "dev:backend": "cd backend && npm run start:dev",
+    "dev:admin": "cd admin && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:all": "npm run build:backend && npm run build:admin && npm run build:frontend",
+    "build:backend": "cd backend && npm run build",
+    "build:admin": "cd admin && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "test:cypress": "cypress open",
+    "test:cypress:run": "cypress run",
+    "test:cypress:public": "cypress run --spec 'cypress/e2e/public-pages.cy.js'",
+    "test:cypress:admin": "cypress run --spec 'cypress/e2e/admin-pages.cy.js'",
+    "test:cypress:e2e": "cypress run --spec 'cypress/e2e/end-to-end-workflows.cy.js'",
+    "test:cypress:all": "cypress run"
+  },
+  "devDependencies": {
+    "cypress": "^16.1.0"
+  }
+}
