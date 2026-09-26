@@ -18,7 +18,9 @@ import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import PublicLayout from '../layouts/PublicLayout';
 import { useAuth } from '../hooks/useAuth';
-import { InternshipsPage, InternshipDetailsPage, InternshipApplicationPage, MyApplicationsPage, ConsultationsPage, ConsultationDetailsPage, ConsultationBookingPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
+import { MyApplicationsPage, ConsultationsPage, ConsultationDetailsPage, ConsultationBookingPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
+import InternshipsPage from '../pages/internships/InternshipsPage';
+import InternshipApplicationPage from '../pages/internships/InternshipApplicationPage';
 import MyConsultationsPage from '../pages/MyConsultationsPage';
 import ConsultationFormPage from '../pages/ConsultationFormPage';
 import ConsultationDetailPage from '../pages/ConsultationDetailPage';
@@ -94,7 +96,7 @@ export default function AppRoutes() {
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:id" element={<CourseDetailPage />} />
         <Route path="/internships" element={<InternshipsPage />} />
-        <Route path="/internships/:id" element={<InternshipDetailsPage />} />
+        <Route path="/internships/:id" element={<InternshipApplicationPage />} />
         <Route path="/internships/:id/apply" element={<InternshipApplicationPage />} />
         <Route path="/my-applications" element={<RequireAuth><MyApplicationsPage /></RequireAuth>} />
         <Route path="/consultations" element={<ConsultationsPage />} />
@@ -108,6 +110,7 @@ export default function AppRoutes() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:id" element={<EventDetailsPage />} />
         <Route path="/events/:id/register" element={<EventRegistrationPage />} />
+        <Route path="/events/:id/book" element={<EventRegistrationPage />} />
         <Route path="/news" element={<NewsPage />} />
         <Route path="/news/:id" element={<NewsDetailsPage />} />
         <Route path="/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />

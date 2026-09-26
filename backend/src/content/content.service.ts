@@ -100,8 +100,12 @@ export class ContentService {
   }
 
   async createEventRegistration(eventId: string, dto: any) {
-    await this.getPublishedEvent(eventId);
-    return this.repo.createEventRegistration(eventId, dto);
+    const event = await this.getPublishedEvent(eventId);
+    const count = await this.repo.countEventRegistrations(event.id);
+    if (event.capacity && count >= event.capacity) {
+      throw new BadRequestException('This event is already at full capacity.');
+    }
+    return this.repo.createEventRegistration(event.id, dto);
   }
 
   async getEventRegistrations(eventId: string) {
@@ -122,18 +126,27 @@ export class ContentService {
   }
 
   private mapEventDto(dto: any) {
+    const isFree = dto.isFree === true || dto.pricingType === 'free' || dto.feeAmount === 0 || dto.fee === 'Free';
+    const parsedFeeAmount = typeof dto.feeAmount === 'number' 
+      ? dto.feeAmount 
+      : (dto.feeAmount ? parseInt(dto.feeAmount, 10) : (dto.fee && dto.fee.toLowerCase().includes('etb') ? parseInt(dto.fee.replace(/\D/g, ''), 10) || 0 : 0));
+    const feeAmount = isFree ? 0 : (isNaN(parsedFeeAmount) ? 0 : parsedFeeAmount);
+    const fee = isFree ? 'Free' : (dto.fee && dto.fee.trim() ? dto.fee.trim() : (feeAmount > 0 ? `ETB ${feeAmount}` : 'Free'));
+
     return {
       title: dto.title,
       description: dto.description,
       location: dto.location,
-      capacity: dto.capacity,
+      capacity: dto.capacity !== undefined && dto.capacity !== null && dto.capacity !== '' ? Number(dto.capacity) : null,
+      fee: fee,
+      feeAmount: feeAmount,
       status: this.mapEventStatus(dto.status),
       startsAt: dto.date || dto.startsAt || new Date().toISOString(),
       endsAt: dto.endDate || dto.endsAt,
       isPublished: dto.status === 'published' || dto.isPublished,
       imageUrl: dto.image || dto.imageUrl,
       category: dto.category || 'Event',
-      branchId: dto.branchId,
+      branchId: dto.branchId ? Number(dto.branchId) : undefined,
     };
   }
 

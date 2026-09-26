@@ -1,6 +1,9 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, Link, Navigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Download, CheckCircle, Clock, X } from 'lucide-react';
+import { 
+  ArrowLeft, Download, CheckCircle, Clock, X, Eye, 
+  Mail, Phone, Calendar, User, FileText, Briefcase 
+} from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { API_BASE_URL } from '../../services/api';
@@ -89,7 +92,7 @@ export default function VacancyApplicantsPage() {
 
         setVacancy(vacancyData);
         setVacancyApplicants(mappedApplicants);
-        setSelectedApplicant((prev) => prev && mappedApplicants.some(item => item.id === prev.id) ? prev : (mappedApplicants[0] ?? null));
+        setSelectedApplicant((prev) => prev && mappedApplicants.find(item => item.id === prev.id) ? prev : null);
       } catch (error) {
         console.error('Error loading vacancy applicants:', error);
         setVacancy(null);
@@ -102,6 +105,19 @@ export default function VacancyApplicantsPage() {
     loadData();
   }, [vacancyId]);
 
+  // Close modal on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedApplicant(null);
+      }
+    };
+    if (selectedApplicant) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedApplicant]);
+
   if (!loading && !vacancy) return <Navigate to={managementPath} replace />;
 
   const filtered = useMemo(() => {
@@ -113,18 +129,6 @@ export default function VacancyApplicantsPage() {
       return matchSearch && matchStatus;
     });
   }, [vacancyApplicants, search, statusFilter]);
-
-  useEffect(() => {
-    if (!filtered.length) {
-      setSelectedApplicant(null);
-      return;
-    }
-
-    const currentMatches = filtered.some((item) => item.id === selectedApplicant?.id);
-    if (!currentMatches) {
-      setSelectedApplicant(filtered[0]);
-    }
-  }, [filtered, selectedApplicant]);
 
   const exportApplicantsCsv = () => {
     const rows = filtered.length ? filtered : vacancyApplicants;
@@ -224,7 +228,7 @@ export default function VacancyApplicantsPage() {
   };
 
   return (
-    <div style={{ paddingTop: 32 }}>
+    <div style={{ paddingTop: 32, paddingBottom: 64 }}>
       <div className="page-container">
         <PageHeader 
           badge={{ label: isInternshipApplicants ? 'INTERNSHIP APPLICANTS' : 'APPLICANTS', className: 'badge-orange' }}
@@ -235,7 +239,7 @@ export default function VacancyApplicantsPage() {
             Export CSV
           </button>
           <Link to={managementPath} className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> Back to {managementLabel}</Link>
-          <Link to="/" className="btn btn-ghost btn-sm">← Dashboard</Link>
+          <Link to="/" className="btn btn-ghost btn-sm">&larr; Dashboard</Link>
         </PageHeader>
 
         {loading ? (
@@ -244,6 +248,7 @@ export default function VacancyApplicantsPage() {
           </div>
         ) : (
           <>
+            {/* ── Status Metrics Cards ── */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 16, marginBottom: 32 }}>
               {[
                 { label: 'New', count: statusStats.new, color: '#64748b' },
@@ -262,6 +267,7 @@ export default function VacancyApplicantsPage() {
               ))}
             </div>
 
+            {/* ── Search & Filter Controls ── */}
             <div className="admin-course-filters" style={{ marginBottom: 24 }}>
               <SearchBar 
                 value={search} 
@@ -301,131 +307,68 @@ export default function VacancyApplicantsPage() {
               Showing <strong style={{ color: '#030359' }}>{filtered.length}</strong> of {vacancyApplicants.length} applicants
             </p>
 
+            {/* ── Full Width Applicants Table ── */}
             {filtered.length > 0 ? (
-              <div style={{ display: 'grid', gridTemplateColumns: '1.75fr 0.95fr', gap: 20 }}>
-                <div className="table-wrap admin-applicants-table-wrap">
-                  <table className="admin-applicants-table">
-                    <thead className="admin-applicants-table-head">
-                      <tr>
-                        <th>Applicant Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Experience</th>
-                        <th>Applied Date</th>
-                        <th>Status</th>
-                        <th>Resume</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filtered.map(applicant => (
-                        <tr
-                          key={applicant.id}
-                          onClick={() => setSelectedApplicant(applicant)}
-                          style={{ cursor: 'pointer', background: selectedApplicant?.id === applicant.id ? '#f8fafc' : 'transparent' }}
-                        >
-                          <td>
-                            <div style={{ fontWeight: 600, color: '#030359' }}>{applicant.name}</div>
-                          </td>
-                          <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.email}</td>
-                          <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.phone}</td>
-                          <td style={{ fontSize: '0.9rem', color: '#030359', fontWeight: 600 }}>{applicant.experience}</td>
-                          <td style={{ fontSize: '0.9rem', color: '#64748b' }}>
-                            {formatDateTime(applicant.appliedDate).split(',')[0]}
-                          </td>
-                          <td>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              {getStatusIcon(applicant.status)}
-                              <span className={`badge badge-${applicant.status === 'shortlisted' ? 'green' : applicant.status === 'reviewed' ? 'amber' : applicant.status === 'rejected' ? 'red' : 'slate'}`}>
-                                {applicant.status}
-                              </span>
-                            </div>
-                          </td>
-                          <td>
-                            <button
-                              className="btn btn-ghost btn-sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDownloadResume(applicant.resume);
-                              }}
-                              disabled={!hasDownloadableResume(applicant.resume)}
-                            >
-                              <Download size={12} /> {hasDownloadableResume(applicant.resume) ? 'Resume' : 'CV'}
-                            </button>
-                          </td>
-                          <td>
-                            <button
-                              className="btn btn-secondary btn-sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedApplicant(applicant);
-                              }}
-                            >
-                              View Profile
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="card" style={{ padding: 20, height: 'fit-content', position: 'sticky', top: 20 }}>
-                  {selectedApplicant ? (
-                    <>
-                      <h3 style={{ marginBottom: 16, color: '#1e293b' }}>{selectedApplicant.name}</h3>
-                      <div style={{ display: 'grid', gap: 12 }}>
-                        <div>
-                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Email</div>
-                          <div style={{ color: '#0f172a', fontWeight: 600 }}>{selectedApplicant.email}</div>
-                        </div>
-                        <div>
-                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Phone</div>
-                          <div style={{ color: '#0f172a', fontWeight: 600 }}>{selectedApplicant.phone}</div>
-                        </div>
-                        <div>
-                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Applied</div>
-                          <div style={{ color: '#0f172a', fontWeight: 600 }}>{formatDateTime(selectedApplicant.appliedDate)}</div>
-                        </div>
-                        <div>
-                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Status</div>
-                          <select
-                            className="select"
-                            value={selectedApplicant.status}
-                            disabled={updatingStatus}
-                            onChange={(event) => updateApplicantStatus(event.target.value)}
-                          >
-                            <option value="new">New</option>
-                            <option value="reviewed">Under review</option>
-                            <option value="shortlisted">Shortlisted</option>
-                            <option value="rejected">Rejected</option>
-                            <option value="hired">Hired</option>
-                          </select>
-                          {statusError && <p className="error-msg mt-4">{statusError}</p>}
-                        </div>
-                        <div>
-                          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Experience</div>
-                          <div style={{ color: '#334155', lineHeight: 1.6 }}>{selectedApplicant.experience}</div>
-                        </div>
-                        {selectedApplicant.coverLetter && (
-                          <div>
-                            <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Cover Letter</div>
-                            <div style={{ color: '#334155', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{selectedApplicant.coverLetter}</div>
+              <div className="table-wrap admin-applicants-table-wrap">
+                <table className="admin-applicants-table">
+                  <thead className="admin-applicants-table-head">
+                    <tr>
+                      <th>Applicant Name</th>
+                      <th>Email</th>
+                      <th>Phone</th>
+                      <th>Experience</th>
+                      <th>Applied Date</th>
+                      <th>Status</th>
+                      <th>Resume</th>
+                      <th style={{ textAlign: 'right' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map(applicant => (
+                      <tr key={applicant.id}>
+                        <td>
+                          <div style={{ fontWeight: 600, color: '#030359' }}>{applicant.name}</div>
+                        </td>
+                        <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.email}</td>
+                        <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.phone}</td>
+                        <td style={{ fontSize: '0.9rem', color: '#030359', fontWeight: 600 }}>{applicant.experience}</td>
+                        <td style={{ fontSize: '0.9rem', color: '#64748b' }}>
+                          {formatDateTime(applicant.appliedDate).split(',')[0]}
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getStatusIcon(applicant.status)}
+                            <span className={`badge badge-${applicant.status === 'shortlisted' ? 'green' : applicant.status === 'reviewed' ? 'amber' : applicant.status === 'rejected' ? 'red' : 'slate'}`}>
+                              {applicant.status}
+                            </span>
                           </div>
-                        )}
-                        <button
-                          className="btn btn-primary"
-                          onClick={() => handleDownloadResume(selectedApplicant.resume)}
-                          disabled={!hasDownloadableResume(selectedApplicant.resume)}
-                        >
-                          <Download size={14} /> Download Resume
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <p style={{ color: '#64748b', margin: 0 }}>Select an applicant to view details.</p>
-                  )}
-                </div>
+                        </td>
+                        <td>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDownloadResume(applicant.resume);
+                            }}
+                            disabled={!hasDownloadableResume(applicant.resume)}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                          >
+                            <Download size={12} /> {hasDownloadableResume(applicant.resume) ? 'Resume' : 'CV'}
+                          </button>
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          <button
+                            className="btn btn-primary btn-sm"
+                            onClick={() => setSelectedApplicant(applicant)}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                          >
+                            <Eye size={13} /> View Detail
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             ) : (
               <div className="card" style={{ padding: 40, textAlign: 'center' }}>
@@ -436,6 +379,227 @@ export default function VacancyApplicantsPage() {
               </div>
             )}
           </>
+        )}
+
+        {/* ── View Detail Modal Dialog ── */}
+        {selectedApplicant && (
+          <div 
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: 'rgba(15, 23, 42, 0.65)',
+              backdropFilter: 'blur(4px)',
+              zIndex: 1000,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 20
+            }}
+            onClick={() => setSelectedApplicant(null)}
+          >
+            <div 
+              style={{
+                backgroundColor: '#ffffff',
+                borderRadius: 16,
+                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                width: '100%',
+                maxWidth: 620,
+                maxHeight: '90vh',
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+                border: '1px solid #e2e8f0',
+                animation: 'modalFadeIn 0.2s ease-out'
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div style={{
+                padding: '20px 24px',
+                borderBottom: '1px solid #e2e8f0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: '#f8fafc'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 10,
+                    background: '#fff7ed',
+                    border: '1px solid #fed7aa',
+                    color: '#ea580c',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <User size={22} />
+                  </div>
+                  <div>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#0f172a', fontWeight: 700 }}>
+                      {selectedApplicant.name}
+                    </h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                      <span className={`badge badge-${selectedApplicant.status === 'shortlisted' ? 'green' : selectedApplicant.status === 'reviewed' ? 'amber' : selectedApplicant.status === 'rejected' ? 'red' : 'slate'}`}>
+                        {selectedApplicant.status}
+                      </span>
+                      <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                        Applied {formatDateTime(selectedApplicant.appliedDate)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setSelectedApplicant(null)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#64748b',
+                    cursor: 'pointer',
+                    padding: 6,
+                    borderRadius: 6,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                  title="Close (Esc)"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
+                {/* Contact & Meta Grid */}
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 14,
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 12,
+                  padding: 16
+                }}>
+                  <div>
+                    <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 4 }}>
+                      Email
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.88rem', color: '#0f172a', fontWeight: 600 }}>
+                      <Mail size={14} color="#ea580c" />
+                      <a href={`mailto:${selectedApplicant.email}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        {selectedApplicant.email}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 4 }}>
+                      Phone
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.88rem', color: '#0f172a', fontWeight: 600 }}>
+                      <Phone size={14} color="#ea580c" />
+                      <span>{selectedApplicant.phone}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 4 }}>
+                      Experience
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.88rem', color: '#0f172a', fontWeight: 600 }}>
+                      <Briefcase size={14} color="#ea580c" />
+                      <span>{selectedApplicant.experience}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 4 }}>
+                      Submission Time
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.88rem', color: '#0f172a', fontWeight: 600 }}>
+                      <Calendar size={14} color="#ea580c" />
+                      <span>{formatDateTime(selectedApplicant.appliedDate).split(',')[0]}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Status Update Control */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 6 }}>
+                    Application Status
+                  </label>
+                  <select
+                    className="select"
+                    value={selectedApplicant.status}
+                    disabled={updatingStatus}
+                    onChange={(event) => updateApplicantStatus(event.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 8, borderColor: '#cbd5e1' }}
+                  >
+                    <option value="new">New</option>
+                    <option value="reviewed">Under review</option>
+                    <option value="shortlisted">Shortlisted</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="hired">Hired</option>
+                  </select>
+                  {statusError && <p className="error-msg mt-4">{statusError}</p>}
+                </div>
+
+                {/* Cover Letter */}
+                {selectedApplicant.coverLetter && (
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 6 }}>
+                      <FileText size={14} /> Cover Letter
+                    </div>
+                    <div style={{
+                      padding: 16,
+                      background: '#f8fafc',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: 10,
+                      color: '#334155',
+                      fontSize: '0.9rem',
+                      lineHeight: 1.65,
+                      whiteSpace: 'pre-wrap',
+                      maxHeight: 220,
+                      overflowY: 'auto'
+                    }}>
+                      {selectedApplicant.coverLetter}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Modal Footer */}
+              <div style={{
+                padding: '16px 24px',
+                borderTop: '1px solid #e2e8f0',
+                background: '#f8fafc',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setSelectedApplicant(null)}
+                >
+                  Close
+                </button>
+
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={() => handleDownloadResume(selectedApplicant.resume)}
+                  disabled={!hasDownloadableResume(selectedApplicant.resume)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                >
+                  <Download size={14} /> Download Resume
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

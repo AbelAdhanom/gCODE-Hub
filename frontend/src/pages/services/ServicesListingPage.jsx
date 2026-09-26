@@ -1,10 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, X } from 'lucide-react';
+import { 
+  ArrowRight, Search, ChevronDown, X, Briefcase, 
+  Sparkles, Loader2, RotateCcw, GraduationCap
+} from 'lucide-react';
 import { servicesApi } from '../../services/servicesApi';
 import { publicApi } from '../../services/publicApi';
-import SearchBar from '../../components/common/SearchBar';
-import '../styles/listing.css';
+import '../styles/pages-shared.css';
 
 export default function ServicesListingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,7 +15,7 @@ export default function ServicesListingPage() {
   const [services, setServices] = useState([]);
   const [categories, setCategories] = useState([]);
   const [availableTags, setAvailableTags] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pagination, setPagination] = useState({ page: 1, limit: 12, total: 0, totalPages: 1 });
 
@@ -21,11 +23,24 @@ export default function ServicesListingPage() {
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [selectedCategoryId, setSelectedCategoryId] = useState(searchParams.get('categoryId') || 'all');
   const [selectedTags, setSelectedTags] = useState(
-    searchParams.get('tags') ? searchParams.get('tags').split(',') : []
+    searchParams.get('tags') ? searchParams.get('tags').split(',').filter(Boolean) : []
   );
   const [showTagsDropdown, setShowTagsDropdown] = useState(false);
   const [sortBy, setSortBy] = useState(searchParams.get('sortBy') || 'sortOrder');
   const [sortOrder, setSortOrder] = useState(searchParams.get('sortOrder') || 'asc');
+
+  const tagsRef = useRef(null);
+
+  // Close tags dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (tagsRef.current && !tagsRef.current.contains(e.target)) {
+        setShowTagsDropdown(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Fetch categories
   useEffect(() => {
@@ -42,7 +57,6 @@ export default function ServicesListingPage() {
         console.error('Failed to fetch categories:', err);
       }
     };
-
     fetchCategories();
   }, []);
 
@@ -58,7 +72,6 @@ export default function ServicesListingPage() {
         console.error('Failed to fetch tags:', err);
       }
     };
-
     fetchTags();
   }, []);
 
@@ -114,7 +127,7 @@ export default function ServicesListingPage() {
     if (sortBy !== 'sortOrder') params.set('sortBy', sortBy);
     if (sortOrder !== 'asc') params.set('sortOrder', sortOrder);
 
-    setSearchParams(params);
+    setSearchParams(params, { replace: true });
   }, [search, selectedCategoryId, selectedTags, sortBy, sortOrder, setSearchParams]);
 
   // Fetch services when filters change
@@ -151,358 +164,292 @@ export default function ServicesListingPage() {
     setPagination(prev => ({ ...prev, page: 1 }));
   };
 
-  const getBadgeColor = (index) => {
-    const colors = ['badge-teal', 'badge-sky', 'badge-purple', 'badge-rose', 'badge-amber'];
-    return colors[index % colors.length];
-  };
+  const activeFilterCount = (selectedCategoryId !== 'all' ? 1 : 0) + 
+    selectedTags.length + 
+    (search ? 1 : 0);
+
+  const selectedCategoryName = categories.find(c => c.id === selectedCategoryId)?.name;
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 32 }}>
-      <div className="page-container">
-        {/* Header */}
-        <div className="page-header">
-          <div className="badge badge-teal mb-16">Our Services</div>
-          <h1 className="page-title">Professional Services</h1>
-          <p className="page-subtitle">Explore our comprehensive range of professional services designed to elevate your business.</p>
+    <div className="pp-page">
+      {/* ── Hero Section ── */}
+      <section className="pp-hero">
+        <div className="pp-hero__inner">
+          <div className="pp-hero__badge">
+            <Sparkles size={13} /> Our Services &amp; Training
+          </div>
+          <h1 className="pp-hero__title">Professional Services</h1>
+          <p className="pp-hero__subtitle">
+            Explore our specialized technical programs, corporate training, and technology services designed to elevate skills and businesses.
+          </p>
         </div>
+      </section>
 
-        {/* Filters Section */}
-        <div className="filters-section">
-          <div className="filters-top">
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', flex: 1 }}>
-              <SearchBar 
-                value={search} 
-                onChange={handleSearchChange} 
-                placeholder="Search services…" 
-                style={{ flex: 1, minWidth: 200, maxWidth: 300 }}
+      <div className="pp-container">
+        {/* ── Controls Bar ── */}
+        <div className="pp-controls">
+          <div className="pp-controls__top">
+            {/* Search Input */}
+            <div className="pp-search-wrap">
+              <Search size={16} className="pp-search-icon" />
+              <input
+                className="pp-search-input"
+                type="text"
+                value={search}
+                onChange={e => handleSearchChange(e.target.value)}
+                placeholder="Search services and training programs…"
               />
-
-              {/* Sort */}
-              <select 
-                value={sortBy} 
-                onChange={(e) => setSortBy(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  background: 'rgba(255,255,255,0.05)',
-                  color: '#e2e8f0',
-                  fontSize: '0.875rem',
-                  cursor: 'pointer'
-                }}
-              >
-                <option value="sortOrder">Default</option>
-                <option value="name">Name</option>
-                <option value="createdAt">Newest</option>
-              </select>
-
-              <select 
-                value={sortOrder} 
-                onChange={(e) => setSortOrder(e.target.value)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  background: 'rgba(255,255,255,0.05)',
-                  color: '#e2e8f0',
-                  fontSize: '0.875rem',
-                  cursor: 'pointer'
-                }}
-              >
-                <option value="asc">Ascending</option>
-                <option value="desc">Descending</option>
-              </select>
+              {search && (
+                <button className="pp-search-clear" onClick={() => handleSearchChange('')}>
+                  <X size={14} />
+                </button>
+              )}
             </div>
 
-            {(search || selectedCategoryId !== 'all' || selectedTags.length > 0) && (
-              <button 
-                onClick={handleClearFilters}
-                style={{
-                  padding: '6px 12px',
-                  background: 'rgba(239, 68, 68, 0.1)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                  borderRadius: '6px',
-                  color: '#ef4444',
-                  fontSize: '0.875rem',
-                  cursor: 'pointer',
-                  fontWeight: 500
-                }}
-              >
-                Clear Filters
+            {/* Sort Field */}
+            <select 
+              className="pp-select" 
+              value={sortBy} 
+              onChange={e => {
+                setSortBy(e.target.value);
+                setPagination(prev => ({ ...prev, page: 1 }));
+              }}
+            >
+              <option value="sortOrder">Default Order</option>
+              <option value="name">Name</option>
+              <option value="createdAt">Newest</option>
+            </select>
+
+            {/* Sort Direction */}
+            <select 
+              className="pp-select" 
+              value={sortOrder} 
+              onChange={e => {
+                setSortOrder(e.target.value);
+                setPagination(prev => ({ ...prev, page: 1 }));
+              }}
+            >
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+
+            {/* Tags Dropdown Button */}
+            {availableTags.length > 0 && (
+              <div className="pp-tags-dropdown-wrap" ref={tagsRef}>
+                <button
+                  type="button"
+                  className={`pp-tags-btn ${selectedTags.length > 0 ? 'active' : ''}`}
+                  onClick={() => setShowTagsDropdown(!showTagsDropdown)}
+                >
+                  Tags {selectedTags.length > 0 && `(${selectedTags.length})`}
+                  <ChevronDown size={14} />
+                </button>
+
+                {showTagsDropdown && (
+                  <div className="pp-tags-popover">
+                    {availableTags.map(tag => (
+                      <label key={tag} className="pp-tag-check-row">
+                        <input
+                          type="checkbox"
+                          checked={selectedTags.includes(tag)}
+                          onChange={() => handleTagToggle(tag)}
+                        />
+                        <span>{tag}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeFilterCount > 0 && (
+              <button className="pp-reset-btn" onClick={handleClearFilters}>
+                <RotateCcw size={12} style={{ display: 'inline', marginRight: 4 }} /> Reset filters
               </button>
             )}
           </div>
 
-          {/* Categories */}
-          <div className="tab-bar" style={{ marginTop: 16, marginBottom: 16 }}>
-            {categories.map(cat => (
-              <button 
-                key={cat.id}
-                className={`tab-btn ${selectedCategoryId === cat.id ? 'active' : ''}`} 
-                onClick={() => handleCategoryChange(cat.id)}
-              >
-                {cat.name}
-              </button>
-            ))}
-          </div>
+          {/* Category Filter Chips */}
+          {categories.length > 1 && (
+            <div className="pp-controls__filters">
+              <span className="pp-filter-label">Category:</span>
+              {categories.map(cat => (
+                <button
+                  key={cat.id}
+                  className={`pp-chip ${selectedCategoryId === cat.id ? 'active' : ''}`}
+                  onClick={() => handleCategoryChange(cat.id)}
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </div>
+          )}
 
-          {/* Tags Filter */}
-          {availableTags.length > 0 && (
-            <div style={{ position: 'relative', marginTop: 16 }}>
-              <button
-                onClick={() => setShowTagsDropdown(!showTagsDropdown)}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: `1px solid ${selectedTags.length > 0 ? 'rgba(168, 85, 247, 0.3)' : 'rgba(255,255,255,0.1)'}`,
-                  background: selectedTags.length > 0 ? 'rgba(168, 85, 247, 0.1)' : 'rgba(255,255,255,0.05)',
-                  color: selectedTags.length > 0 ? '#d8b4fe' : '#e2e8f0',
-                  fontSize: '0.875rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                Tags {selectedTags.length > 0 && <span style={{ background: '#a855f7', padding: '1px 6px', borderRadius: '3px', fontSize: '0.75rem' }}>{selectedTags.length}</span>}
-                <ChevronDown size={14} />
-              </button>
-
-              {showTagsDropdown && (
-                <div style={{
-                  position: 'absolute',
-                  top: '100%',
-                  left: 0,
-                  marginTop: '8px',
-                  background: 'rgba(15, 23, 42, 0.95)',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  borderRadius: '8px',
-                  padding: '12px',
-                  zIndex: 10,
-                  minWidth: '250px',
-                  maxHeight: '300px',
-                  overflowY: 'auto',
-                  boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
-                }}>
-                  {availableTags.map(tag => (
-                    <label key={tag} style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '8px',
-                      cursor: 'pointer',
-                      borderRadius: '4px',
-                      transition: 'background 0.2s'
-                    }}>
-                      <input
-                        type="checkbox"
-                        checked={selectedTags.includes(tag)}
-                        onChange={() => handleTagToggle(tag)}
-                        style={{ cursor: 'pointer' }}
-                      />
-                      <span style={{ color: '#e2e8f0', fontSize: '0.875rem' }}>{tag}</span>
-                    </label>
-                  ))}
-                </div>
+          {/* Active Filter Pills */}
+          {activeFilterCount > 0 && (
+            <div className="pp-active-filters">
+              <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>Active:</span>
+              {search && (
+                <span className="pp-active-pill">
+                  "{search}"
+                  <button onClick={() => handleSearchChange('')}><X size={10} /></button>
+                </span>
               )}
+              {selectedCategoryId !== 'all' && selectedCategoryName && (
+                <span className="pp-active-pill">
+                  Category: {selectedCategoryName}
+                  <button onClick={() => handleCategoryChange('all')}><X size={10} /></button>
+                </span>
+              )}
+              {selectedTags.map(tag => (
+                <span key={tag} className="pp-active-pill">
+                  {tag}
+                  <button onClick={() => handleTagToggle(tag)}><X size={10} /></button>
+                </span>
+              ))}
+              <button
+                onClick={handleClearFilters}
+                style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '0.78rem', textDecoration: 'underline', cursor: 'pointer', marginLeft: 4 }}
+              >
+                Clear all
+              </button>
             </div>
           )}
         </div>
 
-        {/* Selected Tags Display */}
-        {selectedTags.length > 0 && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
-            {selectedTags.map(tag => (
-              <div key={tag} style={{
-                padding: '6px 12px',
-                background: 'rgba(168, 85, 247, 0.2)',
-                border: '1px solid rgba(168, 85, 247, 0.3)',
-                borderRadius: '20px',
-                color: '#d8b4fe',
-                fontSize: '0.875rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px'
-              }}>
-                {tag}
-                <button onClick={() => handleTagToggle(tag)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}>
-                  <X size={14} />
-                </button>
-              </div>
-            ))}
+        {/* Results Meta */}
+        <div className="pp-results-meta">
+          <span>
+            Showing <strong>{services.length}</strong> service{services.length !== 1 ? 's' : ''}
+            {pagination.total > 0 && ` of ${pagination.total}`}
+          </span>
+        </div>
+
+        {/* Error message */}
+        {error && (
+          <div className="pp-alert pp-alert--warning">
+            <span>{error}</span>
           </div>
         )}
 
-        {/* Results Info */}
-        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 24 }}>
-          {loading ? 'Loading...' : `${services.length} service${services.length !== 1 ? 's' : ''} found`}
-          {pagination.total > 0 && ` (${pagination.total} total)`}
-        </p>
+        {/* Loading */}
+        {loading && (
+          <div className="pp-loading">
+            <Loader2 size={34} className="pp-spinner" />
+            <p>Loading services…</p>
+          </div>
+        )}
 
-        {/* Error Message */}
-        {error && (
-          <div style={{
-            padding: '12px 16px',
-            background: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            borderRadius: '6px',
-            color: '#fca5a5',
-            marginBottom: 24,
-            fontSize: '0.875rem'
-          }}>
-            {error}
+        {/* Empty State */}
+        {!loading && services.length === 0 && (
+          <div className="pp-empty">
+            <div className="pp-empty__icon"><GraduationCap size={26} /></div>
+            <h3>No services found</h3>
+            <p>No services match your current search or filter criteria.</p>
+            <button className="pp-cta-btn" style={{ maxWidth: 180, margin: '0 auto' }} onClick={handleClearFilters}>
+              Clear all filters
+            </button>
           </div>
         )}
 
         {/* Services Grid */}
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-            <p>Loading services...</p>
-          </div>
-        ) : services.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-            <p>No services match your search.</p>
-            <button 
-              className="btn btn-ghost mt-16" 
-              onClick={handleClearFilters}
-            >
-              Clear filters
-            </button>
-          </div>
-        ) : (
-          <>
-            <div className="grid-3 stagger">
-              {services.map((service, index) => (
-                <Link key={service.id} to={`/services/${service.slug}`} style={{ textDecoration: 'none', display: 'flex' }}>
-                  <div className="card" style={{ padding: '28px', width: '100%', display: 'flex', flexDirection: 'column' }}>
-                    {service.iconUrl && (
-                      <div style={{
-                        width: '60px',
-                        height: '60px',
-                        background: 'linear-gradient(135deg, rgba(168,85,247,0.1), rgba(59,130,246,0.1))',
-                        borderRadius: '8px',
-                        marginBottom: '16px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}>
-                        <img 
-                          src={service.iconUrl} 
-                          alt={service.name}
-                          style={{ width: '40px', height: '40px', objectFit: 'contain' }}
-                        />
+        {!loading && services.length > 0 && (
+          <div className="pp-grid pp-stagger">
+            {services.map((service) => (
+              <Link key={service.id} to={`/services/${service.slug}`} style={{ textDecoration: 'none' }}>
+                <div className="pp-card" style={{ height: '100%' }}>
+                  <div className="pp-card__body">
+                    {/* Header: Icon & Category */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                      <div className="pp-card__icon-box" style={{ margin: 0 }}>
+                        {service.iconUrl ? (
+                          <img src={service.iconUrl} alt={service.name} />
+                        ) : (
+                          <GraduationCap size={24} />
+                        )}
                       </div>
-                    )}
+                      {service.category && (
+                        <span className="pp-badge pp-badge--dept">
+                          {service.category.name}
+                        </span>
+                      )}
+                    </div>
 
-                    {service.category && (
-                      <span className={`badge ${getBadgeColor(index)}`} style={{ marginBottom: 14, alignSelf: 'flex-start' }}>
-                        {service.category.name}
-                      </span>
-                    )}
-
-                    <h3 style={{
-                      fontFamily: 'var(--font-display)',
-                      fontSize: '1.1rem',
-                      color: 'var(--purple-300)',
-                      marginBottom: 10,
-                      lineHeight: 1.3
-                    }}>
+                    {/* Title */}
+                    <h3 className="pp-card__title" style={{ fontSize: '1.1rem', minHeight: '2.4em' }}>
                       {service.name}
                     </h3>
 
+                    {/* Description */}
                     {service.description && (
-                      <p style={{
-                        color: '#94a3b8',
-                        fontSize: '0.875rem',
-                        lineHeight: 1.7,
-                        flex: 1,
-                        marginBottom: 20
-                      }}>
+                      <p className="pp-card__desc" style={{ minHeight: '3.6em' }}>
                         {service.description}
                       </p>
                     )}
 
+                    {/* Tags */}
                     {service.tags && service.tags.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginBottom: 16 }}>
                         {service.tags.slice(0, 3).map(tag => (
-                          <span key={tag} style={{
-                            padding: '3px 10px',
-                            background: 'rgba(255,255,255,0.07)',
-                            borderRadius: 100,
-                            fontSize: '0.72rem',
-                            color: '#cbd5e1',
-                            fontWeight: 500,
-                          }}>
+                          <span key={tag} className="pp-badge pp-badge--cat">
                             {tag}
                           </span>
                         ))}
                         {service.tags.length > 3 && (
-                          <span style={{
-                            padding: '3px 10px',
-                            color: '#a78bfa',
-                            fontSize: '0.72rem',
-                            fontWeight: 500,
-                          }}>
+                          <span className="pp-badge pp-badge--cat" style={{ color: '#c2410c' }}>
                             +{service.tags.length - 3}
                           </span>
                         )}
                       </div>
                     )}
 
+                    {/* Footer / CTA */}
                     <div style={{
-                      display: 'flex',
-                      justifyContent: 'flex-end',
+                      marginTop: 'auto',
                       paddingTop: 16,
-                      borderTop: '1px solid rgba(255,255,255,0.08)',
-                      marginTop: 'auto'
+                      borderTop: '1px solid #f1f5f9',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end'
                     }}>
-                      <span style={{
-                        color: '#8b5cf6',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: '0.82rem',
-                        fontWeight: 600
-                      }}>
+                      <span className="pp-cta-btn" style={{ width: 'auto', padding: '9px 18px', fontSize: '0.84rem' }}>
                         Learn More <ArrowRight size={13} />
                       </span>
                     </div>
                   </div>
-                </Link>
-              ))}
-            </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
 
-            {/* Pagination */}
-            {pagination.totalPages > 1 && (
-              <div style={{
-                display: 'flex',
-                justifyContent: 'center',
-                gap: '8px',
-                marginTop: '40px',
-                paddingTop: '24px',
-                borderTop: '1px solid rgba(255,255,255,0.08)'
-              }}>
-                {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map(page => (
-                  <button
-                    key={page}
-                    onClick={() => setPagination(prev => ({ ...prev, page }))}
-                    style={{
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      border: `1px solid ${pagination.page === page ? 'rgba(168,85,247,0.5)' : 'rgba(255,255,255,0.1)'}`,
-                      background: pagination.page === page ? 'rgba(168,85,247,0.2)' : 'rgba(255,255,255,0.05)',
-                      color: pagination.page === page ? '#d8b4fe' : '#e2e8f0',
-                      cursor: 'pointer',
-                      fontWeight: pagination.page === page ? '600' : '400',
-                      fontSize: '0.875rem'
-                    }}
-                  >
-                    {page}
-                  </button>
-                ))}
-              </div>
-            )}
-          </>
+        {/* Pagination */}
+        {!loading && pagination.totalPages > 1 && (
+          <div className="pp-pagination">
+            <button
+              className="pp-page-btn"
+              disabled={pagination.page <= 1}
+              onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
+            >
+              Previous
+            </button>
+            {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map(page => (
+              <button
+                key={page}
+                className={`pp-page-btn ${pagination.page === page ? 'active' : ''}`}
+                onClick={() => setPagination(prev => ({ ...prev, page }))}
+              >
+                {page}
+              </button>
+            ))}
+            <button
+              className="pp-page-btn"
+              disabled={pagination.page >= pagination.totalPages}
+              onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
+            >
+              Next
+            </button>
+          </div>
         )}
       </div>
     </div>

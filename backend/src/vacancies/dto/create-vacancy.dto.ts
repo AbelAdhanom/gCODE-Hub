@@ -59,6 +59,11 @@ export class CreateVacancyDto {
   @IsOptional()
   deadline?: string;
 
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  genderPreference?: string; // any | female | male
+
   @IsOptional()
   @IsIn(['draft', 'published', 'closed'])
   status?: 'draft' | 'published' | 'closed';

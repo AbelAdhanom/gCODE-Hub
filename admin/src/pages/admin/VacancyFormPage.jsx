@@ -8,6 +8,7 @@ const initialForm = {
   title: '',
   department: 'Engineering',
   type: 'Full-time',
+  genderPreference: 'any',
   location: '',
   imageUrl: '',
   salaryRange: '',
@@ -47,6 +48,7 @@ export default function VacancyFormPage() {
           title: vacancy.title || '',
           department: vacancy.department || 'Engineering',
           type: vacancy.type || 'Full-time',
+          genderPreference: vacancy.genderPreference || 'any',
           location: vacancy.location || '',
           imageUrl: vacancy.imageUrl || '',
           salaryRange: vacancy.salaryRange || '',
@@ -87,6 +89,7 @@ export default function VacancyFormPage() {
         title: form.title.trim(),
         department: form.department,
         type: form.type,
+        genderPreference: form.genderPreference,
         location: form.location.trim(),
         imageUrl: form.imageUrl.trim(),
         salaryRange: form.salaryRange.trim(),
@@ -174,6 +177,15 @@ export default function VacancyFormPage() {
                     <option value="Part-time">Part-time</option>
                     <option value="Contract">Contract</option>
                     {isInternshipForm && <option value="Internship">Internship</option>}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="genderPreference">Target Gender Preference</label>
+                  <select id="genderPreference" name="genderPreference" value={form.genderPreference} onChange={handleChange} className="form-input" disabled={saving}>
+                    <option value="any">Any / No Preference</option>
+                    <option value="female">Female Only (Diversity Hiring Target)</option>
+                    <option value="male">Male Only</option>
                   </select>
                 </div>
               </div>

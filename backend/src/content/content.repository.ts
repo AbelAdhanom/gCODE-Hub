@@ -10,19 +10,31 @@ export class ContentRepository {
   }
 
   findPublishedEvents() {
-    return this.db.event.findMany({ where: { isPublished: true }, orderBy: { startsAt: 'asc' }, include: { branch: true } });
+    return this.db.event.findMany({ where: { isPublished: true }, orderBy: { startsAt: 'asc' }, include: { branch: true, _count: { select: { registrations: true, rsvps: true } } } });
   }
 
   findPublishedNews() {
     return this.db.news.findMany({ where: { isPublished: true }, orderBy: { publishedAt: 'desc' } });
   }
 
-  findPublishedEvent(id: string) { return this.db.event.findFirst({ where: { id, isPublished: true }, include: { branch: true, _count: { select: { rsvps: true } } } }); }
+  findPublishedEvent(idOrSlug: string) {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+    return this.db.event.findFirst({
+      where: isUuid ? { id: idOrSlug, isPublished: true } : { slug: idOrSlug, isPublished: true },
+      include: { branch: true, _count: { select: { registrations: true, rsvps: true } } }
+    });
+  }
   findPublishedNewsArticle(id: string) { return this.db.news.findFirst({ where: { id, isPublished: true } }); }
 
-  findEvent(id: string) { return this.db.event.findUnique({ where: { id }, include: { branch: true, _count: { select: { rsvps: true } } } }); }
+  findEvent(idOrSlug: string) {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+    return this.db.event.findFirst({
+      where: isUuid ? { id: idOrSlug } : { slug: idOrSlug },
+      include: { branch: true, _count: { select: { registrations: true, rsvps: true } } }
+    });
+  }
   findNews(id: string) { return this.db.news.findUnique({ where: { id } }); }
-  findAllEvents() { return this.db.event.findMany({ orderBy: { startsAt: 'desc' }, include: { branch: true, _count: { select: { rsvps: true } } } }); }
+  findAllEvents() { return this.db.event.findMany({ orderBy: { startsAt: 'desc' }, include: { branch: true, _count: { select: { registrations: true, rsvps: true } } } }); }
   findAllNews() { return this.db.news.findMany({ orderBy: { createdAt: 'desc' } }); }
 
   createEvent(data: any) { return this.db.event.create({ data: { ...data, slug: this.slug(data.title), startsAt: new Date(data.startsAt), endsAt: data.endsAt ? new Date(data.endsAt) : undefined } }); }
@@ -94,5 +106,9 @@ export class ContentRepository {
       where: { eventId },
       orderBy: { createdAt: 'desc' }
     });
+  }
+
+  countEventRegistrations(eventId: string) {
+    return this.db.eventRegistration.count({ where: { eventId } });
   }
 }

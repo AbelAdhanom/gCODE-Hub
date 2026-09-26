@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, User, Mail, Phone, Users, Calendar, FileText, AlertCircle, Building2 } from 'lucide-react';
+import { 
+  ArrowLeft, CheckCircle, User, Mail, Phone, Users, Calendar, 
+  FileText, AlertCircle, Building2, Sparkles, ShieldCheck, 
+  ArrowRight, Loader2, GraduationCap, Check
+} from 'lucide-react';
 import { servicesApi } from '../../services/servicesApi';
 import { useAuth } from '../../hooks/useAuth';
+import './TrainingApplicationPage.css';
 
 const makeRef = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
 
@@ -115,10 +120,10 @@ export default function TrainingApplicationPage() {
 
   if (loading) {
     return (
-      <div className="wave-bg" style={{ paddingTop: 32 }}>
-        <div className="page-container" style={{ textAlign: 'center', padding: '100px 0' }}>
-          <div className="spinner" />
-          <p style={{ color: '#64748b', marginTop: 16 }}>Loading training details...</p>
+      <div className="tap-page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+          <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#f27c22', margin: '0 auto 16px' }} />
+          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>Loading training details…</p>
         </div>
       </div>
     );
@@ -126,26 +131,18 @@ export default function TrainingApplicationPage() {
 
   if (error && !service) {
     return (
-      <div className="wave-bg" style={{ paddingTop: 32 }}>
-        <div className="page-container" style={{ textAlign: 'center', padding: '80px 20px' }}>
+      <div className="tap-page">
+        <div className="tap-container" style={{ textAlign: 'center', padding: '80px 20px' }}>
           <AlertCircle size={48} color="#ef4444" style={{ marginBottom: 16 }} />
-          <h1 style={{ fontSize: '2rem', marginBottom: 12, color: '#1f2937' }}>Training Not Found</h1>
-          <p style={{ color: '#64748b', marginBottom: 32, maxWidth: 500, margin: '0 auto 32px' }}>
-            {error || 'The training you are looking for does not exist or has been removed.'}
+          <h1 style={{ fontSize: '1.8rem', marginBottom: 12, color: '#0f172a' }}>Training Not Found</h1>
+          <p style={{ color: '#64748b', marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
+            {error || 'The training program you are looking for does not exist or has been removed.'}
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link
-              to="/services"
-              className="btn btn-primary"
-              style={{ textDecoration: 'none' }}
-            >
+            <Link to="/services" className="tap-submit-btn" style={{ textDecoration: 'none' }}>
               Browse Training
             </Link>
-            <button
-              onClick={() => navigate(-1)}
-              className="btn btn-ghost"
-              style={{ textDecoration: 'none' }}
-            >
+            <button onClick={() => navigate(-1)} className="tap-back-btn">
               Go Back
             </button>
           </div>
@@ -155,310 +152,268 @@ export default function TrainingApplicationPage() {
   }
 
   return (
-    <div className="wave-bg" style={{ paddingTop: 32 }}>
-      <div className="page-container">
-        <Link
-          to={`/services/${slug}`}
-          className="btn btn-ghost btn-sm"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginBottom: 24 }}
-        >
-          <ArrowLeft size={15} /> Back to Training
-        </Link>
-
-        <div style={{ maxWidth: 800, margin: '0 auto' }}>
-          <div style={{ marginBottom: 32 }}>
-            <h1 className="page-title" style={{ textAlign: 'left', marginBottom: 12 }}>
-              Apply for Training
-            </h1>
-            <p className="page-subtitle" style={{ marginLeft: 0 }}>
-              {service?.name || 'Training Application'}
-            </p>
-          </div>
-
-          <div className="card" style={{ padding: 32 }}>
-            {done ? (
-              <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-                <div style={{ 
-                  width: 80, 
-                  height: 80, 
-                  borderRadius: '50%', 
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  margin: '0 auto 24px'
-                }}>
-                  <CheckCircle size={40} color="white" />
-                </div>
-                <h2 style={{ color: '#030359', marginBottom: 12, fontSize: '1.5rem' }}>
-                  Application Submitted!
-                </h2>
-                <p style={{ color: '#64748b', marginBottom: 24, lineHeight: 1.6 }}>
-                  Your training application for "{service?.name}" has been received. 
-                  We'll review it and update your application status soon.
-                </p>
-                {refNumber && (
-                  <div style={{ 
-                    padding: 16, 
-                    background: 'rgba(16, 185, 129, 0.1)', 
-                    borderRadius: 8, 
-                    border: '1px solid rgba(16, 185, 129, 0.2)',
-                    marginBottom: 24
-                  }}>
-                    <span style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: 4 }}>
-                      Your reference number
-                    </span>
-                    <strong style={{ fontSize: '1.2rem', color: '#10b981' }}>{refNumber}</strong>
-                    <small style={{ display: 'block', color: '#64748b', marginTop: 4 }}>
-                      Keep this number for your records. We'll be in touch soon.
-                    </small>
-                  </div>
-                )}
-                <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <Link
-                    to="/services"
-                    className="btn btn-ghost"
-                    style={{ textDecoration: 'none' }}
-                  >
-                    ← All Training
-                  </Link>
-                  <Link
-                    to="/my-applications"
-                    className="btn btn-primary"
-                    style={{ textDecoration: 'none' }}
-                  >
-                    View My Applications
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 20 }}>
-                {error && (
-                  <div style={{ 
-                    padding: '12px 16px', 
-                    background: 'rgba(239, 68, 68, 0.1)', 
-                    border: '1px solid rgba(239, 68, 68, 0.3)', 
-                    borderRadius: 6, 
-                    color: '#fca5a5',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8
-                  }}>
-                    <AlertCircle size={16} />
-                    {error}
-                  </div>
-                )}
-
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <User size={16} />
-                    Full name *
-                  </label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={form.name}
-                    onChange={e => setForm({ ...form, name: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <Mail size={16} />
-                    Email *
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={form.email}
-                    onChange={e => setForm({ ...form, email: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <Phone size={16} />
-                    Phone *
-                  </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={form.phone}
-                    onChange={e => setForm({ ...form, phone: e.target.value })}
-                    required
-                    inputMode="tel"
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <Building2 size={16} />
-                    Organization *
-                  </label>
-                  <input
-                    type="text"
-                    name="organization"
-                    value={form.organization}
-                    onChange={e => setForm({ ...form, organization: e.target.value })}
-                    required
-                    placeholder="Your company or organization name"
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <Users size={16} />
-                    Number of participants *
-                  </label>
-                  <input
-                    type="number"
-                    name="participantCount"
-                    value={form.participantCount}
-                    onChange={e => setForm({ ...form, participantCount: e.target.value })}
-                    required
-                    min="1"
-                    placeholder="Expected number of participants"
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <Calendar size={16} />
-                    Preferred training dates *
-                  </label>
-                  <input
-                    type="text"
-                    name="preferredDates"
-                    value={form.preferredDates}
-                    onChange={e => setForm({ ...form, preferredDates: e.target.value })}
-                    required
-                    placeholder="e.g., September 2026, or specific dates"
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <FileText size={16} />
-                    Special requirements
-                  </label>
-                  <textarea
-                    name="specialRequirements"
-                    value={form.specialRequirements}
-                    onChange={e => setForm({ ...form, specialRequirements: e.target.value })}
-                    placeholder="Any specific topics, format preferences, or accessibility requirements"
-                    rows={3}
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s',
-                      resize: 'vertical',
-                      fontFamily: 'inherit'
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <FileText size={16} />
-                    Additional message
-                  </label>
-                  <textarea
-                    name="message"
-                    value={form.message}
-                    onChange={e => setForm({ ...form, message: e.target.value })}
-                    placeholder="Any other information you'd like to share"
-                    rows={3}
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s',
-                      resize: 'vertical',
-                      fontFamily: 'inherit'
-                    }}
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={submitting}
-                  style={{ 
-                    width: '100%', 
-                    justifyContent: 'center',
-                    padding: '14px 24px',
-                    fontSize: '1rem',
-                    opacity: submitting ? 0.7 : 1
-                  }}
-                >
-                  {submitting ? 'Submitting application…' : 'Submit Training Application'}
-                </button>
-              </form>
-            )}
+    <div className="tap-page">
+      <div className="tap-container">
+        {/* ── Top Bar ── */}
+        <div className="tap-topbar">
+          <Link to="/services" className="tap-back-btn">
+            <ArrowLeft size={15} /> Back to Training
+          </Link>
+          <div className="tap-badge">
+            <Sparkles size={13} /> Training Application
           </div>
         </div>
+
+        {done ? (
+          /* ── Submission Confirmation Card ── */
+          <div className="tap-card tap-success">
+            <div className="tap-success__icon">
+              <CheckCircle size={38} />
+            </div>
+            <h2 className="tap-success__title">Application Submitted!</h2>
+            <p className="tap-success__msg">
+              Your training application for <strong>"{service?.name}"</strong> has been received. 
+              Our team will review your cohort request and contact you within <strong>24–48 hours</strong>.
+            </p>
+            {refNumber && (
+              <div className="tap-ref-box">
+                <div className="tap-ref-lbl">Application Reference</div>
+                <div className="tap-ref-val">{refNumber}</div>
+                <small style={{ display: 'block', color: '#166534', marginTop: 4, fontSize: '0.78rem' }}>
+                  Please save this reference code for your records.
+                </small>
+              </div>
+            )}
+            <div className="tap-success-actions">
+              <Link to="/services" className="tap-back-btn">
+                Browse More Services
+              </Link>
+              <Link to="/my-applications" className="tap-submit-btn" style={{ textDecoration: 'none' }}>
+                View My Applications <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        ) : (
+          /* ── Main Split Layout: Overview + Compact 2-Col Form ── */
+          <div className="tap-layout">
+            {/* ── Sidebar Overview ── */}
+            <aside className="tap-sidebar">
+              <div className="tap-sidebar__header">
+                <div className="tap-sidebar__icon">
+                  {service?.iconUrl ? (
+                    <img src={service.iconUrl} alt={service.name} style={{ width: 32, height: 32, objectFit: 'contain' }} />
+                  ) : (
+                    <GraduationCap size={26} />
+                  )}
+                </div>
+                <div>
+                  <span className="tap-sidebar__cat">
+                    {service?.category?.name || 'Professional Training'}
+                  </span>
+                  <h3 className="tap-sidebar__title">{service?.name}</h3>
+                </div>
+              </div>
+
+              {service?.description && (
+                <p className="tap-sidebar__desc">{service.description}</p>
+              )}
+
+              {/* Highlights */}
+              <div className="tap-perks">
+                <div className="tap-perk">
+                  <Check size={16} className="tap-perk-icon" />
+                  <span>Custom team &amp; corporate training modules</span>
+                </div>
+                <div className="tap-perk">
+                  <Check size={16} className="tap-perk-icon" />
+                  <span>Certified instructors &amp; hands-on labs</span>
+                </div>
+                <div className="tap-perk">
+                  <Check size={16} className="tap-perk-icon" />
+                  <span>Official certificate of completion for all attendees</span>
+                </div>
+              </div>
+
+              {/* Support note */}
+              <div className="tap-sidebar__help">
+                <strong>Need custom curriculum?</strong>
+                <p style={{ margin: '4px 0 0', color: '#64748b' }}>
+                  Mention your requirements in the notes field and our coordinators will reach out.
+                </p>
+              </div>
+            </aside>
+
+            {/* ── Compact Form Card ── */}
+            <main className="tap-card">
+              <div className="tap-card__header">
+                <h1 className="tap-card__title">Apply for Training</h1>
+                <p className="tap-card__subtitle">
+                  Fill in your organization and cohort details below. We'll coordinate schedules and pricing.
+                </p>
+              </div>
+
+              {error && (
+                <div className="tap-error-banner">
+                  <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit}>
+                <div className="tap-form-grid">
+                  {/* Full Name */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <User size={14} /> Full name <span className="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="tap-input"
+                      name="name"
+                      value={form.name}
+                      onChange={e => setForm({ ...form, name: e.target.value })}
+                      placeholder="e.g., Amanuel Gezahegne"
+                      required
+                    />
+                  </div>
+
+                  {/* Email */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <Mail size={14} /> Email address <span className="req">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      className="tap-input"
+                      name="email"
+                      value={form.email}
+                      onChange={e => setForm({ ...form, email: e.target.value })}
+                      placeholder="you@company.com"
+                      required
+                    />
+                  </div>
+
+                  {/* Phone */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <Phone size={14} /> Phone number <span className="req">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      className="tap-input"
+                      name="phone"
+                      value={form.phone}
+                      onChange={e => setForm({ ...form, phone: e.target.value })}
+                      placeholder="+251 9..."
+                      required
+                    />
+                  </div>
+
+                  {/* Organization */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <Building2 size={14} /> Organization / Company <span className="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="tap-input"
+                      name="organization"
+                      value={form.organization}
+                      onChange={e => setForm({ ...form, organization: e.target.value })}
+                      placeholder="Company or institution name"
+                      required
+                    />
+                  </div>
+
+                  {/* Participants Count */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <Users size={14} /> Number of participants <span className="req">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      className="tap-input"
+                      name="participantCount"
+                      value={form.participantCount}
+                      onChange={e => setForm({ ...form, participantCount: e.target.value })}
+                      min="1"
+                      required
+                    />
+                  </div>
+
+                  {/* Preferred Dates */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <Calendar size={14} /> Preferred training dates <span className="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="tap-input"
+                      name="preferredDates"
+                      value={form.preferredDates}
+                      onChange={e => setForm({ ...form, preferredDates: e.target.value })}
+                      placeholder="e.g., Next month, or Oct 15 - 20"
+                      required
+                    />
+                  </div>
+
+                  {/* Special Requirements */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <FileText size={14} /> Special requirements <span style={{ color: '#94a3b8', fontWeight: 400 }}>(Optional)</span>
+                    </label>
+                    <textarea
+                      className="tap-textarea"
+                      name="specialRequirements"
+                      value={form.specialRequirements}
+                      onChange={e => setForm({ ...form, specialRequirements: e.target.value })}
+                      placeholder="Specific focus areas, skill level, online or on-site…"
+                    />
+                  </div>
+
+                  {/* Additional Message */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <FileText size={14} /> Additional message <span style={{ color: '#94a3b8', fontWeight: 400 }}>(Optional)</span>
+                    </label>
+                    <textarea
+                      className="tap-textarea"
+                      name="message"
+                      value={form.message}
+                      onChange={e => setForm({ ...form, message: e.target.value })}
+                      placeholder="Any additional context for our instructors…"
+                    />
+                  </div>
+                </div>
+
+                {/* ── Actions Row ── */}
+                <div className="tap-action-row">
+                  <div className="tap-security-note">
+                    <ShieldCheck size={16} color="#16a34a" />
+                    <span>Secure application • We reply within 24–48 hours</span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="tap-submit-btn"
+                    disabled={submitting}
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
+                        Submitting…
+                      </>
+                    ) : (
+                      <>
+                        Submit Training Application <ArrowRight size={15} />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </main>
+          </div>
+        )}
       </div>
     </div>
   );
