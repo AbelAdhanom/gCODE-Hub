@@ -25,17 +25,6 @@ export class CreateEventDto {
   @Max(10000, { message: 'Capacity must not exceed 10000' })
   capacity?: number;
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(100, { message: 'Fee must not exceed 100 characters' })
-  fee?: string;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0, { message: 'Fee amount cannot be negative' })
-  feeAmount?: number;
-
   @IsEnum(EventStatus, { message: 'Status must be one of: upcoming, ongoing, completed, cancelled' })
   @IsOptional()
   status?: EventStatus;

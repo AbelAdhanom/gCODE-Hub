@@ -1,50 +1,23 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CalendarDays, Save, Image as ImageIcon, CreditCard, Tag, Users, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Save, Image as ImageIcon } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import UploadZone from '../../components/common/UploadZone';
 import { eventsApi } from '../../services/eventsApi';
 
-const initial = {
-  title: '',
-  description: '',
-  date: '',
-  endDate: '',
-  location: '',
-  capacity: '100',
-  pricingType: 'free', // 'free' | 'paid'
-  fee: 'Free',
-  feeAmount: '',
-  status: 'draft',
-  image: '',
-  imageFile: null,
-};
-
+const initial = { title: '', description: '', date: '', endDate: '', location: '', status: 'draft', image: '', imageFile: null };
 const unwrapOne = (r) => r?.data?.data ?? r?.data ?? r;
 
-const normalizeEvent = (data) => {
-  const parsedFeeAmount = typeof data.feeAmount === 'number'
-    ? data.feeAmount
-    : (data.fee && data.fee.toLowerCase().includes('etb')
-      ? parseInt(data.fee.replace(/\D/g, ''), 10) || ''
-      : '');
-  const isPaid = (parsedFeeAmount && Number(parsedFeeAmount) > 0) || (data.fee && data.fee.toLowerCase() !== 'free' && data.fee.toLowerCase().includes('etb'));
-
-  return {
-    title: data.title ?? '',
-    description: data.description ?? '',
-    date: data.startsAt ?? data.date ?? '',
-    endDate: data.endsAt ?? data.endDate ?? '',
-    location: data.location ?? '',
-    capacity: data.capacity !== null && data.capacity !== undefined ? String(data.capacity) : '100',
-    pricingType: isPaid ? 'paid' : 'free',
-    fee: isPaid ? (data.fee || `ETB ${parsedFeeAmount}`) : 'Free',
-    feeAmount: isPaid ? (parsedFeeAmount || '') : '',
-    status: data.isPublished ? 'published' : (data.status === 'cancelled' ? 'cancelled' : 'draft'),
-    image: data.imageUrl ?? data.image ?? '',
-    imageFile: null,
-  };
-};
+const normalizeEvent = (data) => ({
+  title: data.title ?? '',
+  description: data.description ?? '',
+  date: data.startsAt ?? data.date ?? '',
+  endDate: data.endsAt ?? data.endDate ?? '',
+  location: data.location ?? '',
+  status: data.isPublished ? 'published' : (data.status === 'cancelled' ? 'cancelled' : 'draft'),
+  image: data.imageUrl ?? data.image ?? '',
+  imageFile: null,
+});
 
 export default function EventFormPage() {
   const { id } = useParams();
@@ -92,19 +65,10 @@ export default function EventFormPage() {
       setError('Event title is required.');
       return;
     }
-
-    if (form.pricingType === 'paid') {
-      const amt = parseFloat(form.feeAmount);
-      if (!amt || isNaN(amt) || amt <= 0) {
-        setError('Please enter a valid ticket fee amount (greater than 0 ETB) for this paid event.');
-        return;
-      }
-    }
-
     try {
       setSaving(true);
       setError('');
-      
+
       // Handle image upload
       let finalImage = form.image;
       if (form.imageFile) {
@@ -117,25 +81,8 @@ export default function EventFormPage() {
         });
       }
 
-      const isPaid = form.pricingType === 'paid';
-      const feeAmount = isPaid ? (parseFloat(form.feeAmount) || 0) : 0;
-      const fee = isPaid ? (form.fee?.trim() || `ETB ${feeAmount}`) : 'Free';
-      const capacity = form.capacity ? parseInt(form.capacity, 10) : 100;
-
-      const formData = {
-        title: form.title.trim(),
-        description: form.description,
-        date: form.date,
-        endDate: form.endDate,
-        location: form.location,
-        status: form.status,
-        capacity: capacity,
-        fee: fee,
-        feeAmount: feeAmount,
-        pricingType: form.pricingType,
-        isFree: !isPaid,
-        image: finalImage,
-      };
+      const formData = { ...form, image: finalImage };
+      delete formData.imageFile; // Remove file from data sent to API
 
       if (edit) {
         await eventsApi.update(id, formData);
@@ -193,237 +140,6 @@ export default function EventFormPage() {
                 />
               </div>
 
-              {/* Admission & Pricing Model Selection - Free vs Paid */}
-              <div className="form-group full" style={{
-                background: '#f8fafc',
-                border: '1.5px solid #e2e8f0',
-                borderRadius: '12px',
-                padding: '20px 22px',
-                marginTop: '4px',
-                marginBottom: '8px'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: 10 }}>
-                  <div>
-                    <label style={{ fontSize: '0.98rem', fontWeight: 700, color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <CreditCard size={18} style={{ color: '#6366f1' }} />
-                      Event Pricing & Admission Type *
-                    </label>
-                    <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: '#64748b' }}>
-                      Choose whether this event is free or requires attendees to pay a registration fee.
-                    </p>
-                  </div>
-                  <span style={{
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                    padding: '5px 12px',
-                    borderRadius: '20px',
-                    background: form.pricingType === 'paid' ? '#f5f3ff' : '#ecfdf5',
-                    color: form.pricingType === 'paid' ? '#6d28d9' : '#059669',
-                    border: `1px solid ${form.pricingType === 'paid' ? '#ddd6fe' : '#a7f3d0'}`
-                  }}>
-                    {form.pricingType === 'paid' ? '💳 Paid / Ticketed Event' : '🎟️ Free Admission'}
-                  </span>
-                </div>
-
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                  gap: '14px',
-                  marginBottom: form.pricingType === 'paid' ? '18px' : '0'
-                }}>
-                  {/* FREE ADMISSION OPTION */}
-                  <div
-                    onClick={() => setForm(prev => ({ ...prev, pricingType: 'free', fee: 'Free', feeAmount: '' }))}
-                    style={{
-                      cursor: 'pointer',
-                      padding: '16px 18px',
-                      borderRadius: '10px',
-                      border: `2px solid ${form.pricingType === 'free' ? '#10b981' : '#cbd5e1'}`,
-                      background: form.pricingType === 'free' ? '#f0fdf4' : '#ffffff',
-                      transition: 'all 0.2s ease',
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '14px',
-                      boxShadow: form.pricingType === 'free' ? '0 4px 12px rgba(16, 185, 129, 0.12)' : 'none'
-                    }}
-                  >
-                    <input
-                      type="radio"
-                      name="pricingType"
-                      checked={form.pricingType === 'free'}
-                      onChange={() => {}}
-                      style={{ marginTop: '3px', accentColor: '#10b981', cursor: 'pointer', width: '18px', height: '18px' }}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: '#0f172a', fontSize: '0.94rem' }}>
-                        <Tag size={16} color="#059669" /> Free Admission
-                      </div>
-                      <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '4px', lineHeight: 1.4 }}>
-                        No ticket fee required. Visitors can register and reserve seats immediately for free.
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* PAID ADMISSION OPTION */}
-                  <div
-                    onClick={() => setForm(prev => ({
-                      ...prev,
-                      pricingType: 'paid',
-                      feeAmount: prev.feeAmount || '500',
-                      fee: prev.fee && prev.fee !== 'Free' ? prev.fee : 'ETB 500'
-                    }))}
-                    style={{
-                      cursor: 'pointer',
-                      padding: '16px 18px',
-                      borderRadius: '10px',
-                      border: `2px solid ${form.pricingType === 'paid' ? '#6366f1' : '#cbd5e1'}`,
-                      background: form.pricingType === 'paid' ? '#f5f3ff' : '#ffffff',
-                      transition: 'all 0.2s ease',
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '14px',
-                      boxShadow: form.pricingType === 'paid' ? '0 4px 12px rgba(99, 102, 241, 0.12)' : 'none'
-                    }}
-                  >
-                    <input
-                      type="radio"
-                      name="pricingType"
-                      checked={form.pricingType === 'paid'}
-                      onChange={() => {}}
-                      style={{ marginTop: '3px', accentColor: '#6366f1', cursor: 'pointer', width: '18px', height: '18px' }}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: '#0f172a', fontSize: '0.94rem' }}>
-                        <CreditCard size={16} color="#6366f1" /> Paid / Ticketed Event
-                      </div>
-                      <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '4px', lineHeight: 1.4 }}>
-                        Requires an admission/ticket fee. Attendees must complete payment (ETB) to confirm registration.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Nested Configuration for Paid Event */}
-                {form.pricingType === 'paid' && (
-                  <div style={{
-                    marginTop: '16px',
-                    padding: '18px 20px',
-                    background: '#ffffff',
-                    borderRadius: '8px',
-                    border: '1.5px solid #ddd6fe',
-                    boxShadow: '0 2px 8px rgba(99, 102, 241, 0.06)'
-                  }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-                      <div>
-                        <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
-                          Ticket Fee (ETB) *
-                        </label>
-                        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                          <span style={{
-                            position: 'absolute',
-                            left: '12px',
-                            fontWeight: 700,
-                            fontSize: '0.85rem',
-                            color: '#6366f1',
-                            letterSpacing: '0.5px'
-                          }}>ETB</span>
-                          <input
-                            type="number"
-                            min="1"
-                            step="1"
-                            name="feeAmount"
-                            value={form.feeAmount}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setForm(prev => ({
-                                ...prev,
-                                feeAmount: val,
-                                fee: val ? `ETB ${val}` : ''
-                              }));
-                            }}
-                            placeholder="e.g. 500"
-                            required={form.pricingType === 'paid'}
-                            style={{
-                              width: '100%',
-                              padding: '9px 12px 9px 52px',
-                              borderRadius: '6px',
-                              border: '1.5px solid #cbd5e1',
-                              fontSize: '0.94rem',
-                              fontWeight: 600,
-                              color: '#0f172a'
-                            }}
-                          />
-                        </div>
-                        <small style={{ color: '#64748b', fontSize: '0.75rem', marginTop: '4px', display: 'block' }}>
-                          Fee charged per booked attendee seat.
-                        </small>
-                      </div>
-
-                      <div>
-                        <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
-                          Custom Badge / Tier Label (Optional)
-                        </label>
-                        <input
-                          type="text"
-                          name="fee"
-                          value={form.fee}
-                          onChange={change}
-                          placeholder="e.g. Standard Pass / ETB 500"
-                          style={{
-                            width: '100%',
-                            padding: '9px 12px',
-                            borderRadius: '6px',
-                            border: '1.5px solid #cbd5e1',
-                            fontSize: '0.92rem',
-                            color: '#0f172a'
-                          }}
-                        />
-                        <small style={{ color: '#64748b', fontSize: '0.75rem', marginTop: '4px', display: 'block' }}>
-                          Display text shown on public event cards (defaults to ETB {form.feeAmount || 0}).
-                        </small>
-                      </div>
-                    </div>
-
-                    <div style={{
-                      marginTop: '14px',
-                      padding: '10px 14px',
-                      background: '#f8fafc',
-                      borderRadius: '6px',
-                      fontSize: '0.84rem',
-                      color: '#4338ca',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      border: '1px solid #e0e7ff'
-                    }}>
-                      <CheckCircle2 size={16} />
-                      <span>
-                        Attendees booking this event will be charged <strong>ETB {form.feeAmount || 0}</strong> and provided payment instructions (Telebirr & CBE Birr).
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Indicator for Free Event */}
-                {form.pricingType === 'free' && (
-                  <div style={{
-                    marginTop: '12px',
-                    padding: '10px 14px',
-                    background: '#f0fdf4',
-                    borderRadius: '6px',
-                    fontSize: '0.83rem',
-                    color: '#166534',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    border: '1px solid #bbf7d0'
-                  }}>
-                    <CheckCircle2 size={16} />
-                    <span>Free Admission: Attendees can RSVP or book tickets instantly without payment.</span>
-                  </div>
-                )}
-              </div>
-
               <div className="form-group">
                 <label>Start date</label>
                 <input
@@ -458,22 +174,6 @@ export default function EventFormPage() {
               </div>
 
               <div className="form-group">
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Users size={16} style={{ color: '#6366f1' }} />
-                  Total Capacity (Seats)
-                </label>
-                <input
-                  className="input"
-                  type="number"
-                  min="1"
-                  name="capacity"
-                  value={form.capacity}
-                  onChange={change}
-                  placeholder="e.g. 100"
-                />
-              </div>
-
-              <div className="form-group">
                 <label>Publication status</label>
                 <select
                   className="select"
@@ -493,7 +193,7 @@ export default function EventFormPage() {
                   <ImageIcon size={18} />
                   Event Image
                 </label>
-                
+
                 {/* Tab selection for image source */}
                 <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
                   <button
@@ -546,12 +246,12 @@ export default function EventFormPage() {
                     />
                     {form.image && (
                       <div style={{ marginTop: 12 }}>
-                        <img 
-                          src={form.image} 
-                          alt="Preview" 
-                          style={{ 
-                            maxWidth: '200px', 
-                            maxHeight: '150px', 
+                        <img
+                          src={form.image}
+                          alt="Preview"
+                          style={{
+                            maxWidth: '200px',
+                            maxHeight: '150px',
                             objectFit: 'cover',
                             borderRadius: '8px',
                             border: '1px solid #e2e8f0'
@@ -578,12 +278,12 @@ export default function EventFormPage() {
 
                 {form.imageFile && (
                   <div style={{ marginTop: 12 }}>
-                    <img 
-                      src={URL.createObjectURL(form.imageFile)} 
-                      alt="Preview" 
-                      style={{ 
-                        maxWidth: '200px', 
-                        maxHeight: '150px', 
+                    <img
+                      src={URL.createObjectURL(form.imageFile)}
+                      alt="Preview"
+                      style={{
+                        maxWidth: '200px',
+                        maxHeight: '150px',
                         objectFit: 'cover',
                         borderRadius: '8px',
                         border: '1px solid #e2e8f0'
