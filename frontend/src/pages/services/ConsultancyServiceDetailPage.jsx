@@ -9,7 +9,8 @@ function isConsultancyService(item) {
 }
 
 export default function ConsultancyServiceDetailPage() {
-  const { id: slug } = useParams();
+  const params = useParams();
+  const slug = params.slug || params.id;
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);

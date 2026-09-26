@@ -31,6 +31,7 @@ import NewsFormPage from '../pages/admin/NewsFormPage';
 import NewsDetailPage from '../pages/admin/NewsDetailPage';
 import ProductInquiriesPage from '../pages/admin/ProductInquiriesPage';
 import TrainingApplicationsPage from '../pages/admin/TrainingApplicationsPage';
+import AnalyticsDashboard from '../pages/admin/AnalyticsDashboard';
 import AdminLayout from '../layouts/AdminLayout';
 import { useAuth } from '../hooks/useAuth';
 
@@ -129,6 +130,7 @@ export default function AppRoutes() {
         <Route path="/news/create" element={<NewsFormPage />} />
         <Route path="/news/:id/edit" element={<NewsFormPage />} />
         <Route path="/news/:id" element={<NewsDetailPage />} />
+        <Route path="/analytics" element={<AnalyticsDashboard />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

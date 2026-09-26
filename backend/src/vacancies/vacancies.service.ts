@@ -31,8 +31,20 @@ export class VacanciesService {
     const email = dto.email.toLowerCase().trim();
     let user = await this.db.user.findUnique({ where: { email } });
     if (!user) {
-      const role = await this.db.role.findFirst({ where: { name: 'job_seeker' } });
-      if (!role) throw new BadRequestException('Applicant role is not configured.');
+      let role = await this.db.role.findFirst({
+        where: { name: { in: ['job_seeker', 'learner'] } },
+      });
+      if (!role) {
+        role = await this.db.role.findFirst();
+      }
+      if (!role) {
+        role = await this.db.role.create({
+          data: {
+            name: 'job_seeker',
+            description: 'Applicant role',
+          },
+        });
+      }
       user = await this.db.user.create({
         data: {
           email,
@@ -46,14 +58,48 @@ export class VacanciesService {
     }
 
     try {
+      const notesArray: string[] = [];
+      if (dto.university) notesArray.push(`University: ${dto.university}${dto.major ? ` (${dto.major})` : ''}`);
+      if (dto.yearOfStudy) notesArray.push(`Year of Study: ${dto.yearOfStudy}`);
+      if (dto.gpa) notesArray.push(`GPA: ${dto.gpa}`);
+      if (dto.skills) notesArray.push(`Skills: ${dto.skills}`);
+      if (dto.availability) notesArray.push(`Availability: ${dto.availability}`);
+      if (dto.portfolio) notesArray.push(`Portfolio: ${dto.portfolio}`);
+      if (dto.linkedin) notesArray.push(`LinkedIn: ${dto.linkedin}`);
+      if (dto.github) notesArray.push(`GitHub: ${dto.github}`);
+      if (dto.motivation) notesArray.push(`Motivation: ${dto.motivation}`);
+
       const applicant = await this.db.vacancyApplicant.create({
         data: {
           vacancyId: vacancy.id,
           userId: user.id,
           cvUrl: dto.cvUrl,
           coverLetter: dto.coverLetter,
+          notes: notesArray.length ? notesArray.join(' | ') : null,
+          gender: dto.gender || 'Unspecified',
         },
       });
+
+      if (dto.gender || dto.phone || dto.linkedin || dto.github) {
+        await this.db.profile.upsert({
+          where: { userId: user.id },
+          create: {
+            userId: user.id,
+            firstName: dto.firstName,
+            lastName: dto.lastName,
+            phone: dto.phone,
+            gender: dto.gender,
+            linkedinUrl: dto.linkedin,
+            githubUrl: dto.github,
+          },
+          update: {
+            ...(dto.phone ? { phone: dto.phone } : {}),
+            ...(dto.gender ? { gender: dto.gender } : {}),
+            ...(dto.linkedin ? { linkedinUrl: dto.linkedin } : {}),
+            ...(dto.github ? { githubUrl: dto.github } : {}),
+          },
+        }).catch(() => null);
+      }
       await this.db.vacancy.update({ where: { id: vacancy.id }, data: { applicantCount: { increment: 1 } } });
       return {
         applicantId: applicant.id,

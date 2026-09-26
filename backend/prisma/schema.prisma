@@ -514,6 +514,8 @@ model Event {
   branchId    Int?
   branch      Branch?     @relation(fields: [branchId], references: [id])
   capacity    Int?
+  fee         String?     @db.VarChar(100)
+  feeAmount   Int?        @default(0)
   status      EventStatus @default(upcoming)
   startsAt    DateTime    @db.Timestamptz
   endsAt      DateTime?   @db.Timestamptz
@@ -1001,6 +1003,7 @@ model Vacancy {
   salaryRange       String?               @db.VarChar(100)
   location          String?               @db.VarChar(255)
   imageUrl          String?               @db.VarChar(500)
+  genderPreference  String?               @default("any") @db.VarChar(50)   // any | female | male
   tags              String[]
   categoryId        String?               @db.Uuid
   category          Category?             @relation("VacancyCategory", fields: [categoryId], references: [id])
@@ -1029,6 +1032,7 @@ model VacancyApplicant {
   user            User                      @relation(fields: [userId], references: [id])
   cvUrl           String?
   coverLetter     String?
+  gender          String?                   @db.VarChar(20)  // Male | Female | Other
   status          ApplicationStatus         @default(submitted)
   pipelineStage   String                    @default("applied") @db.VarChar(50)  // applied | shortlisted | interviewed | offered | rejected | hired
   rating          Int?                      @default(0)   // 1-5 rating

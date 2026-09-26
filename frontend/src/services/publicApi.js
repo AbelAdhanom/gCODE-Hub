@@ -31,11 +31,16 @@ const normalizeEvent = (event) => {
   if (!event) return event;
   const startsAt = event.startsAt || event.date;
   const dateObj = startsAt ? new Date(startsAt) : null;
+  const registeredCount = event._count?.registrations ?? (typeof event.registeredCount === 'number' ? event.registeredCount : 0);
   return {
     ...event,
     date: dateObj ? dateObj.toISOString().split('T')[0] : null,
     time: dateObj ? dateObj.toTimeString().slice(0, 5) : null,
     imageUrl: event.imageUrl || event.image,
+    registeredCount,
+    capacity: event.capacity ?? 100,
+    fee: event.fee || (event.feeAmount ? `ETB ${event.feeAmount}` : 'Free'),
+    feeAmount: typeof event.feeAmount === 'number' ? event.feeAmount : (event.fee && event.fee.toLowerCase().includes('etb') ? parseInt(event.fee.replace(/\D/g, ''), 10) || 0 : 0),
   };
 };
 
@@ -113,7 +118,11 @@ class PublicApiService {
     return data.filter(item => (item.type || '').toLowerCase() === 'internship');
   }
   async getInternship(id) {
-    return resource(await apiService.get(withLanguage(`/v1/public/vacancies/${id}`)));
+    try {
+      return resource(await apiService.get(withLanguage(`/v1/public/vacancies/internships/${id}`)));
+    } catch {
+      return resource(await apiService.get(withLanguage(`/v1/public/vacancies/${id}`)));
+    }
   }
   async applyInternship(id, data) {
     return resource(await apiService.post(`/v1/public/vacancies/internships/${id}/applications`, data, auth()));

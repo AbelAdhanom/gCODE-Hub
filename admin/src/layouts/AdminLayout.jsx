@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { Activity, BookOpen, LayoutDashboard, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, CalendarDays, Newspaper, ChevronRight } from 'lucide-react';
+import { Activity, BookOpen, LayoutDashboard, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, CalendarDays, Newspaper, ChevronRight, BarChart3, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import AdminHeader from '../components/admin/AdminHeader';
 
@@ -26,6 +26,8 @@ const links = [
   { to: '/events', label: 'Events Management', icon: CalendarDays },
   { to: '/news', label: 'News Management', icon: Newspaper },
   { to: '/logs', label: 'Sync Logs', icon: Activity },
+  { to: '/analytics', label: 'Analytics', icon: BarChart3, end: true },
+  { to: '/audit-logs', label: 'Audit Logs', icon: ShieldAlert, end: true },
   { to: '/settings', label: 'Account Settings', icon: Settings },
 ];
 

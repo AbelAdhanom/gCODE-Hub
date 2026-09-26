@@ -28,7 +28,8 @@ function isConsultancyService(item) {
 }
 
 export default function ServiceDetailPage() {
-  const { id: slug } = useParams();
+  const params = useParams();
+  const slug = params.slug || params.id;
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
   const [redirect, setRedirect] = useState(null);

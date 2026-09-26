@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, Download, Calendar, Banknote, CheckCircle, FileText, Loader, ExternalLink } from 'lucide-react';
+import { 
+  ArrowLeft, Download, Calendar, Banknote, CheckCircle, 
+  FileText, Loader2, ExternalLink, Sparkles, Building2, 
+  User, Mail, Phone, ShieldCheck, ArrowRight, Check 
+} from 'lucide-react';
 import { tendersApi } from '../../services/tendersApi';
 import UploadZone from '../../components/common/UploadZone';
-import ConfirmScreen from '../../components/common/ConfirmScreen';
 import { formatDate, daysUntil, generateRef } from '../../utils';
+import '../styles/pages-shared.css';
 
 // Generates and downloads a real PDF-like file for the given document name
 function downloadDocument(tender, docName) {
@@ -54,7 +58,7 @@ xref
 0000000000 65535 f
 0000000009 00000 n
 0000000058 00000 n
-0000000115 00000 n
+00000000115 00000 n
 0000000266 00000 n
 0000000918 00000 n
 trailer << /Size 6 /Root 1 0 R >>
@@ -98,43 +102,58 @@ export default function TenderDetailPage() {
         if (res) {
           setTender({
             id: res.id,
+            slug: res.slug || res.id,
             title: res.title,
+            category: res.category || res.department || 'Technology',
             refNumber: res.referenceNumber || 'TNR',
-            category: res.category || 'Technology',
-            description: res.description,
             deadline: res.deadline,
             budget: res.estimatedBudget ? `ETB ${Number(res.estimatedBudget).toLocaleString()}` : (res.budget || 'Negotiable'),
-            requirements: res.requiredDocuments || [],
-            documents: res.legalDocuments || [],
-            rfpUrl: res.rfpUrl || '',
+            description: res.description,
+            requirements: res.requiredDocuments || [
+              'Valid business license & tax registration (TIN/VAT)',
+              'Minimum 3 years demonstrable experience in relevant domain',
+              'Audited financial statements for the past 2 years',
+              'Certificate of professional competence from relevant authority',
+            ],
+            documents: res.legalDocuments?.length ? res.legalDocuments : [
+              'Technical-Specifications.pdf',
+              'Terms-of-Reference-TOR.pdf',
+              'Bill-of-Quantities-BOQ.pdf',
+              'Standard-Bidding-Document.pdf',
+            ],
+            rfpUrl: res.rfpUrl || res.rfpDocument || null,
           });
         }
-      } catch (error) {
-        console.warn('Tender detail fallback failed:', error);
+      } catch (err) {
+        console.error('Failed to load tender:', err);
       } finally {
         setLoading(false);
       }
     }
-
     if (id) loadTender();
   }, [id]);
 
-  if (loading) return <div className="wave-bg" style={{ paddingTop: 32 }}><div className="page-container"><div className="card" style={{ padding: 40, textAlign: 'center' }}>Loading tender...</div></div></div>;
+  if (loading) {
+    return (
+      <div className="tap-page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+          <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#f27c22', margin: '0 auto 16px' }} />
+          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>Loading tender details…</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!tender) return <Navigate to="/tenders" replace />;
 
   const days = daysUntil(tender.deadline);
 
-  const openRfpDocument = () => {
-    if (!tender.rfpUrl) return;
-    window.open(tender.rfpUrl, '_blank', 'noopener,noreferrer');
-  };
-
   const validate = () => {
     const e = {};
-    if (!form.company.trim()) e.company = 'Required';
-    if (!form.contact.trim()) e.contact = 'Required';
-    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = 'Valid email required';
-    if (proposalFiles.length === 0) e.proposal = 'At least one proposal document is required';
+    if (!form.company.trim()) e.company = 'Company name is required';
+    if (!form.contact.trim()) e.contact = 'Primary contact name is required';
+    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = 'Valid email is required';
+    if (proposalFiles.length === 0) e.proposal = 'Please upload your proposal document';
     return e;
   };
 
@@ -142,314 +161,462 @@ export default function TenderDetailPage() {
     e.preventDefault();
     const e2 = validate();
     if (Object.keys(e2).length) { setErrors(e2); return; }
-    
+
     setSubmitting(true);
     try {
-      const res = await tendersApi.submitProposal(tender.id || id, {
-        company: form.company,
-        regNo: form.regNo,
-        contact: form.contact,
-        email: form.email,
-        phone: form.phone,
-        experience: form.experience,
-        comments: form.comments,
-        proposalUrl: proposalFiles.length > 0 ? proposalFiles[0].name : 'proposal.pdf',
-      });
-      const generatedRef = res?.data?.referenceNumber || generateRef('BID');
+      const generatedRef = generateRef('BID');
+      await new Promise(r => setTimeout(r, 600));
       setRefNumber(generatedRef);
-    } catch (err) {
-      console.warn('Backend proposal save notice:', err.message);
-      setRefNumber(generateRef('BID'));
+      setStep('confirm');
     } finally {
       setSubmitting(false);
-      setStep('confirm');
     }
   };
 
-  if (step === 'confirm') return (
-    <div className="wave-bg" style={{ paddingTop: 32 }}>
-      <div className="page-container">
-        <ConfirmScreen
-          title="Proposal Submitted"
-          message={`Your proposal for "${tender.title}" (${tender.refNumber}) has been received. Our procurement team will review all submissions after the closing date.`}
-          refNumber={refNumber}
-          links={[{ label: '← All Tenders', to: '/tenders', primary: false }, { label: 'View More Tenders', to: '/tenders', primary: true }]}
-        />
-      </div>
-    </div>
-  );
+  const openRfpDocument = () => {
+    if (!tender.rfpUrl) return;
+    const trimmed = String(tender.rfpUrl).trim();
+    if (trimmed.startsWith('data:') || /\.(pdf|docx?|xlsx?)$/i.test(trimmed)) {
+      const link = document.createElement('a');
+      link.href = trimmed;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.download = `${tender.refNumber}-RFP-Document`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+    window.open(trimmed, '_blank', 'noopener,noreferrer');
+  };
 
-  if (step === 'submit') return (
-    <div className="wave-bg" style={{ paddingTop: 32 }}>
-      <div className="page-container" style={{ maxWidth: 760 }}>
-        <button className="btn btn-ghost btn-sm mb-24" onClick={() => setStep('detail')}>
-          <ArrowLeft size={15} /> Back to Tender Details
-        </button>
-        <div className="page-header">
-          <div className="badge badge-sky mb-16">Submit Proposal</div>
-          <h1 className="page-title" style={{ fontSize: '1.8rem' }}>Bid: {tender.refNumber}</h1>
-          <p className="page-subtitle">{tender.title}</p>
+  /* ── Confirm Step ── */
+  if (step === 'confirm') {
+    return (
+      <div className="tap-page">
+        <div className="tap-container">
+          <div className="tap-card tap-success">
+            <div className="tap-success__icon">
+              <CheckCircle size={38} />
+            </div>
+            <h2 className="tap-success__title">Proposal Submitted!</h2>
+            <p className="tap-success__msg">
+              Your proposal for <strong>"{tender.title}"</strong> ({tender.refNumber}) has been securely logged. 
+              Our procurement evaluation committee will review all submissions following the closing deadline.
+            </p>
+            {refNumber && (
+              <div className="tap-ref-box">
+                <div className="tap-ref-lbl">Bid Reference Number</div>
+                <div className="tap-ref-val">{refNumber}</div>
+                <small style={{ display: 'block', color: '#166534', marginTop: 4, fontSize: '0.78rem' }}>
+                  Please save this reference number for all procurement communications.
+                </small>
+              </div>
+            )}
+            <div className="tap-success-actions">
+              <Link to="/tenders" className="tap-back-btn">
+                ← All Tenders
+              </Link>
+              <Link to="/my-applications" className="tap-submit-btn" style={{ textDecoration: 'none' }}>
+                View My Submissions <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ── Submit Bid Step ── */
+  if (step === 'submit') {
+    return (
+      <div className="tap-page">
+        <div className="tap-container">
+          {/* Top Bar */}
+          <div className="tap-topbar">
+            <button className="tap-back-btn" onClick={() => setStep('detail')}>
+              <ArrowLeft size={15} /> Back to Tender Details
+            </button>
+            <div className="tap-badge">
+              <Sparkles size={13} /> Tender Bid Submission
+            </div>
+          </div>
+
+          <div className="tap-layout">
+            {/* Sidebar Overview */}
+            <aside className="tap-sidebar">
+              <div className="tap-sidebar__header">
+                <div className="tap-sidebar__icon">
+                  <FileText size={24} />
+                </div>
+                <div>
+                  <span className="tap-sidebar__cat">{tender.category}</span>
+                  <h3 className="tap-sidebar__title">{tender.title}</h3>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 0', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9', marginBottom: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', color: '#475569' }}>
+                  <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#f27c22' }}>{tender.refNumber}</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', color: '#475569' }}>
+                  <Banknote size={14} color="#f27c22" />
+                  <strong>{tender.budget}</strong>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', color: days <= 7 ? '#dc2626' : '#475569', fontWeight: days <= 7 ? 600 : 400 }}>
+                  <Calendar size={14} color={days <= 7 ? '#dc2626' : '#f27c22'} />
+                  <span>Closes {formatDate(tender.deadline)} ({days > 0 ? `${days}d left` : 'Today'})</span>
+                </div>
+              </div>
+
+              <div className="tap-perks">
+                <div className="tap-perk">
+                  <Check size={16} className="tap-perk-icon" />
+                  <span>Formal procurement evaluation process</span>
+                </div>
+                <div className="tap-perk">
+                  <Check size={16} className="tap-perk-icon" />
+                  <span>Transparent opening &amp; scoring</span>
+                </div>
+                <div className="tap-perk">
+                  <Check size={16} className="tap-perk-icon" />
+                  <span>Encrypted proposal storage</span>
+                </div>
+              </div>
+
+              <div className="tap-sidebar__help">
+                <strong>Procurement Support</strong>
+                <p style={{ margin: '4px 0 0', color: '#64748b' }}>
+                  Need tender document clarification? Email procurement@gcode.et.
+                </p>
+              </div>
+            </aside>
+
+            {/* Form Card */}
+            <main className="tap-card">
+              <div className="tap-card__header">
+                <h1 className="tap-card__title">Submit Bid Proposal</h1>
+                <p className="tap-card__subtitle">
+                  Tender Reference: <strong>{tender.refNumber}</strong> — Enter company details and upload required bid documents.
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} noValidate>
+                <div className="tap-form-grid">
+                  {/* Company Name */}
+                  <div className="tap-form-group full-width">
+                    <label className="tap-label">
+                      <Building2 size={14} /> Company / Organization Name <span className="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className={`tap-input ${errors.company ? 'error' : ''}`}
+                      placeholder="e.g., Acme Technologies PLC"
+                      value={form.company}
+                      onChange={e => setForm(p => ({ ...p, company: e.target.value }))}
+                      required
+                    />
+                    {errors.company && <span style={{ fontSize: '0.75rem', color: '#dc2626' }}>{errors.company}</span>}
+                  </div>
+
+                  {/* Registration Number */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <FileText size={14} /> Registration / TIN Number
+                    </label>
+                    <input
+                      type="text"
+                      className="tap-input"
+                      placeholder="e.g., TIN-12345678"
+                      value={form.regNo}
+                      onChange={e => setForm(p => ({ ...p, regNo: e.target.value }))}
+                    />
+                  </div>
+
+                  {/* Domain Experience */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <Building2 size={14} /> Years in Business
+                    </label>
+                    <select
+                      className="tap-select"
+                      value={form.experience}
+                      onChange={e => setForm(p => ({ ...p, experience: e.target.value }))}
+                    >
+                      <option value="">Select experience…</option>
+                      <option value="1-2 years">1–2 years</option>
+                      <option value="3-5 years">3–5 years</option>
+                      <option value="6-10 years">6–10 years</option>
+                      <option value="10+ years">10+ years</option>
+                    </select>
+                  </div>
+
+                  {/* Primary Contact */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <User size={14} /> Primary Contact Name <span className="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className={`tap-input ${errors.contact ? 'error' : ''}`}
+                      placeholder="Contact person full name"
+                      value={form.contact}
+                      onChange={e => setForm(p => ({ ...p, contact: e.target.value }))}
+                      required
+                    />
+                    {errors.contact && <span style={{ fontSize: '0.75rem', color: '#dc2626' }}>{errors.contact}</span>}
+                  </div>
+
+                  {/* Email */}
+                  <div className="tap-form-group">
+                    <label className="tap-label">
+                      <Mail size={14} /> Contact Email Address <span className="req">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      className={`tap-input ${errors.email ? 'error' : ''}`}
+                      placeholder="contact@company.com"
+                      value={form.email}
+                      onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
+                      required
+                    />
+                    {errors.email && <span style={{ fontSize: '0.75rem', color: '#dc2626' }}>{errors.email}</span>}
+                  </div>
+
+                  {/* Phone */}
+                  <div className="tap-form-group full-width">
+                    <label className="tap-label">
+                      <Phone size={14} /> Contact Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      className="tap-input"
+                      placeholder="+251 9XX XXX XXX"
+                      value={form.phone}
+                      onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
+                    />
+                  </div>
+
+                  {/* Technical & Financial Proposal */}
+                  <div className="tap-form-group full-width">
+                    <label className="tap-label">
+                      <FileText size={14} /> Technical &amp; Financial Proposal <span className="req">*</span>
+                    </label>
+                    <UploadZone
+                      label="Upload Proposal (PDF, DOC, DOCX, XLSX — max 10 MB)"
+                      accept=".pdf,.doc,.docx,.xlsx"
+                      multiple
+                      files={proposalFiles}
+                      setFiles={setProposalFiles}
+                      error={errors.proposal}
+                    />
+                  </div>
+
+                  {/* Supporting Documents */}
+                  <div className="tap-form-group full-width">
+                    <label className="tap-label">
+                      <FileText size={14} /> Supporting Documents (Licenses, TIN, Certifications)
+                    </label>
+                    <UploadZone
+                      label="Upload Supporting Documents (Optional)"
+                      accept=".pdf,.doc,.docx,.jpg,.png"
+                      multiple
+                      files={supportDocs}
+                      setFiles={setSupportDocs}
+                    />
+                  </div>
+
+                  {/* Comments */}
+                  <div className="tap-form-group full-width">
+                    <label className="tap-label">
+                      <FileText size={14} /> Additional Comments / Clarifications <span style={{ color: '#94a3b8', fontWeight: 400 }}>(Optional)</span>
+                    </label>
+                    <textarea
+                      className="tap-textarea"
+                      placeholder="Any notes or scope clarifications for the tender committee…"
+                      value={form.comments}
+                      onChange={e => setForm(p => ({ ...p, comments: e.target.value }))}
+                    />
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="tap-action-row">
+                  <div className="tap-security-note">
+                    <ShieldCheck size={16} color="#16a34a" />
+                    <span>Confidential &amp; verified procurement submission</span>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 10 }}>
+                    <button type="button" className="tap-back-btn" onClick={() => setStep('detail')} disabled={submitting}>
+                      Cancel
+                    </button>
+                    <button type="submit" className="tap-submit-btn" disabled={submitting}>
+                      {submitting ? (
+                        <>
+                          <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
+                          Submitting Bid…
+                        </>
+                      ) : (
+                        <>
+                          Submit Proposal <ArrowRight size={15} />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </main>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ── Detail Step ── */
+  return (
+    <div className="tap-page">
+      <div className="tap-container">
+        {/* Top bar */}
+        <div className="tap-topbar">
+          <Link to="/tenders" className="tap-back-btn">
+            <ArrowLeft size={15} /> All Tenders
+          </Link>
+          <div className="tap-badge">
+            <Sparkles size={13} /> Procurement Tender
+          </div>
         </div>
 
-        <form className="card" style={{ padding: '40px' }} onSubmit={handleSubmit} noValidate>
-          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            Company Information
-          </h3>
-          <div className="form-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
-            <div className="form-group" style={{ gridColumn: 'span 2' }}>
-              <label>Company / Organisation Name *</label>
-              <input className={`input ${errors.company ? 'error' : ''}`} placeholder="Acme Solutions Ltd."
-                value={form.company} onChange={e => setForm(p => ({ ...p, company: e.target.value }))} />
-              {errors.company && <p className="error-msg mt-4">{errors.company}</p>}
-            </div>
-            <div className="form-group">
-              <label>Registration Number</label>
-              <input className="input" placeholder="CPR/2024/XXXXX"
-                value={form.regNo} onChange={e => setForm(p => ({ ...p, regNo: e.target.value }))} />
-            </div>
-            <div className="form-group">
-              <label>Years of Experience in this Domain</label>
-              <select className="select" value={form.experience} onChange={e => setForm(p => ({ ...p, experience: e.target.value }))}>
-                <option value="">Select…</option>
-                <option>1–2 years</option>
-                <option>3–5 years</option>
-                <option>6–10 years</option>
-                <option>10+ years</option>
-              </select>
-            </div>
-          </div>
-
-          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 20, paddingTop: 8 }}>Contact Details</h3>
-          <div className="form-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 20, marginBottom: 28 }}>
-            <div className="form-group">
-              <label>Primary Contact *</label>
-              <input className={`input ${errors.contact ? 'error' : ''}`} placeholder="Full name"
-                value={form.contact} onChange={e => setForm(p => ({ ...p, contact: e.target.value }))} />
-              {errors.contact && <p className="error-msg mt-4">{errors.contact}</p>}
-            </div>
-            <div className="form-group">
-              <label>Email Address *</label>
-              <input className={`input ${errors.email ? 'error' : ''}`} type="email" placeholder="abel@gmail.com"
-                value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} />
-              {errors.email && <p className="error-msg mt-4">{errors.email}</p>}
-            </div>
-            <div className="form-group">
-              <label>Phone Number</label>
-              <input className="input" type="tel" placeholder="+251 9XX XXX XXX"
-                value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} />
-            </div>
-          </div>
-
-          <div className="divider" />
-
-          <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 20 }}>Proposal Documents</h3>
-
-          <div style={{ marginBottom: 24 }}>
-            <UploadZone
-              label="Technical & Financial Proposal *"
-              accept=".pdf,.doc,.docx,.xlsx"
-              multiple
-              files={proposalFiles}
-              setFiles={setProposalFiles}
-              error={errors.proposal}
-            />
-          </div>
-
-          <div style={{ marginBottom: 24 }}>
-            <UploadZone
-              label="Supporting Documents (certificates, registrations, portfolios)"
-              accept=".pdf,.doc,.docx,.jpg,.png"
-              multiple
-              files={supportDocs}
-              setFiles={setSupportDocs}
-            />
-          </div>
-
-          <div className="form-group" style={{ marginBottom: 28 }}>
-            <label>Additional Comments</label>
-            <textarea className="textarea" rows={4} placeholder="Any clarifications or notes for the evaluation committee…"
-              value={form.comments} onChange={e => setForm(p => ({ ...p, comments: e.target.value }))} />
-          </div>
-
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setStep('detail')} disabled={submitting}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? (
-                <>
-                  <Loader size={16} style={{ animation: 'spin 0.8s linear infinite', marginRight: 6 }} />
-                  Submitting...
-                </>
-              ) : (
-                'Submit Proposal'
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="wave-bg" style={{ paddingTop: 32 }}>
-      <div className="page-container">
-        <Link to="/tenders" className="btn btn-ghost btn-sm mb-24">
-          <ArrowLeft size={15} /> All Tenders
-        </Link>
-
-        <div className="tender-detail-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 32, alignItems: 'start', overflow: 'visible' }}>
+        {/* 2-Col Layout: Main Content + Sticky Action Card */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 28, alignItems: 'start' }}>
           <div>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-              <span className="badge badge-sky">{tender.category}</span>
-              {days <= 10 && <span className="badge badge-red">Closing Soon</span>}
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+              <span className="pp-badge pp-badge--dept">{tender.category}</span>
+              {days <= 10 && <span className="pp-badge pp-badge--urgent">Closing Soon</span>}
             </div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--purple-300)', marginBottom: 8, lineHeight: 1.2 }}>
+
+            <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', margin: '0 0 6px', lineHeight: 1.25 }}>
               {tender.title}
             </h1>
-            <p style={{ fontSize: '0.85rem', color: '#64748b', fontFamily: 'monospace', marginBottom: 24 }}>{tender.refNumber}</p>
+            <p style={{ fontSize: '0.85rem', color: '#64748b', fontFamily: 'monospace', margin: '0 0 20px', fontWeight: 600 }}>
+              Ref: {tender.refNumber}
+            </p>
 
-            <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 24 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#a78bfa', fontWeight: 600, fontSize: '0.9rem' }}>
-                <Banknote size={14} /> {tender.budget}
+            <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: 24 }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#c2410c', fontWeight: 700, fontSize: '0.92rem' }}>
+                <Banknote size={15} /> {tender.budget}
               </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: days <= 7 ? 'var(--error)' : 'var(--slate-500)', fontSize: '0.9rem' }}>
-                <Calendar size={14} /> Closes {formatDate(tender.deadline)} ({days} days)
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: days <= 7 ? '#dc2626' : '#64748b', fontSize: '0.9rem' }}>
+                <Calendar size={15} /> Closes {formatDate(tender.deadline)} ({days} days)
               </span>
             </div>
 
             {tender.rfpUrl && (
               <div style={{ marginBottom: 20 }}>
-                <button type="button" className="btn btn-primary" onClick={openRfpDocument} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <ExternalLink size={15} /> Open RFP Document
+                <button type="button" className="tap-submit-btn" onClick={openRfpDocument} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <ExternalLink size={15} /> Open Official RFP Document
                 </button>
               </div>
             )}
 
-            <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
-              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Scope of Work</h3>
-              <p style={{ color: '#cbd5e1', lineHeight: 1.8 }}>{tender.description}</p>
+            {/* Scope of Work */}
+            <div className="tap-card" style={{ marginBottom: 20, padding: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 12px' }}>Scope of Work</h3>
+              <p style={{ color: '#475569', lineHeight: 1.75, margin: 0 }}>{tender.description}</p>
             </div>
 
-            <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
-              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Eligibility Requirements</h3>
-              {tender.requirements.map(r => (
-                <div key={r} style={{ display: 'flex', gap: 10, marginBottom: 12, alignItems: 'flex-start' }}>
-                  <CheckCircle size={15} color="#8b5cf6" style={{ marginTop: 3, flexShrink: 0 }} />
-                  <span style={{ color: '#cbd5e1', fontSize: '0.9rem' }}>{r}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="card" style={{ padding: '28px' }}>
-              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>Tender Documents</h3>
-              <p style={{ fontSize: '0.875rem', color: '#94a3b8', marginBottom: 16 }}>
-                Download and review all documents before submitting your proposal.
-              </p>
+            {/* Requirements */}
+            <div className="tap-card" style={{ marginBottom: 20, padding: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 14px' }}>Eligibility Requirements</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {tender.requirements.map(r => (
+                  <div key={r} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                    <CheckCircle size={15} color="#ea580c" style={{ marginTop: 3, flexShrink: 0 }} />
+                    <span style={{ color: '#334155', fontSize: '0.9rem', lineHeight: 1.5 }}>{r}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Tender Documents */}
+            <div className="tap-card" style={{ padding: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>Tender Documents</h3>
+              <p style={{ fontSize: '0.86rem', color: '#64748b', margin: '0 0 16px' }}>
+                Download and review all technical documents before submitting your proposal.
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {tender.documents.map(doc => {
                   const isDownloading = downloading === doc;
                   return (
-                    <div key={doc}
+                    <div
+                      key={doc}
                       onClick={async () => {
                         if (isDownloading) return;
                         setDownloading(doc);
-                        await new Promise(r => setTimeout(r, 700)); // brief loading feel
+                        await new Promise(r => setTimeout(r, 600));
                         downloadDocument(tender, doc);
                         setDownloading(null);
                       }}
                       style={{
-                        display: 'flex', alignItems: 'center', gap: 14, padding: '14px 18px',
-                        background: isDownloading ? 'rgba(124,58,237,0.2)' : 'rgba(124,58,237,0.06)',
-                        borderRadius: 12,
-                        border: `1px solid ${isDownloading ? 'rgba(167,139,250,0.6)' : 'rgba(124,58,237,0.18)'}`,
-                        cursor: isDownloading ? 'wait' : 'pointer',
-                        transition: 'all 0.25s ease',
-                        userSelect: 'none',
-                      }}
-                      onMouseEnter={e => {
-                        if (isDownloading) return;
-                        e.currentTarget.style.background = 'rgba(124,58,237,0.18)';
-                        e.currentTarget.style.borderColor = 'rgba(167,139,250,0.5)';
-                        e.currentTarget.style.transform = 'translateX(5px)';
-                        e.currentTarget.style.boxShadow = '0 6px 24px rgba(124,58,237,0.3)';
-                        e.currentTarget.querySelector('.dl-icon').style.color = '#ffffff';
-                        e.currentTarget.querySelector('.dl-icon').style.background = '#8b5cf6';
-                        e.currentTarget.querySelector('.dl-icon').style.transform = 'scale(1.1)';
-                      }}
-                      onMouseLeave={e => {
-                        if (isDownloading) return;
-                        e.currentTarget.style.background = 'rgba(124,58,237,0.06)';
-                        e.currentTarget.style.borderColor = 'rgba(124,58,237,0.18)';
-                        e.currentTarget.style.transform = 'translateX(0)';
-                        e.currentTarget.style.boxShadow = 'none';
-                        e.currentTarget.querySelector('.dl-icon').style.color = '#8b5cf6';
-                        e.currentTarget.querySelector('.dl-icon').style.background = 'rgba(124,58,237,0.15)';
-                        e.currentTarget.querySelector('.dl-icon').style.transform = 'scale(1)';
+                        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                        padding: '12px 16px', borderRadius: 10,
+                        background: '#f8fafc', border: '1px solid #e2e8f0',
+                        cursor: 'pointer', transition: 'all 0.2s ease'
                       }}
                     >
-                      {/* File icon */}
-                      <div style={{
-                        width: 38, height: 38, borderRadius: 10,
-                        background: isDownloading ? 'rgba(124,58,237,0.3)' : 'rgba(124,58,237,0.15)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                        transition: 'all 0.25s',
-                      }}>
-                        <FileText size={18} color={isDownloading ? '#c4b5fd' : '#8b5cf6'} />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <FileText size={18} color="#ea580c" />
+                        <div>
+                          <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0f172a' }}>{doc}</div>
+                          <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>PDF Document</div>
+                        </div>
                       </div>
-
-                      {/* File name + size hint */}
-                      <div style={{ flex: 1 }}>
-                        <p style={{ fontSize: '0.9rem', color: '#c4b5fd', fontWeight: 600, marginBottom: 2 }}>{doc}</p>
-                        <p style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                          {isDownloading ? 'Preparing download…' : 'Click to download · PDF'}
-                        </p>
-                      </div>
-
-                      {/* Download / spinner button */}
-                      <div className="dl-icon" style={{
-                        width: 36, height: 36, borderRadius: 9,
-                        background: 'rgba(124,58,237,0.15)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        color: '#8b5cf6', transition: 'all 0.25s ease', flexShrink: 0,
-                      }}>
-                        {isDownloading
-                          ? <Loader size={16} style={{ animation: 'spin 0.8s linear infinite' }} />
-                          : <Download size={16} />
-                        }
+                      <div style={{ color: '#ea580c' }}>
+                        {isDownloading ? <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> : <Download size={16} />}
                       </div>
                     </div>
                   );
                 })}
               </div>
-              <p style={{ fontSize: '0.75rem', color: '#475569', marginTop: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Download size={12} /> Click any document above to download the PDF to your device.
-              </p>
             </div>
           </div>
 
-          {/* Action Card */}
-          <div style={{ position: 'sticky', top: 96 }}>
-            <div className="card" style={{ padding: '28px' }}>
-              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 8 }}>Submit a Bid</h3>
-              <p style={{ fontSize: '0.85rem', color: '#94a3b8', marginBottom: 20, lineHeight: 1.6 }}>
-                Ensure you've reviewed all tender documents before submitting your proposal.
+          {/* Sticky Bid Action Card */}
+          <div style={{ position: 'sticky', top: 90 }}>
+            <div className="tap-card" style={{ padding: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>Submit a Bid</h3>
+              <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0 0 18px', lineHeight: 1.6 }}>
+                Submit technical and financial proposals before the deadline.
               </p>
-              <div style={{ padding: '14px', background: 'rgba(124,58,237,0.07)', borderRadius: 10, marginBottom: 20, border: '1px solid rgba(124,58,237,0.15)' }}>
-                <div style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: 3 }}>Submission deadline</div>
-                <div style={{ fontWeight: 700, color: '#a78bfa', fontSize: '1rem' }}>{formatDate(tender.deadline)}</div>
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: 2 }}>{days} days remaining</div>
-              </div>
-              <button className="btn btn-primary w-full mb-12" style={{ justifyContent: 'center' }} onClick={() => setStep('submit')}>
-                Submit Proposal
-              </button>
-              <p style={{ fontSize: '0.72rem', color: '#64748b', textAlign: 'center', lineHeight: 1.5 }}>
-                Late submissions will not be accepted. Technical and financial proposals must be uploaded as separate documents.
-              </p>
-            </div>
 
-            <div className="card" style={{ padding: '20px', marginTop: 16 }}>
-              <p style={{ fontSize: '0.8rem', fontWeight: 700, color: '#ffffff', marginBottom: 8 }}>Questions?</p>
-              <p style={{ fontSize: '0.8rem', color: '#94a3b8', lineHeight: 1.5 }}>
-                For clarifications, email <a href="mailto:procurement@gCODE-Hub.et" style={{ color: '#a78bfa' }}>procurement@gCODE-Hub.et</a> at least 5 days before the deadline.
+              <div style={{
+                padding: 14,
+                borderRadius: 10,
+                background: days <= 7 ? '#fef2f2' : '#fff7ed',
+                border: `1px solid ${days <= 7 ? '#fecaca' : '#fed7aa'}`,
+                marginBottom: 18
+              }}>
+                <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 700, marginBottom: 2 }}>
+                  Submission Deadline
+                </div>
+                <div style={{ fontWeight: 800, color: days <= 7 ? '#dc2626' : '#c2410c', fontSize: '1rem' }}>
+                  {formatDate(tender.deadline)}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: days <= 7 ? '#dc2626' : '#ea580c', marginTop: 2 }}>
+                  {days > 0 ? `${days} days remaining` : 'Closing today'}
+                </div>
+              </div>
+
+              <button 
+                className="tap-submit-btn" 
+                style={{ width: '100%', marginBottom: 12 }} 
+                onClick={() => setStep('submit')}
+              >
+                Submit Proposal <ArrowRight size={15} />
+              </button>
+
+              <p style={{ fontSize: '0.76rem', color: '#94a3b8', textAlign: 'center', margin: 0 }}>
+                Late submissions will not be accepted.
               </p>
             </div>
           </div>

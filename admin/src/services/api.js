@@ -9,8 +9,18 @@ const getAuthToken = () => {
 };
 
 export class ApiService {
+  buildUrl(endpoint) {
+    if (!endpoint) return API_BASE_URL;
+    if (endpoint.startsWith('/api/')) {
+      if (API_BASE_URL === '/api' || API_BASE_URL.endsWith('/api')) {
+        return `${API_BASE_URL}${endpoint.slice(4)}`;
+      }
+    }
+    return `${API_BASE_URL}${endpoint}`;
+  }
+
   async get(endpoint) {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await fetch(this.buildUrl(endpoint), {
       headers: {
         'Authorization': `Bearer ${getAuthToken()}`,
       },
@@ -20,7 +30,7 @@ export class ApiService {
   }
 
   async post(endpoint, data) {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await fetch(this.buildUrl(endpoint), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -33,7 +43,7 @@ export class ApiService {
   }
 
   async put(endpoint, data) {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await fetch(this.buildUrl(endpoint), {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -46,7 +56,7 @@ export class ApiService {
   }
 
   async patch(endpoint, data) {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await fetch(this.buildUrl(endpoint), {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -59,7 +69,7 @@ export class ApiService {
   }
 
   async delete(endpoint) {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await fetch(this.buildUrl(endpoint), {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${getAuthToken()}`,

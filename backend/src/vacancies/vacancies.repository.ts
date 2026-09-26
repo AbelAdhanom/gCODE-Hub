@@ -19,6 +19,7 @@ export class VacanciesRepository {
         salaryRange: dto.salaryRange,
         location: dto.location,
         imageUrl: dto.imageUrl,
+        genderPreference: dto.genderPreference || 'any',
         tags: dto.tags || [],
         categoryId: dto.categoryId,
         deadline: dto.deadline ? new Date(dto.deadline) : null,
@@ -66,18 +67,26 @@ export class VacanciesRepository {
   }
 
   async findById(id: string): Promise<VacancyWithCategory> {
-    const vacancy = await this.db.vacancy.findUniqueOrThrow({
-      where: { id },
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    const vacancy = await this.db.vacancy.findFirst({
+      where: isUuid ? { OR: [{ id }, { slug: id }] } : { slug: id },
       include: { category: true },
     });
+    if (!vacancy) {
+      throw new Error(`Vacancy with ID ${id} not found`);
+    }
     return this.mapToVacancyWithCategory(vacancy);
   }
 
   async findBySlug(slug: string): Promise<VacancyWithCategory> {
-    const vacancy = await this.db.vacancy.findUniqueOrThrow({
-      where: { slug },
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug);
+    const vacancy = await this.db.vacancy.findFirst({
+      where: isUuid ? { OR: [{ id: slug }, { slug }] } : { slug },
       include: { category: true },
     });
+    if (!vacancy) {
+      throw new Error(`Vacancy with slug ${slug} not found`);
+    }
     return this.mapToVacancyWithCategory(vacancy);
   }
 
@@ -93,6 +102,7 @@ export class VacanciesRepository {
     if (dto.salaryRange) updateData.salaryRange = dto.salaryRange;
     if (dto.location) updateData.location = dto.location;
     if (dto.imageUrl !== undefined) updateData.imageUrl = dto.imageUrl;
+    if (dto.genderPreference !== undefined) updateData.genderPreference = dto.genderPreference;
     if (dto.tags) updateData.tags = dto.tags;
     if (dto.categoryId) updateData.categoryId = dto.categoryId;
     if (dto.deadline) updateData.deadline = new Date(dto.deadline);
@@ -211,6 +221,7 @@ export class VacanciesRepository {
       salaryRange: vacancy.salaryRange,
       location: vacancy.location,
       imageUrl: vacancy.imageUrl,
+      genderPreference: vacancy.genderPreference,
       tags: vacancy.tags,
       status: vacancy.status,
       publishedAt: vacancy.publishedAt,

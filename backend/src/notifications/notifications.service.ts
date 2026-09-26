@@ -178,6 +178,8 @@ export class NotificationsService {
   }
 
   async getUserNotifications(userId: string) {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId);
+    if (!isUuid) return [];
     return this.db.notification.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },

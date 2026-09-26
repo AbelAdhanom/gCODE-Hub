@@ -14,16 +14,30 @@ const unwrap = (response) => {
   return [];
 };
 
-const normalize = (item) => ({
-  id: item.id ?? item._id,
-  title: item.title ?? item.name ?? '',
-  description: item.description ?? item.summary ?? '',
-  date: item.startsAt ?? item.date ?? item.startDate ?? '',
-  endDate: item.endsAt ?? item.endDate ?? '',
-  location: item.location ?? item.venue ?? '',
-  status: item.isPublished ? 'published' : (item.status === 'cancelled' ? 'cancelled' : 'draft'),
-  image: item.image ?? item.imageUrl ?? '',
-});
+const normalize = (item) => {
+  const parsedFeeAmount = typeof item.feeAmount === 'number'
+    ? item.feeAmount
+    : (item.fee && item.fee.toLowerCase().includes('etb')
+      ? parseInt(item.fee.replace(/\D/g, ''), 10) || 0
+      : 0);
+  const isPaid = parsedFeeAmount > 0 || (item.fee && item.fee.toLowerCase() !== 'free' && item.fee.toLowerCase().includes('etb'));
+
+  return {
+    id: item.id ?? item._id,
+    title: item.title ?? item.name ?? '',
+    description: item.description ?? item.summary ?? '',
+    date: item.startsAt ?? item.date ?? item.startDate ?? '',
+    endDate: item.endsAt ?? item.endDate ?? '',
+    location: item.location ?? item.venue ?? '',
+    status: item.isPublished ? 'published' : (item.status === 'cancelled' ? 'cancelled' : 'draft'),
+    image: item.image ?? item.imageUrl ?? '',
+    fee: isPaid ? (item.fee || `ETB ${parsedFeeAmount}`) : 'Free',
+    feeAmount: parsedFeeAmount,
+    isPaid: isPaid,
+    capacity: item.capacity ?? '—',
+    registeredCount: item._count?.registrations ?? 0,
+  };
+};
 
 const statusClass = { published: 'badge-green', draft: 'badge-slate', cancelled: 'badge-red' };
 
@@ -128,8 +142,10 @@ export default function EventManagementPage() {
                 <tr>
                   <th>Image</th>
                   <th>Event</th>
+                  <th>Pricing / Fee</th>
                   <th>Date</th>
                   <th>Location</th>
+                  <th>Capacity</th>
                   <th>Status</th>
                   <th className="actions-col">Actions</th>
                 </tr>
@@ -178,8 +194,24 @@ export default function EventManagementPage() {
                         </div>
                       </div>
                     </td>
+                    <td>
+                      {item.isPaid ? (
+                        <span className="badge" style={{ background: '#f5f3ff', color: '#6d28d9', border: '1px solid #ddd6fe', fontWeight: 600 }}>
+                          {item.fee || `ETB ${item.feeAmount}`}
+                        </span>
+                      ) : (
+                        <span className="badge" style={{ background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', fontWeight: 600 }}>
+                          Free
+                        </span>
+                      )}
+                    </td>
                     <td>{item.date ? new Date(item.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}</td>
                     <td>{item.location || '—'}</td>
+                    <td>
+                      <span style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 500 }}>
+                        {item.registeredCount > 0 ? `${item.registeredCount} / ` : ''}{item.capacity} seats
+                      </span>
+                    </td>
                     <td><span className={`badge ${statusClass[item.status] || 'badge-slate'}`}>{item.status}</span></td>
                     <td>
                       <div className="row-actions">
