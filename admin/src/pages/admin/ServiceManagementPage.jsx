@@ -48,6 +48,9 @@ export default function ServiceManagementPage() {
   const [error, setError] = useState('');
   const [showBulkImport, setShowBulkImport] = useState(false);
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 3;
+
   // Set initial filter based on URL path
   useEffect(() => {
     if (location.pathname === '/services/consultancy') {
@@ -86,6 +89,13 @@ export default function ServiceManagementPage() {
     const matchCategory = categoryFilter === 'all' || service.category === categoryFilter;
     return matchSearch && matchServiceType && matchStatus && matchCategory;
   }), [services, search, serviceTypeFilter, statusFilter, categoryFilter]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, serviceTypeFilter, statusFilter, categoryFilter]);
+
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+  const paginatedServices = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this service?')) {
@@ -235,7 +245,7 @@ export default function ServiceManagementPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(service => (
+                {paginatedServices.map(service => (
                   <tr key={service.id}>
                     <td>
                       {service.imageUrl ? (
@@ -325,6 +335,14 @@ export default function ServiceManagementPage() {
             <Link to="/services/create" className="btn btn-primary mt-16">
               <Plus size={14} /> Create First Service
             </Link>
+          </div>
+        )}
+
+        {!loading && totalPages > 1 && (
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 32 }}>
+            <button className="btn btn-secondary btn-sm" disabled={currentPage === 1} onClick={() => setCurrentPage(p => Math.max(1, p - 1))}>Previous</button>
+            <span style={{ color: '#64748b', fontSize: '0.9rem', fontWeight: 500 }}>Page {currentPage} of {totalPages}</span>
+            <button className="btn btn-secondary btn-sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}>Next</button>
           </div>
         )}
 

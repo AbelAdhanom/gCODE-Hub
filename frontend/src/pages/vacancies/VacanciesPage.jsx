@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   MapPin, Clock, Banknote, ArrowRight, X, Search, Loader2,
   Briefcase, SlidersHorizontal, Sparkles
@@ -8,7 +9,7 @@ import { formatDate, daysUntil } from '../../utils';
 import { vacanciesApi } from '../../services/vacanciesApi';
 import '../styles/pages-shared.css';
 
-const TYPES = ['Full-time', 'Contract', 'Part-time', 'Internship'];
+const TYPES = ['Full-time', 'Contract', 'Part-time'];
 const SORT_OPTIONS = [
   { value: 'relevance', label: 'Most Relevant' },
   { value: 'newest',    label: 'Newest First' },
@@ -17,6 +18,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function VacanciesPage() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [vacanciesList, setVacanciesList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,7 +38,8 @@ export default function VacanciesPage() {
         const res = await vacanciesApi.getPublishedVacancies();
         const list = res?.data?.data ?? res?.data?.items ?? [];
         if (Array.isArray(list)) {
-          setVacanciesList(list.map(v => ({
+          const onlyJobs = list.filter(v => (v.type || '').toLowerCase() !== 'internship');
+          setVacanciesList(onlyJobs.map(v => ({
             ...v,
             salary:     v.salary || v.salaryRange || 'Competitive',
             postedDate: v.createdAt || v.publishedAt,
@@ -90,24 +93,16 @@ export default function VacanciesPage() {
       {/* ── Hero ── */}
       <section className="pp-hero">
         <div className="pp-hero__inner">
-          <div className="pp-hero__badge"><Sparkles size={13} /> We're Hiring</div>
-          <h1 className="pp-hero__title">Open Positions at gCODE Hub</h1>
+          <div className="pp-hero__badge"><Sparkles size={13} /> {t('vacancies.hiringBadge', "We're Hiring")}</div>
+          <h1 className="pp-hero__title">{t('vacancies.title', 'Open Positions at gCODE Hub')}</h1>
           <p className="pp-hero__subtitle">
-            Join a team that values craft, ambition, and impact. We're building Ethiopia's leading technology company — come build it with us.
+            {t('vacancies.subtitle', "Join a team that values craft, ambition, and impact. We're building Ethiopia's leading technology company — come build it with us.")}
           </p>
         </div>
       </section>
 
       {/* ── Main Content ── */}
       <div className="pp-container">
-        {/* Urgent alert */}
-        {urgentCount > 0 && (
-          <div className="pp-alert pp-alert--warning" style={{ marginTop: 24 }}>
-            <Clock size={15} style={{ flexShrink: 0 }} />
-            <span><strong>{urgentCount}</strong> position{urgentCount !== 1 ? 's' : ''} closing within 14 days — apply soon.</span>
-          </div>
-        )}
-
         {/* Controls */}
         <div className="pp-controls">
           <div className="pp-controls__top">
@@ -117,7 +112,7 @@ export default function VacanciesPage() {
                 className="pp-search-input"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search by role, department, or location…"
+                placeholder={t('vacancies.searchPlaceholder', "Search by role, department, or location…")}
               />
               {search && (
                 <button className="pp-search-clear" onClick={() => setSearch('')}><X size={14} /></button>
@@ -127,7 +122,7 @@ export default function VacanciesPage() {
               {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             {activeCount > 0 && (
-              <button className="pp-reset-btn" onClick={clearAll}>Reset filters</button>
+              <button className="pp-reset-btn" onClick={clearAll}>{t('vacancies.resetFilters', 'Reset filters')}</button>
             )}
           </div>
 
@@ -136,7 +131,7 @@ export default function VacanciesPage() {
             <div className="pp-controls__filters">
               {departments.length > 0 && (
                 <>
-                  <span className="pp-filter-label">Dept:</span>
+                  <span className="pp-filter-label">{t('vacancies.dept', 'Dept:')}</span>
                   {departments.map(d => (
                     <button
                       key={d}
@@ -147,7 +142,7 @@ export default function VacanciesPage() {
                   <span style={{ width: 1, height: 20, background: '#e2e8f0', margin: '0 4px' }} />
                 </>
               )}
-              <span className="pp-filter-label">Type:</span>
+              <span className="pp-filter-label">{t('vacancies.type', 'Type:')}</span>
               {TYPES.map(t => (
                 <button
                   key={t}
@@ -161,7 +156,7 @@ export default function VacanciesPage() {
           {/* Active pills */}
           {activeCount > 0 && (
             <div className="pp-active-filters">
-              <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>Active:</span>
+              <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>{t('vacancies.active', 'Active:')}</span>
               {search && (
                 <span className="pp-active-pill">
                   "{search}"
@@ -184,9 +179,9 @@ export default function VacanciesPage() {
 
         {/* Results meta */}
         <div className="pp-results-meta">
-          <span><strong>{filtered.length}</strong> position{filtered.length !== 1 ? 's' : ''} found</span>
+          <span><strong>{filtered.length}</strong> {t('vacancies.found', { count: filtered.length, defaultValue: `position${filtered.length !== 1 ? 's' : ''} found` })}</span>
           {sortBy !== 'relevance' && (
-            <span>Sorted by: {SORT_OPTIONS.find(s => s.value === sortBy)?.label}</span>
+            <span>{t('vacancies.sortedBy', 'Sorted by:')} {SORT_OPTIONS.find(s => s.value === sortBy)?.label}</span>
           )}
         </div>
 
@@ -194,7 +189,7 @@ export default function VacanciesPage() {
         {loading && (
           <div className="pp-loading">
             <div><Loader2 size={34} className="pp-spinner" /></div>
-            <p>Loading open positions…</p>
+            <p>{t('vacancies.loading', 'Loading open positions…')}</p>
           </div>
         )}
 
@@ -202,47 +197,47 @@ export default function VacanciesPage() {
         {!loading && filtered.length === 0 && (
           <div className="pp-empty">
             <div className="pp-empty__icon"><Briefcase size={26} /></div>
-            <h3>No positions found</h3>
-            <p>Try adjusting your search or filter criteria.</p>
+            <h3>{t('vacancies.emptyTitle', 'No positions found')}</h3>
+            <p>{t('vacancies.emptyText', 'Try adjusting your search or filter criteria.')}</p>
             <button className="pp-cta-btn" style={{ maxWidth: 180, margin: '0 auto' }} onClick={clearAll}>
-              Clear all filters
+              {t('vacancies.clearAll', 'Clear all filters')}
             </button>
           </div>
         )}
 
         {/* Vacancy List */}
         {!loading && filtered.length > 0 && (
-          <div className="pp-vacancy-list pp-stagger">
+          <div className="pp-grid pp-stagger">
             {filtered.map(v => {
               const days = daysUntil(v.deadline);
               return (
-                <Link key={v.id} to={`/vacancies/${v.slug || v.id}`} className="pp-vacancy-row">
-                  {/* Main info */}
-                  <div className="pp-vacancy-row__main">
-                    <div className="pp-vacancy-row__badges">
+                <Link key={v.id} to={`/vacancies/${v.slug || v.id}`} className="pp-card pp-job-card" style={{ textDecoration: 'none' }}>
+                  <div className="pp-card__body">
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
                       {v.department && <span className="pp-badge pp-badge--dept">{v.department}</span>}
                       {v.type       && <span className="pp-badge pp-badge--type">{v.type}</span>}
-                      {days <= 7    && <span className="pp-badge pp-badge--urgent">Urgent</span>}
+                      {days <= 7    && <span className="pp-badge pp-badge--urgent">{t('vacancies.urgent', 'Urgent')}</span>}
                     </div>
-                    <h3>{v.title}</h3>
+                    
+                    <h3 className="pp-card__title" style={{ minHeight: '52px' }}>{v.title}</h3>
+                    
+                    <div className="pp-card__meta" style={{ marginTop: 'auto', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9', paddingTop: '14px', paddingBottom: '14px', marginBottom: '20px', gap: '10px' }}>
+                      <div className="pp-meta-item">
+                        <MapPin size={16} /> {v.location || 'Ethiopia'}
+                      </div>
+                      <div className="pp-meta-item">
+                        <Banknote size={16} /> {v.salary}
+                      </div>
+                      <div className={`pp-meta-item ${days <= 7 ? 'urgent' : ''}`}>
+                        <Clock size={16} />
+                        <span>{formatDate(v.deadline)} &bull; <small>{days > 0 ? t('vacancies.daysLeft', { count: days, defaultValue: `${days} days left` }) : t('vacancies.closingToday', 'Closing today')}</small></span>
+                      </div>
+                    </div>
+                    
+                    <div className="pp-cta-btn">
+                      {t('vacancies.viewApply', 'View & Apply')} <ArrowRight size={15} />
+                    </div>
                   </div>
-                  {/* Location */}
-                  <div className="pp-vacancy-row__col">
-                    <MapPin size={14} />{v.location || 'Ethiopia'}
-                  </div>
-                  {/* Salary */}
-                  <div className="pp-vacancy-row__col">
-                    <Banknote size={14} />{v.salary}
-                  </div>
-                  {/* Deadline */}
-                  <div className={`pp-vacancy-row__col ${days <= 7 ? 'urgent' : ''}`}>
-                    <Clock size={14} />
-                    <span>{formatDate(v.deadline)}<br /><small>{days > 0 ? `${days} days left` : 'Closing today'}</small></span>
-                  </div>
-                  {/* CTA */}
-                  <span className="pp-cta-btn" style={{ width: 'auto', padding: '10px 18px', whiteSpace: 'nowrap' }}>
-                    View &amp; Apply <ArrowRight size={15} />
-                  </span>
                 </Link>
               );
             })}

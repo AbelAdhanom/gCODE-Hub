@@ -27,6 +27,8 @@ import ConsultationDetailPage from '../pages/ConsultationDetailPage';
 import ConsultationEditPage from '../pages/ConsultationEditPage';
 import ConsultationDetailPageNew from '../pages/consultations/ConsultationDetailPage';
 import ConsultationApplicationPage from '../pages/consultations/ConsultationApplicationPage';
+import MyCommunicationsPage from '../pages/communications/MyCommunicationsPage';
+import CommunicationThreadPage from '../pages/communications/CommunicationThreadPage';
 
 
 function RequireAuth({ children }) {
@@ -76,12 +78,15 @@ function NotFound() {
   );
 }
 
+import FaqPage from '../pages/home/FaqPage';
+
 export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomeEntry />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/faqs" element={<FaqPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/services/:slug/apply" element={<TrainingApplicationPage />} />
@@ -114,7 +119,9 @@ export default function AppRoutes() {
         <Route path="/news" element={<NewsPage />} />
         <Route path="/news/:id" element={<NewsDetailsPage />} />
         <Route path="/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
-        <Route path="/communication" element={<RequireAuth><CommunicationPage /></RequireAuth>} />
+        <Route path="/communication" element={<CommunicationPage />} />
+        <Route path="/my-communications" element={<RequireAuth><MyCommunicationsPage /></RequireAuth>} />
+        <Route path="/my-communications/:id" element={<RequireAuth><CommunicationThreadPage /></RequireAuth>} />
       </Route>
 
       <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />

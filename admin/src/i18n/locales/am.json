@@ -1,0 +1,9 @@
+{
+  "admin": {
+    "dashboard": "ዳሽቦርድ",
+    "users": "ተጠቃሚዎች",
+    "settings": "ቅንብሮች",
+    "logout": "ውጣ",
+    "language": "ቋንቋ"
+  }
+}

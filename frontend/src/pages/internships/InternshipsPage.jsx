@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   Search, 
   X, 
@@ -30,6 +31,7 @@ function formatDate(dateStr) {
 }
 
 export default function InternshipsPage() {
+  const { t } = useTranslation();
   const [internships, setInternships] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -91,11 +93,11 @@ export default function InternshipsPage() {
         <div className="ip-hero__glow-2" />
         <div className="ip-container">
           <div className="ip-hero__badge">
-            <Sparkles size={15} /> 2026 Cohort Applications Open
+            <Sparkles size={15} /> {t('internships.badge', '2026 Cohort Applications Open')}
           </div>
-          <h1 className="ip-hero__title">Launch Your Tech Career at gCODE Hub</h1>
+          <h1 className="ip-hero__title">{t('internships.title', 'Launch Your Tech Career at gCODE Hub')}</h1>
           <p className="ip-hero__subtitle">
-            Gain hands-on software engineering experience, direct mentorship from senior architects, and build real digital products that impact thousands.
+            {t('internships.subtitle', 'Gain hands-on software engineering experience, direct mentorship from senior architects, and build real digital products that impact thousands.')}
           </p>
 
           {/* Search Box */}
@@ -105,7 +107,7 @@ export default function InternshipsPage() {
               <input
                 type="text"
                 className="ip-hero__search-input"
-                placeholder="Search by role, skill, or location (e.g. backend, react, remote)..."
+                placeholder={t('internships.searchPlaceholder', 'Search by role, skill, or location (e.g. backend, react, remote)...')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -126,19 +128,19 @@ export default function InternshipsPage() {
           <div className="ip-hero__stats">
             <div className="ip-stat-chip">
               <strong>{internships.length}</strong>
-              <span>Active Roles</span>
+              <span>{t('internships.stats.activeRoles', 'Active Roles')}</span>
             </div>
             <div className="ip-stat-chip">
               <strong>1-on-1</strong>
-              <span>Senior Mentorship</span>
+              <span>{t('internships.stats.mentorship', 'Senior Mentorship')}</span>
             </div>
             <div className="ip-stat-chip">
               <strong>Hybrid</strong>
-              <span>Remote & On-site</span>
+              <span>{t('internships.stats.hybrid', 'Remote & On-site')}</span>
             </div>
             <div className="ip-stat-chip">
               <strong>Fast Track</strong>
-              <span>To Full-Time Hiring</span>
+              <span>{t('internships.stats.fastTrack', 'To Full-Time Hiring')}</span>
             </div>
           </div>
         </div>
@@ -169,7 +171,7 @@ export default function InternshipsPage() {
           </div>
 
           <div className="ip-count-badge">
-            Showing <strong>{filtered.length}</strong> of {internships.length} {internships.length === 1 ? 'opening' : 'openings'}
+            {t('internships.showing', { count: filtered.length, total: internships.length, defaultValue: `Showing ${filtered.length} of ${internships.length} openings` })}
           </div>
         </div>
 
@@ -177,7 +179,7 @@ export default function InternshipsPage() {
         {loading && (
           <div className="ip-loading">
             <Loader2 size={36} className="ip-spinner" />
-            <p>Loading available internship opportunities…</p>
+            <p>{t('internships.loading', 'Loading available internship opportunities…')}</p>
           </div>
         )}
 
@@ -185,10 +187,10 @@ export default function InternshipsPage() {
         {error && !loading && (
           <div className="ip-empty">
             <div className="ip-empty__icon"><X size={28} /></div>
-            <h3>Unable to load opportunities</h3>
+            <h3>{t('internships.unableToLoad', 'Unable to load opportunities')}</h3>
             <p>{error}</p>
             <button type="button" className="ip-reset-btn" onClick={() => window.location.reload()}>
-              Retry
+              {t('internships.retry', 'Retry')}
             </button>
           </div>
         )}
@@ -197,14 +199,14 @@ export default function InternshipsPage() {
         {!loading && !error && filtered.length === 0 && (
           <div className="ip-empty">
             <div className="ip-empty__icon"><Briefcase size={28} /></div>
-            <h3>No internships match your search</h3>
-            <p>Try clearing your search terms or selecting a different department filter.</p>
+            <h3>{t('internships.emptyTitle', 'No internships match your search')}</h3>
+            <p>{t('internships.emptyText', 'Try clearing your search terms or selecting a different department filter.')}</p>
             <button
               type="button"
               className="ip-reset-btn"
               onClick={() => { setSearch(''); setSelectedDept('All'); }}
             >
-              Reset Filters
+              {t('internships.resetFilters', 'Reset Filters')}
             </button>
           </div>
         )}
@@ -238,7 +240,7 @@ export default function InternshipsPage() {
 
                     <div className="ip-card__badge-overlay">
                       <span className="ip-badge ip-badge--type">
-                        {item.type || 'Internship'}
+                        {item.type || t('internships.defaultType', 'Internship')}
                       </span>
                       {item.department && (
                         <span className="ip-badge ip-badge--dept">
@@ -256,7 +258,7 @@ export default function InternshipsPage() {
                     <div className="ip-card__meta-list">
                       <div className="ip-meta-item">
                         <MapPin size={15} />
-                        <span>{item.location || 'Remote / Hybrid (Ethiopia)'}</span>
+                        <span>{item.location || t('internships.defaultLocation', 'Remote / Hybrid (Ethiopia)')}</span>
                       </div>
                       {item.requiredEducation && (
                         <div className="ip-meta-item">
@@ -266,13 +268,13 @@ export default function InternshipsPage() {
                       )}
                       <div className="ip-meta-item deadline">
                         <Calendar size={15} />
-                        <span>Deadline: {formatDate(item.deadline)}</span>
+                        <span>{t('internships.deadline', 'Deadline')}: {item.deadline ? formatDate(item.deadline) : t('internships.open', 'Open')}</span>
                       </div>
                     </div>
 
                     {/* Single Direct Action Button */}
                     <Link to={applyUrl} className="ip-card__apply-btn">
-                      <span>Apply Now</span>
+                      <span>{t('internships.applyNow', 'Apply Now')}</span>
                       <ArrowRight size={17} />
                     </Link>
                   </div>
@@ -285,28 +287,28 @@ export default function InternshipsPage() {
         {/* ── Why Intern at gCODE Section ─────────────────────────────── */}
         <section className="ip-benefits">
           <div className="ip-benefits__header">
-            <span className="ip-benefits__eyebrow">Why Join Us</span>
-            <h3 className="ip-benefits__title">Built for Your Growth</h3>
+            <span className="ip-benefits__eyebrow">{t('internships.benefits.eyebrow', 'Why Join Us')}</span>
+            <h3 className="ip-benefits__title">{t('internships.benefits.title', 'Built for Your Growth')}</h3>
             <p className="ip-benefits__desc">
-              We provide an immersive launchpad where curious students and graduates turn theoretical knowledge into industry-grade engineering skills.
+              {t('internships.benefits.desc', 'We provide an immersive launchpad where curious students and graduates turn theoretical knowledge into industry-grade engineering skills.')}
             </p>
           </div>
 
           <div className="ip-benefits__grid">
             <div className="ip-benefit-card">
               <div className="ip-benefit-icon"><Rocket size={24} /></div>
-              <h4>Production Experience</h4>
-              <p>Work directly on live enterprise platforms, API gateways, and web apps used by thousands of daily users.</p>
+              <h4>{t('internships.benefits.prodExp', 'Production Experience')}</h4>
+              <p>{t('internships.benefits.prodExpDesc', 'Work directly on live enterprise platforms, API gateways, and web apps used by thousands of daily users.')}</p>
             </div>
             <div className="ip-benefit-card">
               <div className="ip-benefit-icon"><Award size={24} /></div>
-              <h4>Dedicated Senior Mentors</h4>
-              <p>Weekly 1-on-1 code reviews, architecture sessions, and career guidance from seasoned technology leads.</p>
+              <h4>{t('internships.benefits.mentors', 'Dedicated Senior Mentors')}</h4>
+              <p>{t('internships.benefits.mentorsDesc', 'Weekly 1-on-1 code reviews, architecture sessions, and career guidance from seasoned technology leads.')}</p>
             </div>
             <div className="ip-benefit-card">
               <div className="ip-benefit-icon"><Users size={24} /></div>
-              <h4>Fast-Track Full-Time Roles</h4>
-              <p>Over 80% of our top internship graduates transition directly into full-time junior and mid-level roles at gCODE.</p>
+              <h4>{t('internships.benefits.fastTrackTitle', 'Fast-Track Full-Time Roles')}</h4>
+              <p>{t('internships.benefits.fastTrackDesc', 'Over 80% of our top internship graduates transition directly into full-time junior and mid-level roles at gCODE.')}</p>
             </div>
           </div>
         </section>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ChevronDown, Bell, Clock3, Globe } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotificationPolling } from '../../hooks/useNotificationPolling';
 import { isNetworkError, publicApi } from '../../services/publicApi';
@@ -92,28 +93,28 @@ function useNotifications() {
   return { items, loading, user };
 }
 
-function NavLinks() {
+function NavLinks(t) {
   return [
-    { label: 'Home', to: '/' },
-    { label: 'About', to: '/about' },
+    { label: t('nav.home', 'Home'), to: '/' },
+    { label: t('nav.about', 'About'), to: '/about' },
     {
-      label: 'Services', to: '/services',
+      label: t('nav.services', 'Services'), to: '/services',
       children: [
-        { label: 'All Services', to: '/services' },
-        { label: 'Training', to: '/services?cat=training' },
-        { label: 'Consultations', to: '/services?cat=consultations' },
+        { label: t('nav.allServices', 'All Services'), to: '/services' },
+        { label: t('nav.training', 'Training'), to: '/services?cat=training' },
+        { label: t('nav.consultations', 'Consultations'), to: '/services?cat=consultations' },
       ],
     },
-    { label: 'Products', to: '/products' },
-    { label: 'Vacancies', to: '/vacancies' },
-    { label: 'Tenders', to: '/tenders' },
-    { label: 'Courses', to: '/courses' },
-    { label: 'Internships', to: '/internships' },
+    { label: t('nav.products', 'Products'), to: '/products' },
+    { label: t('nav.vacancies', 'Vacancies'), to: '/vacancies' },
+    { label: t('nav.tenders', 'Tenders'), to: '/tenders' },
+    { label: t('nav.courses', 'Courses'), to: '/courses' },
+    { label: t('nav.internships', 'Internships'), to: '/internships' },
     {
-      label: 'Events', to: '/events',
+      label: t('nav.events', 'Events'), to: '/events',
       children: [
-        { label: 'All Events', to: '/events' },
-        { label: 'News', to: '/news' },
+        { label: t('nav.allEvents', 'All Events'), to: '/events' },
+        { label: t('nav.news', 'News'), to: '/news' },
       ],
     },
   ];
@@ -177,10 +178,17 @@ function NotificationDropdown({ items, loading, onClose }) {
 }
 
 function LanguageDropdown({ isOpen, onClose }) {
+  const { i18n } = useTranslation();
   const languages = [
     { code: 'en', name: 'English', flag: '🇬🇧' },
     { code: 'am', name: 'አማርኛ', flag: '🇪🇹' },
   ];
+
+  const changeLanguage = (code) => {
+    i18n.changeLanguage(code);
+    localStorage.setItem('language', code);
+    onClose();
+  };
 
   return (
     <div
@@ -194,14 +202,12 @@ function LanguageDropdown({ isOpen, onClose }) {
           <button
             key={lang.code}
             type="button"
-            className={`public-language-dropdown__item ${lang.code === 'en' ? 'active' : ''}`}
-            onClick={() => {
-              onClose();
-            }}
+            className={`public-language-dropdown__item ${i18n.language === lang.code ? 'active' : ''}`}
+            onClick={() => changeLanguage(lang.code)}
           >
             <span className="public-language-dropdown__flag">{lang.flag}</span>
             <span className="public-language-dropdown__name">{lang.name}</span>
-            {lang.code === 'en' && <span className="public-language-dropdown__check">✓</span>}
+            {i18n.language === lang.code && <span className="public-language-dropdown__check">✓</span>}
           </button>
         ))}
       </div>
@@ -210,6 +216,7 @@ function LanguageDropdown({ isOpen, onClose }) {
 }
 
 export default function Navbar() {
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [dropdown, setDropdown] = useState(null);
@@ -224,7 +231,7 @@ export default function Navbar() {
   const { items: notifications, loading: notificationsLoading, user: notificationUser } = useNotifications();
   const { unreadCount: pollingUnreadCount } = useNotificationPolling(user?.id, !!user && !!user.id);
   const unread = notifications.filter(item => !item.read).length || (user && pollingUnreadCount);
-  const navLinks = NavLinks();
+  const navLinks = NavLinks(t);
 
   // Sync local language state with context
   useEffect(() => {
@@ -336,7 +343,7 @@ export default function Navbar() {
                 onClick={() => setLanguageOpen(v => !v)}
               >
                 <Globe size={19} strokeWidth={2.1} aria-hidden="true" />
-                <span className="public-language-current">EN</span>
+                <span className="public-language-current">{(i18n.language || 'en').toUpperCase()}</span>
               </button>
               <LanguageDropdown
                 isOpen={languageOpen}
@@ -436,23 +443,23 @@ export default function Navbar() {
           {/* Language selector in mobile drawer */}
           <div className="public-drawer__group">
             <div className="public-drawer__link" style={{ cursor: 'default' }}>
-              <span>Language</span>
+              <span>{t('common.language', 'Language')}</span>
               <Globe size={16} aria-hidden="true" />
             </div>
             <div className="public-drawer__sublinks">
               <button
                 type="button"
-                className="public-drawer__sublink active"
+                className={`public-drawer__sublink ${i18n.language === 'en' ? 'active' : ''}`}
                 style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer' }}
-                disabled
+                onClick={() => { i18n.changeLanguage('en'); localStorage.setItem('language', 'en'); setOpen(false); }}
               >
                 <span>🇬🇧 English</span>
               </button>
               <button
                 type="button"
-                className="public-drawer__sublink"
+                className={`public-drawer__sublink ${i18n.language === 'am' ? 'active' : ''}`}
                 style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer' }}
-                disabled
+                onClick={() => { i18n.changeLanguage('am'); localStorage.setItem('language', 'am'); setOpen(false); }}
               >
                 <span>🇪🇹 አማርኛ</span>
               </button>

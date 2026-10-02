@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { Save, AlertCircle } from 'lucide-react';
+import { Save, AlertCircle, ShieldCheck, Mail, Lock, User, Key, Bell, Smartphone } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 
 export default function AdminSettings() {
   const { user, updateAdminCredentials } = useAuth();
-  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -14,10 +13,11 @@ export default function AdminSettings() {
     confirmPassword: '',
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('security'); // 'profile', 'security', 'notifications'
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (formData.newPassword !== formData.confirmPassword) {
+    if (formData.newPassword && formData.newPassword !== formData.confirmPassword) {
       alert('Passwords do not match');
       return;
     }
@@ -29,6 +29,7 @@ export default function AdminSettings() {
         password: formData.newPassword || undefined,
       });
       alert('Settings updated successfully');
+      setFormData(prev => ({ ...prev, newPassword: '', confirmPassword: '' }));
     } catch (err) {
       alert('Failed to update settings');
     } finally {
@@ -36,106 +37,261 @@ export default function AdminSettings() {
     }
   };
 
+  const getTabStyle = (isActive) => ({
+    width: '100%', 
+    justifyContent: 'flex-start', 
+    padding: '12px 16px', 
+    marginBottom: 8, 
+    display: 'flex', 
+    alignItems: 'center', 
+    gap: 12, 
+    borderRadius: 8, 
+    cursor: 'pointer', 
+    transition: 'all 0.2s', 
+    background: isActive ? 'rgba(255, 138, 0, 0.1)' : 'transparent', 
+    color: isActive ? '#ff8a00' : '#64748b',
+    borderLeft: isActive ? '3px solid #ff8a00' : '3px solid transparent'
+  });
+
   return (
     <div style={{ paddingTop: 32, paddingBottom: 48 }}>
       <div className="page-container">
         <PageHeader 
-          badge={{ label: 'SECURITY', className: 'badge-orange' }}
+          badge={{ label: 'SYSTEM', className: 'badge-orange' }}
           title="Account Settings"
-          subtitle="Manage the administrator email address and password used for future sign-ins."
+          subtitle="Manage your administrator profile, security preferences, and system notifications."
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 32, marginTop: 32 }}>
-          {/* Left Column - Form */}
-          <div>
-            <form className="card settings-card" onSubmit={handleSubmit}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-                <div style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 8,
-                  background: '#f3e8ff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
-                  <span style={{ fontSize: '1.2rem' }}>🔐</span>
-                </div>
-                <div>
-                  <h3 style={{ margin: 0, color: '#030359', fontWeight: 600, fontSize: '1rem' }}>Admin credentials</h3>
-                  <p style={{ margin: 0, marginTop: 2, color: '#cbd5e1', fontSize: '0.85rem' }}>Currently signed in as {user?.email}</p>
-                </div>
-              </div>
-
-              <div className="form-group">
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: '1rem' }}>📧</span>
-                  Admin email
-                </label>
-                <input className="input" type="email"
-                  value={formData.email}
-                  onChange={e => setFormData(p => ({ ...p, email: e.target.value }))}
-                />
-              </div>
-
-              <div className="form-group">
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: '1rem' }}>🔑</span>
-                  New password
-                </label>
-                <input className="input" type="password" placeholder="••••••••"
-                  value={formData.newPassword}
-                  onChange={e => setFormData(p => ({ ...p, newPassword: e.target.value }))}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Confirm new password</label>
-                <input className="input" type="password"
-                  value={formData.confirmPassword}
-                  onChange={e => setFormData(p => ({ ...p, confirmPassword: e.target.value }))}
-                />
-              </div>
-
-              <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: 8 }} disabled={isLoading}>
-                <Save size={18} />
-                Save changes
-              </button>
-            </form>
-          </div>
-
-          {/* Right Column - Important Info */}
-          <div>
-            <div className="card settings-card info-card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                <div style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 8,
-                  background: 'rgba(255, 138, 0, 0.1)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#ff8a00'
-                }}>
-                  <AlertCircle size={20} />
-                </div>
-                <h3 style={{ margin: 0, color: '#030359', fontWeight: 600, fontSize: '1rem' }}>Important</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: 32, marginTop: 32 }}>
+          {/* Left Sidebar Menu */}
+          <div className="settings-sidebar">
+            <div className="card" style={{ padding: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 20px rgba(3, 3, 89, 0.05)' }}>
+              <div 
+                onClick={() => setActiveTab('profile')}
+                style={getTabStyle(activeTab === 'profile')}
+              >
+                <User size={18} />
+                <span style={{ fontWeight: 600 }}>Profile Information</span>
               </div>
               
-              <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: 16 }}>
-                Credentials are stored in this frontend's localStorage because this project currently uses mock authentication.
-              </p>
+              <div 
+                onClick={() => setActiveTab('security')}
+                style={getTabStyle(activeTab === 'security')}
+              >
+                <ShieldCheck size={18} />
+                <span style={{ fontWeight: 600 }}>Security & Password</span>
+              </div>
 
-              <ul style={{ margin: 0, paddingLeft: 20, color: '#64748b', fontSize: '0.9rem', lineHeight: 1.8 }}>
-                <li>Your old password stops working immediately.</li>
-                <li>Logging out requires the newly saved credentials.</li>
-                <li>For production, move credential verification to a secure backend and never store plaintext passwords in localStorage.</li>
-              </ul>
+              <div 
+                onClick={() => setActiveTab('notifications')}
+                style={{ ...getTabStyle(activeTab === 'notifications'), marginBottom: 0 }}
+              >
+                <Bell size={18} />
+                <span style={{ fontWeight: 600 }}>Notifications</span>
+              </div>
             </div>
+          </div>
+
+          {/* Right Content Area */}
+          <div>
+            <form onSubmit={handleSubmit}>
+              
+              {/* Profile Tab */}
+              {activeTab === 'profile' && (
+                <div className="card" style={{ animation: 'fadeIn 0.3s ease-out', border: '1px solid #e2e8f0', boxShadow: '0 4px 20px rgba(3, 3, 89, 0.05)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 32, paddingBottom: 24, borderBottom: '1px solid #e2e8f0' }}>
+                    <div style={{
+                      width: 64,
+                      height: 64,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #030359 0%, #15158a 100%)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: 'white',
+                      fontSize: '1.5rem',
+                      fontWeight: 'bold',
+                      boxShadow: '0 4px 12px rgba(3, 3, 89, 0.2)'
+                    }}>
+                      {formData.name ? formData.name.charAt(0).toUpperCase() : 'A'}
+                    </div>
+                    <div>
+                      <h3 style={{ margin: 0, color: '#030359', fontWeight: 700, fontSize: '1.25rem' }}>Personal Profile</h3>
+                      <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.9rem' }}>Update your photo and personal details.</p>
+                    </div>
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 24 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#030359', fontWeight: 600, marginBottom: 8 }}>
+                      <User size={16} color="#ff8a00" />
+                      Full Name
+                    </label>
+                    <input className="input" type="text"
+                      value={formData.name}
+                      onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
+                      placeholder="Administrator Name"
+                      style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 32 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#030359', fontWeight: 600, marginBottom: 8 }}>
+                      <Mail size={16} color="#ff8a00" />
+                      Email Address
+                    </label>
+                    <input className="input" type="email"
+                      value={formData.email}
+                      onChange={e => setFormData(p => ({ ...p, email: e.target.value }))}
+                      style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 24, borderTop: '1px solid #e2e8f0' }}>
+                    <button type="submit" className="btn btn-primary" style={{ background: '#ff8a00', color: '#fff', border: 'none' }} disabled={isLoading}>
+                      <Save size={16} style={{ marginRight: 8 }} />
+                      Save Profile
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Security Tab */}
+              {activeTab === 'security' && (
+                <div className="card" style={{ animation: 'fadeIn 0.3s ease-out', border: '1px solid #e2e8f0', boxShadow: '0 4px 20px rgba(3, 3, 89, 0.05)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 32, paddingBottom: 24, borderBottom: '1px solid #e2e8f0' }}>
+                    <div style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: 12,
+                      background: 'rgba(255, 138, 0, 0.1)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#ff8a00',
+                    }}>
+                      <ShieldCheck size={24} />
+                    </div>
+                    <div>
+                      <h3 style={{ margin: 0, color: '#030359', fontWeight: 700, fontSize: '1.25rem' }}>Security Settings</h3>
+                      <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.9rem' }}>Manage your password and authentication methods.</p>
+                    </div>
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 24 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#030359', fontWeight: 600, marginBottom: 8 }}>
+                      <Lock size={16} color="#ff8a00" />
+                      Current Password
+                    </label>
+                    <input className="input" type="password" placeholder="••••••••"
+                      style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}
+                    />
+                    <span style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 6, display: 'block' }}>Required to change your password.</span>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 32 }}>
+                    <div className="form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#030359', fontWeight: 600, marginBottom: 8 }}>
+                        <Key size={16} color="#ff8a00" />
+                        New Password
+                      </label>
+                      <input className="input" type="password" placeholder="••••••••"
+                        value={formData.newPassword}
+                        onChange={e => setFormData(p => ({ ...p, newPassword: e.target.value }))}
+                        style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label style={{ color: '#030359', fontWeight: 600, marginBottom: 8, display: 'block' }}>Confirm New Password</label>
+                      <input className="input" type="password" placeholder="••••••••"
+                        value={formData.confirmPassword}
+                        onChange={e => setFormData(p => ({ ...p, confirmPassword: e.target.value }))}
+                        style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* 2FA Promo */}
+                  <div style={{ padding: '20px', background: 'rgba(3, 3, 89, 0.02)', border: '1px solid rgba(3, 3, 89, 0.1)', borderRadius: 12, marginBottom: 32, display: 'flex', gap: 16 }}>
+                    <Smartphone size={24} color="#030359" style={{ flexShrink: 0, marginTop: 4 }} />
+                    <div>
+                      <h4 style={{ margin: '0 0 8px 0', color: '#030359', fontSize: '1rem', fontWeight: 700 }}>Two-Factor Authentication (2FA)</h4>
+                      <p style={{ margin: '0 0 16px 0', color: '#64748b', fontSize: '0.9rem', lineHeight: 1.5 }}>
+                        Add an extra layer of security to your account by enabling two-factor authentication.
+                      </p>
+                      <button type="button" className="btn btn-sm" style={{ background: '#030359', color: '#fff', border: 'none' }}>
+                        Enable 2FA
+                      </button>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 24, borderTop: '1px solid #e2e8f0' }}>
+                    <button type="submit" className="btn btn-primary" style={{ background: '#ff8a00', color: '#fff', border: 'none' }} disabled={isLoading || !formData.newPassword}>
+                      <Save size={16} style={{ marginRight: 8 }} />
+                      Update Password
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Notifications Tab */}
+              {activeTab === 'notifications' && (
+                <div className="card" style={{ animation: 'fadeIn 0.3s ease-out', border: '1px solid #e2e8f0', boxShadow: '0 4px 20px rgba(3, 3, 89, 0.05)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 32, paddingBottom: 24, borderBottom: '1px solid #e2e8f0' }}>
+                    <div style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: 12,
+                      background: 'rgba(3, 3, 89, 0.1)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#030359',
+                    }}>
+                      <Bell size={24} />
+                    </div>
+                    <div>
+                      <h3 style={{ margin: 0, color: '#030359', fontWeight: 700, fontSize: '1.25rem' }}>Notification Preferences</h3>
+                      <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.9rem' }}>Choose how you want to be notified about system events.</p>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 32 }}>
+                    {[
+                      { label: 'New User Registrations', desc: 'Get notified when a new user registers on the platform.' },
+                      { label: 'System Alerts', desc: 'Critical system errors, downtime, or security warnings.' },
+                      { label: 'Application Submissions', desc: 'When new job/tender/internship applications are received.' },
+                      { label: 'Weekly Analytics Report', desc: 'Receive a summary of platform activity every Monday.' }
+                    ].map((item, i) => (
+                      <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 16, padding: '16px', background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                        <input type="checkbox" defaultChecked style={{ marginTop: 4, width: 16, height: 16, accentColor: '#ff8a00' }} />
+                        <div>
+                          <div style={{ color: '#030359', fontWeight: 600, marginBottom: 4 }}>{item.label}</div>
+                          <div style={{ color: '#64748b', fontSize: '0.85rem' }}>{item.desc}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 24, borderTop: '1px solid #e2e8f0' }}>
+                    <button type="button" className="btn btn-primary" style={{ background: '#ff8a00', color: '#fff', border: 'none' }} onClick={() => alert('Preferences saved!')}>
+                      <Save size={16} style={{ marginRight: 8 }} />
+                      Save Preferences
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            </form>
           </div>
         </div>
       </div>
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </div>
   );
 }

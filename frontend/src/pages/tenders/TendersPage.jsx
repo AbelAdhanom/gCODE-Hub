@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   ArrowRight, Calendar, Banknote, Search, SlidersHorizontal, 
   X, Grid, List, Clock, RotateCcw, Filter, FileText, Sparkles,
@@ -44,6 +45,7 @@ function getBudgetBounds(budgetStr) {
 }
 
 export default function TendersPage() {
+  const { t } = useTranslation();
   const [tenders, setTenders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -142,11 +144,11 @@ export default function TendersPage() {
       <section className="pp-hero">
         <div className="pp-hero__inner">
           <div className="pp-hero__badge">
-            <Sparkles size={13} /> Open for Bids
+            <Sparkles size={13} /> {t('tenders.badge', 'Open for Bids')}
           </div>
-          <h1 className="pp-hero__title">Tenders &amp; Procurement Hub</h1>
+          <h1 className="pp-hero__title">{t('tenders.title', 'Tenders & Procurement Hub')}</h1>
           <p className="pp-hero__subtitle">
-            Browse active enterprise procurement tenders. Filter by category, urgency, or budget tier and submit proposals directly.
+            {t('tenders.subtitle', 'Browse active enterprise procurement tenders. Filter by category, urgency, or budget tier and submit proposals directly.')}
           </p>
         </div>
       </section>
@@ -160,7 +162,7 @@ export default function TendersPage() {
             </div>
             <div>
               <div className="pp-metric-val">{tenders.length}</div>
-              <div className="pp-metric-lbl">Active Procurement Notices</div>
+              <div className="pp-metric-lbl">{t('tenders.metrics.active', 'Active Procurement Notices')}</div>
             </div>
           </div>
 
@@ -170,7 +172,7 @@ export default function TendersPage() {
             </div>
             <div>
               <div className="pp-metric-val">{closingSoonCount}</div>
-              <div className="pp-metric-lbl">Closing Soon (&le; 10 days)</div>
+              <div className="pp-metric-lbl">{t('tenders.metrics.closingSoon', 'Closing Soon (≤ 10 days)')}</div>
             </div>
           </div>
 
@@ -180,7 +182,7 @@ export default function TendersPage() {
             </div>
             <div>
               <div className="pp-metric-val">ETB 2.5M+</div>
-              <div className="pp-metric-lbl">Combined Budget Pool</div>
+              <div className="pp-metric-lbl">{t('tenders.metrics.budgetPool', 'Combined Budget Pool')}</div>
             </div>
           </div>
         </div>
@@ -192,18 +194,18 @@ export default function TendersPage() {
             <div className="pp-sidebar__header">
               <div className="pp-sidebar__title">
                 <SlidersHorizontal size={17} color="#f27c22" />
-                <span>Filters</span>
+                <span>{t('tenders.filters', 'Filters')}</span>
               </div>
               {activeFilterCount > 0 && (
                 <button className="pp-sidebar__reset" onClick={resetAllFilters}>
-                  <RotateCcw size={11} /> Reset ({activeFilterCount})
+                  <RotateCcw size={11} /> {t('tenders.reset', 'Reset')} ({activeFilterCount})
                 </button>
               )}
             </div>
 
             {/* Categories */}
             <div className="pp-sidebar__section">
-              <label className="pp-sidebar__label">Category</label>
+              <label className="pp-sidebar__label">{t('tenders.category', 'Category')}</label>
               <div className="pp-sidebar__list">
                 {categories.map(c => {
                   const count = c === 'All' ? tenders.length : tenders.filter(t => t.category === c).length;
@@ -217,7 +219,7 @@ export default function TendersPage() {
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <IconComp size={15} color={isActive ? '#c2410c' : '#94a3b8'} />
-                        <span>{c}</span>
+                        <span>{t(`tenders.cats.${c}`, c)}</span>
                       </div>
                       <span className="pp-sidebar__count">{count}</span>
                     </button>
@@ -228,7 +230,7 @@ export default function TendersPage() {
 
             {/* Urgency */}
             <div className="pp-sidebar__section">
-              <label className="pp-sidebar__label">Deadline Urgency</label>
+              <label className="pp-sidebar__label">{t('tenders.urgency', 'Deadline Urgency')}</label>
               <div className="pp-sidebar__list">
                 {urgencyOptions.map(u => {
                   const isActive = urgency === u.id;
@@ -241,7 +243,7 @@ export default function TendersPage() {
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ width: 8, height: 8, borderRadius: '50%', background: dotColor }} />
-                        <span>{u.label}</span>
+                        <span>{t(`tenders.urgencyOptions.${u.id}`, u.label)}</span>
                       </div>
                     </button>
                   );
@@ -251,7 +253,7 @@ export default function TendersPage() {
 
             {/* Budget */}
             <div className="pp-sidebar__section">
-              <label className="pp-sidebar__label">Budget Scale</label>
+              <label className="pp-sidebar__label">{t('tenders.budget', 'Budget Scale')}</label>
               <div className="pp-sidebar__list">
                 {budgetOptions.map(b => {
                   const isActive = budgetTier === b.id;
@@ -263,7 +265,7 @@ export default function TendersPage() {
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <Banknote size={14} color={isActive ? '#c2410c' : '#94a3b8'} />
-                        <span>{b.label}</span>
+                        <span>{t(`tenders.budgetOptions.${b.id.replace(/,/g, '_')}`, b.label)}</span>
                       </div>
                     </button>
                   );
@@ -285,7 +287,7 @@ export default function TendersPage() {
                     type="text"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
-                    placeholder="Search by tender title, reference, or keywords…"
+                    placeholder={t('tenders.searchPlaceholder', 'Search by tender title, reference, or keywords…')}
                   />
                   {search && (
                     <button className="pp-search-clear" onClick={() => setSearch('')}>
@@ -297,7 +299,7 @@ export default function TendersPage() {
                 {/* Sort */}
                 <select className="pp-select" value={sort} onChange={e => setSort(e.target.value)}>
                   {sortOptions.map(s => (
-                    <option key={s.id} value={s.id}>{s.label}</option>
+                    <option key={s.id} value={s.id}>{t(`tenders.sortOptions.${s.id}`, s.label)}</option>
                   ))}
                 </select>
 
@@ -323,22 +325,22 @@ export default function TendersPage() {
               {/* Active Filter Pills */}
               {activeFilterCount > 0 && (
                 <div className="pp-active-filters" style={{ marginTop: 14 }}>
-                  <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>Active:</span>
+                  <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>{t('tenders.active', 'Active:')}</span>
                   {cat !== 'All' && (
                     <span className="pp-active-pill">
-                      Category: {cat}
+                      {t('tenders.category', 'Category')}: {t(`tenders.cats.${cat}`, cat)}
                       <button onClick={() => setCat('All')}><X size={10} /></button>
                     </span>
                   )}
                   {urgency !== 'all' && (
                     <span className="pp-active-pill">
-                      Deadline: {urgencyOptions.find(u => u.id === urgency)?.label}
+                      {t('tenders.urgency', 'Deadline Urgency')}: {t(`tenders.urgencyOptions.${urgency}`, urgencyOptions.find(u => u.id === urgency)?.label)}
                       <button onClick={() => setUrgency('all')}><X size={10} /></button>
                     </span>
                   )}
                   {budgetTier !== 'all' && (
                     <span className="pp-active-pill">
-                      Budget: {budgetOptions.find(b => b.id === budgetTier)?.label}
+                      {t('tenders.budget', 'Budget Scale')}: {t(`tenders.budgetOptions.${budgetTier.replace(/,/g, '_')}`, budgetOptions.find(b => b.id === budgetTier)?.label)}
                       <button onClick={() => setBudgetTier('all')}><X size={10} /></button>
                     </span>
                   )}
@@ -352,7 +354,7 @@ export default function TendersPage() {
                     onClick={resetAllFilters}
                     style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '0.78rem', textDecoration: 'underline', cursor: 'pointer', marginLeft: 4 }}
                   >
-                    Clear all
+                    {t('tenders.clearAll', 'Clear all')}
                   </button>
                 </div>
               )}
@@ -360,14 +362,14 @@ export default function TendersPage() {
 
             {/* Results Count Bar */}
             <div className="pp-results-meta">
-              <span>Showing <strong>{filtered.length}</strong> of {tenders.length} opportunities</span>
+              <span>{t('tenders.showing', { count: filtered.length, total: tenders.length, defaultValue: `Showing ${filtered.length} of ${tenders.length} opportunities` })}</span>
             </div>
 
             {/* Loading */}
             {loading && (
               <div className="pp-loading">
                 <Loader2 size={34} className="pp-spinner" />
-                <p>Loading procurement opportunities…</p>
+                <p>{t('tenders.loading', 'Loading procurement opportunities…')}</p>
               </div>
             )}
 
@@ -375,10 +377,10 @@ export default function TendersPage() {
             {!loading && filtered.length === 0 && (
               <div className="pp-empty">
                 <div className="pp-empty__icon"><Filter size={26} /></div>
-                <h3>No Tenders Match Your Search</h3>
-                <p>Try adjusting your category selection, keyword search, or urgency filters.</p>
+                <h3>{t('tenders.emptyTitle', 'No Tenders Match Your Search')}</h3>
+                <p>{t('tenders.emptyText', 'Try adjusting your category selection, keyword search, or urgency filters.')}</p>
                 <button className="pp-cta-btn" style={{ maxWidth: 180, margin: '0 auto' }} onClick={resetAllFilters}>
-                  Clear All Filters
+                  {t('tenders.clearFiltersBtn', 'Clear All Filters')}
                 </button>
               </div>
             )}
@@ -386,13 +388,13 @@ export default function TendersPage() {
             {/* Tenders Grid View */}
             {!loading && filtered.length > 0 && viewMode === 'grid' && (
               <div className="pp-grid pp-stagger" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
-                {filtered.map(t => {
-                  const days = daysUntil(t.deadline);
+                {filtered.map(tender => {
+                  const days = daysUntil(tender.deadline);
                   const isClosingSoon = days <= 10;
                   const isUrgent = days <= 5;
 
                   return (
-                    <Link key={t.id} to={`/tenders/${t.id}`} style={{ textDecoration: 'none' }}>
+                    <Link key={tender.id} to={`/tenders/${tender.id}`} style={{ textDecoration: 'none' }}>
                       <div className="pp-card" style={{
                         height: '100%',
                         borderLeft: isUrgent ? '4px solid #dc2626' : isClosingSoon ? '4px solid #ea580c' : undefined
@@ -401,44 +403,44 @@ export default function TendersPage() {
                           {/* Top Badges */}
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 6 }}>
                             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                              <span className="pp-badge pp-badge--dept">{t.category}</span>
+                              <span className="pp-badge pp-badge--dept">{t(`tenders.cats.${tender.category}`, tender.category)}</span>
                               {isUrgent ? (
-                                <span className="pp-badge pp-badge--urgent">Urgent: {days}d left</span>
+                                <span className="pp-badge pp-badge--urgent">{t('tenders.urgentLeft', { days, defaultValue: `Urgent: ${days}d left` })}</span>
                               ) : isClosingSoon ? (
-                                <span className="pp-badge pp-badge--type">Closing soon</span>
+                                <span className="pp-badge pp-badge--type">{t('tenders.closingSoon', 'Closing soon')}</span>
                               ) : null}
                             </div>
                             <span style={{ fontSize: '0.74rem', color: '#64748b', fontFamily: 'monospace', fontWeight: 600, background: '#f1f5f9', padding: '3px 8px', borderRadius: 6 }}>
-                              {t.refNumber}
+                              {tender.refNumber}
                             </span>
                           </div>
 
                           {/* Title */}
                           <h3 className="pp-card__title" style={{ fontSize: '1.05rem', minHeight: '2.6em' }}>
-                            {t.title}
+                            {tender.title}
                           </h3>
 
                           {/* Description */}
                           <p className="pp-card__desc" style={{ minHeight: '3em' }}>
-                            {t.description}
+                            {tender.description}
                           </p>
 
                           {/* Meta items */}
                           <div className="pp-card__meta">
                             <div className="pp-meta-item">
                               <Banknote size={15} />
-                              <strong style={{ color: '#c2410c' }}>{t.budget}</strong>
+                              <strong style={{ color: '#c2410c' }}>{tender.budget}</strong>
                             </div>
                             <div className={`pp-meta-item ${isClosingSoon ? 'urgent' : ''}`}>
                               <Calendar size={15} />
-                              <span>Closes {formatDate(t.deadline)} {days > 0 ? `(${days}d left)` : '(Today)'}</span>
+                              <span>{t('tenders.closes', 'Closes')} {formatDate(tender.deadline)} {days > 0 ? t('tenders.daysLeft', { days, defaultValue: `(${days}d left)` }) : t('tenders.today', '(Today)')}</span>
                             </div>
                           </div>
 
                           {/* CTA */}
                           <div style={{ marginTop: 'auto', paddingTop: 8 }}>
                             <span className="pp-cta-btn" style={{ fontSize: '0.86rem', padding: '10px 16px' }}>
-                              View Tender <ArrowRight size={14} />
+                              {t('tenders.viewTender', 'View Tender')} <ArrowRight size={14} />
                             </span>
                           </div>
                         </div>
@@ -452,38 +454,38 @@ export default function TendersPage() {
             {/* Tenders Compact List View */}
             {!loading && filtered.length > 0 && viewMode === 'list' && (
               <div className="pp-vacancy-list pp-stagger">
-                {filtered.map(t => {
-                  const days = daysUntil(t.deadline);
+                {filtered.map(tender => {
+                  const days = daysUntil(tender.deadline);
                   const isClosingSoon = days <= 10;
                   const isUrgent = days <= 5;
 
                   return (
-                    <Link key={t.id} to={`/tenders/${t.id}`} className="pp-vacancy-row" style={{
+                    <Link key={tender.id} to={`/tenders/${tender.id}`} className="pp-vacancy-row" style={{
                       borderLeft: isUrgent ? '4px solid #dc2626' : isClosingSoon ? '4px solid #ea580c' : undefined
                     }}>
                       <div className="pp-vacancy-row__main">
                         <div className="pp-vacancy-row__badges">
-                          <span className="pp-badge pp-badge--dept">{t.category}</span>
+                          <span className="pp-badge pp-badge--dept">{t(`tenders.cats.${tender.category}`, tender.category)}</span>
                           <span style={{ fontSize: '0.72rem', color: '#64748b', fontFamily: 'monospace', padding: '2px 6px', background: '#f1f5f9', borderRadius: 4 }}>
-                            {t.refNumber}
+                            {tender.refNumber}
                           </span>
-                          {isUrgent && <span className="pp-badge pp-badge--urgent">Urgent</span>}
+                          {isUrgent && <span className="pp-badge pp-badge--urgent">{t('tenders.urgent', 'Urgent')}</span>}
                         </div>
-                        <h3>{t.title}</h3>
+                        <h3>{tender.title}</h3>
                       </div>
 
                       <div className="pp-vacancy-row__col">
                         <Banknote size={15} />
-                        <strong style={{ color: '#c2410c' }}>{t.budget}</strong>
+                        <strong style={{ color: '#c2410c' }}>{tender.budget}</strong>
                       </div>
 
                       <div className={`pp-vacancy-row__col ${isClosingSoon ? 'urgent' : ''}`}>
                         <Calendar size={15} />
-                        <span>{formatDate(t.deadline)}</span>
+                        <span>{formatDate(tender.deadline)}</span>
                       </div>
 
                       <span className="pp-cta-btn" style={{ width: 'auto', padding: '9px 16px', fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
-                        View Tender <ArrowRight size={13} />
+                        {t('tenders.viewTender', 'View Tender')} <ArrowRight size={13} />
                       </span>
                     </Link>
                   );

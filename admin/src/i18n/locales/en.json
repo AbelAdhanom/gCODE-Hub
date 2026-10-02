@@ -1,0 +1,9 @@
+{
+  "admin": {
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "settings": "Settings",
+    "logout": "Logout",
+    "language": "Language"
+  }
+}

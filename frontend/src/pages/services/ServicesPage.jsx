@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { servicesApi } from '../../services/servicesApi';
 import { publicApi } from '../../services/publicApi';
 import { consultations as consultationSeed } from '../Sprint3PublicPages';
@@ -37,6 +38,7 @@ function mapService(item) {
 }
 
 export default function ServicesPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [activeCat, setActiveCat] = useState(() => {
     const cat = searchParams.get('cat');
@@ -116,20 +118,20 @@ export default function ServicesPage() {
     <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <div className="page-header">
-          <div className="badge badge-teal mb-16">What We Offer</div>
-          <h1 className="page-title">Services & Solutions</h1>
-          <p className="page-subtitle">Practical training programmes designed to build skills, strengthen teams, and support professional growth.</p>
+          <div className="badge badge-teal mb-16">{t('services.badge', 'What We Offer')}</div>
+          <h1 className="page-title">{t('services.title', 'Services & Solutions')}</h1>
+          <p className="page-subtitle">{t('services.subtitle', 'Practical training programmes designed to build skills, strengthen teams, and support professional growth.')}</p>
         </div>
 
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 32, alignItems: 'center' }}>
           <div className="tab-bar">
             {categories.map(cat => (
               <button key={cat} className={`tab-btn ${activeCat === cat ? 'active' : ''}`} onClick={() => setActiveCat(cat)}>
-                {categoryLabels[cat]}
+                {t(`services.categories.${cat}`, cat === 'all' ? 'All Services' : cat === 'training' ? 'Training' : 'Consultations')}
               </button>
             ))}
           </div>
-          <SearchBar value={search} onChange={setSearch} placeholder="Search services…" style={{ flex: 1, minWidth: 200, maxWidth: 340 }} />
+          <SearchBar value={search} onChange={setSearch} placeholder={t('services.searchPlaceholder', 'Search services…')} style={{ flex: 1, minWidth: 200, maxWidth: 340 }} />
         </div>
 
         {error && (
@@ -139,17 +141,17 @@ export default function ServicesPage() {
         )}
 
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 24 }}>
-          {loading ? 'Loading...' : `${filtered.length} service${filtered.length !== 1 ? 's' : ''} found`}
+          {loading ? t('services.loadingCount', 'Loading...') : t('services.found', { count: filtered.length, defaultValue: `${filtered.length} services found` })}
         </p>
 
         {loading ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-            <p>Loading services...</p>
+            <p>{t('services.loadingMessage', 'Loading services...')}</p>
           </div>
         ) : filtered.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-            <p>No services match your search.</p>
-            <button className="btn btn-ghost mt-16" onClick={() => { setSearch(''); setActiveCat('all'); }}>Clear filters</button>
+            <p>{t('services.emptyMessage', 'No services match your search.')}</p>
+            <button className="btn btn-ghost mt-16" onClick={() => { setSearch(''); setActiveCat('all'); }}>{t('services.clearFilters', 'Clear filters')}</button>
           </div>
         ) : (
           <div className="grid-3 stagger">
@@ -187,11 +189,11 @@ export default function ServicesPage() {
                     
                     {item.featured && (
                       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-                        <span className="badge badge-amber"><Star size={10} /> Featured</span>
+                        <span className="badge badge-amber"><Star size={10} /> {t('services.featured', 'Featured')}</span>
                       </div>
                     )}
                     <span className="badge badge-slate" style={{ marginBottom: 14, alignSelf: 'flex-start' }}>
-                      {isConsultation ? (item.category || label) : label}
+                      {isConsultation && item.category ? item.category : t(`services.labels.${label}`, label)}
                     </span>
                     <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--purple-300)', marginBottom: 10, lineHeight: 1.3 }}>
                       {item.title}
@@ -215,11 +217,11 @@ export default function ServicesPage() {
                     )}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
                       <div>
-                        <div style={{ fontWeight: 700, color: '#a78bfa', fontSize: '0.95rem' }}>{isConsultation ? 'Expert guidance' : item.price}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{isConsultation ? `Duration: ${item.duration || '60 minutes'}` : item.duration}</div>
+                        <div style={{ fontWeight: 700, color: '#a78bfa', fontSize: '0.95rem' }}>{isConsultation ? t('services.expertGuidance', 'Expert guidance') : item.price}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{isConsultation ? t('services.duration', { duration: item.duration || '60 minutes', defaultValue: `Duration: ${item.duration || '60 minutes'}` }) : item.duration}</div>
                       </div>
                       <span style={{ color: '#f27c22', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
-                        {isConsultation ? 'View consultancy' : 'Enquire'} <ArrowRight size={13} />
+                        {isConsultation ? t('services.viewConsultancy', 'View consultancy') : t('services.enquire', 'Enquire')} <ArrowRight size={13} />
                       </span>
                     </div>
                   </div>

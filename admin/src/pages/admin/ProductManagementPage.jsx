@@ -32,6 +32,10 @@ export default function ProductManagementPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 3;
 
   useEffect(() => {
     fetchProducts();
@@ -59,6 +63,18 @@ export default function ProductManagementPage() {
     const matchCategory = categoryFilter === 'all' || product.category === categoryFilter;
     return matchSearch && matchStatus && matchCategory;
   }), [products, search, statusFilter, categoryFilter]);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, categoryFilter]);
+
+  // Pagination logic
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+  const paginatedProducts = filtered.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this product?')) {
@@ -159,7 +175,7 @@ export default function ProductManagementPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(product => (
+                {paginatedProducts.map(product => (
                   <tr key={product.id}>
                     <td>
                       <div className="admin-course-title">{product.title}</div>
@@ -209,6 +225,29 @@ export default function ProductManagementPage() {
             <Link to="/products/create" className="btn btn-primary mt-16">
               <Plus size={14} /> Create First Product
             </Link>
+          </div>
+        )}
+
+        {/* Pagination UI */}
+        {!loading && totalPages > 1 && (
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 32 }}>
+            <button 
+              className="btn btn-secondary btn-sm" 
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            >
+              Previous
+            </button>
+            <span style={{ color: '#64748b', fontSize: '0.9rem', fontWeight: 500 }}>
+              Page {currentPage} of {totalPages}
+            </span>
+            <button 
+              className="btn btn-secondary btn-sm" 
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            >
+              Next
+            </button>
           </div>
         )}
       </div>

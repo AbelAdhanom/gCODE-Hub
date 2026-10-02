@@ -1,0 +1,320 @@
+{
+  "services": {
+    "badge": "What We Offer",
+    "title": "Services & Solutions",
+    "subtitle": "Practical training programmes designed to build skills, strengthen teams, and support professional growth.",
+    "searchPlaceholder": "Search services…",
+    "categories": {
+      "all": "All Services",
+      "training": "Training",
+      "consultations": "Consultations"
+    },
+    "loadingCount": "Loading...",
+    "found": "{{count}} services found",
+    "loadingMessage": "Loading services...",
+    "emptyMessage": "No services match your search.",
+    "clearFilters": "Clear filters",
+    "featured": "Featured",
+    "expertGuidance": "Expert guidance",
+    "viewConsultancy": "View consultancy",
+    "enquire": "Enquire",
+    "duration": "Duration: {{duration}}",
+    "labels": {
+      "Consultancy": "Consultancy",
+      "Training": "Training"
+    }
+  },
+  "events": {
+    "kicker": "What's happening",
+    "title": "Events",
+    "subtitle": "Discover upcoming events, workshops and community activities",
+    "searchPlaceholder": "Search events or locations…",
+    "allCategories": "All Categories",
+    "showing": "Showing {{count}} of {{total}}",
+    "emptyTitle": "No events match your filters",
+    "defaultType": "Event",
+    "dateTBA": "Date TBA",
+    "timeTBA": "Time TBA",
+    "locationTBA": "Location TBA",
+    "viewEvent": "View Event"
+  },
+  "internships": {
+    "badge": "2026 Cohort Applications Open",
+    "title": "Launch Your Tech Career at gCODE Hub",
+    "subtitle": "Gain hands-on software engineering experience, direct mentorship from senior architects, and build real digital products that impact thousands.",
+    "searchPlaceholder": "Search by role, skill, or location (e.g. backend, react, remote)...",
+    "stats": {
+      "activeRoles": "Active Roles",
+      "mentorship": "1-on-1 Senior Mentorship",
+      "hybrid": "Hybrid Remote & On-site",
+      "fastTrack": "Fast Track To Full-Time Hiring"
+    },
+    "showing": "Showing {{count}} of {{total}} openings",
+    "loading": "Loading available internship opportunities…",
+    "unableToLoad": "Unable to load opportunities",
+    "retry": "Retry",
+    "emptyTitle": "No internships match your search",
+    "emptyText": "Try clearing your search terms or selecting a different department filter.",
+    "resetFilters": "Reset Filters",
+    "defaultType": "Internship",
+    "defaultLocation": "Remote / Hybrid (Ethiopia)",
+    "deadline": "Deadline",
+    "open": "Open",
+    "applyNow": "Apply Now",
+    "benefits": {
+      "eyebrow": "Why Join Us",
+      "title": "Built for Your Growth",
+      "desc": "We provide an immersive launchpad where curious students and graduates turn theoretical knowledge into industry-grade engineering skills.",
+      "prodExp": "Production Experience",
+      "prodExpDesc": "Work directly on live enterprise platforms, API gateways, and web apps used by thousands of daily users.",
+      "mentors": "Dedicated Senior Mentors",
+      "mentorsDesc": "Weekly 1-on-1 code reviews, architecture sessions, and career guidance from seasoned technology leads.",
+      "fastTrackTitle": "Fast-Track Full-Time Roles",
+      "fastTrackDesc": "Over 80% of our top internship graduates transition directly into full-time junior and mid-level roles at gCODE."
+    }
+  },
+  "tenders": {
+    "badge": "Open for Bids",
+    "title": "Tenders & Procurement Hub",
+    "subtitle": "Browse active enterprise procurement tenders. Filter by category, urgency, or budget tier and submit proposals directly.",
+    "metrics": {
+      "active": "Active Procurement Notices",
+      "closingSoon": "Closing Soon (≤ 10 days)",
+      "budgetPool": "Combined Budget Pool"
+    },
+    "filters": "Filters",
+    "reset": "Reset",
+    "clearAll": "Clear all",
+    "category": "Category",
+    "urgency": "Deadline Urgency",
+    "budget": "Budget Scale",
+    "searchPlaceholder": "Search by tender title, reference, or keywords…",
+    "active": "Active:",
+    "showing": "Showing {{count}} of {{total}} opportunities",
+    "loading": "Loading procurement opportunities…",
+    "emptyTitle": "No Tenders Match Your Search",
+    "emptyText": "Try adjusting your category selection, keyword search, or urgency filters.",
+    "clearFiltersBtn": "Clear All Filters",
+    "urgentLeft": "Urgent: {{days}}d left",
+    "closingSoon": "Closing soon",
+    "closes": "Closes",
+    "daysLeft": "({{days}}d left)",
+    "today": "(Today)",
+    "viewTender": "View Tender",
+    "urgent": "Urgent",
+    "sortOptions": {
+      "deadline_asc": "Earliest Deadline",
+      "deadline_desc": "Latest Deadline",
+      "budget_desc": "Highest Budget"
+    },
+    "urgencyOptions": {
+      "all": "All Deadlines",
+      "closing_soon": "Closing Soon (≤ 14 days)",
+      "urgent": "Urgent (≤ 7 days)"
+    },
+    "budgetOptions": {
+      "all": "All Budget Scales",
+      "under_100_000": "Micro Tenders (< 100k ETB)",
+      "100_000_350_000": "Mid-Scale (100k – 350k ETB)",
+      "over_350_000": "Major / Enterprise (> 350k ETB)"
+    },
+    "cats": {
+      "All": "All",
+      "Technology": "Technology",
+      "Software": "Software",
+      "Services": "Services"
+    }
+  },
+  "products": {
+    "badge": "Our Products",
+    "title": "Development & Custom Solutions",
+    "subtitle": "Cutting-edge development services tailored to your unique business needs. From custom web applications to API integrations and enterprise software solutions.",
+    "searchPlaceholder": "Search products…",
+    "allCategories": "All Categories",
+    "clearFilters": "Clear filters",
+    "errorLoading": "Failed to load products. Please try again.",
+    "loading": "Loading products...",
+    "found": "{{count}} products found",
+    "found_one": "{{count}} product found",
+    "noProducts": "No products match your search.",
+    "featured": "Featured",
+    "fromBirr": "From {{amount}} Birr",
+    "contactUs": "Contact us",
+    "enquire": "Enquire",
+    "cats": {
+      "development": "Development",
+      "software": "Software",
+      "electronics": "Electronics"
+    }
+  },
+  "vacancies": {
+    "hiringBadge": "We're Hiring",
+    "title": "Open Positions at gCODE Hub",
+    "subtitle": "Join a team that values craft, ambition, and impact. We're building Ethiopia's leading technology company — come build it with us.",
+    "urgentAlert": "{{count}} positions closing within 14 days — apply soon.",
+    "urgentAlert_one": "{{count}} position closing within 14 days — apply soon.",
+    "searchPlaceholder": "Search by role, department, or location…",
+    "resetFilters": "Reset filters",
+    "dept": "Dept:",
+    "type": "Type:",
+    "active": "Active:",
+    "found": "{{count}} positions found",
+    "found_one": "{{count}} position found",
+    "sortedBy": "Sorted by:",
+    "loading": "Loading open positions…",
+    "emptyTitle": "No positions found",
+    "emptyText": "Try adjusting your search or filter criteria.",
+    "clearAll": "Clear all filters",
+    "urgent": "Urgent",
+    "daysLeft": "{{count}} days left",
+    "closingToday": "Closing today",
+    "viewApply": "View & Apply"
+  },
+  "about": {
+    "badge": "About Us",
+    "title": "Built on expertise, powered by purpose",
+    "subtitle": "We are a technology, consultancy, and learning company founded to close the gap between ambition and execution for organisations across Ethiopia and the wider region.",
+    "mission": "Our Mission",
+    "vision": "Our Vision",
+    "motto": "Motto",
+    "storyBadge": "Our Story",
+    "storyTitle": "A decade of building what matters",
+    "galleryBadge": "Our Work & Community",
+    "galleryTitle": "People, products and progress",
+    "gallerySubtitle": "A closer look at the people and work behind gCODE Technologies.",
+    "galleryFig1": "Collaboration that turns ideas into systems.",
+    "galleryFig2": "Learning, community and digital growth.",
+    "teamBadge": "The Team",
+    "teamTitle": "Our Team",
+    "contactBadge": "Get in Touch",
+    "contactTitle": "We'd love to hear from you",
+    "missionText": "Offer cutting-edge training for individuals and organizations, Develop innovative software solutions, Bridge the digital divide through access and empowerment, Support holistic development through tech & personal growth.",
+    "visionText": "To be the premier provider of technology-driven solutions for business and personal development within the nation.",
+    "mottoText": "\" Pioneering the path to tomorrow \"",
+    "storyP1": "gCODE Technologies is a legally registered technology company based in Debre Birhan, Ethiopia, on January 2024 specializing in software development, digital transformation, and innovation-based consultancy services. gCODE Technologies was founded with a vision to bridge the gap between technology, academia, and industry through an integrated organizational structure that delivers practical digital solutions, skill-building programs, and enterprise support initiatives aimed at fostering innovation and sustainable development. Since its establishment, gCODE Technologies has worked with governmental and private organizations, enterprises, and public offices, providing solutions that like software systems, digital market strategies, and business process improvement frameworks.",
+    "storyP2": "It is dedicated to delivering cutting-edge digital solutions, training, and consultancy services. The company focuses on driving digital transformation through software development, system integration, IT consultancy, and capacity-building programs tailored to public, private, and development sectors.",
+    "form": {
+      "fullName": "Full Name *",
+      "email": "Email Address *",
+      "org": "Organisation",
+      "enquiry": "Enquiry Type",
+      "message": "Message *",
+      "submit": "Submit"
+    }
+  },
+  "home": {
+    "hero": {
+      "featured": "Featured",
+      "welcome": "Welcome to gCODE",
+      "discover": "Discover our services and solutions",
+      "learnMore": "Learn More",
+      "aboutUs": "About Us",
+      "slide1": {
+        "eyebrow": "Transform",
+        "title": "Digital Transformation Services",
+        "text": "Expert consultancy for modern systems.",
+        "primary": "Get Consultation"
+      },
+      "slide2": {
+        "eyebrow": "Develop",
+        "title": "Custom Software Solutions",
+        "text": "Built for your unique needs.",
+        "primary": "Explore Services"
+      },
+      "slide3": {
+        "eyebrow": "Learn",
+        "title": "Professional Development",
+        "text": "Career-focused training programs.",
+        "primary": "Browse Courses"
+      }
+    },
+    "stats": {
+      "projects": "PROJECTS DELIVERED",
+      "clients": "INSTITUTIONAL CLIENTS",
+      "trainees": "TRAINEES CERTIFIED",
+      "branches": "BRANCHES NATIONWIDE"
+    },
+    "news": {
+      "title": "Latest news from gCODE",
+      "subtitle": "Stay updated with our newest announcements and developments.",
+      "readAll": "Read all news",
+      "readMore": "Read more",
+      "news": "NEWS",
+      "product": "PRODUCT",
+      "event": "EVENT"
+    },
+    "services": {
+      "kicker": "OUR SERVICES",
+      "title": "What we offer",
+      "subtitle": "Comprehensive solutions for your digital transformation.",
+      "learnMore": "Learn more",
+      "card1": { "title": "Digital Products", "text": "Build modern platforms and tools" },
+      "card2": { "title": "Consulting Services", "text": "Strategic guidance for digital systems" },
+      "card3": { "title": "Professional Training", "text": "Develop skills for the future" }
+    },
+    "whyChooseUs": {
+      "kicker": "WHY CHOOSE GCODE",
+      "title": "Built for impact",
+      "intro": "We combine technical excellence with deep understanding of local needs.",
+      "points": {
+        "p1": { "title": "Built for local realities", "text": "Offline-first design, Amharic and Ge’ez support, and low-bandwidth performance are defaults, not add-ons." },
+        "p2": { "title": "One team, end to end", "text": "Advisory, engineering, training and support sit under one roof, so accountability never gets handed off." },
+        "p3": { "title": "Knowledge transfer by default", "text": "Every delivery ships with documentation, admin training and a capacity plan for your own team." },
+        "p4": { "title": "Secure and standards-aligned", "text": "Secure development practices, role-based access control and audit trails across every platform we build." }
+      },
+      "badge": "Practical delivery with knowledge transfer and support built into every engagement."
+    },
+    "opportunities": {
+      "kicker": "OPPORTUNITIES",
+      "title": "Grow with gCODE",
+      "subtitle": "Explore professional courses and open roles currently available.",
+      "viewVacancies": "View vacancies",
+      "card1": { "title": "Professional courses", "text": "Practical, career-focused learning with clear outcomes.", "btn": "Browse courses" },
+      "card2": { "title": "Internships", "text": "Build experience through real projects and mentorship.", "btn": "Explore internships" },
+      "card3": { "title": "Open positions", "text": "current opportunities are available.", "btn": "See vacancies" }
+    },
+    "contact": {
+      "title": "Let's build something that lasts",
+      "subtitle": "Tell us about your system, your team or the skills you want to grow. We reply within one working day.",
+      "emailBtn": "Email info@gcodetech.et",
+      "callBtn": "Call +251 92 294 13 67"
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search..."
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "services": "Services",
+    "allServices": "All Services",
+    "training": "Training",
+    "consultations": "Consultations",
+    "products": "Products",
+    "internships": "Internships",
+    "events": "Events",
+    "allEvents": "All Events",
+    "news": "News",
+    "tenders": "Tenders",
+    "vacancies": "Vacancies",
+    "courses": "Courses",
+    "login": "Login",
+    "register": "Register",
+    "dashboard": "Dashboard"
+  },
+  "footer": {
+    "desc": "gCODE-hub is the unified digital front door and back office for gCODE Technologies. It combines a public-facing website with a Learning Management System (LMS) integration, so that the same platform used to discover and request gCODE's services.",
+    "quickLinks": "Quick Links",
+    "explore": "Explore",
+    "getInTouch": "Get in Touch",
+    "address": "gCODE Tower, 4th Floor<br/>Africa Avenue, Bole<br/>Addis Ababa, Ethiopia",
+    "rights": "© 2026 gCODE-Hub Ethiopia. All rights reserved.",
+    "builtWithCare": "Built with care for clarity and craft."
+  }
+}

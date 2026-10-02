@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Param, HttpCode, UseGuards, Query, Delete } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, HttpCode, UseGuards, Query, Delete, Request, Patch } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
@@ -54,6 +54,13 @@ export class NotificationsController {
     return this.service.getAllNotifications(userId);
   }
 
+  @Get('count/unread')
+  @HttpCode(200)
+  async getUnreadCount() {
+    const count = await this.service.getUnreadCount();
+    return { count };
+  }
+
   @Post()
   @HttpCode(201)
   async createNotification(@Body() dto: CreateNotificationDto) {
@@ -66,10 +73,28 @@ export class NotificationsController {
     return this.service.getNotificationById(id);
   }
 
+  @Patch(':id')
+  @HttpCode(200)
+  async markAsRead(@Param('id') id: string) {
+    return this.service.markAsReadAdmin(id);
+  }
+
   @Delete(':id')
   @HttpCode(200)
   async deleteNotification(@Param('id') id: string) {
     return this.service.deleteNotification(id);
+  }
+
+  @Post('mark-all-read')
+  @HttpCode(200)
+  async markAllAsRead() {
+    return this.service.markAllAsReadAdmin();
+  }
+
+  @Post('clear-all')
+  @HttpCode(200)
+  async clearAllNotifications() {
+    return this.service.clearAllAdmin();
   }
 
   @Post('bulk')

@@ -2,30 +2,36 @@ import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Linkedin, Github } from 'lucide-react';
 import logo from '../../assets/gcode-hub-logo.png';
 
-const columns = [
+const getColumns = (t) => [
   {
-    title: 'Quick Links',
+    title: t('footer.quickLinks', 'Quick Links'),
     links: [
-      ['Home', '/'],
-      ['About', '/about'],
-      ['Services', '/services'],
-      ['Products', '/products'],
-      ['Vacancies', '/vacancies'],
-      ['Tenders', '/tenders'],
+      [t('nav.home', 'Home'), '/'],
+      [t('nav.about', 'About'), '/about'],
+      [t('nav.services', 'Services'), '/services'],
+      [t('nav.products', 'Products'), '/products'],
+      [t('nav.vacancies', 'Vacancies'), '/vacancies'],
+      [t('nav.tenders', 'Tenders'), '/tenders'],
     ],
   },
   {
-    title: 'Explore',
+    title: t('footer.explore', 'Explore'),
     links: [
-      ['Courses', '/courses'],
-      ['Internships', '/internships'],
-      ['Events', '/events'],
-      ['News', '/news'],
+      [t('nav.courses', 'Courses'), '/courses'],
+      [t('nav.internships', 'Internships'), '/internships'],
+      [t('nav.events', 'Events'), '/events'],
+      [t('nav.news', 'News'), '/news'],
+      [t('nav.faq', 'Community FAQ'), '/faqs'],
     ],
   },
 ];
 
+import { useTranslation } from 'react-i18next';
+
 export default function Footer() {
+  const { t } = useTranslation();
+  const columns = getColumns(t);
+  
   return (
     <footer className="reference-footer">
       <div className="reference-container">
@@ -35,7 +41,7 @@ export default function Footer() {
               <span className="reference-footer__logo-mark"><img src={logo} alt="" /></span>
               <span className="reference-footer__logo-text">gCODE<span>-Hub</span></span>
             </Link>
-            <p>gCODE-hub is the unified digital front door and back office for gCODE Technologies. It combines a public-facing website with a Learning Management System (LMS) integration, so that the same platform used to discover and request gCODE's services.</p>
+            <p>{t('footer.desc', "gCODE-hub is the unified digital front door and back office...")}</p>
             <div className="reference-footer__socials">
               <a href="https://et.linkedin.com/company/gcode-technologies-2024" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={18}/></a>
               <a href="https://github.com/gcode-technologies" target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18}/></a>
@@ -49,13 +55,13 @@ export default function Footer() {
           </div>
           {columns.map(column => <div key={column.title}><h3>{column.title}</h3><div className="reference-footer__links">{column.links.map(([label,to])=><Link key={label} to={to}>{label}</Link>)}</div></div>)}
           <div className="reference-footer__contact">
-            <h3>Get in Touch</h3>
-            <div><MapPin size={17}/><span>gCODE Tower, 4th Floor<br/>Africa Avenue, Bole<br/>Addis Ababa, Ethiopia</span></div>
+            <h3>{t('footer.getInTouch', 'Get in Touch')}</h3>
+            <div><MapPin size={17}/><span dangerouslySetInnerHTML={{ __html: t('footer.address', 'gCODE Tower...') }}></span></div>
             <div><Phone size={17}/><span>+251 92 294 13 67</span></div>
             <div><Mail size={17}/><span>info@gcodetech.et</span></div>
           </div>
         </div>
-        <div className="reference-footer__bottom"><span>© 2026 gCODE-Hub Ethiopia. All rights reserved.</span><span>Built with care for clarity and craft.</span></div>
+        <div className="reference-footer__bottom"><span>{t('footer.rights', '© 2026 gCODE-Hub Ethiopia. All rights reserved.')}</span><span>{t('footer.builtWithCare', 'Built with care for clarity and craft.')}</span></div>
       </div>
     </footer>
   );

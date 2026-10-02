@@ -184,75 +184,72 @@ export default function ConsultationApplicationPage() {
   }
 
   return (
-    <div className="consultation-detail-page">
-      <div className="page-container">
-        <Link
-          to={`/consultations/${id}`}
-          className="btn btn-ghost btn-sm"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginBottom: 24 }}
-        >
-          <ArrowLeft size={15} /> Back to Consultation
-        </Link>
-
-        <div style={{ maxWidth: 800, margin: '0 auto' }}>
-          <div style={{ marginBottom: 32 }}>
-            <h1 className="page-title" style={{ textAlign: 'left', marginBottom: 12 }}>
+    <div className="consultation-detail-page" style={{ paddingBottom: '24px' }}>
+      <div className="page-container" style={{ maxWidth: 840, paddingTop: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+          <div>
+            <h1 className="page-title" style={{ textAlign: 'left', marginBottom: '4px', fontSize: '1.75rem' }}>
               Apply for Consultation
             </h1>
-            <p className="page-subtitle" style={{ marginLeft: 0 }}>
+            <p className="page-subtitle" style={{ marginLeft: 0, margin: 0, fontSize: '0.95rem' }}>
               {consultation?.title || 'Consultation Application'}
             </p>
           </div>
+          <Link
+            to={`/consultations/${id}`}
+            className="btn btn-ghost btn-sm"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}
+          >
+            <ArrowLeft size={15} /> Back
+          </Link>
+        </div>
 
-          <div className="card" style={{ padding: 32 }}>
+        <div className="card" style={{ padding: '24px 32px' }}>
             {done ? (
-              <div style={{ textAlign: 'center', padding: '40px 20px' }}>
+              <div style={{ textAlign: 'center', padding: '24px 20px' }}>
                 <div style={{ 
-                  width: 80, 
-                  height: 80, 
+                  width: 64, 
+                  height: 64, 
                   borderRadius: '50%', 
                   background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                   display: 'grid',
                   placeItems: 'center',
-                  margin: '0 auto 24px'
+                  margin: '0 auto 16px'
                 }}>
-                  <CheckCircle size={40} color="white" />
+                  <CheckCircle size={32} color="white" />
                 </div>
-                <h2 style={{ color: '#030359', marginBottom: 12, fontSize: '1.5rem' }}>
+                <h2 style={{ color: '#030359', marginBottom: 12, fontSize: '1.4rem' }}>
                   Application Submitted!
                 </h2>
-                <p style={{ color: '#64748b', marginBottom: 24, lineHeight: 1.6 }}>
+                <p style={{ color: '#64748b', marginBottom: 20, lineHeight: 1.5, fontSize: '0.95rem' }}>
                   Your consultation application for "{consultation?.title}" has been received. 
                   We'll review it and update your application status in My Consultations.
                 </p>
                 {refNumber && (
                   <div style={{ 
-                    padding: 16, 
+                    padding: 12, 
                     background: 'rgba(16, 185, 129, 0.1)', 
                     borderRadius: 8, 
                     border: '1px solid rgba(16, 185, 129, 0.2)',
-                    marginBottom: 24
+                    marginBottom: 20
                   }}>
-                    <span style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: 4 }}>
+                    <span style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: 2 }}>
                       Your reference number
                     </span>
-                    <strong style={{ fontSize: '1.2rem', color: '#10b981' }}>{refNumber}</strong>
-                    <small style={{ display: 'block', color: '#64748b', marginTop: 4 }}>
-                      Keep this number for your records. We'll be in touch soon.
-                    </small>
+                    <strong style={{ fontSize: '1.1rem', color: '#10b981' }}>{refNumber}</strong>
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                   <Link
                     to="/services?cat=consultations"
-                    className="btn btn-ghost"
+                    className="btn btn-ghost btn-sm"
                     style={{ textDecoration: 'none' }}
                   >
                     ← All Consultations
                   </Link>
                   <Link
                     to="/my-consultations"
-                    className="btn btn-primary"
+                    className="btn btn-primary btn-sm"
                     style={{ textDecoration: 'none' }}
                   >
                     View My Consultations
@@ -260,187 +257,146 @@ export default function ConsultationApplicationPage() {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 20 }}>
+              <form onSubmit={handleSubmit} style={{ border: 'none' }}>
                 {error && (
                   <div style={{ 
                     padding: '12px 16px', 
-                    background: 'rgba(239, 68, 68, 0.1)', 
-                    border: '1px solid rgba(239, 68, 68, 0.3)', 
-                    borderRadius: 6, 
-                    color: '#fca5a5',
+                    background: '#fef2f2', 
+                    border: '1px solid #fee2e2', 
+                    borderRadius: '8px', 
+                    color: '#ef4444',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 8
+                    gap: '12px',
+                    marginBottom: '16px',
+                    fontWeight: 500,
+                    fontSize: '0.9rem'
                   }}>
-                    <AlertCircle size={16} />
+                    <AlertCircle size={18} />
                     {error}
                   </div>
                 )}
 
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <User size={16} />
-                    Full name *
-                  </label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={form.name}
-                    onChange={e => setForm({ ...form, name: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
+                      <User size={14} className="text-purple-500" />
+                      Full name *
+                    </label>
+                    <input
+                      type="text"
+                      className="input"
+                      name="name"
+                      value={form.name}
+                      onChange={e => setForm({ ...form, name: e.target.value })}
+                      required
+                      placeholder="e.g. Abebe Kebede"
+                      style={{ padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem' }}
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
+                      <Mail size={14} className="text-purple-500" />
+                      Email address *
+                    </label>
+                    <input
+                      type="email"
+                      className="input"
+                      name="email"
+                      value={form.email}
+                      onChange={e => setForm({ ...form, email: e.target.value })}
+                      required
+                      placeholder="e.g. abebe@example.com"
+                      style={{ padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem' }}
+                    />
+                  </div>
                 </div>
 
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <Mail size={16} />
-                    Email *
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={form.email}
-                    onChange={e => setForm({ ...form, email: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginTop: '16px' }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
+                      <Phone size={14} className="text-purple-500" />
+                      Phone number *
+                    </label>
+                    <input
+                      type="tel"
+                      className="input"
+                      name="phone"
+                      value={form.phone}
+                      onChange={e => setForm({ ...form, phone: e.target.value })}
+                      required
+                      inputMode="tel"
+                      placeholder="+251 911 234 567"
+                      style={{ padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem' }}
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
+                      <FileText size={14} className="text-purple-500" />
+                      Organization
+                    </label>
+                    <input
+                      type="text"
+                      className="input"
+                      name="organization"
+                      value={form.organization}
+                      onChange={e => setForm({ ...form, organization: e.target.value })}
+                      placeholder="Company or institution (optional)"
+                      style={{ padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem' }}
+                    />
+                  </div>
                 </div>
 
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <Phone size={16} />
-                    Phone *
-                  </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={form.phone}
-                    onChange={e => setForm({ ...form, phone: e.target.value })}
-                    required
-                    inputMode="tel"
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <FileText size={16} />
-                    Organization
-                  </label>
-                  <input
-                    type="text"
-                    name="organization"
-                    value={form.organization}
-                    onChange={e => setForm({ ...form, organization: e.target.value })}
-                    placeholder="Your company or organization (optional)"
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s'
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-                  <div style={{ display: 'grid', gap: 8 }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                      <Calendar size={16} />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginTop: '16px' }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
+                      <Calendar size={14} className="text-purple-500" />
                       Preferred date *
                     </label>
                     <input
                       type="date"
+                      className="input"
                       name="preferredDate"
                       value={form.preferredDate}
                       onChange={e => setForm({ ...form, preferredDate: e.target.value })}
                       required
                       min={new Date().toISOString().slice(0, 10)}
-                      style={{
-                        width: '100%',
-                        padding: '12px 16px',
-                        border: '1px solid #e2e8f0',
-                        borderRadius: 8,
-                        fontSize: '1rem',
-                        outline: 'none',
-                        transition: 'border-color 0.2s'
-                      }}
+                      style={{ padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem' }}
                     />
                   </div>
 
-                  <div style={{ display: 'grid', gap: 8 }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                      <Calendar size={16} />
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
+                      <Calendar size={14} className="text-purple-500" />
                       Preferred time *
                     </label>
                     <input
                       type="time"
+                      className="input"
                       name="preferredTime"
                       value={form.preferredTime}
                       onChange={e => setForm({ ...form, preferredTime: e.target.value })}
                       required
-                      style={{
-                        width: '100%',
-                        padding: '12px 16px',
-                        border: '1px solid #e2e8f0',
-                        borderRadius: 8,
-                        fontSize: '1rem',
-                        outline: 'none',
-                        transition: 'border-color 0.2s'
-                      }}
+                      style={{ padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem' }}
                     />
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#030359' }}>
-                    <FileText size={16} />
-                    Message
+                <div className="form-group" style={{ marginTop: '16px', marginBottom: 0 }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
+                    <FileText size={14} className="text-purple-500" />
+                    Additional Information
                   </label>
                   <textarea
+                    className="textarea"
                     name="message"
                     value={form.message}
                     onChange={e => setForm({ ...form, message: e.target.value })}
-                    placeholder="Tell us what you would like to discuss"
-                    rows={4}
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      fontSize: '1rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s',
-                      resize: 'vertical',
-                      fontFamily: 'inherit'
-                    }}
+                    placeholder="Tell us what you would like to discuss..."
+                    rows={3}
+                    style={{ padding: '10px 14px', borderRadius: '8px', resize: 'vertical', fontSize: '0.95rem' }}
                   />
                 </div>
 
@@ -451,17 +407,20 @@ export default function ConsultationApplicationPage() {
                   style={{ 
                     width: '100%', 
                     justifyContent: 'center',
-                    padding: '14px 24px',
+                    padding: '14px',
                     fontSize: '1rem',
-                    opacity: submitting ? 0.7 : 1
+                    fontWeight: 700,
+                    borderRadius: '8px',
+                    marginTop: '20px',
+                    boxShadow: '0 4px 12px rgba(124, 58, 237, 0.15)',
+                    transition: 'all 0.2s ease'
                   }}
                 >
-                  {submitting ? 'Submitting application…' : 'Submit Consultation Application'}
+                  {submitting ? 'Submitting application…' : 'Submit Application Request'}
                 </button>
               </form>
             )}
           </div>
-        </div>
       </div>
     </div>
   );
