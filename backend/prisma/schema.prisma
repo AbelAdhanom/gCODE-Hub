@@ -1222,3 +1222,22 @@ model ContentTranslation {
   @@unique([entityType, entityId, languageCode, fieldName])
   @@map("content_translations")
 }
+
+// ─────────────────────────────────────────────
+// FAQ / COMMUNITY FORUM
+// ─────────────────────────────────────────────
+
+model Faq {
+  id          String   @id @default(uuid()) @db.Uuid
+  question    String   @db.VarChar(500)
+  answer      String   @db.Text
+  category    String   @default("General") @db.VarChar(100)
+  isPublished Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamptz
+  updatedAt   DateTime @updatedAt @db.Timestamptz
+
+  @@index([category])
+  @@index([isPublished])
+  @@map("faqs")
+}

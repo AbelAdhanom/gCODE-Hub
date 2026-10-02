@@ -32,6 +32,11 @@ import NewsDetailPage from '../pages/admin/NewsDetailPage';
 import ProductInquiriesPage from '../pages/admin/ProductInquiriesPage';
 import TrainingApplicationsPage from '../pages/admin/TrainingApplicationsPage';
 import AnalyticsDashboard from '../pages/admin/AnalyticsDashboard';
+import AdminAuditLogs from '../pages/admin/AdminAuditLogs';
+import AdminFaqListPage from '../pages/admin/AdminFaqListPage';
+import AdminFaqFormPage from '../pages/admin/AdminFaqFormPage';
+import AdminCommunicationsPage from '../pages/admin/AdminCommunicationsPage';
+import AdminCommunicationDetailPage from '../pages/admin/AdminCommunicationDetailPage';
 import AdminLayout from '../layouts/AdminLayout';
 import { useAuth } from '../hooks/useAuth';
 
@@ -130,7 +135,13 @@ export default function AppRoutes() {
         <Route path="/news/create" element={<NewsFormPage />} />
         <Route path="/news/:id/edit" element={<NewsFormPage />} />
         <Route path="/news/:id" element={<NewsDetailPage />} />
+        <Route path="/faqs" element={<AdminFaqListPage />} />
+        <Route path="/faqs/create" element={<AdminFaqFormPage />} />
+        <Route path="/faqs/:id/edit" element={<AdminFaqFormPage />} />
+        <Route path="/communications" element={<AdminCommunicationsPage />} />
+        <Route path="/communications/:id" element={<AdminCommunicationDetailPage />} />
         <Route path="/analytics" element={<AnalyticsDashboard />} />
+        <Route path="/audit-logs" element={<AdminAuditLogs />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

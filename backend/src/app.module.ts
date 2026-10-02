@@ -21,6 +21,9 @@ import { CategoriesModule } from './categories/categories.module';
 import { ContentModule } from './content/content.module';
 import { ConsultationsModule } from './consultations/consultations.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { AuditLogsModule } from './audit-logs/audit-logs.module';
+import { FaqsModule } from './faqs/faqs.module';
+import { CommunicationsModule } from './communications/communications.module';
 
 @Module({
     imports: [
@@ -40,6 +43,9 @@ import { AnalyticsModule } from './analytics/analytics.module';
         ContentModule,
         ConsultationsModule,
         AnalyticsModule,
+        AuditLogsModule,
+        FaqsModule,
+        CommunicationsModule,
     ],
     controllers: [AppController, PublicController],
     providers: [AppService],

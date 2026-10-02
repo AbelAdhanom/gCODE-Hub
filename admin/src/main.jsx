@@ -1,7 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App.jsx'
-import './styles/global.css'
+import App from './App.jsx';
+import './styles/global.css';
+import './i18n'; // Initialize i18n
 
 console.log('Admin app initializing...');
 

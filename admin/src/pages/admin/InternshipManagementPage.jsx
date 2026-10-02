@@ -13,7 +13,7 @@ import { bulkImportService } from '../../services/bulkImportService';
 import { API_BASE_URL } from '../../services/api';
 import { formatDate } from '../../utils';
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 3;
 
 /* ─── Status badge helper ─────────────────────────────────────────────── */
 function StatusBadge({ status }) {

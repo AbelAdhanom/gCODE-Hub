@@ -1,15 +1,28 @@
-import { Settings, LogOut } from 'lucide-react';
+import { Settings, LogOut, Globe } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import NotificationButton from './NotificationButton';
 import './ActionButtons.css';
 
 export default function ActionButtons({ onLogout, isLoggingOut }) {
+  const { t, i18n } = useTranslation();
+
+  const toggleLanguage = () => {
+    const nextLang = i18n.language === 'en' ? 'am' : 'en';
+    i18n.changeLanguage(nextLang);
+    localStorage.setItem('language', nextLang);
+  };
+
   return (
     <div className="admin-header-actions">
+      <button className="admin-action-btn" onClick={toggleLanguage} type="button" aria-label="Toggle Language">
+        <Globe size={18} />
+        <span className="admin-action-label" style={{ fontWeight: 'bold' }}>{i18n.language === 'am' ? 'አማ' : 'EN'}</span>
+      </button>
       <NotificationButton />
       <NavLink to="/settings" className="admin-action-btn">
         <Settings size={18} />
-        <span className="admin-action-label">Settings</span>
+        <span className="admin-action-label">{t('admin.settings', 'Settings')}</span>
       </NavLink>
       <button 
         className="admin-action-btn admin-action-btn--logout" 
@@ -23,7 +36,7 @@ export default function ActionButtons({ onLogout, isLoggingOut }) {
         ) : (
           <LogOut size={18} />
         )}
-        <span className="admin-action-label">Logout</span>
+        <span className="admin-action-label">{t('admin.logout', 'Logout')}</span>
       </button>
     </div>
   );

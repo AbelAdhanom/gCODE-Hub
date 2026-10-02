@@ -45,7 +45,7 @@ class NotificationService {
     try {
       const notifications = await publicApi.getNotifications();
       if (!Array.isArray(notifications)) return 0;
-      return notifications.filter(n => n.status === 'unread').length;
+      return notifications.filter(n => !n.read).length;
     } catch (error) {
       console.error('Failed to get unread count:', error);
       return 0;

@@ -61,6 +61,20 @@ const normalizeNewsList = (news) => {
   if (!Array.isArray(news)) return news;
   return news.map(normalizeNews);
 };
+
+const normalizeNotification = (n) => {
+  if (!n) return n;
+  return {
+    ...n,
+    message: n.message || n.body || n.description,
+    read: n.read !== undefined ? n.read : (n.status === 'read'),
+  };
+};
+
+const normalizeNotifications = (ns) => {
+  if (!Array.isArray(ns)) return ns;
+  return ns.map(normalizeNotification);
+};
 const auth = () => {
   const token = localStorage.getItem('auth_token');
   return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
@@ -170,7 +184,7 @@ class PublicApiService {
     return normalizeNews(resource(await apiService.get(withLanguage(`/v1/public/news/${id}`))));
   }
   async getNotifications() {
-    return collection(await apiService.get('/v1/public/notifications', auth()));
+    return normalizeNotifications(collection(await apiService.get('/v1/public/notifications', auth())));
   }
   async markNotificationRead(id) {
     return resource(await apiService.patch(`/v1/public/notifications/${id}/read`, undefined, auth()));
@@ -178,11 +192,27 @@ class PublicApiService {
   async markAllNotificationsRead() {
     return resource(await apiService.patch('/v1/public/notifications/read-all', undefined, auth()));
   }
+  // Communications
   async sendCommunication(data) {
     return resource(await apiService.post('/v1/public/communications', data, auth()));
   }
+  async getMyCommunications() {
+    return collection(await apiService.get('/v1/public/communications/my-tickets', auth()));
+  }
+  async getCommunicationById(id) {
+    return resource(await apiService.get(`/v1/public/communications/my-tickets/${id}`, auth()));
+  }
+  async replyToCommunication(id, message) {
+    return resource(await apiService.post(`/v1/public/communications/my-tickets/${id}/reply`, { message }, auth()));
+  }
+
   async health() {
     return apiService.get('/health');
+  }
+
+  // FAQs
+  async getFaqs() {
+    return collection(await apiService.get(withLanguage('/v1/faqs')));
   }
 }
 

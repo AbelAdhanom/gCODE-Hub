@@ -7,6 +7,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { isNetworkError, publicApi } from '../services/publicApi';
+import { useTranslation } from 'react-i18next';
 import './styles/sprint3-public.css';
 
 // All data will be fetched from database
@@ -163,13 +164,13 @@ function useRemoteItem(seed,loader,key){
   return{data: current, x: current, loading, error}
 }
 
-const Card=({children,unread=false})=><article className={`s3-card${unread?' s3-unread':''}`}>{children}</article>;
-const Pill=({children})=><span className="s3-pill">{children}</span>;
-const Loading=()=> <Card><div className="s3-loading" aria-live="polite">Loading…</div></Card>;
-const ErrorBox=({message})=><div className="s3-error" role="alert">{message}</div>;
-const Empty=({children})=><Card><div className="s3-empty">{children}</div></Card>;
+export const Card=({children,unread=false})=><article className={`s3-card${unread?' s3-unread':''}`}>{children}</article>;
+export const Pill=({children})=><span className="s3-pill">{children}</span>;
+export const Loading=()=> <Card><div className="s3-loading" aria-live="polite">Loading…</div></Card>;
+export const ErrorBox=({message})=><div className="s3-error" role="alert">{message}</div>;
+export const Empty=({children})=><Card><div className="s3-empty">{children}</div></Card>;
 
-const Shell=({kicker,title,subtitle,children})=><main className="s3-page"><div className="s3-container"><header className="s3-hero"><div className="s3-kicker">{kicker}</div><h1 className="s3-title">{title}</h1>{subtitle&&<p className="s3-subtitle">{subtitle}</p>}</header>{children}</div></main>;
+export const Shell=({kicker,title,subtitle,children})=><main className="s3-page"><div className="s3-container"><header className="s3-hero"><div className="s3-kicker">{kicker}</div><h1 className="s3-title">{title}</h1>{subtitle&&<p className="s3-subtitle">{subtitle}</p>}</header>{children}</div></main>;
 
 function Sprint3Success({icon,title,message,refNumber,links=[]}){
   return <div className="s3-success" role="status" aria-live="polite">
@@ -861,6 +862,7 @@ export function MyConsultationsPage(){
 }
 
 export function EventsPage(){
+  const { t } = useTranslation();
   const{data,loading,error}=useRemoteList(events,publicApi.getEvents,'events');
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -875,10 +877,10 @@ export function EventsPage(){
       const matchSearch = !search || item.title?.toLowerCase().includes(search.toLowerCase()) || item.location?.toLowerCase().includes(search.toLowerCase());
       const matchCategory = categoryFilter === 'all' || item.category === categoryFilter;
       return matchSearch && matchCategory;
-    });
+    }).sort((a, b) => new Date(b.startsAt || b.date || b.createdAt || 0) - new Date(a.startsAt || a.date || a.createdAt || 0));
   }, [data, search, categoryFilter]);
 
-  return <Shell kicker="What's happening" title="Events" subtitle="Discover upcoming events, workshops and community activities">
+  return <Shell kicker={t('events.kicker', "What's happening")} title={t('events.title', 'Events')} subtitle={t('events.subtitle', 'Discover upcoming events, workshops and community activities')}>
     {error&&<ErrorBox message={error}/>}
     
     {/* Filters Section */}
@@ -896,7 +898,7 @@ export function EventsPage(){
       }}>
         <input 
           type="text"
-          placeholder="Search events or locations…"
+          placeholder={t('events.searchPlaceholder', 'Search events or locations…')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{
@@ -925,53 +927,68 @@ export function EventsPage(){
         >
           {categories.map(cat => (
             <option key={cat} value={cat}>
-              {cat === 'all' ? 'All Categories' : cat}
+              {cat === 'all' ? t('events.allCategories', 'All Categories') : cat}
             </option>
           ))}
         </select>
         <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
-          Showing {filtered.length} of {data.length}
+          {t('events.showing', { count: filtered.length, total: data.length, defaultValue: `Showing ${filtered.length} of ${data.length}` })}
         </span>
       </div>
     )}
 
     {loading&&<Loading/>}
-    {!loading&&!filtered.length?<Empty>No events match your filters</Empty>:
+    {!loading&&!filtered.length?<Empty>{t('events.emptyTitle', 'No events match your filters')}</Empty>:
     <div className="s3-grid">
-      {filtered.map(x=><Card key={x.id}>
-        {x.imageUrl && (
-          <div style={{ 
-            width: '100%', 
-            height: '180px', 
-            marginBottom: 16, 
-            borderRadius: '8px', 
-            overflow: 'hidden',
-            background: '#f1f5f9'
-          }}>
-            <img 
-              src={x.imageUrl} 
-              alt={x.title}
-              style={{ 
+      {filtered.map(x => {
+        const deadlineDate = x.deadline || x.endsAt || x.startsAt || x.date;
+        const isPast = deadlineDate ? new Date(deadlineDate) < new Date() : false;
+        return (
+          <Card key={x.id} style={{ opacity: isPast ? 0.8 : 1 }}>
+            {x.imageUrl && (
+              <div style={{ 
                 width: '100%', 
-                height: '100%', 
-                objectFit: 'cover',
-              }}
-              onError={(e) => {
-                e.target.style.display = 'none';
-              }}
-            />
-          </div>
-        )}
-        <Pill>{x.category||'Event'}</Pill>
-        <h2>{x.title}</h2>
-        <p>{x.description}</p>
-        <div className="s3-meta">
-          <span><Calendar size={14}/> {x.startsAt||x.date?fmt(x.startsAt||x.date):'Date TBA'}</span>
-          <span><Clock size={14}/> {x.startsAt?new Date(x.startsAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):(x.time||'Time TBA')}</span>
-          <span><MapPin size={14}/> {x.location||'Location TBA'}</span>
-        </div>
-        <Link className="s3-btn" to={`/events/${x.id}`}>View Event</Link>
-      </Card>)}
+                height: '180px', 
+                marginBottom: 16, 
+                borderRadius: '8px', 
+                overflow: 'hidden',
+                background: '#f1f5f9',
+                position: 'relative'
+              }}>
+                {isPast && (
+                  <div style={{ position: 'absolute', top: 12, right: 12, background: 'rgba(0,0,0,0.7)', color: 'white', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 600, zIndex: 1 }}>
+                    Past Event
+                  </div>
+                )}
+                <img 
+                  src={x.imageUrl} 
+                  alt={x.title}
+                  style={{ 
+                    width: '100%', 
+                    height: '100%', 
+                    objectFit: 'cover',
+                    filter: isPast ? 'grayscale(0.8)' : 'none'
+                  }}
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                  }}
+                />
+              </div>
+            )}
+            <Pill>{x.category||t('events.defaultType', 'Event')}</Pill>
+            <h2>{x.title}</h2>
+            <p>{x.description}</p>
+            <div className="s3-meta">
+              <span><Calendar size={14}/> {x.startsAt||x.date?fmt(x.startsAt||x.date):t('events.dateTBA', 'Date TBA')}</span>
+              <span><Clock size={14}/> {x.startsAt?new Date(x.startsAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):(x.time||t('events.timeTBA', 'Time TBA'))}</span>
+              <span><MapPin size={14}/> {x.location||t('events.locationTBA', 'Location TBA')}</span>
+            </div>
+            <Link className="s3-btn" style={isPast ? { background: '#e2e8f0', color: '#475569', borderColor: '#e2e8f0' } : {}} to={`/events/${x.id}`}>
+              {t('events.viewEvent', 'View Event')}
+            </Link>
+          </Card>
+        );
+      })}
     </div>}
   </Shell>
 }
@@ -1006,6 +1023,10 @@ export function EventDetailsPage(){
   const capacity = typeof x.capacity === 'number' ? x.capacity : 100;
   const registeredCount = typeof x.registeredCount === 'number' ? x.registeredCount : 0;
   const remainingSeats = Math.max(0, capacity - registeredCount);
+  
+  const deadlineDate = x.deadline || x.endsAt || x.startsAt || x.date;
+  const isPast = deadlineDate ? new Date(deadlineDate) < new Date() : false;
+
   const isSoldOut = remainingSeats <= 0;
   const isFewLeft = !isSoldOut && remainingSeats <= 10;
   const fillPct = Math.min(100, Math.round((registeredCount / capacity) * 100));
@@ -1013,7 +1034,7 @@ export function EventDetailsPage(){
   return(
     <main className="evt-page">
       {/* Hero Banner */}
-      <div className="evt-hero">
+      <div className="evt-hero" style={{ filter: isPast ? 'grayscale(0.6)' : 'none' }}>
         {x.imageUrl&&(
           <img src={x.imageUrl} alt={x.title} className="evt-hero__img"
             onError={e=>e.target.style.display='none'}/>
@@ -1027,7 +1048,9 @@ export function EventDetailsPage(){
             <span><Clock size={15}/> {timeStr}</span>
             <span><MapPin size={15}/> {x.location||'Location TBA'}</span>
             <span>
-              {isSoldOut ? (
+              {isPast ? (
+                <span className="evt-status-pill" style={{background: 'rgba(255,255,255,0.2)', color: '#fff'}}>Past Event</span>
+              ) : isSoldOut ? (
                 <span className="evt-status-pill evt-status-pill--red">Sold Out</span>
               ) : isFewLeft ? (
                 <span className="evt-status-pill evt-status-pill--amber">Only {remainingSeats} Seats Left</span>
@@ -1068,10 +1091,12 @@ export function EventDetailsPage(){
           {/* Sidebar */}
           <aside className="evt-sidebar">
             {/* Live Seat Availability Card */}
-            <div className="evt-card" style={{border:'1.5px solid #fed7aa',background:'#fffaf5'}}>
-              <div className="evt-section-label" style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+            <div className="evt-card" style={{border: isPast ? '1px solid #e2e8f0' : '1.5px solid #fed7aa',background: isPast ? '#f8fafc' : '#fffaf5'}}>
+              <div className="evt-section-label" style={{display:'flex',justifyContent:'space-between',alignItems:'center', color: isPast ? '#64748b' : undefined}}>
                 <span>Seat Availability</span>
-                {isSoldOut ? (
+                {isPast ? (
+                  <span className="evt-status-pill" style={{background:'#e2e8f0', color:'#475569'}}>Ended</span>
+                ) : isSoldOut ? (
                   <span className="evt-status-pill evt-status-pill--red">Fully Booked</span>
                 ) : isFewLeft ? (
                   <span className="evt-status-pill evt-status-pill--amber">Selling Fast</span>
@@ -1080,7 +1105,7 @@ export function EventDetailsPage(){
                 )}
               </div>
 
-              <div className="evt-seat-meter" style={{margin:'10px 0 14px',background:'#ffffff'}}>
+              <div className="evt-seat-meter" style={{margin:'10px 0 14px',background:'#ffffff', opacity: isPast ? 0.7 : 1}}>
                 <div className="evt-seat-meter__header">
                   <span>Capacity Filled</span>
                   <span style={{color:isSoldOut?'#b91c1c':isFewLeft?'#b45309':'#15803d'}}>{fillPct}%</span>
@@ -1088,17 +1113,21 @@ export function EventDetailsPage(){
                 <div className="evt-seat-meter__bar">
                   <div className="evt-seat-meter__fill" style={{
                     width:`${fillPct}%`,
-                    background:isSoldOut?'#ef4444':isFewLeft?'#f59e0b':'#10b981'
+                    background: isPast ? '#94a3b8' : isSoldOut?'#ef4444':isFewLeft?'#f59e0b':'#10b981'
                   }}/>
                 </div>
                 <div className="evt-seat-meter__stats">
                   <span>Booked: <strong>{registeredCount}</strong></span>
-                  <span>Available: <strong style={{color:isSoldOut?'#b91c1c':'#ea580c'}}>{remainingSeats}</strong></span>
+                  <span>Available: <strong style={{color:isPast?'#64748b':isSoldOut?'#b91c1c':'#ea580c'}}>{remainingSeats}</strong></span>
                   <span>Total: <strong>{capacity}</strong></span>
                 </div>
               </div>
 
-              {isSoldOut ? (
+              {isPast ? (
+                <button className="evt-cta-btn" disabled style={{background:'#94a3b8',boxShadow:'none'}}>
+                  Registration Closed
+                </button>
+              ) : isSoldOut ? (
                 <button className="evt-cta-btn" disabled style={{background:'#94a3b8',boxShadow:'none'}}>
                   Capacity Reached (Sold Out)
                 </button>
@@ -1693,7 +1722,7 @@ export function NewsPage(){
       const matchSearch = !search || item.title?.toLowerCase().includes(search.toLowerCase()) || item.excerpt?.toLowerCase().includes(search.toLowerCase());
       const matchCategory = categoryFilter === 'all' || item.category === categoryFilter;
       return matchSearch && matchCategory;
-    });
+    }).sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0));
   }, [data, search, categoryFilter]);
 
   return <Shell kicker="Updates & insights" title="News" subtitle="Read the latest stories, announcements and technology insights from gCODE Hub">
@@ -1783,7 +1812,10 @@ export function NewsPage(){
         <Pill>{x.category||'News'}</Pill>
         <h2>{x.title}</h2>
         <p>{x.excerpt||x.description||''}</p>
-        <small>{x.date?fmt(x.date):''}</small>
+        <div className="s3-meta">
+          <span><Calendar size={14}/> {x.date?fmt(x.date):''}</span>
+          <span><Clock size={14}/> {x.date?new Date(x.date).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}</span>
+        </div>
         <div className="s3-actions">
           <Link className="s3-btn" to={`/news/${x.id}`}>Read Article</Link>
         </div>
@@ -1970,7 +2002,7 @@ export function CommunicationPage(){
           refNumber={refNumber} 
           links={[
             {label:"← Back to Home",to:"/"},
-            {label:"View Notifications",to:"/notifications",primary:true}
+            {label:"View My Messages",to:"/my-communications",primary:true}
           ]}
         />:
         <form className="s3-form" onSubmit={submit}>

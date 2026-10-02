@@ -205,11 +205,54 @@ export class NotificationsService {
     });
   }
 
+  async markAsReadAdmin(notificationId: string) {
+    const notification = await this.db.notification.findUnique({
+      where: { id: notificationId },
+    });
+
+    if (!notification) {
+      throw new NotFoundException('Notification not found');
+    }
+
+    return this.db.notification.update({
+      where: { id: notificationId },
+      data: { status: 'read' },
+    });
+  }
+
   async markAllNotificationsAsRead(userId: string) {
     return this.db.notification.updateMany({
       where: { userId, status: 'unread' },
       data: { status: 'read' },
     });
+  }
+
+  async markAllAsReadAdmin() {
+    return this.db.notification.updateMany({
+      where: { status: 'unread' },
+      data: { status: 'read' },
+    });
+  }
+
+  async getUnreadCount(userId?: string) {
+    if (userId) {
+      return this.db.notification.count({
+        where: { userId, status: 'unread' },
+      });
+    }
+    return this.db.notification.count({
+      where: { status: 'unread' },
+    });
+  }
+
+  async clearAllNotifications(userId: string) {
+    return this.db.notification.deleteMany({
+      where: { userId },
+    });
+  }
+
+  async clearAllAdmin() {
+    return this.db.notification.deleteMany({});
   }
 
   async createNotification(userId: string, dto: any) {

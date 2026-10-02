@@ -35,11 +35,11 @@ export class NotificationsApi {
       return (Array.isArray(data) ? data : data?.data || []).map(notification => ({
         id: notification._id || notification.id,
         title: notification.title,
-        message: notification.message || notification.description,
+        message: notification.message || notification.body || notification.description,
         type: notification.type, // 'vacancy_application', 'tender_proposal', 'internship_application', etc.
-        read: notification.read || false,
+        read: notification.read !== undefined ? notification.read : (notification.status === 'read'),
         createdAt: notification.createdAt,
-        link: notification.link, // URL to view the item
+        link: notification.link || notification.relatedEntityId, // URL to view the item
         color: getNotificationColor(notification.type),
         icon: getNotificationIcon(notification.type)
       }));

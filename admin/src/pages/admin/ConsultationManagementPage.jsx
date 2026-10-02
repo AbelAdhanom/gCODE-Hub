@@ -16,6 +16,10 @@ export default function ConsultationManagementPage() {
   const [updating, setUpdating] = useState(null);
   const [deleting, setDeleting] = useState(null);
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 3;
+
+
   const loadConsultations = async () => {
     try {
       setLoading(true);
@@ -46,6 +50,14 @@ export default function ConsultationManagementPage() {
       return matchSearch && matchStatus;
     });
   }, [consultations, search, statusFilter]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter]);
+
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+  const paginatedConsultations = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
 
   const handleStatusUpdate = async (id, newStatus) => {
     try {
@@ -181,7 +193,7 @@ export default function ConsultationManagementPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((consultation) => {
+                {paginatedConsultations.map((consultation) => {
                   const status = getStatusBadge(consultation.status);
                   return (
                     <tr key={consultation.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
@@ -273,6 +285,14 @@ export default function ConsultationManagementPage() {
         ) : (
           <div className="card" style={{ padding: 40, textAlign: 'center' }}>
             <p style={{ color: '#94a3b8' }}>No consultation requests match the current filters.</p>
+          </div>
+        )}
+
+        {!loading && totalPages > 1 && (
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 32 }}>
+            <button className="btn btn-secondary btn-sm" disabled={currentPage === 1} onClick={() => setCurrentPage(p => Math.max(1, p - 1))}>Previous</button>
+            <span style={{ color: '#64748b', fontSize: '0.9rem', fontWeight: 500 }}>Page {currentPage} of {totalPages}</span>
+            <button className="btn btn-secondary btn-sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}>Next</button>
           </div>
         )}
       </div>
