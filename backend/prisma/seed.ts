@@ -205,6 +205,37 @@ const events = [
   },
 ];
 
+const faqs = [
+  {
+    question: 'What services does gCODE-Hub offer?',
+    answer: 'We provide software development, digital transformation consulting, training programs, and technology-enabled business solutions for individuals and organizations.',
+    category: 'General',
+    isPublished: true,
+    order: 1,
+  },
+  {
+    question: 'Can I request a custom software solution?',
+    answer: 'Yes. We work with clients to understand their business needs and build tailored digital products, integrations, and operational systems.',
+    category: 'Services',
+    isPublished: true,
+    order: 2,
+  },
+  {
+    question: 'Do you offer training for individuals and teams?',
+    answer: 'Yes. We run practical training programs, bootcamps, and corporate capacity-building sessions in technology, project management, and digital skills.',
+    category: 'Training',
+    isPublished: true,
+    order: 3,
+  },
+  {
+    question: 'How can I apply for an internship or job opening?',
+    answer: 'Visit the careers page and review the current vacancies and internship opportunities. You can submit your application directly through the relevant listing form.',
+    category: 'Careers',
+    isPublished: true,
+    order: 4,
+  },
+];
+
 async function main() {
   // Create admin role and user first
   let adminRole = await prisma.role.findUnique({ where: { name: 'admin' } });
@@ -416,7 +447,14 @@ async function main() {
     });
   }
 
-  console.log(`Seeded ${products.length} products, ${services.length} services, ${events.length} events, and sample consultation requests.`);
+  for (const faq of faqs) {
+    const existing = await prisma.faq.findFirst({ where: { question: faq.question } });
+    if (!existing) {
+      await prisma.faq.create({ data: faq });
+    }
+  }
+
+  console.log(`Seeded ${products.length} products, ${services.length} services, ${events.length} events, ${faqs.length} FAQs, and sample consultation requests.`);
 }
 
 main()

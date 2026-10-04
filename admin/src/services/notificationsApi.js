@@ -29,7 +29,7 @@ export class NotificationsApi {
       if (options.type) params.append('type', options.type);
 
       const query = params.toString() ? `?${params.toString()}` : '';
-      const data = await apiService.get(`/admin/notifications${query}`);
+      const data = await apiService.get(`/v1/admin/notifications${query}`);
       
       // Format notifications with proper structure
       return (Array.isArray(data) ? data : data?.data || []).map(notification => ({
@@ -55,7 +55,7 @@ export class NotificationsApi {
    */
   async getUnreadCount() {
     try {
-      const data = await apiService.get('/admin/notifications/count/unread');
+      const data = await apiService.get('/v1/admin/notifications/count/unread');
       return data?.count || 0;
     } catch (err) {
       console.error('Failed to fetch unread count:', err);
@@ -70,7 +70,7 @@ export class NotificationsApi {
    */
   async markAsRead(notificationId) {
     try {
-      return await apiService.patch(`/admin/notifications/${notificationId}`, { read: true });
+      return await apiService.patch(`/v1/admin/notifications/${notificationId}`, { read: true });
     } catch (err) {
       console.error('Failed to mark notification as read:', err);
       throw err;
@@ -83,7 +83,7 @@ export class NotificationsApi {
    */
   async markAllAsRead() {
     try {
-      return await apiService.post('/admin/notifications/mark-all-read', {});
+      return await apiService.post('/v1/admin/notifications/mark-all-read', {});
     } catch (err) {
       console.error('Failed to mark all notifications as read:', err);
       throw err;
@@ -97,7 +97,7 @@ export class NotificationsApi {
    */
   async clearNotification(notificationId) {
     try {
-      return await apiService.delete(`/admin/notifications/${notificationId}`);
+      return await apiService.delete(`/v1/admin/notifications/${notificationId}`);
     } catch (err) {
       console.error('Failed to clear notification:', err);
       throw err;
@@ -110,7 +110,7 @@ export class NotificationsApi {
    */
   async clearAllNotifications() {
     try {
-      return await apiService.post('/admin/notifications/clear-all', {});
+      return await apiService.post('/v1/admin/notifications/clear-all', {});
     } catch (err) {
       console.error('Failed to clear all notifications:', err);
       throw err;
