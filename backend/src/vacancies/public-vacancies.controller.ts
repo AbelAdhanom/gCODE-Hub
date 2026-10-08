@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Query, Param, Body, HttpCode, NotFoundException, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { VacanciesService } from './vacancies.service';
-import { QueryVacancyDto, PaginatedVacancyResponse, VacancyWithCategory, InternshipApplicationDto } from './dto';
+import { QueryVacancyDto, PaginatedVacancyResponse, VacancyWithCategory, InternshipApplicationDto, VacancyApplicationDto } from './dto';
 import { DatabaseService } from '../database/database.service';
 import * as bcrypt from 'bcrypt';
 
@@ -78,12 +78,12 @@ export class PublicVacanciesController {
   @HttpCode(201)
   async applyForVacancy(
     @Param('id') vacancyId: string,
-    @Body() body: { firstName?: string; lastName?: string; email: string; phone?: string; portfolio?: string; coverLetter?: string; cvUrl?: string },
+    @Body() body: VacancyApplicationDto,
   ) {
     const { firstName, lastName, email, phone, portfolio, coverLetter, cvUrl } = body;
 
     // 1. Find or create user
-    const emailLower = email ? email.toLowerCase().trim() : `applicant_${Date.now()}@example.com`;
+    const emailLower = email.toLowerCase().trim();
     let user = await this.db.user.findUnique({ where: { email: emailLower } });
     
     if (!user) {
