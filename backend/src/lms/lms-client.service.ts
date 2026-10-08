@@ -24,6 +24,10 @@ export class LmsClientService {
   private readonly lmsPassword = process.env.LMS_PASSWORD || '';
   private readonly lmsSystemType = process.env.LMS_SYSTEM || 'moodle'; // moodle, canvas, d2l, custom
 
+  private getErrorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
+  }
+
   /**
    * GCH-143: LMS API Endpoints Documentation
    * 
@@ -70,7 +74,7 @@ export class LmsClientService {
       this.logger.log(`✅ Successfully fetched ${Array.isArray(data) ? data.length : 1} courses`);
       return Array.isArray(data) ? data : [data];
     } catch (error) {
-      this.logger.error(`❌ Failed to fetch courses: ${error.message}`);
+      this.logger.error(`❌ Failed to fetch courses: ${this.getErrorMessage(error)}`);
       throw error;
     }
   }
@@ -95,7 +99,7 @@ export class LmsClientService {
       const data = await this.makeRequest('GET', endpoint, null, options);
       return data;
     } catch (error) {
-      this.logger.error(`❌ Failed to fetch course ${courseId}: ${error.message}`);
+      this.logger.error(`❌ Failed to fetch course ${courseId}: ${this.getErrorMessage(error)}`);
       throw error;
     }
   }
@@ -120,7 +124,7 @@ export class LmsClientService {
       const data = await this.makeRequest('GET', endpoint, null, options);
       return Array.isArray(data) ? data[0] : data;
     } catch (error) {
-      this.logger.error(`❌ Failed to fetch trainer ${trainerId}: ${error.message}`);
+      this.logger.error(`❌ Failed to fetch trainer ${trainerId}: ${this.getErrorMessage(error)}`);
       throw error;
     }
   }
@@ -146,7 +150,7 @@ export class LmsClientService {
       this.logger.log(`✅ Authentication successful`);
       return true;
     } catch (error) {
-      this.logger.error(`❌ Authentication failed: ${error.message}`);
+      this.logger.error(`❌ Authentication failed: ${this.getErrorMessage(error)}`);
       return false;
     }
   }
@@ -193,7 +197,7 @@ export class LmsClientService {
               reject(new Error(`LMS API error: ${res.statusCode} ${res.statusMessage}`));
             }
           } catch (e) {
-            reject(new Error(`Failed to parse LMS response: ${e.message}`));
+            reject(new Error(`Failed to parse LMS response: ${this.getErrorMessage(e)}`));
           }
         });
       });
@@ -241,7 +245,7 @@ export class LmsClientService {
     } catch (error) {
       return {
         success: false,
-        message: `❌ LMS connection failed: ${error.message}`,
+        message: `❌ LMS connection failed: ${this.getErrorMessage(error)}`,
       };
     }
   }
