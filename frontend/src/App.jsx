@@ -36,11 +36,14 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+import Chatbot from './components/common/Chatbot';
+
 function AppContent() {
   return (
     <>
       <ScrollToTop />
       <AppRoutes />
+      <Chatbot />
     </>
   );
 }

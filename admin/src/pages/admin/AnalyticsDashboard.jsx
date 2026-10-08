@@ -19,6 +19,7 @@ import {
   Sparkles,
   Printer
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import { useAnalytics } from '../../hooks/useAnalytics';
 import { analyticsApi } from '../../services/analyticsApi';
@@ -46,6 +47,7 @@ const PRESET_OPTIONS = [
 ];
 
 export default function AnalyticsDashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
 
@@ -246,7 +248,7 @@ export default function AnalyticsDashboard() {
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent'
               }}>
-                Executive Analytics Dashboard
+                {t('admin.analytics.title', 'Executive Analytics Dashboard')}
               </h1>
               <p style={{
                 fontSize: '1.02rem',
@@ -255,7 +257,7 @@ export default function AnalyticsDashboard() {
                 maxWidth: 620,
                 lineHeight: 1.6
               }}>
-                Comprehensive cross-platform metrics, resource usage trends, multidimensional insights, and conversion analysis for data-driven decisions.
+                {t('admin.analytics.subtitle', 'Comprehensive cross-platform metrics, resource usage trends, multidimensional insights, and conversion analysis for data-driven decisions.')}
               </p>
             </div>
 
@@ -409,10 +411,10 @@ export default function AnalyticsDashboard() {
               }}>
                 <BarChart3 size={18} />
               </div>
-              Select Resource Analytics
+              {t('admin.analytics.selectResource', 'Select Resource Analytics')}
             </h3>
             <span style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 500 }}>
-              Viewing: <strong style={{ color: currentResourceConfig.color }}>{currentResourceConfig.label}</strong>
+              {t('admin.analytics.viewing', 'Viewing')}: <strong style={{ color: currentResourceConfig.color }}>{t(`admin.analytics.resource.${currentResourceConfig.id}`, currentResourceConfig.label)}</strong>
             </span>
           </div>
 
@@ -451,7 +453,7 @@ export default function AnalyticsDashboard() {
                   className="resource-tab-btn"
                 >
                   <Icon size={20} color={isSelected ? res.color : '#64748b'} />
-                  <span>{res.label}</span>
+                  <span>{t(`admin.analytics.resource.${res.id}`, res.label)}</span>
                 </button>
               );
             })}
@@ -481,7 +483,7 @@ export default function AnalyticsDashboard() {
                   gap: 10
                 }}>
                   <Calendar size={18} color="#ff8a00" />
-                  Time Period Filter
+                  {t('admin.analytics.timeFilter', 'Time Period Filter')}
                 </h3>
                 <span style={{
                   fontSize: '0.85rem',
@@ -492,7 +494,7 @@ export default function AnalyticsDashboard() {
                   fontWeight: 600,
                   border: '1px solid rgba(255, 138, 0, 0.2)'
                 }}>
-                  📅 Range: <strong>{formatDateRange(dateRange)}</strong>
+                  📅 {t('admin.analytics.range', 'Range')}: <strong>{formatDateRange(dateRange)}</strong>
                 </span>
               </div>
 
@@ -521,7 +523,7 @@ export default function AnalyticsDashboard() {
                         boxShadow: isActive ? '0 4px 12px rgba(255, 138, 0, 0.25)' : 'none'
                       }}
                     >
-                      {preset.label}
+                      {t(`admin.analytics.preset.${preset.value}`, preset.label)}
                     </button>
                   );
                 })}
@@ -540,7 +542,7 @@ export default function AnalyticsDashboard() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 16 }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#030359', marginBottom: 8 }}>
-                        Start Date
+                        {t('admin.analytics.startDate', 'Start Date')}
                       </label>
                       <input
                         type="date"
@@ -558,7 +560,7 @@ export default function AnalyticsDashboard() {
                     </div>
                     <div>
                       <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#030359', marginBottom: 8 }}>
-                        End Date
+                        {t('admin.analytics.endDate', 'End Date')}
                       </label>
                       <input
                         type="date"
@@ -586,7 +588,7 @@ export default function AnalyticsDashboard() {
                       justifyContent: 'center'
                     }}
                   >
-                    Apply Custom Date Range
+                    {t('admin.analytics.applyCustom', 'Apply Custom Date Range')}
                   </button>
                 </div>
               )}

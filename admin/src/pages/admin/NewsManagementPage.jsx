@@ -3,6 +3,7 @@ import { Edit3, Eye, FileText, Plus, RefreshCw, Search, Trash2, Image as ImageIc
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import { newsApi } from '../../services/newsApi';
+import { useTranslation } from 'react-i18next';
 
 const ITEMS_PER_PAGE = 3;
 
@@ -11,6 +12,7 @@ const normalize = (item) => ({ id: item.id ?? item._id, title: item.title ?? '',
 const statusClass = { published: 'badge-green', draft: 'badge-slate', archived: 'badge-amber' };
 
 export default function NewsManagementPage() {
+  const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
@@ -66,15 +68,15 @@ export default function NewsManagementPage() {
     <div className="admin-page admin-content-page">
       <div className="page-container">
         <PageHeader
-          badge={{ label: 'CONTENT MANAGEMENT', className: 'badge-orange' }}
-          title="News Management"
-          subtitle="Create, edit, publish, and organize news articles for the public website."
+          badge={{ label: t('admin.news.management', 'CONTENT MANAGEMENT'), className: 'badge-orange' }}
+          title={t('admin.news.title', 'News Management')}
+          subtitle={t('admin.news.subtitle', 'Create, edit, publish, and organize news articles for the public website.')}
         >
           <Link to="/news/create" className="btn btn-primary">
-            <Plus size={17} /> Add News
+            <Plus size={17} /> {t('admin.news.create', 'Add News')}
           </Link>
           <button className="btn btn-ghost" onClick={load} disabled={loading}>
-            <RefreshCw size={16} className={loading ? 'spin-icon' : ''} /> Refresh
+            <RefreshCw size={16} className={loading ? 'spin-icon' : ''} /> {t('admin.internships.refresh', 'Refresh')}
           </button>
         </PageHeader>
 
@@ -96,7 +98,7 @@ export default function NewsManagementPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search headlines or authors…"
+              placeholder={t('admin.news.searchPlaceholder', 'Search headlines or authors…')}
               style={{ minWidth: 200, maxWidth: 280 }}
             />
           </div>
@@ -111,28 +113,28 @@ export default function NewsManagementPage() {
             cursor: 'pointer', 
             transition: 'all 0.2s' 
           }}>
-            <option value="all">All statuses</option>
-            <option value="published">Published</option>
-            <option value="draft">Draft</option>
-            <option value="archived">Archived</option>
+            <option value="all">{t('admin.events.filters.allStatus', 'All statuses')}</option>
+            <option value="published">{t('admin.internships.filters.published', 'Published')}</option>
+            <option value="draft">{t('admin.internships.filters.draft', 'Draft')}</option>
+            <option value="archived">{t('admin.events.filters.archived', 'Archived')}</option>
           </select>
           <span className="toolbar-count">
-            {loading ? 'Loading…' : `${filtered.length} article${filtered.length === 1 ? '' : 's'}`}{totalPages > 1 && <span style={{ marginLeft: 12 }}>• Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></span>}
+            {loading ? t('admin.events.loading', 'Loading…') : t('admin.events.showing', { count: filtered.length, total: filtered.length, defaultValue: `${filtered.length} article${filtered.length === 1 ? '' : 's'}` })}{totalPages > 1 && <span style={{ marginLeft: 12 }}>• {t('admin.events.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}
           </span>
         </section>
 
         {loading ? (
           <div className="admin-empty-state">
             <div className="spinner" />
-            <p>Loading news…</p>
+            <p>{t('admin.events.loading', 'Loading news…')}</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="admin-empty-state">
             <FileText size={34} />
-            <h3>No news found</h3>
-            <p>{search || status !== 'all' ? 'Try changing your filters.' : 'Create your first article to get started.'}</p>
+            <h3>{t('admin.events.noItems', 'No news found')}</h3>
+            <p>{search || status !== 'all' ? t('admin.events.clearFilters', 'Try changing your filters.') : t('admin.events.createFirst', 'Create your first article to get started.')}</p>
             <Link to="/news/create" className="btn btn-primary">
-              <Plus size={16} /> Create Article
+              <Plus size={16} /> {t('admin.news.create', 'Create Article')}
             </Link>
           </div>
         ) : (
@@ -141,12 +143,12 @@ export default function NewsManagementPage() {
               <table className="admin-content-table">
                 <thead>
                   <tr>
-                    <th>Image</th>
-                    <th>Article</th>
-                    <th>Published</th>
-                    <th>Author</th>
-                    <th>Status</th>
-                    <th className="actions-col">Actions</th>
+                    <th>{t('admin.news.table.image', 'Image')}</th>
+                    <th>{t('admin.news.table.article', 'Article')}</th>
+                    <th>{t('admin.news.table.published', 'Published')}</th>
+                    <th>{t('admin.news.table.author', 'Author')}</th>
+                    <th>{t('admin.news.table.status', 'Status')}</th>
+                    <th className="actions-col">{t('admin.news.table.actions', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody>

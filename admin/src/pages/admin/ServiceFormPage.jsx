@@ -5,6 +5,7 @@ import PageHeader from '../../components/common/PageHeader';
 import UploadZone from '../../components/common/UploadZone';
 import { servicesApi } from '../../services/servicesApi';
 import { categoriesApi } from '../../services/categoriesApi';
+import { useTranslation } from 'react-i18next';
 
 const serviceTypeLabels = {
   consultancy: 'Consultancy',
@@ -12,6 +13,7 @@ const serviceTypeLabels = {
 };
 
 export default function ServiceFormPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -205,15 +207,15 @@ export default function ServiceFormPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-blue' }}
+          badge={{ label: isEditing ? t('admin.form.edit', 'EDIT') : t('admin.form.create', 'CREATE'), className: 'badge-blue' }}
           title={isEditing 
             ? (formData.serviceType === 'consultancy' ? 'Edit Consultancy' : 'Edit Training')
             : (formData.serviceType === 'consultancy' ? 'Create New Consultancy' : 'Create New Training')
           }
-          subtitle="Fill in the details to manage your service offering"
+          subtitle={t('admin.form.manageInfo', 'Fill in the details to manage your service offering')}
         >
           <Link to="/services" className="btn btn-ghost btn-sm">
-            <ArrowLeft size={14} /> Back to Services
+            <ArrowLeft size={14} /> {t('admin.form.backToList', 'Back to Services')}
           </Link>
         </PageHeader>
 
@@ -222,7 +224,7 @@ export default function ServiceFormPage() {
             <div className="content-icon"><Save size={19} /></div>
             <div>
               <h2>{formData.serviceType === 'consultancy' ? 'Consultancy details' : 'Training details'}</h2>
-              <p>Manage the information visitors will see for this service.</p>
+              <p>{t('admin.form.manageInfo', 'Manage the information visitors will see for this service.')}</p>
             </div>
           </div>
 
@@ -237,7 +239,7 @@ export default function ServiceFormPage() {
           {/* Service Type */}
           <div className="form-group full">
             <label htmlFor="serviceType" className="form-label">
-              Service Type *
+              {t('admin.form.serviceType', 'Service Type')} *
             </label>
             <select
               id="serviceType"
@@ -247,8 +249,8 @@ export default function ServiceFormPage() {
               className="form-control"
               disabled={isEditing}
             >
-              <option value="consultancy">Consultancy</option>
-              <option value="training">Training</option>
+              <option value="consultancy">{t('admin.form.consultancy', 'Consultancy')}</option>
+              <option value="training">{t('admin.form.training', 'Training')}</option>
             </select>
             <small style={{ color: '#64748b' }}>Specify the type of service</small>
           </div>
@@ -256,7 +258,7 @@ export default function ServiceFormPage() {
           {/* Title */}
           <div className="form-group">
             <label htmlFor="title" className="form-label">
-              Service Title *
+              {t('admin.form.title', 'Service Title')} *
             </label>
             <input
               id="title"
@@ -275,7 +277,7 @@ export default function ServiceFormPage() {
           {/* Description */}
           <div className="form-group">
             <label htmlFor="description" className="form-label">
-              Description *
+              {t('admin.form.description', 'Description')} *
             </label>
             <textarea
               id="description"
@@ -295,7 +297,7 @@ export default function ServiceFormPage() {
           <div className="form-group full" style={{ background: '#f8fafc', padding: '20px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontWeight: 600, color: '#030359' }}>
               <ImageIcon size={18} />
-              Service Image
+              {t('admin.form.imageUrl', 'Service Image')}
             </label>
             
             {/* Tab selection for image source */}
@@ -422,7 +424,7 @@ export default function ServiceFormPage() {
             {/* Price */}
             <div className="form-group">
               <label htmlFor="price" className="form-label">
-                Price *
+                {t('admin.form.price', 'Price')} *
               </label>
               <input
                 id="price"
@@ -441,7 +443,7 @@ export default function ServiceFormPage() {
             {/* Duration */}
             <div className="form-group">
               <label htmlFor="duration" className="form-label">
-                Duration *
+                {t('admin.form.duration', 'Duration')} *
               </label>
               <input
                 id="duration"
@@ -459,7 +461,7 @@ export default function ServiceFormPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="categoryId" className="form-label">Category</label>
+            <label htmlFor="categoryId" className="form-label">{t('admin.form.category', 'Category')}</label>
             <select id="categoryId" name="categoryId" value={formData.categoryId} onChange={handleChange} className="form-control">
               <option value="">No category</option>
               {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
@@ -467,14 +469,14 @@ export default function ServiceFormPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="targetAudience" className="form-label">Target Audience</label>
+            <label htmlFor="targetAudience" className="form-label">{t('admin.form.targetAudience', 'Target Audience')}</label>
             <input id="targetAudience" type="text" name="targetAudience" value={formData.targetAudience} onChange={handleChange} placeholder="e.g., SMEs, enterprise teams, or individuals" className="form-control" />
           </div>
 
           {/* Tags */}
           <div className="form-group">
             <label htmlFor="tags" className="form-label">
-              Tags (comma-separated)
+              {t('admin.form.tags', 'Tags (comma-separated)')}
             </label>
             <input
               id="tags"
@@ -492,7 +494,7 @@ export default function ServiceFormPage() {
           <div className="form-grid">
             <div className="form-group">
               <label htmlFor="status" className="form-label">
-                Status
+                {t('admin.form.status', 'Status')}
               </label>
               <select
                 id="status"
@@ -501,8 +503,8 @@ export default function ServiceFormPage() {
                 onChange={handleChange}
                 className="form-control"
               >
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
+                <option value="published">{t('admin.form.published', 'Published')}</option>
+                <option value="draft">{t('admin.form.draft', 'Draft')}</option>
               </select>
             </div>
 
@@ -515,7 +517,7 @@ export default function ServiceFormPage() {
                   onChange={handleChange}
                   style={{ width: 18, height: 18, cursor: 'pointer' }}
                 />
-                <span className="form-label" style={{ margin: 0 }}>Mark as Featured</span>
+                <span className="form-label" style={{ margin: 0 }}>{t('admin.form.markFeatured', 'Mark as Featured')}</span>
               </label>
             </div>
           </div>
@@ -534,12 +536,12 @@ export default function ServiceFormPage() {
                 </>
               ) : (
                 <>
-                  <Save size={14} /> {isEditing ? 'Update' : 'Create'} {serviceTypeLabels[formData.serviceType]}
+                  <Save size={14} /> {isEditing ? t('admin.form.update', 'Update') : t('admin.form.create', 'Create')}
                 </>
               )}
             </button>
             <Link to="/services" className="btn btn-ghost" style={{ pointerEvents: saving ? 'none' : 'auto', opacity: saving ? 0.6 : 1 }}>
-              Cancel
+              {t('admin.form.cancel', 'Cancel')}
             </Link>
           </div>
         </form>

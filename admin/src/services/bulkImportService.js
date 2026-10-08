@@ -1,9 +1,14 @@
 import { API_BASE_URL } from './api';
 
+const getAuthToken = () => {
+  const token = localStorage.getItem('auth_token') || localStorage.getItem('admin_auth_token') || '';
+  return token.replace('Bearer ', '').trim();
+};
+
 export const bulkImportService = {
   // Bulk import vacancies
   importVacancies: async (csvFile, previewData) => {
-    const token = localStorage.getItem('admin_auth_token');
+    const token = getAuthToken();
     if (!token) throw new Error('Authentication required');
 
     const formData = new FormData();
@@ -25,7 +30,7 @@ export const bulkImportService = {
 
   // Bulk import products
   importProducts: async (csvFile, previewData) => {
-    const token = localStorage.getItem('admin_auth_token');
+    const token = getAuthToken();
     if (!token) throw new Error('Authentication required');
 
     const formData = new FormData();
@@ -47,7 +52,7 @@ export const bulkImportService = {
 
   // Bulk import internships
   importInternships: async (csvFile, previewData) => {
-    const token = localStorage.getItem('admin_auth_token');
+    const token = getAuthToken();
     if (!token) throw new Error('Authentication required');
 
     const formData = new FormData();
@@ -69,7 +74,7 @@ export const bulkImportService = {
 
   // Bulk import services
   importServices: async (csvFile, previewData) => {
-    const token = localStorage.getItem('admin_auth_token');
+    const token = getAuthToken();
     if (!token) throw new Error('Authentication required');
 
     const formData = new FormData();
@@ -91,7 +96,7 @@ export const bulkImportService = {
 
   // Bulk import tenders
   importTenders: async (csvFile, previewData) => {
-    const token = localStorage.getItem('admin_auth_token');
+    const token = getAuthToken();
     if (!token) throw new Error('Authentication required');
 
     const formData = new FormData();

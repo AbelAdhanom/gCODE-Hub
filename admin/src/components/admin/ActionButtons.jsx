@@ -22,7 +22,7 @@ export default function ActionButtons({ onLogout, isLoggingOut }) {
       <NotificationButton />
       <NavLink to="/settings" className="admin-action-btn">
         <Settings size={18} />
-        <span className="admin-action-label">{t('admin.settings', 'Settings')}</span>
+        <span className="admin-action-label">{t('admin.settings.label', 'Settings')}</span>
       </NavLink>
       <button 
         className="admin-action-btn admin-action-btn--logout" 

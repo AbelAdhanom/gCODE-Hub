@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { MessageCircle, Search, Eye } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
@@ -7,6 +8,7 @@ import { communicationsApi } from '../../services/communicationsApi';
 import { formatDate } from '../../utils';
 
 export default function AdminCommunicationsPage() {
+  const { t } = useTranslation();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -61,8 +63,8 @@ export default function AdminCommunicationsPage() {
       <div className="page-container">
         <PageHeader
           badge={{ label: 'SUPPORT', className: 'badge-blue', icon: <MessageCircle size={14} /> }}
-          title="Communications & Feedback"
-          subtitle="Manage user feedback, support tickets, and direct messages"
+          title={t('admin.communication.title', 'Communications & Feedback')}
+          subtitle={t('admin.communication.subtitle', 'Manage user feedback, support tickets, and direct messages')}
         />
 
         <div style={{ marginBottom: 20 }}>
@@ -76,12 +78,12 @@ export default function AdminCommunicationsPage() {
             <table className="admin-course-table" style={{ width: '100%' }}>
               <thead className="admin-course-table-head">
                 <tr>
-                  <th>Subject</th>
-                  <th>User</th>
-                  <th>Category</th>
-                  <th>Status</th>
-                  <th>Submitted</th>
-                  <th style={{ textAlign: 'right' }}>Actions</th>
+                  <th>{t('admin.communication.subject', 'Subject')}</th>
+                  <th>{t('admin.auditLog.user', 'User')}</th>
+                  <th>{t('admin.faq.category', 'Category')}</th>
+                  <th>{t('admin.dashboard.status', 'Status')}</th>
+                  <th>{t('admin.communication.date', 'Submitted')}</th>
+                  <th style={{ textAlign: 'right' }}>{t('admin.dashboard.actions', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>

@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Save, ArrowLeft, MessageSquare } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { faqsApi } from '../../services/faqsApi';
 
 export default function AdminFaqFormPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = Boolean(id);
@@ -66,11 +68,11 @@ export default function AdminFaqFormPage() {
       <div className="page-container" style={{ maxWidth: 800 }}>
         <PageHeader
           badge={{ label: 'COMMUNITY', className: 'badge-orange', icon: <MessageSquare size={14} /> }}
-          title={isEdit ? "Edit FAQ" : "Add New FAQ"}
-          subtitle="Manage Frequently Asked Question details"
+          title={isEdit ? t('admin.faq.editQuestion', 'Edit FAQ') : t('admin.faq.addQuestion', 'Add New FAQ')}
+          subtitle={t('admin.faq.subtitle', 'Manage Frequently Asked Question details')}
         >
           <Link to="/faqs" className="btn btn-ghost btn-sm">
-            <ArrowLeft size={14} /> Back to FAQs
+            <ArrowLeft size={14} /> {t('admin.dashboard.cancel', 'Back to FAQs')}
           </Link>
         </PageHeader>
 
@@ -87,20 +89,20 @@ export default function AdminFaqFormPage() {
           </div>
 
           <div className="form-group" style={{ marginTop: 24 }}>
-            <label className="form-label">Answer</label>
+            <label className="form-label">{t('admin.faq.answer', 'Answer')}</label>
             <textarea 
               required
               className="input" 
               style={{ minHeight: 150, resize: 'vertical' }}
               value={form.answer} 
               onChange={e => setForm({...form, answer: e.target.value})} 
-              placeholder="Provide a detailed answer..."
+              placeholder={t('admin.faq.answer', 'Provide a detailed answer...')}
             />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 24 }}>
             <div className="form-group">
-              <label className="form-label">Category</label>
+              <label className="form-label">{t('admin.faq.category', 'Category')}</label>
               <input 
                 className="input" 
                 value={form.category} 
@@ -109,7 +111,7 @@ export default function AdminFaqFormPage() {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Order (Display Priority)</label>
+              <label className="form-label">{t('admin.faq.order', 'Order (Display Priority)')}</label>
               <input 
                 type="number"
                 className="input" 
@@ -128,14 +130,14 @@ export default function AdminFaqFormPage() {
                 onChange={e => setForm({...form, isPublished: e.target.checked})} 
                 style={{ width: 18, height: 18 }}
               />
-              <span style={{ fontWeight: 500, color: '#030359' }}>Publish this FAQ immediately</span>
+              <span style={{ fontWeight: 500, color: '#030359' }}>{t('admin.dashboard.published', 'Publish this FAQ immediately')}</span>
             </label>
           </div>
 
           <div style={{ marginTop: 32, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-            <Link to="/faqs" className="btn btn-ghost">Cancel</Link>
+            <Link to="/faqs" className="btn btn-ghost">{t('admin.dashboard.cancel', 'Cancel')}</Link>
             <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? 'Saving...' : <><Save size={16} /> Save FAQ</>}
+              {loading ? t('admin.dashboard.saving', 'Saving...') : <><Save size={16} /> {t('admin.dashboard.save', 'Save FAQ')}</>}
             </button>
           </div>
         </form>

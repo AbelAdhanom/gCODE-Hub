@@ -5713,6 +5713,7 @@ body { color: var(--ref-ink); }
   font-size: .76rem;
   line-height: 1.45;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
@@ -6243,12 +6244,6 @@ html[dir="rtl"] .justify-between {
 /* Badges RTL */
 html[dir="rtl"] .badge {
   flex-direction: row-reverse;
-}
-
-/* Margin utilities RTL */
-html[dir="rtl"] [class*="mr-"],
-html[dir="rtl"] [class*="ml-"] {
-  /* These are handled by the direction property */
 }
 
 /* Text alignment utilities */

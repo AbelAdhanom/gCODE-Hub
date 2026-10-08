@@ -5,7 +5,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(false); // Start with false for development
+  const [loading, setLoading] = useState(true); // Start with true to wait for session restore
 
   // Update session restoration to be more robust
   useEffect(() => {

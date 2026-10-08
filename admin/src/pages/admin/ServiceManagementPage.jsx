@@ -6,6 +6,7 @@ import SearchBar from '../../components/common/SearchBar';
 import BulkImportModal from '../../components/admin/BulkImportModal';
 import { servicesApi } from '../../services/servicesApi';
 import { bulkImportService } from '../../services/bulkImportService';
+import { useTranslation } from 'react-i18next';
 
 const serviceTypeLabels = {
   consultancy: 'Consultancy',
@@ -38,6 +39,7 @@ function extractList(response) {
 }
 
 export default function ServiceManagementPage() {
+  const { t } = useTranslation();
   const location = useLocation();
   const [search, setSearch] = useState('');
   const [serviceTypeFilter, setServiceTypeFilter] = useState('all');
@@ -130,31 +132,31 @@ export default function ServiceManagementPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: 'SERVICES', className: 'badge-orange' }}
-          title="Service Management"
-          subtitle="Manage consultancy and training service offerings"
+          badge={{ label: t('admin.services.management', 'SERVICES'), className: 'badge-orange' }}
+          title={t('admin.services.title', 'Service Management')}
+          subtitle={t('admin.services.subtitle', 'Manage consultancy and training service offerings')}
         >
           <Link 
             to="/services/create" 
             state={{ serviceType: serviceTypeFilter }}
             className="btn btn-primary btn-sm"
           >
-            <Plus size={14} /> {serviceTypeFilter === 'consultancy' ? 'Create Consultancy' : serviceTypeFilter === 'training' ? 'Create Training' : 'Add New Service'}
+            <Plus size={14} /> {serviceTypeFilter === 'consultancy' ? t('admin.services.createConsultancy', 'Create Consultancy') : serviceTypeFilter === 'training' ? t('admin.services.createTraining', 'Create Training') : t('admin.services.addNew', 'Add New Service')}
           </Link>
           <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImport(true)}>
-            📤 Bulk Import
+            📤 {t('admin.services.bulkImport', 'Bulk Import')}
           </button>
           {serviceTypeFilter === 'consultancy' && (
             <Link to="/services/consultancy/requests" className="btn btn-secondary btn-sm">
-              <MessageSquare size={14} /> Consultation Requests
+              <MessageSquare size={14} /> {t('admin.services.consultationRequests', 'Consultation Requests')}
             </Link>
           )}
           {serviceTypeFilter === 'training' && (
             <Link to="/services/training/applications" className="btn btn-secondary btn-sm">
-              <Users size={14} /> Training Applications
+              <Users size={14} /> {t('admin.services.trainingApplications', 'Training Applications')}
             </Link>
           )}
-          <Link to="/dashboard" className="btn btn-ghost btn-sm">← Dashboard</Link>
+          <Link to="/dashboard" className="btn btn-ghost btn-sm">← {t('admin.services.backToDashboard', 'Dashboard')}</Link>
         </PageHeader>
 
         {error && (
@@ -169,16 +171,16 @@ export default function ServiceManagementPage() {
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder="Search services…"
+            placeholder={t('admin.services.searchPlaceholder', 'Search services…')}
             style={{ maxWidth: 320 }}
           />
           
           {/* Tab-style Service Type Filter */}
           <div className="tab-bar">
             {[
-              { key: 'all', label: 'All Services' },
-              { key: 'consultancy', label: 'Consultancy' },
-              { key: 'training', label: 'Training' },
+              { key: 'all', label: t('admin.services.tabs.all', 'All Services') },
+              { key: 'consultancy', label: t('admin.services.tabs.consultancy', 'Consultancy') },
+              { key: 'training', label: t('admin.services.tabs.training', 'Training') },
             ].map(({ key, label }) => (
               <button
                 key={key}
@@ -204,27 +206,27 @@ export default function ServiceManagementPage() {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
+            <option value="all">{t('admin.services.filters.allStatus', 'All Status')}</option>
+            <option value="active">{t('admin.services.filters.active', 'Active')}</option>
+            <option value="archived">{t('admin.services.filters.archived', 'Archived')}</option>
           </select>
           <select className="select" style={{ width: 'auto', minWidth: 160 }} value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
-            <option value="all">All Categories</option>
+            <option value="all">{t('admin.services.filters.allCategories', 'All Categories')}</option>
             {[...new Set(services.map(service => service.category))].sort().map(category => <option key={category} value={category}>{category}</option>)}
           </select>
           {(search || serviceTypeFilter !== 'all' || statusFilter !== 'all' || categoryFilter !== 'all') && (
-            <button className="btn btn-ghost btn-sm" onClick={clearAll}>Clear filters</button>
+            <button className="btn btn-ghost btn-sm" onClick={clearAll}>{t('admin.services.clearFilters', 'Clear filters')}</button>
           )}
         </div>
 
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
-          {loading ? 'Loading...' : `Showing ${filtered.length} of ${services.length} services`}
+          {loading ? t('admin.services.loading', 'Loading services…') : t('admin.services.showing', { count: filtered.length, total: services.length, defaultValue: `Showing ${filtered.length} of ${services.length} services` })}
         </p>
 
         {loading && (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
             <div className="spinner" style={{ marginBottom: 20 }} />
-            <p>Loading services…</p>
+            <p>{t('admin.services.loading', 'Loading services…')}</p>
           </div>
         )}
 
@@ -233,15 +235,15 @@ export default function ServiceManagementPage() {
             <table className="admin-course-table">
               <thead className="admin-course-table-head">
                 <tr>
-                  <th>Image</th>
-                  <th>Title</th>
-                  <th>Service Type</th>
-                  <th>Price</th>
-                  <th>Duration</th>
-                  <th>Target Audience</th>
-                  <th>Featured</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{t('admin.services.table.image', 'Image')}</th>
+                  <th>{t('admin.services.table.title', 'Title')}</th>
+                  <th>{t('admin.services.table.serviceType', 'Service Type')}</th>
+                  <th>{t('admin.services.table.price', 'Price')}</th>
+                  <th>{t('admin.services.table.duration', 'Duration')}</th>
+                  <th>{t('admin.services.table.targetAudience', 'Target Audience')}</th>
+                  <th>{t('admin.services.table.featured', 'Featured')}</th>
+                  <th>{t('admin.services.table.status', 'Status')}</th>
+                  <th>{t('admin.services.table.actions', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -275,7 +277,7 @@ export default function ServiceManagementPage() {
                           color: '#94a3b8',
                           fontSize: '0.75rem'
                         }}>
-                          No Image
+                          {t('admin.services.table.noImage', 'No Image')}
                         </div>
                       )}
                     </td>
@@ -298,7 +300,7 @@ export default function ServiceManagementPage() {
                     </td>
                     <td>
                       <span className={`badge ${service.featured ? 'badge-amber' : 'badge-slate'}`}>
-                        {service.featured ? 'Featured' : 'Regular'}
+                        {service.featured ? t('admin.services.table.featured', 'Featured') : t('admin.services.table.regular', 'Regular')}
                       </span>
                     </td>
                     <td>
@@ -331,9 +333,9 @@ export default function ServiceManagementPage() {
           </div>
         ) : !loading && (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-            <p>No services found.</p>
+            <p>{t('admin.services.noItems', 'No services found.')}</p>
             <Link to="/services/create" className="btn btn-primary mt-16">
-              <Plus size={14} /> Create First Service
+              <Plus size={14} /> {t('admin.services.createFirst', 'Create First Service')}
             </Link>
           </div>
         )}
@@ -341,7 +343,7 @@ export default function ServiceManagementPage() {
         {!loading && totalPages > 1 && (
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 32 }}>
             <button className="btn btn-secondary btn-sm" disabled={currentPage === 1} onClick={() => setCurrentPage(p => Math.max(1, p - 1))}>Previous</button>
-            <span style={{ color: '#64748b', fontSize: '0.9rem', fontWeight: 500 }}>Page {currentPage} of {totalPages}</span>
+            <span style={{ color: '#64748b', fontSize: '0.9rem', fontWeight: 500 }}>{t('admin.services.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>
             <button className="btn btn-secondary btn-sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}>Next</button>
           </div>
         )}

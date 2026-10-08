@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import UploadZone from '../../components/common/UploadZone';
 import { newsApi } from '../../services/newsApi';
+import { useTranslation } from 'react-i18next';
 
 const initial = { title: '', summary: '', content: '', author: '', publishedAt: '', status: 'draft', image: '', imageFile: null };
 const unwrapOne = (r) => r?.data?.data ?? r?.data ?? r;
@@ -21,6 +22,7 @@ const normalizeNews = (data) => ({
 
 export default function NewsFormPage() {
   const { id } = useParams();
+  const { t } = useTranslation();
   const edit = Boolean(id);
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
@@ -104,12 +106,12 @@ export default function NewsFormPage() {
     <div className="admin-page admin-content-page">
       <div className="page-container">
         <PageHeader
-          badge={{ label: edit ? 'EDIT ARTICLE' : 'NEW ARTICLE', className: 'badge-orange' }}
+          badge={{ label: edit ? t('admin.form.edit', 'EDIT ARTICLE') : t('admin.form.create', 'NEW ARTICLE'), className: 'badge-orange' }}
           title={edit ? 'Edit News Article' : 'Create News Article'}
-          subtitle="Prepare clear, professional content before publishing it to the public website."
+          subtitle={t('admin.form.manageInfo', 'Prepare clear, professional content before publishing it to the public website.')}
         >
           <Link to="/news" className="btn btn-ghost">
-            <ArrowLeft size={16} /> Back to News
+            <ArrowLeft size={16} /> {t('admin.form.backToList', 'Back to News')}
           </Link>
         </PageHeader>
 
@@ -128,7 +130,7 @@ export default function NewsFormPage() {
               </div>
               <div>
                 <h2>Article details</h2>
-                <p>Headline, publication information, and full article content.</p>
+                <p>{t('admin.form.manageInfo', 'Headline, publication information, and full article content.')}</p>
               </div>
             </div>
 
@@ -157,16 +159,16 @@ export default function NewsFormPage() {
               </div>
 
               <div className="form-group">
-                <label>Publication status</label>
+                <label>{t('admin.form.status', 'Publication status')}</label>
                 <select
                   className="select"
                   name="status"
                   value={form.status}
                   onChange={change}
                 >
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                  <option value="archived">Archived</option>
+                  <option value="draft">{t('admin.form.draft', 'Draft')}</option>
+                  <option value="published">{t('admin.form.published', 'Published')}</option>
+                  <option value="archived">{t('admin.form.archived', 'Archived')}</option>
                 </select>
               </div>
 
@@ -338,7 +340,7 @@ export default function NewsFormPage() {
                 <Save size={16} /> {saving ? 'Saving…' : 'Save Article'}
               </button>
               <Link to="/news" className="btn btn-ghost">
-                Cancel
+                {t('admin.form.cancel', 'Cancel')}
               </Link>
             </div>
           </form>

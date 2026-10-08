@@ -1,10 +1,15 @@
 import { API_BASE_URL } from './api';
 
+const getAuthToken = () => {
+  const token = localStorage.getItem('auth_token') || localStorage.getItem('admin_auth_token') || '';
+  return token.replace('Bearer ', '').trim();
+};
+
 export const vacanciesApi = {
   async getAll(params = {}) {
     const queryParams = new URLSearchParams(params).toString();
     const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies${queryParams ? `?${queryParams}` : ''}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token') || ''}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error(`Failed to fetch vacancies (${response.status})`);
     return response.json();
@@ -13,7 +18,7 @@ export const vacanciesApi = {
   async getInternships(params = {}) {
     const queryParams = new URLSearchParams(params).toString();
     const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies/internships${queryParams ? `?${queryParams}` : ''}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token') || ''}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error(`Failed to fetch internships (${response.status})`);
     return response.json();
@@ -21,7 +26,7 @@ export const vacanciesApi = {
 
   async getVacancyById(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies/${id}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to fetch vacancy');
     return response.json();
@@ -32,7 +37,7 @@ export const vacanciesApi = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(vacancy),
     });
@@ -45,7 +50,7 @@ export const vacanciesApi = {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify(vacancy),
     });
@@ -56,7 +61,7 @@ export const vacanciesApi = {
   async publishVacancy(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies/${id}/publish`, {
       method: 'PATCH',
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to publish vacancy');
     return response.json();
@@ -65,7 +70,7 @@ export const vacanciesApi = {
   async closeVacancy(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies/${id}/close`, {
       method: 'PATCH',
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to close vacancy');
     return response.json();
@@ -74,7 +79,7 @@ export const vacanciesApi = {
   async deleteVacancy(id) {
     const response = await fetch(`${API_BASE_URL}/v1/admin/vacancies/${id}`, {
       method: 'DELETE',
-      headers: { Authorization: `Bearer ${localStorage.getItem('admin_auth_token')}` },
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
     if (!response.ok) throw new Error('Failed to delete vacancy');
     return response.json();
@@ -85,7 +90,7 @@ export const vacanciesApi = {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('admin_auth_token') || ''}`,
+        Authorization: `Bearer ${getAuthToken()}`,
       },
       body: JSON.stringify({ status, ...(notes ? { notes } : {}) }),
     });

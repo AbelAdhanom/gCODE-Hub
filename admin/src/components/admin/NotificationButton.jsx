@@ -46,6 +46,15 @@ export default function NotificationButton() {
     }
   };
 
+  const handleMarkAllAsRead = async () => {
+    try {
+      await notificationsApi.markAllAsRead();
+      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    } catch (err) {
+      console.error('Failed to mark all as read:', err);
+    }
+  };
+
   const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
@@ -68,13 +77,24 @@ export default function NotificationButton() {
           <div className="notification-header">
             <h3>Notifications</h3>
             {notifications.length > 0 && (
-              <button
-                className="notification-clear-btn"
-                onClick={handleClearAll}
-                title="Clear all notifications"
-              >
-                Clear All
-              </button>
+              <div className="notification-actions">
+                {unreadCount > 0 && (
+                  <button
+                    className="notification-action-btn"
+                    onClick={handleMarkAllAsRead}
+                    title="Mark all as read"
+                  >
+                    Mark All Read
+                  </button>
+                )}
+                <button
+                  className="notification-clear-btn"
+                  onClick={handleClearAll}
+                  title="Clear all notifications"
+                >
+                  Clear All
+                </button>
+              </div>
             )}
           </div>
 

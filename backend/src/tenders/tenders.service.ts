@@ -46,20 +46,22 @@ export class TendersService {
   }
 
   async update(id: string, dto: UpdateTenderDto) {
-    await this.getById(id);
+    const existing = await this.getById(id);
     const tender = await this.repo.update(id, dto);
     // Trigger notification if status changed to published
-    if (dto.status === 'published') {
+    if (existing.status !== 'published' && dto.status === 'published') {
       await this.notificationsService.notifyNewTender(tender.id, tender.title);
     }
     return tender;
   }
 
   async publish(id: string) {
-    await this.getById(id);
+    const existing = await this.getById(id);
     const tender = await this.repo.publish(id);
     // Trigger notification
-    await this.notificationsService.notifyNewTender(tender.id, tender.title);
+    if (existing.status !== 'published') {
+      await this.notificationsService.notifyNewTender(tender.id, tender.title);
+    }
     return tender;
   }
 

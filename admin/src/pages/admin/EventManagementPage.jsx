@@ -3,6 +3,7 @@ import { CalendarDays, Edit3, Eye, Plus, RefreshCw, Search, Trash2, Image as Ima
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import { eventsApi } from '../../services/eventsApi';
+import { useTranslation } from 'react-i18next';
 
 const ITEMS_PER_PAGE = 3;
 
@@ -28,6 +29,7 @@ const normalize = (item) => ({
 const statusClass = { published: 'badge-green', draft: 'badge-slate', cancelled: 'badge-red' };
 
 export default function EventManagementPage() {
+  const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
@@ -71,9 +73,9 @@ export default function EventManagementPage() {
 
   return <div className="admin-page admin-content-page">
     <div className="page-container">
-      <PageHeader badge={{ label: 'CONTENT MANAGEMENT', className: 'badge-orange' }} title="Events Management" subtitle="Create, publish, update, and organize events shown on the public website.">
-        <Link to="/events/create" className="btn btn-primary"><Plus size={17} /> Add Event</Link>
-        <button className="btn btn-ghost" onClick={load} disabled={loading}><RefreshCw size={16} className={loading ? 'spin-icon' : ''} /> Refresh</button>
+      <PageHeader badge={{ label: t('admin.events.management', 'CONTENT MANAGEMENT'), className: 'badge-orange' }} title={t('admin.events.title', 'Events Management')} subtitle={t('admin.events.subtitle', 'Create, publish, update, and organize events shown on the public website.')}>
+        <Link to="/events/create" className="btn btn-primary"><Plus size={17} /> {t('admin.events.create', 'Add Event')}</Link>
+        <button className="btn btn-ghost" onClick={load} disabled={loading}><RefreshCw size={16} className={loading ? 'spin-icon' : ''} /> {t('admin.internships.refresh', 'Refresh')}</button>
       </PageHeader>
 
       {error && <div className="admin-alert admin-alert--error">{error}</div>}
@@ -89,7 +91,7 @@ export default function EventManagementPage() {
         gap: '12px',
         alignItems: 'center'
       }}>
-        <div className="admin-search"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search events or locations…" style={{ minWidth: 200, maxWidth: 280 }} /></div>
+        <div className="admin-search"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('admin.events.searchPlaceholder', 'Search events or locations…')} style={{ minWidth: 200, maxWidth: 280 }} /></div>
         <select className="select" value={status} onChange={(e) => setStatus(e.target.value)} style={{
           width: 'auto',
           minWidth: 200,
@@ -101,23 +103,23 @@ export default function EventManagementPage() {
           cursor: 'pointer',
           transition: 'all 0.2s'
         }}>
-          <option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="cancelled">Cancelled</option>
+          <option value="all">{t('admin.events.filters.allStatus', 'All statuses')}</option><option value="published">{t('admin.internships.filters.published', 'Published')}</option><option value="draft">{t('admin.internships.filters.draft', 'Draft')}</option><option value="cancelled">{t('admin.events.filters.archived', 'Cancelled')}</option>
         </select>
-        <span className="toolbar-count">{loading ? 'Loading…' : `${filtered.length} event${filtered.length === 1 ? '' : 's'}`}{totalPages > 1 && <span style={{ marginLeft: 12 }}>• Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></span>}</span>
+        <span className="toolbar-count">{loading ? t('admin.events.loading', 'Loading…') : t('admin.events.showing', { count: filtered.length, total: filtered.length, defaultValue: `${filtered.length} event${filtered.length === 1 ? '' : 's'}` })}{totalPages > 1 && <span style={{ marginLeft: 12 }}>• {t('admin.events.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}</span>
       </section>
 
       {loading ? (
         <div className="admin-empty-state">
           <div className="spinner" />
-          <p>Loading events…</p>
+          <p>{t('admin.events.loading', 'Loading events…')}</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="admin-empty-state">
           <CalendarDays size={34} />
-          <h3>No events found</h3>
-          <p>{search || status !== 'all' ? 'Try changing your filters.' : 'Create your first event to get started.'}</p>
+          <h3>{t('admin.events.noItems', 'No events found')}</h3>
+          <p>{search || status !== 'all' ? t('admin.events.clearFilters', 'Try changing your filters.') : t('admin.events.createFirst', 'Create your first event to get started.')}</p>
           <Link to="/events/create" className="btn btn-primary">
-            <Plus size={16} /> Create Event
+            <Plus size={16} /> {t('admin.events.create', 'Create Event')}
           </Link>
         </div>
       ) : (
@@ -126,12 +128,12 @@ export default function EventManagementPage() {
             <table className="admin-content-table">
               <thead>
                 <tr>
-                  <th>Image</th>
-                  <th>Event</th>
-                  <th>Date</th>
-                  <th>Location</th>
-                  <th>Status</th>
-                  <th className="actions-col">Actions</th>
+                  <th>{t('admin.events.table.image', 'Image')}</th>
+                  <th>{t('admin.events.table.title', 'Event')}</th>
+                  <th>{t('admin.events.table.date', 'Date')}</th>
+                  <th>{t('admin.events.table.location', 'Location')}</th>
+                  <th>{t('admin.events.table.status', 'Status')}</th>
+                  <th className="actions-col">{t('admin.events.table.actions', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>

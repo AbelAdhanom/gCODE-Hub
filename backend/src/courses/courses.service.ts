@@ -41,10 +41,10 @@ export class CoursesService {
   }
 
   async update(id: string, dto: Partial<CreateCourseDto>) {
-    await this.getById(id);
+    const existing = await this.getById(id);
     const course = await this.repo.update(id, dto);
     // Trigger notification if status changed to published
-    if (dto.isPublished) {
+    if (!existing.isPublished && dto.isPublished) {
       await this.notificationsService.notifyNewCourse(course.id, course.title);
     }
     return course;

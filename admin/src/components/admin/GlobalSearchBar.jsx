@@ -1,5 +1,6 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './GlobalSearchBar.css';
 
 export default function GlobalSearchBar({ 
@@ -10,6 +11,7 @@ export default function GlobalSearchBar({
   onOpenChange,
   isLoading 
 }) {
+  const { t } = useTranslation();
   const inputRef = useRef(null);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -77,7 +79,7 @@ export default function GlobalSearchBar({
         ref={inputRef}
         type="text"
         className="admin-search-bar__input"
-        placeholder="Search everything... (Ctrl+K)"
+        placeholder={t('admin.header.searchPlaceholder', 'Search everything... (Ctrl+K)')}
         value={query}
         onChange={handleInputChange}
         onFocus={handleFocus}

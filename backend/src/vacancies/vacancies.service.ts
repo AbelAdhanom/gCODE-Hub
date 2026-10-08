@@ -132,7 +132,11 @@ export class VacanciesService {
       const vacancy = await this.repository.create(dto);
       // Trigger notification if published
       if (dto.status === 'published') {
-        await this.notificationsService.notifyNewVacancy(vacancy.id, vacancy.title);
+        if (vacancy.type === 'Internship') {
+          await this.notificationsService.notifyNewInternship(vacancy.id, vacancy.title);
+        } else {
+          await this.notificationsService.notifyNewVacancy(vacancy.id, vacancy.title);
+        }
       }
       return vacancy;
     } catch (error) {
@@ -169,11 +173,15 @@ export class VacanciesService {
 
   async update(id: string, dto: UpdateVacancyDto): Promise<VacancyWithCategory> {
     try {
-      await this.repository.findById(id);
+      const existing = await this.repository.findById(id);
       const vacancy = await this.repository.update(id, dto);
       // Trigger notification if status changed to published
-      if (dto.status === 'published') {
-        await this.notificationsService.notifyNewVacancy(vacancy.id, vacancy.title);
+      if (existing.status !== 'published' && dto.status === 'published') {
+        if (vacancy.type === 'Internship') {
+          await this.notificationsService.notifyNewInternship(vacancy.id, vacancy.title);
+        } else {
+          await this.notificationsService.notifyNewVacancy(vacancy.id, vacancy.title);
+        }
       }
       return vacancy;
     } catch (error) {
@@ -197,7 +205,13 @@ export class VacanciesService {
       const vacancy = await this.repository.findById(id);
       const updated = await this.repository.publish(id);
       // Trigger notification
-      await this.notificationsService.notifyNewVacancy(updated.id, updated.title);
+      if (vacancy.status !== 'published') {
+        if (updated.type === 'Internship') {
+          await this.notificationsService.notifyNewInternship(updated.id, updated.title);
+        } else {
+          await this.notificationsService.notifyNewVacancy(updated.id, updated.title);
+        }
+      }
       return updated;
     } catch (error) {
       if (error instanceof NotFoundException) throw error;

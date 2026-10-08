@@ -4,9 +4,11 @@ import { Save, ArrowLeft, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-re
 import PageHeader from '../../components/common/PageHeader';
 import { tendersApi } from '../../services/tendersApi';
 import { generateRef } from '../../utils';
+import { useTranslation } from 'react-i18next';
 
 export default function TenderFormPage() {
   const { id } = useParams();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const isEditing = !!id;
 
@@ -162,11 +164,11 @@ export default function TenderFormPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader 
-          badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-orange' }}
+          badge={{ label: isEditing ? t('admin.form.edit', 'EDIT') : t('admin.form.create', 'CREATE'), className: 'badge-orange' }}
           title={isEditing ? 'Edit Tender' : 'Create New Tender'}
           subtitle={isEditing ? 'Update tender details' : 'Add a new tender opportunity'}
         >
-          <Link to="/tenders" className="btn btn-ghost btn-sm">← Back to Tenders</Link>
+          <Link to="/tenders" className="btn btn-ghost btn-sm">← {t('admin.form.backToList', 'Back to Tenders')}</Link>
         </PageHeader>
 
         {error && (
@@ -300,7 +302,7 @@ export default function TenderFormPage() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="status">Status</label>
+                  <label htmlFor="status">{t('admin.form.status', 'Status')}</label>
                   <select
                     id="status"
                     name="status"
@@ -309,8 +311,8 @@ export default function TenderFormPage() {
                     className="form-input"
                     disabled={saving}
                   >
-                    <option value="draft">Draft</option>
-                    <option value="published">Published</option>
+                    <option value="draft">{t('admin.form.draft', 'Draft')}</option>
+                    <option value="published">{t('admin.form.published', 'Published')}</option>
                     <option value="closed">Closed</option>
                   </select>
                 </div>
@@ -348,7 +350,7 @@ export default function TenderFormPage() {
 
               {/* Description */}
               <div className="form-group">
-                <label htmlFor="description">Description *</label>
+                <label htmlFor="description">{t('admin.form.description', 'Description')} *</label>
                 <textarea
                   id="description"
                   name="description"
@@ -404,7 +406,7 @@ export default function TenderFormPage() {
                   {saving ? 'Saving...' : (isEditing ? 'Update Tender' : 'Create Tender')}
                 </button>
                 <Link to="/tenders" className="btn btn-ghost">
-                  Cancel
+                  {t('admin.form.cancel', 'Cancel')}
                 </Link>
               </div>
             </form>

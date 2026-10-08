@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import { Save, AlertCircle, ShieldCheck, Mail, Lock, User, Key, Bell, Smartphone } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 
 export default function AdminSettings() {
+  const { t } = useTranslation();
   const { user, updateAdminCredentials } = useAuth();
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -18,7 +20,7 @@ export default function AdminSettings() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (formData.newPassword && formData.newPassword !== formData.confirmPassword) {
-      alert('Passwords do not match');
+      alert(t('admin.settings.passwordsNotMatch', 'Passwords do not match'));
       return;
     }
     setIsLoading(true);
@@ -28,10 +30,10 @@ export default function AdminSettings() {
         email: formData.email,
         password: formData.newPassword || undefined,
       });
-      alert('Settings updated successfully');
+      alert(t('admin.settings.updateSuccess', 'Settings updated successfully'));
       setFormData(prev => ({ ...prev, newPassword: '', confirmPassword: '' }));
     } catch (err) {
-      alert('Failed to update settings');
+      alert(t('admin.settings.updateFailed', 'Failed to update settings'));
     } finally {
       setIsLoading(false);
     }
@@ -58,8 +60,8 @@ export default function AdminSettings() {
       <div className="page-container">
         <PageHeader 
           badge={{ label: 'SYSTEM', className: 'badge-orange' }}
-          title="Account Settings"
-          subtitle="Manage your administrator profile, security preferences, and system notifications."
+          title={t('admin.settings.title', 'Account Settings')}
+          subtitle={t('admin.settings.subtitle', 'Manage your administrator profile, security preferences, and system notifications.')}
         />
 
         <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: 32, marginTop: 32 }}>
@@ -71,7 +73,7 @@ export default function AdminSettings() {
                 style={getTabStyle(activeTab === 'profile')}
               >
                 <User size={18} />
-                <span style={{ fontWeight: 600 }}>Profile Information</span>
+                <span style={{ fontWeight: 600 }}>{t('admin.settings.profile', 'Profile Information')}</span>
               </div>
               
               <div 
@@ -79,7 +81,7 @@ export default function AdminSettings() {
                 style={getTabStyle(activeTab === 'security')}
               >
                 <ShieldCheck size={18} />
-                <span style={{ fontWeight: 600 }}>Security & Password</span>
+                <span style={{ fontWeight: 600 }}>{t('admin.settings.security', 'Security & Password')}</span>
               </div>
 
               <div 
@@ -87,7 +89,7 @@ export default function AdminSettings() {
                 style={{ ...getTabStyle(activeTab === 'notifications'), marginBottom: 0 }}
               >
                 <Bell size={18} />
-                <span style={{ fontWeight: 600 }}>Notifications</span>
+                <span style={{ fontWeight: 600 }}>{t('admin.settings.notifications', 'Notifications')}</span>
               </div>
             </div>
           </div>
@@ -116,7 +118,7 @@ export default function AdminSettings() {
                       {formData.name ? formData.name.charAt(0).toUpperCase() : 'A'}
                     </div>
                     <div>
-                      <h3 style={{ margin: 0, color: '#030359', fontWeight: 700, fontSize: '1.25rem' }}>Personal Profile</h3>
+                      <h3 style={{ margin: 0, color: '#030359', fontWeight: 700, fontSize: '1.25rem' }}>{t('admin.settings.profile', 'Personal Profile')}</h3>
                       <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.9rem' }}>Update your photo and personal details.</p>
                     </div>
                   </div>
@@ -124,12 +126,12 @@ export default function AdminSettings() {
                   <div className="form-group" style={{ marginBottom: 24 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#030359', fontWeight: 600, marginBottom: 8 }}>
                       <User size={16} color="#ff8a00" />
-                      Full Name
+                      {t('admin.settings.name', 'Full Name')}
                     </label>
                     <input className="input" type="text"
                       value={formData.name}
                       onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
-                      placeholder="Administrator Name"
+                      placeholder={t('admin.settings.name', 'Full Name')}
                       style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}
                     />
                   </div>
@@ -137,7 +139,7 @@ export default function AdminSettings() {
                   <div className="form-group" style={{ marginBottom: 32 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#030359', fontWeight: 600, marginBottom: 8 }}>
                       <Mail size={16} color="#ff8a00" />
-                      Email Address
+                      {t('admin.settings.email', 'Email Address')}
                     </label>
                     <input className="input" type="email"
                       value={formData.email}
@@ -149,7 +151,7 @@ export default function AdminSettings() {
                   <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 24, borderTop: '1px solid #e2e8f0' }}>
                     <button type="submit" className="btn btn-primary" style={{ background: '#ff8a00', color: '#fff', border: 'none' }} disabled={isLoading}>
                       <Save size={16} style={{ marginRight: 8 }} />
-                      Save Profile
+                      {t('admin.settings.saveChanges', 'Save Profile')}
                     </button>
                   </div>
                 </div>
@@ -172,27 +174,27 @@ export default function AdminSettings() {
                       <ShieldCheck size={24} />
                     </div>
                     <div>
-                      <h3 style={{ margin: 0, color: '#030359', fontWeight: 700, fontSize: '1.25rem' }}>Security Settings</h3>
-                      <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.9rem' }}>Manage your password and authentication methods.</p>
+                      <h3 style={{ margin: 0, color: '#030359', fontWeight: 700, fontSize: '1.25rem' }}>{t('admin.settings.security', 'Security Settings')}</h3>
+                      <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.9rem' }}>{t('admin.settings.securityDesc', 'Manage your password and authentication methods.')}</p>
                     </div>
                   </div>
 
                   <div className="form-group" style={{ marginBottom: 24 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#030359', fontWeight: 600, marginBottom: 8 }}>
                       <Lock size={16} color="#ff8a00" />
-                      Current Password
+                      {t('admin.settings.currentPassword', 'Current Password')}
                     </label>
                     <input className="input" type="password" placeholder="••••••••"
                       style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}
                     />
-                    <span style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 6, display: 'block' }}>Required to change your password.</span>
+                    <span style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 6, display: 'block' }}>{t('admin.settings.currentPasswordReq', 'Required to change your password.')}</span>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 32 }}>
                     <div className="form-group">
                       <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#030359', fontWeight: 600, marginBottom: 8 }}>
                         <Key size={16} color="#ff8a00" />
-                        New Password
+                        {t('admin.settings.newPassword', 'New Password')}
                       </label>
                       <input className="input" type="password" placeholder="••••••••"
                         value={formData.newPassword}
@@ -202,7 +204,7 @@ export default function AdminSettings() {
                     </div>
 
                     <div className="form-group">
-                      <label style={{ color: '#030359', fontWeight: 600, marginBottom: 8, display: 'block' }}>Confirm New Password</label>
+                      <label style={{ color: '#030359', fontWeight: 600, marginBottom: 8, display: 'block' }}>{t('admin.settings.confirmPassword', 'Confirm New Password')}</label>
                       <input className="input" type="password" placeholder="••••••••"
                         value={formData.confirmPassword}
                         onChange={e => setFormData(p => ({ ...p, confirmPassword: e.target.value }))}
@@ -215,12 +217,12 @@ export default function AdminSettings() {
                   <div style={{ padding: '20px', background: 'rgba(3, 3, 89, 0.02)', border: '1px solid rgba(3, 3, 89, 0.1)', borderRadius: 12, marginBottom: 32, display: 'flex', gap: 16 }}>
                     <Smartphone size={24} color="#030359" style={{ flexShrink: 0, marginTop: 4 }} />
                     <div>
-                      <h4 style={{ margin: '0 0 8px 0', color: '#030359', fontSize: '1rem', fontWeight: 700 }}>Two-Factor Authentication (2FA)</h4>
+                      <h4 style={{ margin: '0 0 8px 0', color: '#030359', fontSize: '1rem', fontWeight: 700 }}>{t('admin.settings.twoFactor', 'Two-Factor Authentication (2FA)')}</h4>
                       <p style={{ margin: '0 0 16px 0', color: '#64748b', fontSize: '0.9rem', lineHeight: 1.5 }}>
-                        Add an extra layer of security to your account by enabling two-factor authentication.
+                        {t('admin.settings.twoFactorDesc', 'Add an extra layer of security to your account by enabling two-factor authentication.')}
                       </p>
                       <button type="button" className="btn btn-sm" style={{ background: '#030359', color: '#fff', border: 'none' }}>
-                        Enable 2FA
+                        {t('admin.settings.enable', 'Enable 2FA')}
                       </button>
                     </div>
                   </div>
@@ -228,7 +230,7 @@ export default function AdminSettings() {
                   <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 24, borderTop: '1px solid #e2e8f0' }}>
                     <button type="submit" className="btn btn-primary" style={{ background: '#ff8a00', color: '#fff', border: 'none' }} disabled={isLoading || !formData.newPassword}>
                       <Save size={16} style={{ marginRight: 8 }} />
-                      Update Password
+                      {t('admin.settings.saveChanges', 'Update Password')}
                     </button>
                   </div>
                 </div>
@@ -251,17 +253,17 @@ export default function AdminSettings() {
                       <Bell size={24} />
                     </div>
                     <div>
-                      <h3 style={{ margin: 0, color: '#030359', fontWeight: 700, fontSize: '1.25rem' }}>Notification Preferences</h3>
-                      <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.9rem' }}>Choose how you want to be notified about system events.</p>
+                      <h3 style={{ margin: 0, color: '#030359', fontWeight: 700, fontSize: '1.25rem' }}>{t('admin.settings.notificationsTab.title', 'Notification Preferences')}</h3>
+                      <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.9rem' }}>{t('admin.settings.notificationsTab.subtitle', 'Choose how you want to be notified about system events.')}</p>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 32 }}>
                     {[
-                      { label: 'New User Registrations', desc: 'Get notified when a new user registers on the platform.' },
-                      { label: 'System Alerts', desc: 'Critical system errors, downtime, or security warnings.' },
-                      { label: 'Application Submissions', desc: 'When new job/tender/internship applications are received.' },
-                      { label: 'Weekly Analytics Report', desc: 'Receive a summary of platform activity every Monday.' }
+                      { label: t('admin.settings.notificationsTab.newUserReg', 'New User Registrations'), desc: t('admin.settings.notificationsTab.newUserRegDesc', 'Get notified when a new user registers on the platform.') },
+                      { label: t('admin.settings.notificationsTab.systemAlerts', 'System Alerts'), desc: t('admin.settings.notificationsTab.systemAlertsDesc', 'Critical system errors, downtime, or security warnings.') },
+                      { label: t('admin.settings.notificationsTab.appSubmissions', 'Application Submissions'), desc: t('admin.settings.notificationsTab.appSubmissionsDesc', 'When new job/tender/internship applications are received.') },
+                      { label: t('admin.settings.notificationsTab.weeklyReport', 'Weekly Analytics Report'), desc: t('admin.settings.notificationsTab.weeklyReportDesc', 'Receive a summary of platform activity every Monday.') }
                     ].map((item, i) => (
                       <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 16, padding: '16px', background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0' }}>
                         <input type="checkbox" defaultChecked style={{ marginTop: 4, width: 16, height: 16, accentColor: '#ff8a00' }} />
@@ -274,9 +276,9 @@ export default function AdminSettings() {
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 24, borderTop: '1px solid #e2e8f0' }}>
-                    <button type="button" className="btn btn-primary" style={{ background: '#ff8a00', color: '#fff', border: 'none' }} onClick={() => alert('Preferences saved!')}>
+                    <button type="button" className="btn btn-primary" style={{ background: '#ff8a00', color: '#fff', border: 'none' }} onClick={() => alert(t('admin.settings.notificationsTab.prefsSaved', 'Preferences saved!'))}>
                       <Save size={16} style={{ marginRight: 8 }} />
-                      Save Preferences
+                      {t('admin.settings.notificationsTab.savePrefs', 'Save Preferences')}
                     </button>
                   </div>
                 </div>

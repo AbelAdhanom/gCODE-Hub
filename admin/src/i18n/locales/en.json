@@ -1,9 +1,528 @@
 {
   "admin": {
-    "dashboard": "Dashboard",
-    "users": "Users",
-    "settings": "Settings",
-    "logout": "Logout",
-    "language": "Language"
+    "sidebar": {
+      "dashboard": "Dashboard",
+      "courses": "Courses",
+      "products": "Products Management",
+      "services": "Service Management",
+      "consultancy": "Consultancy Services",
+      "training": "Training Services",
+      "vacancies": "Vacancies Management",
+      "internships": "Internship Management",
+      "tenders": "Tenders Management",
+      "events": "Events Management",
+      "news": "News Management",
+      "faqs": "FAQ Management",
+      "communications": "Communications",
+      "syncLogs": "Sync Logs",
+      "analytics": "Analytics",
+      "auditLogs": "Audit Logs",
+      "settings": "Account Settings"
+    },
+    "dashboard": {
+      "title": "Admin Dashboard",
+      "welcomeBackBadge": "👋 Welcome Back",
+      "welcome": "Welcome, {{name}}",
+      "overview": "Monitor system activity, track content performance, and manage all platform operations from one unified dashboard.",
+      "refreshData": "Refresh Data",
+      "refreshing": "Refreshing...",
+      "systemStatus": {
+        "title": "System Status",
+        "online": "All Systems Online"
+      },
+      "totalContent": {
+        "title": "Total Content",
+        "items": "{{count}} Items"
+      },
+      "lastUpdated": {
+        "title": "Last Updated",
+        "now": "Just now"
+      },
+      "quickActions": "Quick Actions",
+      "createNew": "Create new",
+      "stats": {
+        "totalProducts": "Total Products",
+        "inCatalog": "in catalog",
+        "totalServices": "Total Services",
+        "available": "available",
+        "activeVacancies": "Active Vacancies",
+        "acceptingApps": "currently accepting apps",
+        "totalEvents": "Total Events",
+        "scheduled": "scheduled",
+        "newsArticles": "News Articles",
+        "published": "published",
+        "consultations": "Consultations",
+        "requests": "requests",
+        "totalUsers": "Total Users",
+        "registeredAccounts": "registered accounts",
+        "totalApplicants": "Total Applicants",
+        "acrossAllJobs": "across all jobs"
+      },
+      "analyticsInsights": "Analytics & Insights",
+      "recentActivity": "Recent Activity",
+      "last7Days": "Last 7 days",
+      "managementSections": {
+        "title": "Management Sections",
+        "products": "Products Management",
+        "productsDesc": "Manage products and physical items",
+        "services": "Service Management",
+        "servicesDesc": "Manage consultancy and training services",
+        "consultancy": "Consultation Requests",
+        "consultancyDesc": "Manage user consultation inquiries",
+        "vacancies": "Vacancies Management",
+        "vacanciesDesc": "Create and manage job openings",
+        "events": "Events Management",
+        "eventsDesc": "Schedule and manage events",
+        "news": "News Management",
+        "newsDesc": "Publish and manage news articles"
+      },
+      "systemState": {
+        "title": "System Status",
+        "backendServer": "Backend Server",
+        "online": "Online",
+        "database": "Database",
+        "connected": "Connected",
+        "apiEndpoints": "API Endpoints",
+        "active": "Active",
+        "lmsSync": "LMS Synchronisation",
+        "lastSynced": "Last synced:",
+        "status": "Status:",
+        "unknown": "unknown",
+        "syncNow": "Sync Now",
+        "syncing": "Syncing..."
+      }
+    },
+    "products": {
+      "management": "MANAGEMENT",
+      "title": "Products & Services Management",
+      "subtitle": "Manage all products and service offerings",
+      "addNew": "Add New",
+      "bulkImportProducts": "Bulk Import Products",
+      "bulkImportServices": "Bulk Import Services",
+      "backToDashboard": "Dashboard",
+      "searchPlaceholder": "Search products or services…",
+      "tabs": {
+        "all": "All",
+        "products": "Products",
+        "services": "Services",
+        "consultancy": "Consultancy",
+        "training": "Training"
+      },
+      "filters": {
+        "allStatus": "All Status",
+        "active": "Active",
+        "archived": "Archived",
+        "allCategories": "All Categories"
+      },
+      "clearFilters": "Clear filters",
+      "showing": "Showing {{count}} of {{total}} items",
+      "page": "Page {{current}} of {{total}}",
+      "loading": "Loading products and services…",
+      "noItems": "No items found.",
+      "createFirst": "Create First Item",
+      "table": {
+        "title": "Title",
+        "type": "Type",
+        "serviceType": "Service Type",
+        "price": "Price",
+        "duration": "Duration",
+        "featured": "Featured",
+        "status": "Status",
+        "actions": "Actions",
+        "regular": "Regular"
+      }
+    },
+    "services": {
+      "management": "SERVICES",
+      "title": "Service Management",
+      "subtitle": "Manage consultancy and training service offerings",
+      "createConsultancy": "Create Consultancy",
+      "createTraining": "Create Training",
+      "addNew": "Add New Service",
+      "bulkImport": "Bulk Import",
+      "consultationRequests": "Consultation Requests",
+      "trainingApplications": "Training Applications",
+      "backToDashboard": "Dashboard",
+      "searchPlaceholder": "Search services…",
+      "tabs": {
+        "all": "All Services",
+        "consultancy": "Consultancy",
+        "training": "Training"
+      },
+      "filters": {
+        "allStatus": "All Status",
+        "active": "Active",
+        "archived": "Archived",
+        "allCategories": "All Categories"
+      },
+      "clearFilters": "Clear filters",
+      "showing": "Showing {{count}} of {{total}} services",
+      "page": "Page {{current}} of {{total}}",
+      "loading": "Loading services…",
+      "noItems": "No services found.",
+      "createFirst": "Create First Service",
+      "table": {
+        "image": "Image",
+        "title": "Title",
+        "serviceType": "Service Type",
+        "price": "Price",
+        "duration": "Duration",
+        "targetAudience": "Target Audience",
+        "featured": "Featured",
+        "status": "Status",
+        "actions": "Actions",
+        "noImage": "No Image",
+        "regular": "Regular"
+      }
+    },
+    "vacancies": {
+      "management": "VACANCIES",
+      "title": "Vacancy Management",
+      "subtitle": "Create and manage job openings",
+      "addNew": "Post Vacancy",
+      "bulkImport": "Bulk Import",
+      "backToDashboard": "Dashboard",
+      "searchPlaceholder": "Search vacancies…",
+      "tabs": {
+        "all": "All Vacancies",
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "filters": {
+        "allTypes": "All Types",
+        "fullTime": "Full Time",
+        "partTime": "Part Time",
+        "contract": "Contract",
+        "allCategories": "All Categories"
+      },
+      "clearFilters": "Clear filters",
+      "showing": "Showing {{count}} of {{total}} vacancies",
+      "page": "Page {{current}} of {{total}}",
+      "loading": "Loading vacancies…",
+      "noItems": "No vacancies found.",
+      "createFirst": "Post First Vacancy",
+      "table": {
+        "title": "Title",
+        "company": "Company",
+        "type": "Type",
+        "location": "Location",
+        "deadline": "Deadline",
+        "actions": "Actions"
+      }
+    },
+    "internships": {
+      "management": "INTERNSHIPS",
+      "title": "Internship Management",
+      "subtitle": "{{total}} programmes · {{applicants}} total applicants",
+      "create": "Create Internship",
+      "bulkImport": "Bulk Import",
+      "refresh": "Refresh",
+      "stats": {
+        "total": "Total Programmes",
+        "published": "Published",
+        "draft": "Draft",
+        "closed": "Closed",
+        "applicants": "Total Applicants"
+      },
+      "tabs": {
+        "programmes": "Internship Programmes",
+        "applications": "All Applications"
+      },
+      "searchProgrammes": "Search programmes, departments, locations…",
+      "searchApplications": "Search by name or email…",
+      "filters": {
+        "allStatus": "All Status",
+        "published": "Published",
+        "draft": "Draft",
+        "closed": "Closed",
+        "allDepartments": "All Departments"
+      },
+      "appFilters": {
+        "allStatus": "All Status",
+        "submitted": "Submitted",
+        "underReview": "Under Review",
+        "shortlisted": "Shortlisted",
+        "rejected": "Rejected",
+        "hired": "Hired"
+      },
+      "exportCsv": "Export CSV",
+      "showing": "Showing {{count}} of {{total}} programmes",
+      "appsShowing": "{{count}} applications found",
+      "loading": "Loading internships…",
+      "appsLoading": "Loading applications…",
+      "noInternships": "No internship programmes found.",
+      "noApps": "No applications found.",
+      "publishPrompt": "Publish an internship to start receiving applications.",
+      "table": {
+        "programme": "Programme",
+        "department": "Department",
+        "location": "Location",
+        "deadline": "Deadline",
+        "applicants": "Applicants",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "appTable": {
+        "applicant": "Applicant",
+        "internship": "Internship",
+        "applied": "Applied",
+        "status": "Status",
+        "actions": "Actions",
+        "viewAllRole": "View all for this role"
+      },
+      "card": {
+        "expired": "Expired",
+        "closesToday": "Closes today!",
+        "daysLeft": "{{days}}d left",
+        "applicants": "applicants",
+        "deadline": "Deadline:"
+      },
+      "actions": {
+        "edit": "Edit",
+        "viewApplicants": "View Applicants",
+        "view": "View",
+        "cv": "CV"
+      }
+    },
+    "tenders": {
+      "management": "TENDERS",
+      "title": "Tender Management",
+      "subtitle": "Manage all procurement and tender announcements",
+      "create": "Create Tender",
+      "bulkImport": "Bulk Import",
+      "proposals": "Tender Proposals",
+      "dashboard": "Dashboard",
+      "searchPlaceholder": "Search tenders…",
+      "tabs": {
+        "all": "All Tenders",
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "filters": {
+        "allStatus": "All Status",
+        "active": "Active",
+        "archived": "Archived",
+        "allCategories": "All Categories"
+      },
+      "clearFilters": "Clear filters",
+      "showing": "Showing {{count}} of {{total}} tenders",
+      "page": "Page {{current}} of {{total}}",
+      "loading": "Loading tenders…",
+      "noItems": "No tenders found.",
+      "createFirst": "Create First Tender",
+      "table": {
+        "title": "Title",
+        "reference": "Reference No.",
+        "category": "Category",
+        "deadline": "Deadline",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "events": {
+      "management": "EVENTS",
+      "title": "Event Management",
+      "subtitle": "Schedule and manage events",
+      "create": "Create Event",
+      "bulkImport": "Bulk Import",
+      "dashboard": "Dashboard",
+      "searchPlaceholder": "Search events…",
+      "tabs": {
+        "all": "All Events",
+        "upcoming": "Upcoming",
+        "past": "Past"
+      },
+      "filters": {
+        "allStatus": "All Status",
+        "active": "Active",
+        "archived": "Archived",
+        "allCategories": "All Categories"
+      },
+      "clearFilters": "Clear filters",
+      "showing": "Showing {{count}} of {{total}} events",
+      "page": "Page {{current}} of {{total}}",
+      "loading": "Loading events…",
+      "noItems": "No events found.",
+      "createFirst": "Create First Event",
+      "table": {
+        "title": "Title",
+        "date": "Date",
+        "location": "Location",
+        "type": "Type",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "news": {
+      "management": "CONTENT MANAGEMENT",
+      "title": "News Management",
+      "subtitle": "Create, edit, publish, and organize news articles for the public website.",
+      "create": "Add News",
+      "searchPlaceholder": "Search headlines or authors…",
+      "table": {
+        "image": "Image",
+        "article": "Article",
+        "published": "Published",
+        "author": "Author",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "form": {
+      "edit": "Edit",
+      "create": "Create",
+      "backToList": "Back to List",
+      "details": "Details",
+      "manageInfo": "Manage the information visitors will see for this offering.",
+      "itemType": "Item Type",
+      "product": "Product",
+      "service": "Service",
+      "serviceType": "Service Type",
+      "consultancy": "Consultancy",
+      "training": "Training",
+      "title": "Title",
+      "description": "Description",
+      "price": "Price",
+      "duration": "Duration",
+      "imageUrl": "Image URL",
+      "category": "Category",
+      "targetAudience": "Target Audience",
+      "tags": "Tags (comma-separated)",
+      "status": "Status",
+      "published": "Published",
+      "draft": "Draft",
+      "archived": "Archived",
+      "markFeatured": "Mark as Featured",
+      "save": "Save",
+      "update": "Update",
+      "cancel": "Cancel",
+      "saving": "Saving..."
+    },
+    "header": {
+      "searchPlaceholder": "Search everything... (Ctrl+K)"
+    },
+    "faq": {
+      "title": "FAQ Management",
+      "subtitle": "Manage frequently asked questions",
+      "addQuestion": "Add New Question",
+      "editQuestion": "Edit Question",
+      "question": "Question",
+      "answer": "Answer",
+      "category": "Category",
+      "order": "Order",
+      "noFaq": "No FAQs found."
+    },
+    "communication": {
+      "title": "Communications",
+      "subtitle": "Manage user inquiries and messages",
+      "compose": "Compose Message",
+      "inbox": "Inbox",
+      "sent": "Sent",
+      "sender": "Sender",
+      "subject": "Subject",
+      "date": "Date",
+      "message": "Message",
+      "reply": "Reply",
+      "noMessages": "No messages found."
+    },
+    "analytics": {
+      "title": "Analytics Dashboard",
+      "subtitle": "Platform performance and user metrics",
+      "overview": "Overview",
+      "users": "Users",
+      "activity": "Activity",
+      "revenue": "Revenue",
+      "noData": "No data available.",
+      "totalUsers": "Total Users",
+      "activeUsers": "Active Users",
+      "pageViews": "Page Views",
+      "bounceRate": "Bounce Rate"
+    },
+    "auditLog": {
+      "title": "Audit Logs",
+      "subtitle": "System activity and security events",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing...",
+      "date": "Date & Time",
+      "user": "User",
+      "action": "Action",
+      "entity": "Entity",
+      "ipAddress": "IP Address",
+      "noLogs": "No audit logs found.",
+      "system": "System",
+      "unknown": "Unknown"
+    },
+    "analytics": {
+      "title": "Executive Analytics Dashboard",
+      "subtitle": "Comprehensive cross-platform metrics, resource usage trends, multidimensional insights, and conversion analysis for data-driven decisions.",
+      "selectResource": "Select Resource Analytics",
+      "viewing": "Viewing",
+      "timeFilter": "Time Period Filter",
+      "range": "Range",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "applyCustom": "Apply Custom Date Range",
+      "dimensionFilters": "Dimension Filters (Optional)",
+      "resource": {
+        "Vacancy": "Vacancies",
+        "Product": "Products",
+        "Service": "Services",
+        "Tender": "Tenders",
+        "Internship": "Internships",
+        "Course": "Courses",
+        "News": "News",
+        "Event": "Events"
+      },
+      "preset": {
+        "last7days": "Last 7 days",
+        "last30days": "Last 30 days",
+        "last90days": "Last 90 days",
+        "ytd": "Year to date",
+        "custom": "Custom range"
+      }
+    },
+    "settings": {
+      "title": "Account Settings",
+      "label": "Settings",
+      "subtitle": "Manage your admin profile and security preferences",
+      "profile": "Profile",
+      "security": "Security",
+      "securityDesc": "Manage your password and authentication methods.",
+      "notifications": "Notifications",
+      "name": "Full Name",
+      "email": "Email Address",
+      "currentPassword": "Current Password",
+      "currentPasswordReq": "Required to change your password.",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm Password",
+      "saveChanges": "Save Changes",
+      "updateSuccess": "Settings updated successfully",
+      "updateFailed": "Failed to update settings",
+      "passwordsNotMatch": "Passwords do not match",
+      "twoFactor": "Two-Factor Authentication (2FA)",
+      "twoFactorDesc": "Enable two-factor authentication for enhanced security",
+      "enable": "Enable",
+      "disable": "Disable",
+      "sessions": "Active Sessions",
+      "sessionsDesc": "Devices currently logged into your account",
+      "emailNotifications": "Email Notifications",
+      "emailNotificationsDesc": "Receive email alerts for system events",
+      "pushNotifications": "Push Notifications",
+      "pushNotificationsDesc": "Receive real-time notifications in the app",
+      "notificationsTab": {
+        "title": "Notification Preferences",
+        "subtitle": "Choose how you want to be notified about system events.",
+        "newUserReg": "New User Registrations",
+        "newUserRegDesc": "Get notified when a new user registers on the platform.",
+        "systemAlerts": "System Alerts",
+        "systemAlertsDesc": "Critical system errors, downtime, or security warnings.",
+        "appSubmissions": "Application Submissions",
+        "appSubmissionsDesc": "When new job/tender/internship applications are received.",
+        "weeklyReport": "Weekly Analytics Report",
+        "weeklyReportDesc": "Receive a summary of platform activity every Monday.",
+        "savePrefs": "Save Preferences",
+        "prefsSaved": "Preferences saved!"
+      }
+    }
   }
 }

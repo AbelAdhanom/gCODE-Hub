@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ShieldAlert, RefreshCw, Activity, Search } from 'lucide-react';
 import { apiService } from '../../services/api';
 import PageHeader from '../../components/common/PageHeader';
 
 export default function AdminAuditLogs() {
+  const { t } = useTranslation();
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -57,8 +59,8 @@ export default function AdminAuditLogs() {
       <div className="page-container">
         <PageHeader 
           badge={{ label: 'SECURITY', className: 'badge-red' }}
-          title="Audit Logs"
-          subtitle="System activity and security events"
+          title={t('admin.auditLog.title', 'Audit Logs')}
+          subtitle={t('admin.auditLog.subtitle', 'System activity and security events')}
         >
           <button 
             className="btn btn-primary btn-sm"
@@ -66,9 +68,9 @@ export default function AdminAuditLogs() {
             disabled={loading}
           >
             <RefreshCw size={14} style={{ animation: loading ? 'spin 0.8s linear infinite' : 'none' }} />
-            {loading ? 'Refreshing…' : 'Refresh'}
+            {loading ? t('admin.auditLog.refreshing', 'Refreshing...') : t('admin.auditLog.refresh', 'Refresh')}
           </button>
-          <Link to="/" className="btn btn-ghost btn-sm">← Dashboard</Link>
+          <Link to="/" className="btn btn-ghost btn-sm">← {t('admin.sidebar.dashboard', 'Dashboard')}</Link>
         </PageHeader>
 
         {error && (
@@ -102,11 +104,11 @@ export default function AdminAuditLogs() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Date & Time</th>
-                    <th>User</th>
-                    <th>Action</th>
-                    <th>Entity</th>
-                    <th>IP Address</th>
+                    <th>{t('admin.auditLog.date', 'Date & Time')}</th>
+                    <th>{t('admin.auditLog.user', 'User')}</th>
+                    <th>{t('admin.auditLog.action', 'Action')}</th>
+                    <th>{t('admin.auditLog.entity', 'Entity')}</th>
+                    <th>{t('admin.auditLog.ipAddress', 'IP Address')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -147,7 +149,7 @@ export default function AdminAuditLogs() {
                   ) : (
                     <tr>
                       <td colSpan="5" style={{ textAlign: 'center', padding: '32px', color: '#64748b' }}>
-                        No audit logs found for the selected filter.
+                        {t('admin.auditLog.noLogs', 'No audit logs found for the selected filter.')}
                       </td>
                     </tr>
                   )}

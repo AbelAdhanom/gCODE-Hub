@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link, useLocation } from 'react-router-dom';
 import { Save, AlertCircle, CheckCircle2, RefreshCw, Briefcase } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { vacanciesApi } from '../../services/vacanciesApi';
+import { useTranslation } from 'react-i18next';
 
 const initialForm = {
   title: '',
@@ -20,6 +21,7 @@ const initialForm = {
 };
 
 export default function VacancyFormPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -119,11 +121,11 @@ export default function VacancyFormPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-orange' }}
+          badge={{ label: isEditing ? t('admin.form.edit', 'EDIT') : t('admin.form.create', 'CREATE'), className: 'badge-orange' }}
           title={isInternshipForm ? (isEditing ? 'Edit Internship' : 'Create Internship') : (isEditing ? 'Edit Vacancy' : 'Create Vacancy')}
           subtitle={isInternshipForm ? 'Create or update an internship programme' : isEditing ? 'Update the vacancy details' : 'Add a new job opening'}
         >
-          <Link to={isInternshipForm ? '/internships' : '/vacancies'} className="btn btn-ghost btn-sm">← Back to {isInternshipForm ? 'Internships' : 'Vacancies'}</Link>
+          <Link to={isInternshipForm ? '/internships' : '/vacancies'} className="btn btn-ghost btn-sm">← {t('admin.form.backToList', 'Back to List')}</Link>
         </PageHeader>
 
         {error && (
@@ -149,7 +151,7 @@ export default function VacancyFormPage() {
           <form onSubmit={handleSubmit} className="editor-card vacancy-editor-card">
               <div className="editor-heading">
                 <div className="content-icon"><Briefcase size={19} /></div>
-                <div><h2>{isInternshipForm ? 'Internship details' : 'Vacancy details'}</h2><p>Provide clear information so applicants can understand the opportunity.</p></div>
+                <div><h2>{isInternshipForm ? 'Internship details' : 'Vacancy details'}</h2><p>{t('admin.form.manageInfo', 'Provide clear information so applicants can understand the opportunity.')}</p></div>
               </div>
               <div className="form-group full">
                 <label htmlFor="title">{isInternshipForm ? 'Programme Title *' : 'Job Title *'}</label>
@@ -157,18 +159,20 @@ export default function VacancyFormPage() {
               </div>
 
               <div className="form-grid">
-                <div className="form-group">
-                  <label htmlFor="department">Department</label>
-                  <select id="department" name="department" value={form.department} onChange={handleChange} className="form-input" disabled={saving}>
-                    <option value="Engineering">Engineering</option>
-                    <option value="Product">Product</option>
-                    <option value="Design">Design</option>
-                    <option value="Marketing">Marketing</option>
-                    <option value="Operations">Operations</option>
-                    <option value="Finance">Finance</option>
-                    <option value="Human Resources">Human Resources</option>
-                  </select>
-                </div>
+                {!isInternshipForm && (
+                  <div className="form-group">
+                    <label htmlFor="department">Department</label>
+                    <select id="department" name="department" value={form.department} onChange={handleChange} className="form-input" disabled={saving}>
+                      <option value="Engineering">Engineering</option>
+                      <option value="Product">Product</option>
+                      <option value="Design">Design</option>
+                      <option value="Marketing">Marketing</option>
+                      <option value="Operations">Operations</option>
+                      <option value="Finance">Finance</option>
+                      <option value="Human Resources">Human Resources</option>
+                    </select>
+                  </div>
+                )}
 
                 <div className="form-group">
                   <label htmlFor="type">{isInternshipForm ? 'Programme Type' : 'Employment Type'}</label>
@@ -215,12 +219,12 @@ export default function VacancyFormPage() {
               </div>
 
               <div className="form-group full">
-                <label htmlFor="description">Description *</label>
+                <label htmlFor="description">{t('admin.form.description', 'Description')} *</label>
                 <textarea id="description" name="description" value={form.description} onChange={handleChange} className="form-input" rows={7} placeholder="Describe the role and responsibilities" disabled={saving} />
               </div>
 
               <div className="form-group full">
-                <label htmlFor="imageUrl">Opportunity Image</label>
+                <label htmlFor="imageUrl">{t('admin.form.imageUrl', 'Opportunity Image')}</label>
                 <input id="imageUrl" name="imageUrl" value={form.imageUrl} onChange={handleChange} className="form-input" placeholder="https://example.com/internship-image.jpg" disabled={saving} />
                 {form.imageUrl && (
                   <div style={{ marginTop: '12px' }}>
@@ -249,7 +253,7 @@ export default function VacancyFormPage() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="status">Status</label>
+                  <label htmlFor="status">{t('admin.form.status', 'Status')}</label>
                   <select id="status" name="status" value={form.status} onChange={handleChange} className="form-input" disabled={saving}>
                     <option value="draft">Draft</option>
                     <option value="published">Published</option>
@@ -260,7 +264,7 @@ export default function VacancyFormPage() {
 
               <div className="editor-actions">
                 <Link to={isInternshipForm ? '/internships' : '/vacancies'} className="btn btn-ghost">
-                  Cancel
+                  {t('admin.form.cancel', 'Cancel')}
                 </Link>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
                   <Save size={15} />

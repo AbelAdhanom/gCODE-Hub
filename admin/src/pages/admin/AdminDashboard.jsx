@@ -10,8 +10,10 @@ import { productsApi } from '../../services/productsApi';
 import { servicesApi } from '../../services/servicesApi';
 import { ContentDistributionChart, ContentTypeBarChart, ActivityTrendChart, EngagementLineChart } from '../../components/admin/DashboardCharts';
 import '../../components/admin/DashboardCharts.css';
+import { useTranslation } from 'react-i18next';
 
 export default function AdminDashboard() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { syncLogs = [], lastSync, isSyncing, triggerSync } = useApp() || {};
   const [stats, setStats] = useState({
@@ -91,14 +93,14 @@ export default function AdminDashboard() {
   ];
 
   const statCards = [
-    { label: 'Total Products', value: stats?.products?.total || 0, color: '#8b5cf6', sub: 'in catalog', icon: Package },
-    { label: 'Total Services', value: stats?.services?.total || 0, color: '#10b981', sub: 'available', icon: BookOpen },
-    { label: 'Active Vacancies', value: stats?.vacancies?.published || 0, color: '#22c55e', sub: 'currently accepting apps', icon: Briefcase },
-    { label: 'Total Events', value: stats?.events?.total || 0, color: '#f59e0b', sub: 'scheduled', icon: CalendarDays },
-    { label: 'News Articles', value: stats?.news?.total || 0, color: '#0ea5e9', sub: 'published', icon: Newspaper },
-    { label: 'Consultations', value: stats?.consultations?.total || 0, color: '#6366f1', sub: 'requests', icon: MessageSquare },
-    { label: 'Total Users', value: stats?.users?.total || 0, color: '#ec4899', sub: 'registered accounts', icon: Users },
-    { label: 'Total Applicants', value: stats?.applicants?.total || 0, color: '#14b8a6', sub: 'across all jobs', icon: TrendingUp },
+    { label: t('admin.dashboard.stats.totalProducts'), value: stats?.products?.total || 0, color: '#8b5cf6', sub: t('admin.dashboard.stats.inCatalog'), icon: Package },
+    { label: t('admin.dashboard.stats.totalServices'), value: stats?.services?.total || 0, color: '#10b981', sub: t('admin.dashboard.stats.available'), icon: BookOpen },
+    { label: t('admin.dashboard.stats.activeVacancies'), value: stats?.vacancies?.published || 0, color: '#22c55e', sub: t('admin.dashboard.stats.acceptingApps'), icon: Briefcase },
+    { label: t('admin.dashboard.stats.totalEvents'), value: stats?.events?.total || 0, color: '#f59e0b', sub: t('admin.dashboard.stats.scheduled'), icon: CalendarDays },
+    { label: t('admin.dashboard.stats.newsArticles'), value: stats?.news?.total || 0, color: '#0ea5e9', sub: t('admin.dashboard.stats.published'), icon: Newspaper },
+    { label: t('admin.dashboard.stats.consultations'), value: stats?.consultations?.total || 0, color: '#6366f1', sub: t('admin.dashboard.stats.requests'), icon: MessageSquare },
+    { label: t('admin.dashboard.stats.totalUsers'), value: stats?.users?.total || 0, color: '#ec4899', sub: t('admin.dashboard.stats.registeredAccounts'), icon: Users },
+    { label: t('admin.dashboard.stats.totalApplicants'), value: stats?.applicants?.total || 0, color: '#14b8a6', sub: t('admin.dashboard.stats.acrossAllJobs'), icon: TrendingUp },
   ];
 
   return (
@@ -127,7 +129,7 @@ export default function AdminDashboard() {
                 borderRadius: '100px',
                 marginBottom: 12
               }}>
-                👋 Welcome Back
+                {t('admin.dashboard.welcomeBackBadge')}
               </span>
               <h1 style={{
                 fontSize: 'clamp(1.8rem, 5vw, 2.8rem)',
@@ -137,7 +139,7 @@ export default function AdminDashboard() {
                 lineHeight: 1.2,
                 letterSpacing: '-0.02em'
               }}>
-                Welcome, {user?.name || 'Administrator'}
+                {t('admin.dashboard.welcome', { name: user?.name || 'Administrator' })}
               </h1>
               <p style={{
                 fontSize: '1rem',
@@ -146,7 +148,7 @@ export default function AdminDashboard() {
                 maxWidth: 500,
                 lineHeight: 1.5
               }}>
-                Monitor system activity, track content performance, and manage all platform operations from one unified dashboard.
+                {t('admin.dashboard.overview')}
               </p>
             </div>
             <button
@@ -169,7 +171,7 @@ export default function AdminDashboard() {
                   transition: 'transform 0.3s ease'
                 }} 
               />
-              {loading ? 'Refreshing...' : 'Refresh Data'}
+              {loading ? t('admin.dashboard.refreshing') : t('admin.dashboard.refreshData')}
             </button>
           </div>
 
@@ -195,8 +197,8 @@ export default function AdminDashboard() {
                 <CheckCircle size={20} color="#10b981" />
               </div>
               <div>
-                <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 600, color: '#030359' }}>System Status</p>
-                <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#10b981', fontWeight: 600 }}>All Systems Online</p>
+                <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 600, color: '#030359' }}>{t('admin.dashboard.systemStatus.title')}</p>
+                <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#10b981', fontWeight: 600 }}>{t('admin.dashboard.systemStatus.online')}</p>
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -212,8 +214,8 @@ export default function AdminDashboard() {
                 <TrendingUp size={20} color="#8b5cf6" />
               </div>
               <div>
-                <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 600, color: '#030359' }}>Total Content</p>
-                <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#8b5cf6', fontWeight: 600 }}>{stats?.products?.total + stats?.services?.total || 0} Items</p>
+                <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 600, color: '#030359' }}>{t('admin.dashboard.totalContent.title')}</p>
+                <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#8b5cf6', fontWeight: 600 }}>{t('admin.dashboard.totalContent.items', { count: stats?.products?.total + stats?.services?.total || 0 })}</p>
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -229,8 +231,8 @@ export default function AdminDashboard() {
                 <Clock size={20} color="#0ea5e9" />
               </div>
               <div>
-                <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 600, color: '#030359' }}>Last Updated</p>
-                <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#0ea5e9', fontWeight: 600 }}>Just now</p>
+                <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 600, color: '#030359' }}>{t('admin.dashboard.lastUpdated.title')}</p>
+                <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#0ea5e9', fontWeight: 600 }}>{t('admin.dashboard.lastUpdated.now')}</p>
               </div>
             </div>
           </div>
@@ -240,7 +242,7 @@ export default function AdminDashboard() {
         <div className="card mb-24" style={{ padding: '24px' }}>
           <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#030359', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#ff8a00' }}></span>
-            Quick Actions
+            {t('admin.dashboard.quickActions')}
           </h3>
           <div className="grid-4">
             {quickActions.map((action) => (
@@ -282,7 +284,7 @@ export default function AdminDashboard() {
                     {action.label}
                   </p>
                   <p style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                    Create new
+                    {t('admin.dashboard.createNew')}
                   </p>
                 </div>
               </Link>
@@ -335,7 +337,7 @@ export default function AdminDashboard() {
         {/* ── Analytics Charts ── */}
         <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#030359', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#ff8a00' }}></span>
-          Analytics & Insights
+          {t('admin.dashboard.analyticsInsights')}
         </h3>
         <div className="charts-grid">
           <ContentDistributionChart />
@@ -351,9 +353,9 @@ export default function AdminDashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ fontSize: '0.9rem', fontWeight: 700, color: '#030359', display: 'flex', alignItems: 'center', gap: 8 }}>
               <Bell size={18} color="#8b5cf6" />
-              Recent Activity
+              {t('admin.dashboard.recentActivity')}
             </h3>
-            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Last 7 days</span>
+            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{t('admin.dashboard.last7Days')}</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {recentActivity.map((activity, index) => (
@@ -394,16 +396,16 @@ export default function AdminDashboard() {
         {/* ── Management Sections ── */}
         <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#030359', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#ff8a00' }}></span>
-          Management Sections
+          {t('admin.dashboard.managementSections.title')}
         </h3>
         <div className="grid-3 mb-32">
           {[
-            { label: 'Products Management', desc: 'Manage products and physical items', to: '/products', icon: Package, color: '#8b5cf6' },
-            { label: 'Service Management', desc: 'Manage consultancy and training services', to: '/services', icon: BookOpen, color: '#10b981' },
-            { label: 'Consultation Requests', desc: 'Manage user consultation inquiries', to: '/services/consultancy/requests', icon: MessageSquare, color: '#6366f1' },
-            { label: 'Vacancies Management', desc: 'Create and manage job openings', to: '/vacancies', icon: Briefcase, color: '#22c55e' },
-            { label: 'Events Management', desc: 'Schedule and manage events', to: '/events', icon: CalendarDays, color: '#f59e0b' },
-            { label: 'News Management', desc: 'Publish and manage news articles', to: '/news', icon: Newspaper, color: '#0ea5e9' },
+            { label: t('admin.dashboard.managementSections.products'), desc: t('admin.dashboard.managementSections.productsDesc'), to: '/products', icon: Package, color: '#8b5cf6' },
+            { label: t('admin.dashboard.managementSections.services'), desc: t('admin.dashboard.managementSections.servicesDesc'), to: '/services', icon: BookOpen, color: '#10b981' },
+            { label: t('admin.dashboard.managementSections.consultancy'), desc: t('admin.dashboard.managementSections.consultancyDesc'), to: '/services/consultancy/requests', icon: MessageSquare, color: '#6366f1' },
+            { label: t('admin.dashboard.managementSections.vacancies'), desc: t('admin.dashboard.managementSections.vacanciesDesc'), to: '/vacancies', icon: Briefcase, color: '#22c55e' },
+            { label: t('admin.dashboard.managementSections.events'), desc: t('admin.dashboard.managementSections.eventsDesc'), to: '/events', icon: CalendarDays, color: '#f59e0b' },
+            { label: t('admin.dashboard.managementSections.news'), desc: t('admin.dashboard.managementSections.newsDesc'), to: '/news', icon: Newspaper, color: '#0ea5e9' },
           ].map(({ label, desc, to, icon: Icon, color }) => (
             <Link key={to} to={to} style={{ textDecoration: 'none' }}>
               <div 
@@ -453,20 +455,20 @@ export default function AdminDashboard() {
           <div className="card" style={{ padding: '24px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
               <Database size={18} color="#8b5cf6" />
-              <h3 style={{ fontWeight: 700, color: '#030359', fontSize: '0.95rem' }}>System Status</h3>
+              <h3 style={{ fontWeight: 700, color: '#030359', fontSize: '0.95rem' }}>{t('admin.dashboard.systemState.title')}</h3>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Backend Server</span>
-                <span className="badge badge-green">Online</span>
+                <span style={{ fontSize: '0.85rem', color: '#64748b' }}>{t('admin.dashboard.systemState.backendServer')}</span>
+                <span className="badge badge-green">{t('admin.dashboard.systemState.online')}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Database</span>
-                <span className="badge badge-green">Connected</span>
+                <span style={{ fontSize: '0.85rem', color: '#64748b' }}>{t('admin.dashboard.systemState.database')}</span>
+                <span className="badge badge-green">{t('admin.dashboard.systemState.connected')}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.85rem', color: '#64748b' }}>API Endpoints</span>
-                <span className="badge badge-green">Active</span>
+                <span style={{ fontSize: '0.85rem', color: '#64748b' }}>{t('admin.dashboard.systemState.apiEndpoints')}</span>
+                <span className="badge badge-green">{t('admin.dashboard.systemState.active')}</span>
               </div>
             </div>
           </div>
@@ -474,16 +476,16 @@ export default function AdminDashboard() {
           <div className="card" style={{ padding: '24px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
               <Activity size={18} color="#0ea5e9" />
-              <h3 style={{ fontWeight: 700, color: '#030359', fontSize: '0.95rem' }}>LMS Synchronisation</h3>
+              <h3 style={{ fontWeight: 700, color: '#030359', fontSize: '0.95rem' }}>{t('admin.dashboard.systemState.lmsSync')}</h3>
             </div>
             <p style={{ fontSize: '0.85rem', color: '#94a3b8', marginBottom: 12 }}>
-              Last synced: <strong style={{ color: '#030359' }}>{formatDateTime(lastSync)}</strong>
+              {t('admin.dashboard.systemState.lastSynced')} <strong style={{ color: '#030359' }}>{formatDateTime(lastSync)}</strong>
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-              <span style={{ fontSize: '0.8rem', color: '#64748b' }}>Status:</span>
+              <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{t('admin.dashboard.systemState.status')}</span>
               <span className={`badge ${syncOk ? 'badge-green' : 'badge-amber'}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 {syncOk ? <CheckCircle size={11} /> : <AlertTriangle size={11} />}
-                {lastLog?.status || 'unknown'}
+                {lastLog?.status || t('admin.dashboard.systemState.unknown')}
               </span>
             </div>
             <button
@@ -493,7 +495,7 @@ export default function AdminDashboard() {
               style={{ width: '100%', justifyContent: 'center' }}
             >
               <RefreshCw size={15} style={{ animation: isSyncing ? 'spin 0.8s linear infinite' : 'none' }} />
-              {isSyncing ? 'Syncing…' : 'Sync Now'}
+              {isSyncing ? t('admin.dashboard.systemState.syncing') : t('admin.dashboard.systemState.syncNow')}
             </button>
           </div>
         </div>

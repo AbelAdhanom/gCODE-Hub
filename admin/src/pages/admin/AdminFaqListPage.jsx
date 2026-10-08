@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { MessageSquare, Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
@@ -7,6 +8,7 @@ import { faqsApi } from '../../services/faqsApi';
 import { formatDate } from '../../utils';
 
 export default function AdminFaqListPage() {
+  const { t } = useTranslation();
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -67,11 +69,11 @@ export default function AdminFaqListPage() {
       <div className="page-container">
         <PageHeader
           badge={{ label: 'COMMUNITY', className: 'badge-orange', icon: <MessageSquare size={14} /> }}
-          title="FAQ Management"
-          subtitle="Manage Frequently Asked Questions for the Community Forum"
+          title={t('admin.faq.title', 'FAQ Management')}
+          subtitle={t('admin.faq.subtitle', 'Manage Frequently Asked Questions for the Community Forum')}
         >
           <Link to="/faqs/create" className="btn btn-primary btn-sm">
-            <Plus size={14} /> Add New FAQ
+            <Plus size={14} /> {t('admin.faq.addQuestion', 'Add New FAQ')}
           </Link>
         </PageHeader>
 
@@ -86,12 +88,12 @@ export default function AdminFaqListPage() {
             <table className="admin-course-table" style={{ width: '100%' }}>
               <thead className="admin-course-table-head">
                 <tr>
-                  <th>Question</th>
-                  <th>Category</th>
-                  <th>Status</th>
-                  <th>Order</th>
-                  <th>Updated</th>
-                  <th style={{ textAlign: 'right' }}>Actions</th>
+                  <th>{t('admin.faq.question', 'Question')}</th>
+                  <th>{t('admin.faq.category', 'Category')}</th>
+                  <th>{t('admin.dashboard.status', 'Status')}</th>
+                  <th>{t('admin.faq.order', 'Order')}</th>
+                  <th>{t('admin.dashboard.updated', 'Updated')}</th>
+                  <th style={{ textAlign: 'right' }}>{t('admin.dashboard.actions', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>

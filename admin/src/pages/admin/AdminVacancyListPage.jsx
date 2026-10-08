@@ -7,10 +7,12 @@ import BulkImportModal from '../../components/admin/BulkImportModal';
 import { API_BASE_URL } from '../../services/api';
 import { bulkImportService } from '../../services/bulkImportService';
 import { formatDate } from '../../utils';
+import { useTranslation } from 'react-i18next';
 
 const ITEMS_PER_PAGE = 3;
 
 export default function AdminVacancyListPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [vacancies, setVacancies] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -160,21 +162,21 @@ export default function AdminVacancyListPage() {
     <div style={{ paddingTop: 16 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: 'MANAGEMENT', className: 'badge-orange' }}
-          title="Vacancies Management"
-          subtitle={`Manage ${vacancies.length} job openings`}
+          badge={{ label: t('admin.vacancies.management', 'VACANCIES'), className: 'badge-orange' }}
+          title={t('admin.vacancies.title', 'Vacancy Management')}
+          subtitle={t('admin.vacancies.subtitle', `Create and manage job openings`)}
         >
           <button className="btn btn-primary btn-sm" onClick={() => navigate('/vacancies/create')}>
-            + Create Vacancy
+            + {t('admin.vacancies.addNew', 'Post Vacancy')}
           </button>
           <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImport(true)}>
-            📤 Bulk Import
+            📤 {t('admin.vacancies.bulkImport', 'Bulk Import')}
           </button>
           <button className="btn btn-ghost btn-sm" onClick={loadVacancies} disabled={loading}>
             <RefreshCw size={14} style={{ animation: loading ? 'spin 0.8s linear infinite' : 'none' }} />
-            {loading ? 'Loading…' : 'Refresh'}
+            {loading ? t('admin.vacancies.loading', 'Loading…') : 'Refresh'}
           </button>
-          <Link to="/dashboard" className="btn btn-ghost btn-sm">← Dashboard</Link>
+          <Link to="/dashboard" className="btn btn-ghost btn-sm">← {t('admin.vacancies.backToDashboard', 'Dashboard')}</Link>
         </PageHeader>
 
         {error && (
@@ -198,16 +200,16 @@ export default function AdminVacancyListPage() {
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder="Search by title, department, or location…"
+            placeholder={t('admin.vacancies.searchPlaceholder', 'Search by title, department, or location…')}
             style={{ maxWidth: 280 }}
           />
 
           <div className="tab-bar">
             {[
-              { key: 'all', label: 'All' },
+              { key: 'all', label: t('admin.vacancies.tabs.all', 'All') },
               { key: 'draft', label: 'Draft' },
-              { key: 'published', label: 'Published' },
-              { key: 'closed', label: 'Closed' },
+              { key: 'published', label: t('admin.vacancies.tabs.open', 'Published') },
+              { key: 'closed', label: t('admin.vacancies.tabs.closed', 'Closed') },
             ].map(({ key, label }) => (
               <button
                 key={key}
@@ -235,25 +237,25 @@ export default function AdminVacancyListPage() {
           >
             {departments.map(item => (
               <option key={item} value={item}>
-                {item === 'all' ? 'All Departments' : item}
+                {item === 'all' ? t('admin.vacancies.filters.allCategories', 'All Departments') : item}
               </option>
             ))}
           </select>
 
           {hasActiveFilters && (
-            <button className="btn btn-ghost btn-sm" onClick={clearFilters}>Clear filters</button>
+            <button className="btn btn-ghost btn-sm" onClick={clearFilters}>{t('admin.vacancies.clearFilters', 'Clear filters')}</button>
           )}
         </div>
 
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 12 }}>
-          Showing <strong style={{ color: '#030359' }}>{paginatedVacancies.length}</strong> of {filtered.length} vacancies
-          {totalPages > 1 && <span style={{ marginLeft: 12 }}>• Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></span>}
+          {t('admin.vacancies.showing', { count: paginatedVacancies.length, total: filtered.length, defaultValue: `Showing ${paginatedVacancies.length} of ${filtered.length} vacancies` })}
+          {totalPages > 1 && <span style={{ marginLeft: 12 }}>• {t('admin.vacancies.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}
         </p>
 
         {loading ? (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
             <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
-            <p>Loading vacancies…</p>
+            <p>{t('admin.vacancies.loading', 'Loading vacancies…')}</p>
           </div>
         ) : paginatedVacancies.length > 0 ? (
           <>
@@ -261,13 +263,13 @@ export default function AdminVacancyListPage() {
               <table className="admin-course-table" style={{ width: '100%' }}>
                 <thead className="admin-course-table-head">
                   <tr>
-                    <th>Title</th>
-                    <th>Department</th>
-                    <th>Salary</th>
-                    <th>Deadline</th>
+                    <th>{t('admin.vacancies.table.title', 'Title')}</th>
+                    <th>{t('admin.vacancies.table.type', 'Department')}</th>
+                    <th>{t('admin.vacancies.table.location', 'Location / Salary')}</th>
+                    <th>{t('admin.vacancies.table.deadline', 'Deadline')}</th>
                     <th>Applicants</th>
-                    <th>Status</th>
-                    <th style={{ textAlign: 'right' }}>Actions</th>
+                    <th>{t('admin.vacancies.table.status', 'Status')}</th>
+                    <th style={{ textAlign: 'right' }}>{t('admin.vacancies.table.actions', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -473,7 +475,7 @@ export default function AdminVacancyListPage() {
         </>
         ) : (
           <div className="card" style={{ padding: 40, textAlign: 'center' }}>
-            <p style={{ color: '#94a3b8' }}>No vacancies match the current filters.</p>
+            <p style={{ color: '#94a3b8' }}>{t('admin.vacancies.noItems', 'No vacancies match the current filters.')}</p>
           </div>
         )}
 

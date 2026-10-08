@@ -4,8 +4,8 @@ export { API_BASE_URL };
 
 const getAuthToken = () => {
   const token = localStorage.getItem('auth_token') || localStorage.getItem('admin_auth_token') || '';
-  // Remove Bearer prefix if it exists, as we add it in the Authorization header
-  return token.replace('Bearer ', '').trim();
+  // Remove all Bearer prefixes if they exist, as we add one explicitly
+  return token.replace(/^(Bearer\s+)+/gi, '').trim();
 };
 
 export class ApiService {

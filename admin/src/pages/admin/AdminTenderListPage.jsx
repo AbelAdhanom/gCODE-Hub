@@ -7,10 +7,12 @@ import BulkImportModal from '../../components/admin/BulkImportModal';
 import { tendersApi } from '../../services/tendersApi';
 import { bulkImportService } from '../../services/bulkImportService';
 import { formatDate } from '../../utils';
+import { useTranslation } from 'react-i18next';
 
 const ITEMS_PER_PAGE = 3;
 
 export default function AdminTenderListPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [tenders, setTenders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -123,18 +125,18 @@ export default function AdminTenderListPage() {
     <div style={{ paddingTop: 16 }}>
       <div className="page-container">
         <PageHeader 
-          badge={{ label: 'MANAGEMENT', className: 'badge-orange' }}
-          title="Tenders Management"
-          subtitle={`Manage ${tenders.length} tender opportunities`}
+          badge={{ label: t('admin.tenders.management', 'MANAGEMENT'), className: 'badge-orange' }}
+          title={t('admin.tenders.title', 'Tenders Management')}
+          subtitle={t('admin.tenders.subtitle', { count: tenders.length, defaultValue: `Manage ${tenders.length} tender opportunities` })}
         >
           <button 
             className="btn btn-primary btn-sm" 
             onClick={() => navigate('/tenders/create')}
           >
-            + Create Tender
+            + {t('admin.tenders.create', 'Create Tender')}
           </button>
           <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImport(true)}>
-            📤 Bulk Import
+            📤 {t('admin.tenders.bulkImport', 'Bulk Import')}
           </button>
           <button 
             className="btn btn-ghost btn-sm" 
@@ -142,9 +144,9 @@ export default function AdminTenderListPage() {
             disabled={loading}
           >
             <RefreshCw size={14} style={{ animation: loading ? 'spin 0.8s linear infinite' : 'none' }} />
-            {loading ? 'Loading…' : 'Refresh'}
+            {loading ? t('admin.tenders.loading', 'Loading…') : 'Refresh'}
           </button>
-          <Link to="/dashboard" className="btn btn-ghost btn-sm">← Dashboard</Link>
+          <Link to="/dashboard" className="btn btn-ghost btn-sm">← {t('admin.tenders.dashboard', 'Dashboard')}</Link>
         </PageHeader>
 
         {error && (
@@ -169,15 +171,15 @@ export default function AdminTenderListPage() {
           <SearchBar 
             value={search} 
             onChange={setSearch} 
-            placeholder="Search by title, reference number, or description…" 
+            placeholder={t('admin.tenders.searchPlaceholder', 'Search by title, reference number, or description…')} 
             style={{ maxWidth: 280 }} 
           />
           <div className="tab-bar">
             {[
-              { key: 'all', label: 'All' },
+              { key: 'all', label: t('admin.tenders.tabs.all', 'All') },
               { key: 'draft', label: 'Draft' },
-              { key: 'published', label: 'Published' },
-              { key: 'closed', label: 'Closed' },
+              { key: 'published', label: t('admin.tenders.tabs.open', 'Published') },
+              { key: 'closed', label: t('admin.tenders.tabs.closed', 'Closed') },
             ].map(({ key, label }) => (
               <button
                 key={key}
@@ -202,25 +204,25 @@ export default function AdminTenderListPage() {
           >
             {categories.map(c => (
               <option key={c} value={c}>
-                {c === 'all' ? 'All Categories' : c}
+                {c === 'all' ? t('admin.tenders.filters.allCategories', 'All Categories') : c}
               </option>
             ))}
           </select>
           {hasActiveFilters && (
-            <button className="btn btn-ghost btn-sm" onClick={clearFilters}>Clear filters</button>
+            <button className="btn btn-ghost btn-sm" onClick={clearFilters}>{t('admin.tenders.clearFilters', 'Clear filters')}</button>
           )}
         </div>
 
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 12 }}>
-          Showing <strong style={{ color: '#030359' }}>{paginatedTenders.length}</strong> of {filtered.length} tenders
-          {totalPages > 1 && <span style={{ marginLeft: 12 }}>• Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></span>}
+          {t('admin.tenders.showing', { count: paginatedTenders.length, total: filtered.length, defaultValue: `Showing ${paginatedTenders.length} of ${filtered.length} tenders` })}
+          {totalPages > 1 && <span style={{ marginLeft: 12 }}>• {t('admin.tenders.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}
         </p>
 
         {/* Table */}
         {loading ? (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
             <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
-            <p>Loading tenders…</p>
+            <p>{t('admin.tenders.loading', 'Loading tenders…')}</p>
           </div>
         ) : filtered.length > 0 ? (
           <>
@@ -228,13 +230,13 @@ export default function AdminTenderListPage() {
               <table className="admin-course-table" style={{ width: '100%' }}>
                 <thead className="admin-course-table-head">
                   <tr>
-                    <th>Title</th>
-                    <th>Reference #</th>
-                    <th>Category</th>
+                    <th>{t('admin.tenders.table.title', 'Title')}</th>
+                    <th>{t('admin.tenders.table.reference', 'Reference #')}</th>
+                    <th>{t('admin.tenders.table.category', 'Category')}</th>
                     <th>Budget</th>
-                    <th>Deadline</th>
-                    <th>Status</th>
-                    <th style={{ textAlign: 'right' }}>Actions</th>
+                    <th>{t('admin.tenders.table.deadline', 'Deadline')}</th>
+                    <th>{t('admin.tenders.table.status', 'Status')}</th>
+                    <th style={{ textAlign: 'right' }}>{t('admin.tenders.table.actions', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -392,14 +394,14 @@ export default function AdminTenderListPage() {
         </>
         ) : (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
-            <p>No tenders found</p>
+            <p>{t('admin.tenders.noItems', 'No tenders found')}</p>
             {hasActiveFilters && (
               <button 
                 className="btn btn-ghost btn-sm" 
                 onClick={clearFilters}
                 style={{ marginTop: 12 }}
               >
-                Clear filters to see all tenders
+                {t('admin.tenders.clearFilters', 'Clear filters')}
               </button>
             )}
           </div>

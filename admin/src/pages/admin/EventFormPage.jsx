@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import UploadZone from '../../components/common/UploadZone';
 import { eventsApi } from '../../services/eventsApi';
+import { useTranslation } from 'react-i18next';
 
 const initial = { title: '', description: '', date: '', endDate: '', location: '', status: 'draft', image: '', imageFile: null };
 const unwrapOne = (r) => r?.data?.data ?? r?.data ?? r;
@@ -21,6 +22,7 @@ const normalizeEvent = (data) => ({
 
 export default function EventFormPage() {
   const { id } = useParams();
+  const { t } = useTranslation();
   const edit = Boolean(id);
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
@@ -101,12 +103,12 @@ export default function EventFormPage() {
     <div className="admin-page admin-content-page">
       <div className="page-container">
         <PageHeader
-          badge={{ label: edit ? 'EDIT EVENT' : 'NEW EVENT', className: 'badge-orange' }}
+          badge={{ label: edit ? t('admin.form.edit', 'EDIT EVENT') : t('admin.form.create', 'NEW EVENT'), className: 'badge-orange' }}
           title={edit ? 'Edit Event' : 'Create Event'}
           subtitle="Keep event information clear, accurate, and ready for publication."
         >
           <Link to="/events" className="btn btn-ghost">
-            <ArrowLeft size={16} /> Back to Events
+            <ArrowLeft size={16} /> {t('admin.form.backToList', 'Back to Events')}
           </Link>
         </PageHeader>
 
@@ -123,7 +125,7 @@ export default function EventFormPage() {
               <div className="content-icon"><CalendarDays size={19} /></div>
               <div>
                 <h2>Event details</h2>
-                <p>Information displayed to visitors on the public website.</p>
+                <p>{t('admin.form.manageInfo', 'Information displayed to visitors on the public website.')}</p>
               </div>
             </div>
 
@@ -174,15 +176,15 @@ export default function EventFormPage() {
               </div>
 
               <div className="form-group">
-                <label>Publication status</label>
+                <label>{t('admin.form.status', 'Publication status')}</label>
                 <select
                   className="select"
                   name="status"
                   value={form.status}
                   onChange={change}
                 >
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
+                  <option value="draft">{t('admin.form.draft', 'Draft')}</option>
+                  <option value="published">{t('admin.form.published', 'Published')}</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
               </div>
@@ -314,7 +316,7 @@ export default function EventFormPage() {
               </div>
 
               <div className="form-group full">
-                <label>Description</label>
+                <label>{t('admin.form.description', 'Description')}</label>
                 <textarea
                   className="textarea editor-textarea"
                   name="description"
@@ -326,7 +328,7 @@ export default function EventFormPage() {
             </div>
 
             <div className="editor-actions">
-              <Link to="/events" className="btn btn-ghost">Cancel</Link>
+              <Link to="/events" className="btn btn-ghost">{t('admin.form.cancel', 'Cancel')}</Link>
               <button className="btn btn-primary" disabled={saving}>
                 <Save size={16} /> {saving ? 'Saving…' : 'Save Event'}
               </button>

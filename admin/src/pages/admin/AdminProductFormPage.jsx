@@ -5,6 +5,7 @@ import PageHeader from '../../components/common/PageHeader';
 import { productsApi } from '../../services/productsApi';
 import { servicesApi } from '../../services/servicesApi';
 import { categoriesApi } from '../../services/categoriesApi';
+import { useTranslation } from 'react-i18next';
 
 const typeLabels = {
   product: 'Product',
@@ -17,6 +18,7 @@ const serviceTypeLabels = {
 };
 
 export default function AdminProductFormPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -235,22 +237,22 @@ export default function AdminProductFormPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: isEditing ? 'EDIT' : 'CREATE', className: 'badge-blue' }}
+          badge={{ label: isEditing ? t('admin.form.edit', 'EDIT') : t('admin.form.create', 'CREATE'), className: 'badge-blue' }}
           title={isEditing 
             ? (formData.type === 'product' ? 'Edit Product' : formData.serviceType === 'consultancy' ? 'Edit Consultancy' : 'Edit Training')
             : (formData.type === 'product' ? 'Create New Product' : formData.serviceType === 'consultancy' ? 'Create New Consultancy' : 'Create New Training')
           }
-          subtitle="Fill in the details to manage your product or service offering"
+          subtitle={t('admin.form.manageInfo', 'Fill in the details to manage your product or service offering')}
         >
           <Link to={formData.type === 'product' ? '/products' : '/services'} className="btn btn-ghost btn-sm">
-            <ArrowLeft size={14} /> Back to List
+            <ArrowLeft size={14} /> {t('admin.form.backToList', 'Back to List')}
           </Link>
         </PageHeader>
 
         <form onSubmit={handleSubmit} className="editor-card service-editor-card">
             <div className="editor-heading">
               <div className="content-icon"><Save size={19} /></div>
-              <div><h2>{formData.type === 'product' ? 'Product details' : formData.serviceType === 'consultancy' ? 'Consultancy details' : 'Training details'}</h2><p>Manage the information visitors will see for this offering.</p></div>
+              <div><h2>{formData.type === 'product' ? 'Product details' : formData.serviceType === 'consultancy' ? 'Consultancy details' : 'Training details'}</h2><p>{t('admin.form.manageInfo', 'Manage the information visitors will see for this offering.')}</p></div>
             </div>
             {/* Error Alert */}
             {error && (
@@ -263,7 +265,7 @@ export default function AdminProductFormPage() {
             {/* Type Selection */}
             <div className="form-group full">
               <label htmlFor="type" className="form-label">
-                Item Type *
+                {t('admin.form.itemType', 'Item Type')} *
               </label>
               <select
                 id="type"
@@ -273,8 +275,8 @@ export default function AdminProductFormPage() {
                 className="form-control"
                 disabled={isEditing}
               >
-                <option value="product">Product</option>
-                <option value="service">Service</option>
+                <option value="product">{t('admin.form.product', 'Product')}</option>
+                <option value="service">{t('admin.form.service', 'Service')}</option>
               </select>
               <small style={{ color: '#64748b' }}>Choose whether this is a Product or Service offering</small>
             </div>
@@ -283,7 +285,7 @@ export default function AdminProductFormPage() {
             {formData.type === 'service' && (
               <div className="form-group full">
                 <label htmlFor="serviceType" className="form-label">
-                  Service Type *
+                  {t('admin.form.serviceType', 'Service Type')} *
                 </label>
                 <select
                   id="serviceType"
@@ -292,8 +294,8 @@ export default function AdminProductFormPage() {
                   onChange={handleChange}
                   className="form-control"
                 >
-                  <option value="consultancy">Consultancy</option>
-                  <option value="training">Training</option>
+                  <option value="consultancy">{t('admin.form.consultancy', 'Consultancy')}</option>
+                  <option value="training">{t('admin.form.training', 'Training')}</option>
                 </select>
                 <small style={{ color: '#64748b' }}>Specify the type of service</small>
               </div>
@@ -302,7 +304,7 @@ export default function AdminProductFormPage() {
             {/* Title */}
             <div className="form-group">
               <label htmlFor="title" className="form-label">
-                {formData.type === 'product' ? 'Product' : 'Service'} Title *
+                {t('admin.form.title', 'Title')} *
               </label>
               <input
                 id="title"
@@ -321,7 +323,7 @@ export default function AdminProductFormPage() {
             {/* Description */}
             <div className="form-group">
               <label htmlFor="description" className="form-label">
-                Description *
+                {t('admin.form.description', 'Description')} *
               </label>
               <textarea
                 id="description"
@@ -342,7 +344,7 @@ export default function AdminProductFormPage() {
               {/* Price */}
               <div className="form-group">
                 <label htmlFor="price" className="form-label">
-                  Price *
+                  {t('admin.form.price', 'Price')} *
                 </label>
                 <input
                   id="price"
@@ -361,7 +363,7 @@ export default function AdminProductFormPage() {
               {/* Duration */}
               <div className="form-group">
                 <label htmlFor="duration" className="form-label">
-                  Duration *
+                  {t('admin.form.duration', 'Duration')} *
                 </label>
                 <input
                   id="duration"
@@ -380,13 +382,13 @@ export default function AdminProductFormPage() {
 
             {formData.type === 'product' && (
               <div className="form-group">
-                <label htmlFor="imageUrl" className="form-label">Image URL</label>
+                <label htmlFor="imageUrl" className="form-label">{t('admin.form.imageUrl', 'Image URL')}</label>
                 <input id="imageUrl" type="url" name="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/product-image.jpg" className="form-control" />
               </div>
             )}
 
             <div className="form-group">
-              <label htmlFor="categoryId" className="form-label">Category</label>
+              <label htmlFor="categoryId" className="form-label">{t('admin.form.category', 'Category')}</label>
               <select id="categoryId" name="categoryId" value={formData.categoryId} onChange={handleChange} className="form-control">
                 <option value="">No category</option>
                 {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
@@ -395,7 +397,7 @@ export default function AdminProductFormPage() {
 
             {formData.type === 'service' && (
               <div className="form-group">
-                <label htmlFor="targetAudience" className="form-label">Target Audience</label>
+                <label htmlFor="targetAudience" className="form-label">{t('admin.form.targetAudience', 'Target Audience')}</label>
                 <input id="targetAudience" type="text" name="targetAudience" value={formData.targetAudience} onChange={handleChange} placeholder="e.g., SMEs, enterprise teams, or individuals" className="form-control" />
               </div>
             )}
@@ -403,7 +405,7 @@ export default function AdminProductFormPage() {
             {/* Tags */}
             <div className="form-group">
               <label htmlFor="tags" className="form-label">
-                Tags (comma-separated)
+                {t('admin.form.tags', 'Tags (comma-separated)')}
               </label>
               <input
                 id="tags"
@@ -421,7 +423,7 @@ export default function AdminProductFormPage() {
             <div className="form-grid">
               <div className="form-group">
                 <label htmlFor="status" className="form-label">
-                  Status
+                  {t('admin.form.status', 'Status')}
                 </label>
                 <select
                   id="status"
@@ -430,8 +432,8 @@ export default function AdminProductFormPage() {
                   onChange={handleChange}
                   className="form-control"
                 >
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
+                  <option value="published">{t('admin.form.published', 'Published')}</option>
+                  <option value="draft">{t('admin.form.draft', 'Draft')}</option>
                 </select>
               </div>
 
@@ -444,7 +446,7 @@ export default function AdminProductFormPage() {
                     onChange={handleChange}
                     style={{ width: 18, height: 18, cursor: 'pointer' }}
                   />
-                  <span className="form-label" style={{ margin: 0 }}>Mark as Featured</span>
+                  <span className="form-label" style={{ margin: 0 }}>{t('admin.form.markFeatured', 'Mark as Featured')}</span>
                 </label>
               </div>
             </div>
@@ -463,12 +465,12 @@ export default function AdminProductFormPage() {
                   </>
                 ) : (
                   <>
-                    <Save size={14} /> {isEditing ? 'Update' : 'Create'} {typeLabels[formData.type]}
+                    <Save size={14} /> {isEditing ? t('admin.form.update', 'Update') : t('admin.form.create', 'Create')}
                   </>
                 )}
               </button>
               <Link to={formData.type === 'product' ? '/products' : '/services'} className="btn btn-ghost" style={{ pointerEvents: saving ? 'none' : 'auto', opacity: saving ? 0.6 : 1 }}>
-                Cancel
+                {t('admin.form.cancel', 'Cancel')}
               </Link>
             </div>
         </form>

@@ -1,9 +1,528 @@
 {
   "admin": {
-    "dashboard": "ዳሽቦርድ",
-    "users": "ተጠቃሚዎች",
-    "settings": "ቅንብሮች",
-    "logout": "ውጣ",
-    "language": "ቋንቋ"
+    "sidebar": {
+      "dashboard": "ዳሽቦርድ",
+      "courses": "ኮርሶች",
+      "products": "የምርት አስተዳደር",
+      "services": "የአገልግሎት አስተዳደር",
+      "consultancy": "የማማከር አገልግሎቶች",
+      "training": "የስልጠና አገልግሎቶች",
+      "vacancies": "የክፍት የስራ ቦታ አስተዳደር",
+      "internships": "የልምምድ አስተዳደር",
+      "tenders": "የጨረታዎች አስተዳደር",
+      "events": "የክስተቶች አስተዳደር",
+      "news": "የዜና አስተዳደር",
+      "faqs": "ተደጋጋሚ ጥያቄዎች አስተዳደር",
+      "communications": "ግንኙነቶች",
+      "syncLogs": "የማመሳሰል ምዝግብ ማስታወሻዎች",
+      "analytics": "ትንታኔዎች",
+      "auditLogs": "የኦዲት ምዝግብ ማስታወሻዎች",
+      "settings": "የመለያ ቅንብሮች"
+    },
+    "dashboard": {
+      "title": "የአስተዳዳሪ ዳሽቦርድ",
+      "welcomeBackBadge": "👋 እንኳን ደህና መጡ",
+      "welcome": "እንኳን ደህና መጡ, {{name}}",
+      "overview": "የስርዓት እንቅስቃሴን ይቆጣጠሩ፣ የይዘት አፈጻጸምን ይከታተሉ እና ሁሉንም የመድረክ ስራዎች ከአንድ የተዋሃደ ዳሽቦርድ ያስተዳድሩ።",
+      "refreshData": "ውሂብ አድስ",
+      "refreshing": "በማደስ ላይ...",
+      "systemStatus": {
+        "title": "የስርዓት ሁኔታ",
+        "online": "ሁሉም ስርዓቶች በመስመር ላይ ናቸው"
+      },
+      "totalContent": {
+        "title": "ጠቅላላ ይዘት",
+        "items": "{{count}} እቃዎች"
+      },
+      "lastUpdated": {
+        "title": "ለመጨረሻ ጊዜ የዘመነው",
+        "now": "አሁን"
+      },
+      "quickActions": "ፈጣን እርምጃዎች",
+      "createNew": "አዲስ ፍጠር",
+      "stats": {
+        "totalProducts": "ጠቅላላ ምርቶች",
+        "inCatalog": "በካታሎግ ውስጥ",
+        "totalServices": "ጠቅላላ አገልግሎቶች",
+        "available": "ይገኛል",
+        "activeVacancies": "ንቁ ክፍት የስራ ቦታዎች",
+        "acceptingApps": "በአሁኑ ጊዜ ማመልከቻዎችን በመቀበል ላይ",
+        "totalEvents": "ጠቅላላ ክስተቶች",
+        "scheduled": "የታቀደ",
+        "newsArticles": "የዜና መጣጥፎች",
+        "published": "ታትሟል",
+        "consultations": "ምክክሮች",
+        "requests": "ጥያቄዎች",
+        "totalUsers": "ጠቅላላ ተጠቃሚዎች",
+        "registeredAccounts": "የተመዘገቡ መለያዎች",
+        "totalApplicants": "ጠቅላላ አመልካቾች",
+        "acrossAllJobs": "በሁሉም ስራዎች ላይ"
+      },
+      "analyticsInsights": "ትንታኔዎች እና ግንዛቤዎች",
+      "recentActivity": "የቅርብ ጊዜ እንቅስቃሴ",
+      "last7Days": "ያለፉት 7 ቀናት",
+      "managementSections": {
+        "title": "የአስተዳደር ክፍሎች",
+        "products": "የምርት አስተዳደር",
+        "productsDesc": "ምርቶችን እና አካላዊ እቃዎችን ያስተዳድሩ",
+        "services": "የአገልግሎት አስተዳደር",
+        "servicesDesc": "የማማከር እና የስልጠና አገልግሎቶችን ያስተዳድሩ",
+        "consultancy": "የምክር ጥያቄዎች",
+        "consultancyDesc": "የተጠቃሚ ምክክር ጥያቄዎችን ያስተዳድሩ",
+        "vacancies": "የክፍት የስራ ቦታዎች አስተዳደር",
+        "vacanciesDesc": "የስራ ክፍት ቦታዎችን ይፍጠሩ እና ያስተዳድሩ",
+        "events": "የክስተቶች አስተዳደር",
+        "eventsDesc": "ክስተቶችን መርሐግብር ያስይዙ እና ያስተዳድሩ",
+        "news": "የዜና አስተዳደር",
+        "newsDesc": "የዜና መጣጥፎችን ያትሙ እና ያስተዳድሩ"
+      },
+      "systemState": {
+        "title": "የስርዓት ሁኔታ",
+        "backendServer": "የጀርባ አገልጋይ",
+        "online": "በመስመር ላይ",
+        "database": "የውሂብ ጎታ",
+        "connected": "ተገናኝቷል",
+        "apiEndpoints": "የኤፒአይ የመጨረሻ ነጥቦች",
+        "active": "ንቁ",
+        "lmsSync": "የLMS ማመሳሰል",
+        "lastSynced": "ለመጨረሻ ጊዜ የተመሳሰለው:",
+        "status": "ሁኔታ:",
+        "unknown": "ያልታወቀ",
+        "syncNow": "አሁን አመሳስል",
+        "syncing": "በማመሳሰል ላይ..."
+      }
+    },
+    "products": {
+      "management": "አስተዳደር",
+      "title": "የምርቶች እና አገልግሎቶች አስተዳደር",
+      "subtitle": "ሁሉንም ምርቶች እና የአገልግሎት አቅርቦቶችን ያስተዳድሩ",
+      "addNew": "አዲስ ያክሉ",
+      "bulkImportProducts": "ምርቶችን በብዛት አስገባ",
+      "bulkImportServices": "አገልግሎቶችን በብዛት አስገባ",
+      "backToDashboard": "ዳሽቦርድ",
+      "searchPlaceholder": "ምርቶችን ወይም አገልግሎቶችን ይፈልጉ…",
+      "tabs": {
+        "all": "ሁሉም",
+        "products": "ምርቶች",
+        "services": "አገልግሎቶች",
+        "consultancy": "ምክር",
+        "training": "ስልጠና"
+      },
+      "filters": {
+        "allStatus": "ሁሉም ሁኔታ",
+        "active": "ንቁ",
+        "archived": "በማህደር የተቀመጠ",
+        "allCategories": "ሁሉም ምድቦች"
+      },
+      "clearFilters": "ማጣሪያዎችን አጽዳ",
+      "showing": "ከ{{total}} ውስጥ {{count}} እቃዎችን በማሳየት ላይ",
+      "page": "ገጽ {{current}} ከ {{total}}",
+      "loading": "ምርቶችን እና አገልግሎቶችን በመጫን ላይ…",
+      "noItems": "ምንም እቃዎች አልተገኙም።",
+      "createFirst": "የመጀመሪያውን እቃ ይፍጠሩ",
+      "table": {
+        "title": "ርዕስ",
+        "type": "ዓይነት",
+        "serviceType": "የአገልግሎት ዓይነት",
+        "price": "ዋጋ",
+        "duration": "የቆይታ ጊዜ",
+        "featured": "ተለይቶ የቀረበ",
+        "status": "ሁኔታ",
+        "actions": "እርምጃዎች",
+        "regular": "መደበኛ"
+      }
+    },
+    "services": {
+      "management": "አገልግሎቶች",
+      "title": "የአገልግሎት አስተዳደር",
+      "subtitle": "የማማከር እና የስልጠና አገልግሎት አቅርቦቶችን ያስተዳድሩ",
+      "createConsultancy": "ምክር ይፍጠሩ",
+      "createTraining": "ስልጠና ይፍጠሩ",
+      "addNew": "አዲስ አገልግሎት ያክሉ",
+      "bulkImport": "በብዛት አስገባ",
+      "consultationRequests": "የምክር ጥያቄዎች",
+      "trainingApplications": "የስልጠና ማመልከቻዎች",
+      "backToDashboard": "ዳሽቦርድ",
+      "searchPlaceholder": "አገልግሎቶችን ይፈልጉ…",
+      "tabs": {
+        "all": "ሁሉም አገልግሎቶች",
+        "consultancy": "ምክር",
+        "training": "ስልጠና"
+      },
+      "filters": {
+        "allStatus": "ሁሉም ሁኔታ",
+        "active": "ንቁ",
+        "archived": "በማህደር የተቀመጠ",
+        "allCategories": "ሁሉም ምድቦች"
+      },
+      "clearFilters": "ማጣሪያዎችን አጽዳ",
+      "showing": "ከ{{total}} ውስጥ {{count}} አገልግሎቶችን በማሳየት ላይ",
+      "page": "ገጽ {{current}} ከ {{total}}",
+      "loading": "አገልግሎቶችን በመጫን ላይ…",
+      "noItems": "ምንም አገልግሎቶች አልተገኙም።",
+      "createFirst": "የመጀመሪያውን አገልግሎት ይፍጠሩ",
+      "table": {
+        "image": "ምስል",
+        "title": "ርዕስ",
+        "serviceType": "የአገልግሎት ዓይነት",
+        "price": "ዋጋ",
+        "duration": "የቆይታ ጊዜ",
+        "targetAudience": "የታለመላቸው ታዳሚዎች",
+        "featured": "ተለይቶ የቀረበ",
+        "status": "ሁኔታ",
+        "actions": "እርምጃዎች",
+        "noImage": "ምስል የለም",
+        "regular": "መደበኛ"
+      }
+    },
+    "vacancies": {
+      "management": "ክፍት የስራ ቦታዎች",
+      "title": "የክፍት የስራ ቦታ አስተዳደር",
+      "subtitle": "የስራ ክፍት ቦታዎችን ይፍጠሩ እና ያስተዳድሩ",
+      "addNew": "ክፍት የስራ ቦታ ለጥፍ",
+      "bulkImport": "በብዛት አስገባ",
+      "backToDashboard": "ዳሽቦርድ",
+      "searchPlaceholder": "ክፍት የስራ ቦታዎችን ይፈልጉ…",
+      "tabs": {
+        "all": "ሁሉም ክፍት የስራ ቦታዎች",
+        "open": "ክፍት",
+        "closed": "ዝግ"
+      },
+      "filters": {
+        "allTypes": "ሁሉም ዓይነቶች",
+        "fullTime": "የሙሉ ጊዜ",
+        "partTime": "የትርፍ ጊዜ",
+        "contract": "ውል",
+        "allCategories": "ሁሉም ምድቦች"
+      },
+      "clearFilters": "ማጣሪያዎችን አጽዳ",
+      "showing": "ከ{{total}} ውስጥ {{count}} ክፍት የስራ ቦታዎችን በማሳየት ላይ",
+      "page": "ገጽ {{current}} ከ {{total}}",
+      "loading": "ክፍት የስራ ቦታዎችን በመጫን ላይ…",
+      "noItems": "ምንም ክፍት የስራ ቦታዎች አልተገኙም።",
+      "createFirst": "የመጀመሪያውን ክፍት የስራ ቦታ ለጥፍ",
+      "table": {
+        "title": "ርዕስ",
+        "company": "ኩባንያ",
+        "type": "ዓይነት",
+        "location": "አካባቢ",
+        "deadline": "ቀነ-ገደብ",
+        "actions": "እርምጃዎች"
+      }
+    },
+    "internships": {
+      "management": "ልምምዶች",
+      "title": "የልምምድ አስተዳደር",
+      "subtitle": "{{total}} ፕሮግራሞች · {{applicants}} ጠቅላላ አመልካቾች",
+      "create": "ልምምድ ይፍጠሩ",
+      "bulkImport": "በብዛት አስገባ",
+      "refresh": "አድስ",
+      "stats": {
+        "total": "ጠቅላላ ፕሮግራሞች",
+        "published": "ታትሟል",
+        "draft": "ረቂቅ",
+        "closed": "ዝግ",
+        "applicants": "ጠቅላላ አመልካቾች"
+      },
+      "tabs": {
+        "programmes": "የልምምድ ፕሮግራሞች",
+        "applications": "ሁሉም ማመልከቻዎች"
+      },
+      "searchProgrammes": "ፕሮግራሞችን፣ ክፍሎችን፣ ቦታዎችን ይፈልጉ…",
+      "searchApplications": "በስም ወይም በኢሜል ይፈልጉ…",
+      "filters": {
+        "allStatus": "ሁሉም ሁኔታ",
+        "published": "ታትሟል",
+        "draft": "ረቂቅ",
+        "closed": "ዝግ",
+        "allDepartments": "ሁሉም ክፍሎች"
+      },
+      "appFilters": {
+        "allStatus": "ሁሉም ሁኔታ",
+        "submitted": "ገብቷል",
+        "underReview": "በግምገማ ላይ",
+        "shortlisted": "በአጭር ዝርዝር ውስጥ ገብቷል",
+        "rejected": "ውድቅ ተደርጓል",
+        "hired": "ተቀጥሯል"
+      },
+      "exportCsv": "ወደ CSV ላክ",
+      "showing": "ከ{{total}} ውስጥ {{count}} ፕሮግራሞችን በማሳየት ላይ",
+      "appsShowing": "{{count}} ማመልከቻዎች ተገኝተዋል",
+      "loading": "ልምምዶችን በመጫን ላይ…",
+      "appsLoading": "ማመልከቻዎችን በመጫን ላይ…",
+      "noInternships": "ምንም የልምምድ ፕሮግራሞች አልተገኙም።",
+      "noApps": "ምንም ማመልከቻዎች አልተገኙም።",
+      "publishPrompt": "ማመልከቻዎችን መቀበል ለመጀመር ልምምድ ያትሙ።",
+      "table": {
+        "programme": "ፕሮግራም",
+        "department": "ክፍል",
+        "location": "አካባቢ",
+        "deadline": "ቀነ-ገደብ",
+        "applicants": "አመልካቾች",
+        "status": "ሁኔታ",
+        "actions": "እርምጃዎች"
+      },
+      "appTable": {
+        "applicant": "አመልካች",
+        "internship": "ልምምድ",
+        "applied": "የተተገበረ",
+        "status": "ሁኔታ",
+        "actions": "እርምጃዎች",
+        "viewAllRole": "ለዚህ ሚና ሁሉንም ይመልከቱ"
+      },
+      "card": {
+        "expired": "ጊዜው አልፏል",
+        "closesToday": "ዛሬ ይዘጋል!",
+        "daysLeft": "{{days}} ቀናት ቀርተዋል",
+        "applicants": "አመልካቾች",
+        "deadline": "ቀነ-ገደብ:"
+      },
+      "actions": {
+        "edit": "አርትዕ",
+        "viewApplicants": "አመልካቾችን ይመልከቱ",
+        "view": "ይመልከቱ",
+        "cv": "ሲቪ (CV)"
+      }
+    },
+    "tenders": {
+      "management": "ጨረታዎች",
+      "title": "የጨረታ አስተዳደር",
+      "subtitle": "ሁሉንም የግዥ እና የጨረታ ማስታወቂያዎችን ያስተዳድሩ",
+      "create": "ጨረታ ይፍጠሩ",
+      "bulkImport": "በብዛት አስገባ",
+      "proposals": "የጨረታ ሀሳቦች",
+      "dashboard": "ዳሽቦርድ",
+      "searchPlaceholder": "ጨረታዎችን ይፈልጉ…",
+      "tabs": {
+        "all": "ሁሉም ጨረታዎች",
+        "open": "ክፍት",
+        "closed": "ዝግ"
+      },
+      "filters": {
+        "allStatus": "ሁሉም ሁኔታ",
+        "active": "ንቁ",
+        "archived": "በማህደር የተቀመጠ",
+        "allCategories": "ሁሉም ምድቦች"
+      },
+      "clearFilters": "ማጣሪያዎችን አጽዳ",
+      "showing": "ከ{{total}} ውስጥ {{count}} ጨረታዎችን በማሳየት ላይ",
+      "page": "ገጽ {{current}} ከ {{total}}",
+      "loading": "ጨረታዎችን በመጫን ላይ…",
+      "noItems": "ምንም ጨረታዎች አልተገኙም።",
+      "createFirst": "የመጀመሪያውን ጨረታ ይፍጠሩ",
+      "table": {
+        "title": "ርዕስ",
+        "reference": "የማጣቀሻ ቁጥር",
+        "category": "ምድብ",
+        "deadline": "ቀነ-ገደብ",
+        "status": "ሁኔታ",
+        "actions": "እርምጃዎች"
+      }
+    },
+    "events": {
+      "management": "ክስተቶች",
+      "title": "የክስተት አስተዳደር",
+      "subtitle": "ክስተቶችን መርሐግብር ያስይዙ እና ያስተዳድሩ",
+      "create": "ክስተት ይፍጠሩ",
+      "bulkImport": "በብዛት አስገባ",
+      "dashboard": "ዳሽቦርድ",
+      "searchPlaceholder": "ክስተቶችን ይፈልጉ…",
+      "tabs": {
+        "all": "ሁሉም ክስተቶች",
+        "upcoming": "መጪ",
+        "past": "ያለፈ"
+      },
+      "filters": {
+        "allStatus": "ሁሉም ሁኔታ",
+        "active": "ንቁ",
+        "archived": "በማህደር የተቀመጠ",
+        "allCategories": "ሁሉም ምድቦች"
+      },
+      "clearFilters": "ማጣሪያዎችን አጽዳ",
+      "showing": "ከ{{total}} ውስጥ {{count}} ክስተቶችን በማሳየት ላይ",
+      "page": "ገጽ {{current}} ከ {{total}}",
+      "loading": "ክስተቶችን በመጫን ላይ…",
+      "noItems": "ምንም ክስተቶች አልተገኙም።",
+      "createFirst": "የመጀመሪያውን ክስተት ይፍጠሩ",
+      "table": {
+        "title": "ርዕስ",
+        "date": "ቀን",
+        "location": "አካባቢ",
+        "type": "ዓይነት",
+        "status": "ሁኔታ",
+        "actions": "እርምጃዎች"
+      }
+    },
+    "news": {
+      "management": "የይዘት አስተዳደር",
+      "title": "የዜና አስተዳደር",
+      "subtitle": "ለህዝብ ድረ-ገጽ የዜና መጣጥፎችን ይፍጠሩ፣ ያርትዑ፣ ያትሙ እና ያደራጁ።",
+      "create": "ዜና ያክሉ",
+      "searchPlaceholder": "አርዕስተ ዜናዎችን ወይም ደራሲያንን ይፈልጉ…",
+      "table": {
+        "image": "ምስል",
+        "article": "መጣጥፍ",
+        "published": "የታተመ",
+        "author": "ደራሲ",
+        "status": "ሁኔታ",
+        "actions": "እርምጃዎች"
+      }
+    },
+    "form": {
+      "edit": "አርትዕ",
+      "create": "ፍጠር",
+      "backToList": "ወደ ዝርዝር ተመለስ",
+      "details": "ዝርዝሮች",
+      "manageInfo": "ጎብኚዎች ለዚህ አቅርቦት የሚያዩትን መረጃ ያስተዳድሩ።",
+      "itemType": "የእቃ ዓይነት",
+      "product": "ምርት",
+      "service": "አገልግሎት",
+      "serviceType": "የአገልግሎት ዓይነት",
+      "consultancy": "ማማከር",
+      "training": "ስልጠና",
+      "title": "ርዕስ",
+      "description": "መግለጫ",
+      "price": "ዋጋ",
+      "duration": "የሚቆይበት ጊዜ",
+      "imageUrl": "የምስል ዩአርኤል (URL)",
+      "category": "ምድብ",
+      "targetAudience": "ዒላማ ታዳሚ",
+      "tags": "መለያዎች (በነጠላ ሰረዝ የተለዩ)",
+      "status": "ሁኔታ",
+      "published": "የታተመ",
+      "draft": "ረቂቅ",
+      "archived": "በማህደር የተቀመጠ",
+      "markFeatured": "እንደ ተለየ ምልክት ያድርጉ",
+      "save": "አስቀምጥ",
+      "update": "አዘምን",
+      "cancel": "ሰርዝ",
+      "saving": "በማስቀመጥ ላይ..."
+    },
+    "header": {
+      "searchPlaceholder": "ሁሉንም ይፈልጉ... (Ctrl+K)"
+    },
+    "faq": {
+      "title": "የሚጠየቁ ጥያቄዎች (FAQ)",
+      "subtitle": "ተደጋጋሚ ጥያቄዎችን ያስተዳድሩ",
+      "addQuestion": "አዲስ ጥያቄ አክል",
+      "editQuestion": "ጥያቄን አርትዕ",
+      "question": "ጥያቄ",
+      "answer": "መልስ",
+      "category": "ምድብ",
+      "order": "ቅደም ተከተል",
+      "noFaq": "ምንም ጥያቄዎች አልተገኙም።"
+    },
+    "communication": {
+      "title": "ግንኙነቶች",
+      "subtitle": "የተጠቃሚ ጥያቄዎችን እና መልዕክቶችን ያስተዳድሩ",
+      "compose": "አዲስ መልዕክት",
+      "inbox": "የገቢ መልዕክት ሳጥን",
+      "sent": "የተላኩ",
+      "sender": "ላኪ",
+      "subject": "ርዕስ",
+      "date": "ቀን",
+      "message": "መልዕክት",
+      "reply": "መልስ ስጥ",
+      "noMessages": "ምንም መልዕክቶች የሉም።"
+    },
+    "analytics": {
+      "title": "የትንታኔ ዳሽቦርድ",
+      "subtitle": "የመድረክ አፈጻጸም እና የተጠቃሚ መለኪያዎች",
+      "overview": "አጠቃላይ እይታ",
+      "users": "ተጠቃሚዎች",
+      "activity": "እንቅስቃሴ",
+      "revenue": "ገቢ",
+      "noData": "ምንም መረጃ የለም።",
+      "totalUsers": "ጠቅላላ ተጠቃሚዎች",
+      "activeUsers": "ንቁ ተጠቃሚዎች",
+      "pageViews": "የገጽ ዕይታዎች",
+      "bounceRate": "የመመለስ መጠን"
+    },
+    "auditLog": {
+      "title": "የኦዲት ምዝግብ ማስታወሻዎች",
+      "subtitle": "የስርዓት እንቅስቃሴ እና የደህንነት ክስተቶች",
+      "refresh": "አድስ",
+      "refreshing": "በማደስ ላይ...",
+      "date": "ቀን እና ሰዓት",
+      "user": "ተጠቃሚ",
+      "action": "እርምጃ",
+      "entity": "አካል",
+      "ipAddress": "የአይፒ አድራሻ",
+      "noLogs": "ምንም የኦዲት ምዝግብ ማስታወሻዎች አልተገኙም።",
+      "system": "ስርዓት",
+      "unknown": "ያልታወቀ"
+    },
+    "analytics": {
+      "title": "የአስፈፃሚ ትንታኔ ዳሽቦርድ",
+      "subtitle": "ለመረጃ ተኮር ውሳኔዎች አጠቃላይ የመድረክ አቋራጭ መለኪያዎች፣ የሀብት አጠቃቀም አዝማሚያዎች፣ ባለብዙ ገጽታ ግንዛቤዎች እና የልወጣ ትንተና።",
+      "selectResource": "የሃብት ትንታኔን ይምረጡ",
+      "viewing": "እየታየ ያለው",
+      "timeFilter": "የጊዜ ማጣሪያ",
+      "range": "ወሰን",
+      "startDate": "የመጀመሪያ ቀን",
+      "endDate": "የመጨረሻ ቀን",
+      "applyCustom": "ብጁ የቀን ወሰን ተግብር",
+      "dimensionFilters": "የመለኪያ ማጣሪያዎች (አማራጭ)",
+      "resource": {
+        "Vacancy": "ክፍት ስራዎች",
+        "Product": "ምርቶች",
+        "Service": "አገልግሎቶች",
+        "Tender": "ጨረታዎች",
+        "Internship": "ልምምዶች",
+        "Course": "ኮርሶች",
+        "News": "ዜና",
+        "Event": "ክስተቶች"
+      },
+      "preset": {
+        "last7days": "ባለፉት 7 ቀናት",
+        "last30days": "ባለፉት 30 ቀናት",
+        "last90days": "ባለፉት 90 ቀናት",
+        "ytd": "ከአመቱ መጀመሪያ ጀምሮ",
+        "custom": "ብጁ ወሰን"
+      }
+    },
+    "settings": {
+      "title": "የመለያ ቅንብሮች",
+      "label": "ቅንብሮች",
+      "subtitle": "የአስተዳዳሪ መገለጫዎን እና የደህንነት ምርጫዎችዎን ያስተዳድሩ",
+      "profile": "መገለጫ",
+      "security": "ደህንነት",
+      "securityDesc": "የይለፍ ቃልዎን እና የማረጋገጫ ዘዴዎችዎን ያስተዳድሩ።",
+      "notifications": "ማሳወቂያዎች",
+      "name": "ሙሉ ስም",
+      "email": "የኢሜይል አድራሻ",
+      "currentPassword": "አሁን ያለዎት የይለፍ ቃል",
+      "currentPasswordReq": "የይለፍ ቃልዎን ለመቀየር ያስፈልጋል።",
+      "newPassword": "አዲስ የይለፍ ቃል",
+      "confirmPassword": "የይለፍ ቃል ያረጋግጡ",
+      "saveChanges": "ለውጦችን አስቀምጥ",
+      "updateSuccess": "ቅንብሮች በተሳካ ሁኔታ ዘምነዋል",
+      "updateFailed": "ቅንብሮችን ማዘመን አልተሳካም",
+      "passwordsNotMatch": "የይለፍ ቃላት አይዛመዱም",
+      "twoFactor": "ባለሁለት-ደረጃ ማረጋገጫ (2FA)",
+      "twoFactorDesc": "ለተጨማሪ ደህንነት ባለሁለት-ደረጃ ማረጋገጫን ያንቁ",
+      "enable": "አንቃ",
+      "disable": "አቦዝን",
+      "sessions": "ንቁ ክፍለ-ጊዜዎች",
+      "sessionsDesc": "በአሁኑ ጊዜ ወደ መለያዎ የገቡ መሳሪያዎች",
+      "emailNotifications": "የኢሜይል ማሳወቂያዎች",
+      "emailNotificationsDesc": "ስለ ስርዓት ክስተቶች የኢሜይል ማሳወቂያዎችን ይቀበሉ",
+      "pushNotifications": "የግፋ ማሳወቂያዎች",
+      "pushNotificationsDesc": "በመተግበሪያው ውስጥ ቅጽበታዊ ማሳወቂያዎችን ይቀበሉ",
+      "notificationsTab": {
+        "title": "የማሳወቂያ ምርጫዎች",
+        "subtitle": "ስለ ስርዓት ክስተቶች እንዴት ማሳወቂያ እንዲደርስዎ እንደሚፈልጉ ይምረጡ።",
+        "newUserReg": "አዲስ የተጠቃሚ ምዝገባዎች",
+        "newUserRegDesc": "አዲስ ተጠቃሚ በመድረኩ ላይ ሲመዘገብ ማሳወቂያ ያግኙ።",
+        "systemAlerts": "የስርዓት ማንቂያዎች",
+        "systemAlertsDesc": "ወሳኝ የስርዓት ስህተቶች፣ የእረፍት ጊዜ ወይም የደህንነት ማስጠንቀቂያዎች።",
+        "appSubmissions": "የማመልከቻ ማስገቢያዎች",
+        "appSubmissionsDesc": "አዲስ የስራ/የጨረታ/የልምምድ ማመልከቻዎች ሲደርሱ።",
+        "weeklyReport": "ሳምንታዊ የትንታኔ ሪፖርት",
+        "weeklyReportDesc": "በየሳምንቱ ሰኞ የመድረክ እንቅስቃሴ ማጠቃለያ ይቀበሉ።",
+        "savePrefs": "ምርጫዎችን አስቀምጥ",
+        "prefsSaved": "ምርጫዎች ተቀምጠዋል!"
+      }
+    }
   }
 }

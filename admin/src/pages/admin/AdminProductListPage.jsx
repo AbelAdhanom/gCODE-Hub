@@ -7,6 +7,7 @@ import BulkImportModal from '../../components/admin/BulkImportModal';
 import { productsApi } from '../../services/productsApi';
 import { servicesApi } from '../../services/servicesApi';
 import { bulkImportService } from '../../services/bulkImportService';
+import { useTranslation } from 'react-i18next';
 
 const ITEMS_PER_PAGE = 3;
 
@@ -60,6 +61,7 @@ function mapService(item) {
 }
 
 export default function AdminProductListPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -181,20 +183,20 @@ export default function AdminProductListPage() {
     <div style={{ paddingTop: 16 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: 'MANAGEMENT', className: 'badge-orange' }}
-          title="Products & Services Management"
-          subtitle="Manage all products and service offerings"
+          badge={{ label: t('admin.products.management', 'MANAGEMENT'), className: 'badge-orange' }}
+          title={t('admin.products.title', 'Products & Services Management')}
+          subtitle={t('admin.products.subtitle', 'Manage all products and service offerings')}
         >
           <Link to="/products-services/create" className="btn btn-primary btn-sm">
-            <Plus size={14} /> Add New
+            <Plus size={14} /> {t('admin.products.addNew', 'Add New')}
           </Link>
           <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImportProducts(true)}>
-            📤 Bulk Import Products
+            📤 {t('admin.products.bulkImportProducts', 'Bulk Import Products')}
           </button>
           <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImportServices(true)}>
-            📤 Bulk Import Services
+            📤 {t('admin.products.bulkImportServices', 'Bulk Import Services')}
           </button>
-          <Link to="/" className="btn btn-ghost btn-sm">← Dashboard</Link>
+          <Link to="/" className="btn btn-ghost btn-sm">← {t('admin.products.backToDashboard', 'Dashboard')}</Link>
         </PageHeader>
 
         {/* Error Alert */}
@@ -220,16 +222,16 @@ export default function AdminProductListPage() {
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder="Search products or services…"
+            placeholder={t('admin.products.searchPlaceholder', 'Search products or services…')}
             style={{ maxWidth: 280 }}
           />
           
           {/* Tab-style Type Filter */}
           <div className="tab-bar">
             {[
-              { key: 'all', label: 'All' },
-              { key: 'product', label: 'Products' },
-              { key: 'service', label: 'Services' },
+              { key: 'all', label: t('admin.products.tabs.all', 'All') },
+              { key: 'product', label: t('admin.products.tabs.products', 'Products') },
+              { key: 'service', label: t('admin.products.tabs.services', 'Services') },
             ].map(({ key, label }) => (
               <button
                 key={key}
@@ -256,9 +258,9 @@ export default function AdminProductListPage() {
           {typeFilter === 'service' && (
             <div className="tab-bar">
               {[
-                { key: 'all', label: 'All Services' },
-                { key: 'consultancy', label: 'Consultancy' },
-                { key: 'training', label: 'Training' },
+                { key: 'all', label: t('admin.products.tabs.all', 'All') },
+                { key: 'consultancy', label: t('admin.products.tabs.consultancy', 'Consultancy') },
+                { key: 'training', label: t('admin.products.tabs.training', 'Training') },
               ].map(({ key, label }) => (
                 <button
                   key={key}
@@ -297,9 +299,9 @@ export default function AdminProductListPage() {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
+            <option value="all">{t('admin.products.filters.allStatus', 'All Status')}</option>
+            <option value="active">{t('admin.products.filters.active', 'Active')}</option>
+            <option value="archived">{t('admin.products.filters.archived', 'Archived')}</option>
           </select>
           <select 
             className="select" 
@@ -317,24 +319,24 @@ export default function AdminProductListPage() {
             value={categoryFilter} 
             onChange={e => setCategoryFilter(e.target.value)}
           >
-            <option value="all">All Categories</option>
+            <option value="all">{t('admin.products.filters.allCategories', 'All Categories')}</option>
             {[...new Set(items.map(item => item.category))].sort().map(category => <option key={category} value={category}>{category}</option>)}
           </select>
           {(search || typeFilter !== 'all' || serviceTypeFilter !== 'all' || statusFilter !== 'all' || categoryFilter !== 'all') && (
-            <button className="btn btn-ghost btn-sm" onClick={clearAll}>Clear filters</button>
+            <button className="btn btn-ghost btn-sm" onClick={clearAll}>{t('admin.products.clearFilters', 'Clear filters')}</button>
           )}
         </div>
 
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 12 }}>
-          {loading ? 'Loading...' : `Showing ${paginatedItems.length} of ${filtered.length} items`}
-          {totalPages > 1 && <span style={{ marginLeft: 12 }}>• Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></span>}
+          {loading ? t('admin.products.loading', 'Loading products and services…') : t('admin.products.showing', { count: paginatedItems.length, total: filtered.length, defaultValue: `Showing ${paginatedItems.length} of ${filtered.length} items` })}
+          {totalPages > 1 && <span style={{ marginLeft: 12 }}>• {t('admin.products.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}
         </p>
 
         {/* Loading State */}
         {loading && (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
             <div className="spinner" style={{ marginBottom: 20 }} />
-            <p>Loading products and services…</p>
+            <p>{t('admin.products.loading', 'Loading products and services…')}</p>
           </div>
         )}
 
@@ -345,14 +347,14 @@ export default function AdminProductListPage() {
               <table className="admin-course-table">
                 <thead className="admin-course-table-head">
                   <tr>
-                    <th>Title</th>
-                    <th>Type</th>
-                    {typeFilter === 'service' && <th>Service Type</th>}
-                    <th>Price</th>
-                    <th>Duration</th>
-                    <th>Featured</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>{t('admin.products.table.title', 'Title')}</th>
+                    <th>{t('admin.products.table.type', 'Type')}</th>
+                    {typeFilter === 'service' && <th>{t('admin.products.table.serviceType', 'Service Type')}</th>}
+                    <th>{t('admin.products.table.price', 'Price')}</th>
+                    <th>{t('admin.products.table.duration', 'Duration')}</th>
+                    <th>{t('admin.products.table.featured', 'Featured')}</th>
+                    <th>{t('admin.products.table.status', 'Status')}</th>
+                    <th>{t('admin.products.table.actions', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -381,7 +383,7 @@ export default function AdminProductListPage() {
                     </td>
                     <td>
                       <span className={`badge ${item.featured ? 'badge-amber' : 'badge-slate'}`}>
-                        {item.featured ? 'Featured' : 'Regular'}
+                        {item.featured ? t('admin.products.table.featured', 'Featured') : t('admin.products.table.regular', 'Regular')}
                       </span>
                     </td>
                     <td>
@@ -530,9 +532,9 @@ export default function AdminProductListPage() {
         </>
         ) : !loading && (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-            <p>No items found.</p>
+            <p>{t('admin.products.noItems', 'No items found.')}</p>
             <Link to="/products-services/create" className="btn btn-primary mt-16">
-              <Plus size={14} /> Create First Item
+              <Plus size={14} /> {t('admin.products.createFirst', 'Create First Item')}
             </Link>
           </div>
         )}

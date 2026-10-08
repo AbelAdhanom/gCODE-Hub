@@ -138,12 +138,32 @@ function NotificationDropdown({ items, loading, onClose }) {
       aria-label="Notifications"
       onClick={event => event.stopPropagation()}
     >
-      <div className="public-notification-dropdown__head">
+      <div className="public-notification-dropdown__head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <strong>Notifications</strong>
-          <span>{unread ? `${unread} unread` : 'All caught up'}</span>
+          <span style={{ display: 'block', fontSize: '0.8rem', color: '#64748b' }}>{unread ? `${unread} unread` : 'All caught up'}</span>
         </div>
-        <Bell size={18} aria-hidden="true" />
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          {unread > 0 && (
+            <button
+              onClick={async (e) => {
+                e.stopPropagation();
+                try {
+                  await publicApi.markAllNotificationsRead();
+                  // Dispatch event to update navbar polling
+                  window.dispatchEvent(new CustomEvent('gcode:notifications-updated', { detail: { unread: 0 } }));
+                } catch (err) {
+                  console.error(err);
+                }
+              }}
+              className="public-nav-link"
+              style={{ fontSize: '0.75rem', padding: '2px 6px', background: 'transparent', color: '#8b5cf6', border: 'none', cursor: 'pointer' }}
+            >
+              Mark all read
+            </button>
+          )}
+          <Bell size={18} aria-hidden="true" style={{ marginLeft: 4 }} />
+        </div>
       </div>
 
       <div className="public-notification-dropdown__list">

@@ -316,5 +316,27 @@
     "address": "gCODE Tower, 4th Floor<br/>Africa Avenue, Bole<br/>Addis Ababa, Ethiopia",
     "rights": "© 2026 gCODE-Hub Ethiopia. All rights reserved.",
     "builtWithCare": "Built with care for clarity and craft."
+  },
+  "chatbot": {
+    "title": "gCODE Support",
+    "welcome": "Hello! How can I help you today? Please select a topic below:",
+    "error": "Sorry, I am having trouble connecting right now. Please try again later or visit our contact page.",
+    "categoryPrompt": "Here are some common questions about this topic:",
+    "needMoreHelp": "I need more help",
+    "contactPrompt": "You can leave a message for our support team or visit our contact page.",
+    "goToContact": "Go to Contact Page",
+    "startOver": "Start Over",
+    "typeMessage": "Type your question...",
+    "noMatch": "I could not find a specific answer for that. You can browse our categories below or leave a message for support.",
+    "siteKnowledge": {
+      "vacancies": "It sounds like you are looking for job opportunities! Check out our active vacancies here:",
+      "internships": "Looking for an internship? Browse our available internship programs here:",
+      "products": "Interested in our software products? You can explore them here:",
+      "services": "We offer a variety of tech and consulting services. Discover them here:",
+      "courses": "Want to learn and grow? Browse our training courses here:",
+      "events": "Stay updated with our upcoming events here:",
+      "tenders": "Looking for active tenders and bids? Find them here:",
+      "news": "Check out our latest news and announcements here:"
+    }
   }
 }

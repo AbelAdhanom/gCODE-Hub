@@ -3,38 +3,40 @@ import { useState, useEffect } from 'react';
 import { Activity, BookOpen, LayoutDashboard, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, CalendarDays, Newspaper, ChevronRight, BarChart3, ShieldAlert, MessageSquare, MessageCircle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import AdminHeader from '../components/admin/AdminHeader';
+import { useTranslation } from 'react-i18next';
 
 // Logo URL - served from public folder or external CDN
 const logo = '/gcode-hub-logo.png';
 
 const links = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/courses', label: 'Courses', icon: BookOpen },
-  { to: '/products', label: 'Products Management', icon: Package },
+  { to: '/', tKey: 'dashboard', icon: LayoutDashboard, end: true },
+  { to: '/courses', tKey: 'courses', icon: BookOpen },
+  { to: '/products', tKey: 'products', icon: Package },
   { 
     to: '/services', 
-    label: 'Service Management', 
+    tKey: 'services', 
     icon: Briefcase,
     children: [
-      { to: '/services/consultancy', label: 'Consultancy Services' },
-      { to: '/services/training', label: 'Training Services' },
+      { to: '/services/consultancy', tKey: 'consultancy' },
+      { to: '/services/training', tKey: 'training' },
     ]
   },
-  { to: '/vacancies', label: 'Vacancies Management', icon: FileText },
-  { to: '/internships', label: 'Internship Management', icon: GraduationCap },
-  { to: '/tenders', label: 'Tenders Management', icon: FileText },
-  { to: '/events', label: 'Events Management', icon: CalendarDays },
-  { to: '/news', label: 'News Management', icon: Newspaper },
-  { to: '/faqs', label: 'FAQ Management', icon: MessageSquare },
-  { to: '/communications', label: 'Communications', icon: MessageCircle },
-  { to: '/logs', label: 'Sync Logs', icon: Activity },
-  { to: '/analytics', label: 'Analytics', icon: BarChart3, end: true },
-  { to: '/audit-logs', label: 'Audit Logs', icon: ShieldAlert, end: true },
-  { to: '/settings', label: 'Account Settings', icon: Settings },
+  { to: '/vacancies', tKey: 'vacancies', icon: FileText },
+  { to: '/internships', tKey: 'internships', icon: GraduationCap },
+  { to: '/tenders', tKey: 'tenders', icon: FileText },
+  { to: '/events', tKey: 'events', icon: CalendarDays },
+  { to: '/news', tKey: 'news', icon: Newspaper },
+  { to: '/faqs', tKey: 'faqs', icon: MessageSquare },
+  { to: '/communications', tKey: 'communications', icon: MessageCircle },
+  { to: '/logs', tKey: 'syncLogs', icon: Activity },
+  { to: '/analytics', tKey: 'analytics', icon: BarChart3, end: true },
+  { to: '/audit-logs', tKey: 'auditLogs', icon: ShieldAlert, end: true },
+  { to: '/settings', tKey: 'settings', icon: Settings },
 ];
 
 export default function AdminLayout() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -100,7 +102,7 @@ export default function AdminLayout() {
         </div>
 
         <nav className="admin-nav" aria-label="Admin navigation">
-          {links.map(({ to, label, icon: Icon, end, children }) => (
+          {links.map(({ to, tKey, icon: Icon, end, children }) => (
             <div key={to}>
               <NavLink 
                 to={to} 
@@ -116,7 +118,7 @@ export default function AdminLayout() {
                 className={({ isActive }) => `admin-nav__link ${isActive || isMenuActive(to) ? 'active' : ''}`}
               >
                 <Icon size={18} /> 
-                <span>{label}</span>
+                <span>{t(`admin.sidebar.${tKey}`)}</span>
                 {children && (
                   <ChevronRight 
                     size={14} 
@@ -138,7 +140,7 @@ export default function AdminLayout() {
                       onClick={() => setSidebarOpen(false)}
                       className={({ isActive }) => `admin-nav__submenu-link ${isActive ? 'active' : ''}`}
                     >
-                      {child.label}
+                      {t(`admin.sidebar.${child.tKey}`)}
                     </NavLink>
                   ))}
                 </div>

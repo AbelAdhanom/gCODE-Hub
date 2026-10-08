@@ -12,6 +12,7 @@ import { vacanciesApi } from '../../services/vacanciesApi';
 import { bulkImportService } from '../../services/bulkImportService';
 import { API_BASE_URL } from '../../services/api';
 import { formatDate } from '../../utils';
+import { useTranslation } from 'react-i18next';
 
 const ITEMS_PER_PAGE = 3;
 
@@ -127,6 +128,7 @@ function InternshipCard({ internship, onViewApplicants, onEdit }) {
 
 /* ─── Main Component ──────────────────────────────────────────────────── */
 export default function InternshipManagementPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [internships, setInternships] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -302,13 +304,13 @@ export default function InternshipManagementPage() {
     <div style={{ paddingTop: 16 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: 'INTERNSHIPS', className: 'badge-orange' }}
-          title="Internship Management"
-          subtitle={`${stats.total} programme${stats.total !== 1 ? 's' : ''} · ${stats.applicants} total applicant${stats.applicants !== 1 ? 's' : ''}`}
+          badge={{ label: t('admin.internships.management', 'INTERNSHIPS'), className: 'badge-orange' }}
+          title={t('admin.internships.title', 'Internship Management')}
+          subtitle={t('admin.internships.subtitle', { total: stats.total, applicants: stats.applicants, defaultValue: `${stats.total} programmes · ${stats.applicants} total applicants` })}
         >
-          <Link to="/internships/create" className="btn btn-primary btn-sm"><Plus size={14} /> Create Internship</Link>
-          <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImport(true)}>📤 Bulk Import</button>
-          <button className="btn btn-ghost btn-sm" onClick={loadInternships} disabled={loading}><RefreshCw size={14} /> Refresh</button>
+          <Link to="/internships/create" className="btn btn-primary btn-sm"><Plus size={14} /> {t('admin.internships.create', 'Create Internship')}</Link>
+          <button className="btn btn-primary btn-sm" onClick={() => setShowBulkImport(true)}>📤 {t('admin.internships.bulkImport', 'Bulk Import')}</button>
+          <button className="btn btn-ghost btn-sm" onClick={loadInternships} disabled={loading}><RefreshCw size={14} /> {t('admin.internships.refresh', 'Refresh')}</button>
         </PageHeader>
 
         {error && <div className="alert alert-error mb-24">{error}</div>}
@@ -316,11 +318,11 @@ export default function InternshipManagementPage() {
         {/* ─── Stats Row ─── */}
         {!loading && (
           <div className="im-stats-row">
-            <StatCard icon={<Briefcase size={20} />} label="Total Programmes"  value={stats.total}     color="#f27c22" />
-            <StatCard icon={<CheckCircle size={20} />} label="Published"       value={stats.published} color="#16a34a" />
-            <StatCard icon={<Clock size={20} />}       label="Draft"           value={stats.draft}     color="#94a3b8" />
-            <StatCard icon={<XCircle size={20} />}     label="Closed"          value={stats.closed}    color="#dc2626" />
-            <StatCard icon={<Users size={20} />}       label="Total Applicants" value={stats.applicants} color="#7c3aed" />
+            <StatCard icon={<Briefcase size={20} />} label={t('admin.internships.stats.total', 'Total Programmes')}  value={stats.total}     color="#f27c22" />
+            <StatCard icon={<CheckCircle size={20} />} label={t('admin.internships.stats.published', 'Published')}       value={stats.published} color="#16a34a" />
+            <StatCard icon={<Clock size={20} />}       label={t('admin.internships.stats.draft', 'Draft')}           value={stats.draft}     color="#94a3b8" />
+            <StatCard icon={<XCircle size={20} />}     label={t('admin.internships.stats.closed', 'Closed')}          value={stats.closed}    color="#dc2626" />
+            <StatCard icon={<Users size={20} />}       label={t('admin.internships.stats.applicants', 'Total Applicants')} value={stats.applicants} color="#7c3aed" />
           </div>
         )}
 
@@ -330,14 +332,14 @@ export default function InternshipManagementPage() {
             className={`im-tab ${activeTab === 'internships' ? 'active' : ''}`}
             onClick={() => setActiveTab('internships')}
           >
-            <Briefcase size={15} /> Internship Programmes
+            <Briefcase size={15} /> {t('admin.internships.tabs.programmes', 'Internship Programmes')}
             <span className="im-tab-count">{stats.total}</span>
           </button>
           <button
             className={`im-tab ${activeTab === 'applications' ? 'active' : ''}`}
             onClick={() => setActiveTab('applications')}
           >
-            <Users size={15} /> All Applications
+            <Users size={15} /> {t('admin.internships.tabs.applications', 'All Applications')}
             <span className="im-tab-count">{stats.applicants}</span>
           </button>
         </div>
@@ -353,20 +355,20 @@ export default function InternshipManagementPage() {
                   className="im-search-input"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  placeholder="Search programmes, departments, locations…"
+                  placeholder={t('admin.internships.searchProgrammes', 'Search programmes, departments, locations…')}
                 />
               </div>
 
               <select className="im-select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                <option value="all">All Status</option>
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-                <option value="closed">Closed</option>
+                <option value="all">{t('admin.internships.filters.allStatus', 'All Status')}</option>
+                <option value="published">{t('admin.internships.filters.published', 'Published')}</option>
+                <option value="draft">{t('admin.internships.filters.draft', 'Draft')}</option>
+                <option value="closed">{t('admin.internships.filters.closed', 'Closed')}</option>
               </select>
 
               <select className="im-select" value={departmentFilter} onChange={e => setDepartmentFilter(e.target.value)}>
                 {departments.map(d => (
-                  <option key={d} value={d}>{d === 'all' ? 'All Departments' : d}</option>
+                  <option key={d} value={d}>{d === 'all' ? t('admin.internships.filters.allDepartments', 'All Departments') : d}</option>
                 ))}
               </select>
 
@@ -377,17 +379,17 @@ export default function InternshipManagementPage() {
             </div>
 
             <p className="im-count-label">
-              Showing <strong>{paginated.length}</strong> of <strong>{filtered.length}</strong> programme{filtered.length !== 1 ? 's' : ''}
-              {totalPages > 1 && <span> · Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></span>}
+              {t('admin.internships.showing', { count: paginated.length, total: filtered.length, defaultValue: `Showing ${paginated.length} of ${filtered.length} programmes` })}
+              {totalPages > 1 && <span> · {t('admin.internships.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}
             </p>
 
             {loading ? (
-              <div className="im-loading"><div className="spinner" /> Loading internships…</div>
+              <div className="im-loading"><div className="spinner" /> {t('admin.internships.loading', 'Loading internships…')}</div>
             ) : paginated.length === 0 ? (
               <div className="im-empty">
                 <Briefcase size={42} color="#cbd5e1" />
-                <p>No internship programmes found.</p>
-                <Link to="/internships/create" className="btn btn-primary mt-16"><Plus size={14} /> Create Internship</Link>
+                <p>{t('admin.internships.noInternships', 'No internship programmes found.')}</p>
+                <Link to="/internships/create" className="btn btn-primary mt-16"><Plus size={14} /> {t('admin.internships.create', 'Create Internship')}</Link>
               </div>
             ) : viewMode === 'cards' ? (
               <div className="im-cards-grid">
@@ -406,13 +408,13 @@ export default function InternshipManagementPage() {
                 <table className="admin-course-table">
                   <thead className="admin-course-table-head">
                     <tr>
-                      <th>Programme</th>
-                      <th>Department</th>
-                      <th>Location</th>
-                      <th>Deadline</th>
-                      <th>Applicants</th>
-                      <th>Status</th>
-                      <th>Actions</th>
+                      <th>{t('admin.internships.table.programme', 'Programme')}</th>
+                      <th>{t('admin.internships.table.department', 'Department')}</th>
+                      <th>{t('admin.internships.table.location', 'Location')}</th>
+                      <th>{t('admin.internships.table.deadline', 'Deadline')}</th>
+                      <th>{t('admin.internships.table.applicants', 'Applicants')}</th>
+                      <th>{t('admin.internships.table.status', 'Status')}</th>
+                      <th>{t('admin.internships.table.actions', 'Actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -449,10 +451,10 @@ export default function InternshipManagementPage() {
                         <td>
                           <div style={{ display: 'flex', gap: 8 }}>
                             <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/internships/${internship.id}/edit`)}>
-                              <Pencil size={14} /> Edit
+                              <Pencil size={14} /> {t('admin.internships.actions.edit', 'Edit')}
                             </button>
                             <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/internships/${internship.id}/applicants`)}>
-                              <Eye size={14} /> Applicants
+                              <Eye size={14} /> {t('admin.internships.table.applicants', 'Applicants')}
                             </button>
                           </div>
                         </td>
@@ -496,40 +498,40 @@ export default function InternshipManagementPage() {
                   className="im-search-input"
                   value={appSearch}
                   onChange={e => { setAppSearch(e.target.value); setAppsPage(1); }}
-                  placeholder="Search by name or email…"
+                  placeholder={t('admin.internships.searchApplications', 'Search by name or email…')}
                 />
               </div>
               <select className="im-select" value={appStatusFilter} onChange={e => { setAppStatusFilter(e.target.value); setAppsPage(1); }}>
-                <option value="all">All Status</option>
-                <option value="submitted">Submitted</option>
-                <option value="under_review">Under Review</option>
-                <option value="shortlisted">Shortlisted</option>
-                <option value="rejected">Rejected</option>
-                <option value="hired">Hired</option>
+                <option value="all">{t('admin.internships.appFilters.allStatus', 'All Status')}</option>
+                <option value="submitted">{t('admin.internships.appFilters.submitted', 'Submitted')}</option>
+                <option value="under_review">{t('admin.internships.appFilters.underReview', 'Under Review')}</option>
+                <option value="shortlisted">{t('admin.internships.appFilters.shortlisted', 'Shortlisted')}</option>
+                <option value="rejected">{t('admin.internships.appFilters.rejected', 'Rejected')}</option>
+                <option value="hired">{t('admin.internships.appFilters.hired', 'Hired')}</option>
               </select>
               <button className="btn btn-ghost btn-sm" onClick={exportApplicationsCSV} title="Export CSV">
-                <Download size={14} /> Export CSV
+                <Download size={14} /> {t('admin.internships.exportCsv', 'Export CSV')}
               </button>
               <button className="btn btn-ghost btn-sm" onClick={loadApplications} disabled={appsLoading}>
-                <RefreshCw size={14} /> Refresh
+                <RefreshCw size={14} /> {t('admin.internships.refresh', 'Refresh')}
               </button>
             </div>
 
             {appsError && <div className="alert alert-error mb-24">{appsError}</div>}
 
             <p className="im-count-label">
-              <strong>{filteredApps.length}</strong> application{filteredApps.length !== 1 ? 's' : ''} found
+              <strong>{t('admin.internships.appsShowing', { count: filteredApps.length, defaultValue: `${filteredApps.length} applications found` })}</strong>
             </p>
 
             {appsLoading ? (
-              <div className="im-loading"><div className="spinner" /> Loading applications…</div>
+              <div className="im-loading"><div className="spinner" /> {t('admin.internships.appsLoading', 'Loading applications…')}</div>
             ) : paginatedApps.length === 0 ? (
               <div className="im-empty">
                 <Users size={42} color="#cbd5e1" />
-                <p>No applications found{appSearch || appStatusFilter !== 'all' ? ' matching your filters' : ''}.</p>
+                <p>{t('admin.internships.noApps', 'No applications found.')}</p>
                 {internships.filter(i => i.status === 'published').length === 0 && (
                   <p style={{ fontSize: '0.84rem', color: '#94a3b8', marginTop: 8 }}>
-                    Publish an internship to start receiving applications.
+                    {t('admin.internships.publishPrompt', 'Publish an internship to start receiving applications.')}
                   </p>
                 )}
               </div>
@@ -538,11 +540,11 @@ export default function InternshipManagementPage() {
                 <table className="admin-course-table">
                   <thead className="admin-course-table-head">
                     <tr>
-                      <th>Applicant</th>
-                      <th>Internship</th>
-                      <th>Applied</th>
-                      <th>Status</th>
-                      <th>Actions</th>
+                      <th>{t('admin.internships.appTable.applicant', 'Applicant')}</th>
+                      <th>{t('admin.internships.appTable.internship', 'Internship')}</th>
+                      <th>{t('admin.internships.appTable.applied', 'Applied')}</th>
+                      <th>{t('admin.internships.appTable.status', 'Status')}</th>
+                      <th>{t('admin.internships.appTable.actions', 'Actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -574,7 +576,7 @@ export default function InternshipManagementPage() {
                                 className="im-link-btn"
                                 onClick={() => navigate(`/internships/${app.vacancyId}/applicants`)}
                               >
-                                <ExternalLink size={11} /> View all for this role
+                                <ExternalLink size={11} /> {t('admin.internships.appTable.viewAllRole', 'View all for this role')}
                               </button>
                             )}
                           </td>
@@ -602,7 +604,7 @@ export default function InternshipManagementPage() {
                                   rel="noopener noreferrer"
                                   download
                                 >
-                                  <Download size={14} /> CV
+                                  <Download size={14} /> {t('admin.internships.actions.cv', 'CV')}
                                 </a>
                               )}
                             </div>
