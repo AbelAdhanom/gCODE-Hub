@@ -9,8 +9,9 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       const request = context.switchToHttp().getRequest();
       const authHeader = request.headers.authorization || '';
 
-      // Check if using mock token or dev mock auth
-      if (authHeader.includes('mock') || authHeader.includes('dev') || authHeader.includes('Bearer')) {
+      // Only explicit mock tokens are accepted in development. A normal Bearer
+      // token must be validated by Passport so it represents the authenticated user.
+      if (authHeader.startsWith('mock') || authHeader.startsWith('dev')) {
         request.user = {
           userId: 'mock-admin-id',
           email: 'admin@gcode.com.et',
