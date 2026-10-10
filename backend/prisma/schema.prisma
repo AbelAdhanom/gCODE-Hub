@@ -637,8 +637,15 @@ model Partnership {
   userId           String?           @db.Uuid
   user             User?             @relation(fields: [userId], references: [id])
   organizationName String            @db.VarChar(255)
+  contactName      String?           @db.VarChar(255)
   contactEmail     String            @db.VarChar(255)
+  contactPhone     String?           @db.VarChar(30)
+  websiteUrl       String?           @db.VarChar(255)
+  partnershipType  String?           @db.VarChar(100)
+  description      String?
+  imageUrl         String?           // For Partner Logo
   mouDocUrl        String?
+  documents        String[]          @default([])
   status           PartnershipStatus @default(pending)
   expiresAt        DateTime?         @db.Timestamptz
   createdAt        DateTime          @default(now()) @db.Timestamptz

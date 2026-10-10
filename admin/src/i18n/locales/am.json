@@ -17,7 +17,8 @@
       "syncLogs": "የማመሳሰል ምዝግብ ማስታወሻዎች",
       "analytics": "ትንታኔዎች",
       "auditLogs": "የኦዲት ምዝግብ ማስታወሻዎች",
-      "settings": "የመለያ ቅንብሮች"
+      "settings": "የመለያ ቅንብሮች",
+      "partnerships": "የአጋርነቶች አስተዳደር"
     },
     "dashboard": {
       "title": "የአስተዳዳሪ ዳሽቦርድ",
@@ -426,33 +427,6 @@
       "noMessages": "ምንም መልዕክቶች የሉም።"
     },
     "analytics": {
-      "title": "የትንታኔ ዳሽቦርድ",
-      "subtitle": "የመድረክ አፈጻጸም እና የተጠቃሚ መለኪያዎች",
-      "overview": "አጠቃላይ እይታ",
-      "users": "ተጠቃሚዎች",
-      "activity": "እንቅስቃሴ",
-      "revenue": "ገቢ",
-      "noData": "ምንም መረጃ የለም።",
-      "totalUsers": "ጠቅላላ ተጠቃሚዎች",
-      "activeUsers": "ንቁ ተጠቃሚዎች",
-      "pageViews": "የገጽ ዕይታዎች",
-      "bounceRate": "የመመለስ መጠን"
-    },
-    "auditLog": {
-      "title": "የኦዲት ምዝግብ ማስታወሻዎች",
-      "subtitle": "የስርዓት እንቅስቃሴ እና የደህንነት ክስተቶች",
-      "refresh": "አድስ",
-      "refreshing": "በማደስ ላይ...",
-      "date": "ቀን እና ሰዓት",
-      "user": "ተጠቃሚ",
-      "action": "እርምጃ",
-      "entity": "አካል",
-      "ipAddress": "የአይፒ አድራሻ",
-      "noLogs": "ምንም የኦዲት ምዝግብ ማስታወሻዎች አልተገኙም።",
-      "system": "ስርዓት",
-      "unknown": "ያልታወቀ"
-    },
-    "analytics": {
       "title": "የአስፈፃሚ ትንታኔ ዳሽቦርድ",
       "subtitle": "ለመረጃ ተኮር ውሳኔዎች አጠቃላይ የመድረክ አቋራጭ መለኪያዎች፣ የሀብት አጠቃቀም አዝማሚያዎች፣ ባለብዙ ገጽታ ግንዛቤዎች እና የልወጣ ትንተና።",
       "selectResource": "የሃብት ትንታኔን ይምረጡ",
@@ -480,6 +454,20 @@
         "ytd": "ከአመቱ መጀመሪያ ጀምሮ",
         "custom": "ብጁ ወሰን"
       }
+    },
+    "auditLog": {
+      "title": "የኦዲት ምዝግብ ማስታወሻዎች",
+      "subtitle": "የስርዓት እንቅስቃሴ እና የደህንነት ክስተቶች",
+      "refresh": "አድስ",
+      "refreshing": "በማደስ ላይ...",
+      "date": "ቀን እና ሰዓት",
+      "user": "ተጠቃሚ",
+      "action": "እርምጃ",
+      "entity": "አካል",
+      "ipAddress": "የአይፒ አድራሻ",
+      "noLogs": "ምንም የኦዲት ምዝግብ ማስታወሻዎች አልተገኙም።",
+      "system": "ስርዓት",
+      "unknown": "ያልታወቀ"
     },
     "settings": {
       "title": "የመለያ ቅንብሮች",
@@ -523,6 +511,53 @@
         "savePrefs": "ምርጫዎችን አስቀምጥ",
         "prefsSaved": "ምርጫዎች ተቀምጠዋል!"
       }
+    },
+    "partnerships": {
+      "title": "አጋርነቶች እና የመግባቢያ ሰነዶች",
+      "subtitle": "የድርጅት አጋርነቶችን እና የመግባቢያ ሰነዶችን ያስተዳድሩ",
+      "searchPlaceholder": "አጋርነቶችን ይፈልጉ...",
+      "activePartners": "ንቁ አጋሮች",
+      "pendingRequests": "በመጠባበቅ ላይ ያሉ ጥያቄዎች",
+      "addPartner": "አጋር ያክሉ",
+      "organization": "ድርጅት",
+      "contact": "አድራሻ",
+      "type": "ዓይነት",
+      "status": "ሁኔታ",
+      "actions": "ድርጊቶች",
+      "detailsBtn": "ዝርዝሮች",
+      "approve": "አጽድቅ",
+      "reject": "ውድቅ አድርግ",
+      "archive": "በማህደር ያስቀምጡ",
+      "noPartners": "ምንም አጋርነቶች አልተገኙም",
+      "addNewPartner": "አዲስ አጋር ያክሉ",
+      "orgName": "የድርጅት ስም",
+      "contactName": "የአድራሻ ስም",
+      "email": "ኢሜይል",
+      "phone": "ስልክ",
+      "partnerType": "የአጋርነት ዓይነት",
+      "websiteUrl": "የድር ጣቢያ አገናኝ",
+      "description": "መግለጫ / ማስታወሻዎች",
+      "savePartner": "አጋር ያስቀምጡ",
+      "backToPartnerships": "ወደ አጋርነቶች ይመለሱ",
+      "backToList": "ወደ ዝርዝር ይመለሱ",
+      "approveRequest": "ጥያቄውን ያጽድቁ",
+      "markExpired": "እንደ ጊዜው ያለፈበት ምልክት ያድርጉ",
+      "orgDetails": "የድርጅት ዝርዝሮች",
+      "website": "ድር ጣቢያ",
+      "descGoals": "መግለጫ / የትብብር ግቦች",
+      "contactPerson": "የግንኙነት ሰው",
+      "name": "ስም",
+      "requestedOn": "የተጠየቀበት ቀን",
+      "mouAgreement": "የመግባቢያ ሰነድ እና ስምምነት",
+      "documentSaved": "ሰነድ ተቀምጧል",
+      "documentSavedNumber": "ሰነድ {{num}} ተቀምጧል",
+      "download": "አውርድ",
+      "noDocs": "እስካሁን ምንም ሰነዶች አልተሰቀሉም።",
+      "uploadAdditionalDoc": "ተጨማሪ ሰነድ ይስቀሉ",
+      "partnerLogo": "የአጋር አርማ",
+      "noLogo": "ምንም አርማ አልቀረበም።",
+      "uploadLogo": "አርማ ይስቀሉ",
+      "partnerId": "የአጋር መታወቂያ:"
     }
   }
 }

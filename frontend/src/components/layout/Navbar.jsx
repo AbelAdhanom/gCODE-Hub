@@ -348,27 +348,22 @@ export default function Navbar() {
           </div>
 
           <div className="public-navbar__actions">
-            <div
-              ref={languageRef}
-              className="public-language-item"
-              onMouseEnter={() => setLanguageOpen(true)}
-              onMouseLeave={() => setLanguageOpen(false)}
-            >
+            <div className="public-language-item">
               <button
                 type="button"
-                className={`public-language-trigger ${languageOpen ? 'is-open' : ''}`}
-                aria-label="Language"
-                aria-expanded={languageOpen}
-                aria-haspopup="dialog"
-                onClick={() => setLanguageOpen(v => !v)}
+                className="public-language-trigger"
+                aria-label="Toggle Language"
+                onClick={() => {
+                  const nextLang = i18n.language === 'en' ? 'am' : 'en';
+                  i18n.changeLanguage(nextLang);
+                  localStorage.setItem('language', nextLang);
+                }}
               >
                 <Globe size={19} strokeWidth={2.1} aria-hidden="true" />
-                <span className="public-language-current">{(i18n.language || 'en').toUpperCase()}</span>
+                <span className="public-language-current" style={{ fontWeight: 'bold' }}>
+                  {i18n.language === 'am' ? 'AM' : 'EN'}
+                </span>
               </button>
-              <LanguageDropdown
-                isOpen={languageOpen}
-                onClose={() => setLanguageOpen(false)}
-              />
             </div>
 
             <div

@@ -250,13 +250,14 @@
 @media (max-width: 768px) {
   .admin-search-dropdown {
     position: fixed;
-    top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    border-radius: 12px 12px 0 0;
-    max-height: 50vh;
+    top: 56px;
+    bottom: auto;
+    left: 12px;
+    right: 12px;
+    border-radius: 0 0 12px 12px;
+    max-height: calc(100vh - 70px);
     margin-top: 0;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
   }
 
   .admin-search-dropdown__category-header {
@@ -280,8 +281,9 @@
 
 @media (max-width: 480px) {
   .admin-search-dropdown {
-    position: fixed;
-    max-height: 60vh;
+    top: 52px;
+    left: 8px;
+    right: 8px;
   }
 
   .admin-search-dropdown__category-header {

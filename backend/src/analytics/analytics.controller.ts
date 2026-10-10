@@ -115,4 +115,18 @@ export class AnalyticsController {
     const dateRange: DateRangeQuery = { start, end };
     return this.analyticsService.getCourseAnalytics(dateRange);
   }
+
+  /**
+   * GET /api/v1/admin/analytics/partnerships
+   * Get partnership analytics
+   */
+  @Get('partnerships')
+  async getPartnershipAnalytics(
+    @Query('start') start?: string,
+    @Query('end') end?: string
+  ) {
+    const dateRange: DateRangeQuery = { start, end };
+    return this.analyticsService.getPartnershipAnalytics(dateRange);
+  }
+
 }

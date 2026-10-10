@@ -1,5 +1,12 @@
 import { apiService } from './api';
 
+function extractList(response) {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  if (Array.isArray(response?.data?.data)) return response.data.data;
+  return [];
+}
+
 class SearchApiService {
   async searchAllContentTypes(query) {
     if (!query || query.trim().length === 0) {
@@ -116,7 +123,7 @@ class SearchApiService {
   async searchCourses(keywords) {
     try {
       const response = await apiService.get('/v1/admin/courses');
-      return Array.isArray(response) ? response : response.data || [];
+      return extractList(response);
     } catch {
       return [];
     }
@@ -125,7 +132,7 @@ class SearchApiService {
   async searchProducts(keywords) {
     try {
       const response = await apiService.get('/v1/admin/products');
-      return Array.isArray(response) ? response : response.data || [];
+      return extractList(response);
     } catch {
       return [];
     }
@@ -134,7 +141,7 @@ class SearchApiService {
   async searchServices(keywords) {
     try {
       const response = await apiService.get('/v1/admin/services');
-      return Array.isArray(response) ? response : response.data || [];
+      return extractList(response);
     } catch {
       return [];
     }
@@ -143,7 +150,7 @@ class SearchApiService {
   async searchVacancies(keywords) {
     try {
       const response = await apiService.get('/v1/admin/vacancies');
-      return Array.isArray(response) ? response : response.data || [];
+      return extractList(response);
     } catch {
       return [];
     }
@@ -152,7 +159,7 @@ class SearchApiService {
   async searchInternships(keywords) {
     try {
       const response = await apiService.get('/v1/admin/vacancies?type=internship');
-      return Array.isArray(response) ? response : response.data || [];
+      return extractList(response);
     } catch {
       return [];
     }
@@ -161,7 +168,7 @@ class SearchApiService {
   async searchTenders(keywords) {
     try {
       const response = await apiService.get('/v1/admin/tenders');
-      return Array.isArray(response) ? response : response.data || [];
+      return extractList(response);
     } catch {
       return [];
     }
@@ -170,7 +177,7 @@ class SearchApiService {
   async searchEvents(keywords) {
     try {
       const response = await apiService.get('/v1/admin/content/events');
-      return Array.isArray(response) ? response : response.data || [];
+      return extractList(response);
     } catch {
       return [];
     }
@@ -179,7 +186,7 @@ class SearchApiService {
   async searchNews(keywords) {
     try {
       const response = await apiService.get('/v1/admin/content/news');
-      return Array.isArray(response) ? response : response.data || [];
+      return extractList(response);
     } catch {
       return [];
     }
@@ -188,7 +195,7 @@ class SearchApiService {
   async searchLogs(keywords) {
     try {
       const response = await apiService.get('/v1/admin/lms/sync/logs');
-      return Array.isArray(response) ? response : response.data || [];
+      return extractList(response);
     } catch {
       return [];
     }

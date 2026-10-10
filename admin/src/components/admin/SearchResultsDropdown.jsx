@@ -39,7 +39,7 @@ const CONTENT_TYPE_URLS = {
   log: '/logs/',
 };
 
-export default function SearchResultsDropdown({ results, isLoading, query, selectedIndex, onSelectIndex }) {
+export default function SearchResultsDropdown({ results, isLoading, query, selectedIndex, onSelectIndex, onSelect }) {
   const navigate = useNavigate();
   const [groupedResults, setGroupedResults] = useState({});
 
@@ -57,6 +57,7 @@ export default function SearchResultsDropdown({ results, isLoading, query, selec
     const baseUrl = CONTENT_TYPE_URLS[result.type];
     const url = `${baseUrl}${result.id}`;
     navigate(url);
+    if (onSelect) onSelect();
   };
 
   const handleKeyDown = (e) => {

@@ -17,7 +17,7 @@ export default function ActionButtons({ onLogout, isLoggingOut }) {
     <div className="admin-header-actions">
       <button className="admin-action-btn" onClick={toggleLanguage} type="button" aria-label="Toggle Language">
         <Globe size={18} />
-        <span className="admin-action-label" style={{ fontWeight: 'bold' }}>{i18n.language === 'am' ? 'አማ' : 'EN'}</span>
+        <span className="admin-action-label" style={{ fontWeight: 'bold' }}>{i18n.language === 'am' ? 'AM' : 'EN'}</span>
       </button>
       <NotificationButton />
       <NavLink to="/settings" className="admin-action-btn">
