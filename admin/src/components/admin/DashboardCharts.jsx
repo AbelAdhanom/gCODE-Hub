@@ -15,32 +15,7 @@ import {
   AreaChart,
   Area
 } from 'recharts';
-
-// Sample data for charts
-const contentDistributionData = [
-  { name: 'Products', value: 45, color: '#8b5cf6' },
-  { name: 'Services', value: 32, color: '#10b981' },
-  { name: 'Vacancies', value: 28, color: '#f59e0b' },
-  { name: 'Events', value: 18, color: '#0ea5e9' },
-];
-
-const contentTypeData = [
-  { type: 'Products', count: 45, published: 40, draft: 5 },
-  { type: 'Services', count: 32, published: 30, draft: 2 },
-  { type: 'Vacancies', count: 28, published: 25, draft: 3 },
-  { type: 'Events', count: 18, published: 18, draft: 0 },
-  { type: 'News', count: 12, published: 12, draft: 0 },
-];
-
-const activityData = [
-  { date: 'Mon', applications: 12, submissions: 8, views: 45 },
-  { date: 'Tue', applications: 19, submissions: 12, views: 58 },
-  { date: 'Wed', applications: 15, submissions: 9, views: 52 },
-  { date: 'Thu', applications: 25, submissions: 15, views: 68 },
-  { date: 'Fri', applications: 22, submissions: 18, views: 72 },
-  { date: 'Sat', applications: 8, submissions: 5, views: 30 },
-  { date: 'Sun', applications: 5, submissions: 3, views: 20 },
-];
+import { useTranslation } from 'react-i18next';
 
 const customTooltip = ({ active, payload }) => {
   if (active && payload && payload[0]) {
@@ -65,10 +40,19 @@ const customTooltip = ({ active, payload }) => {
 };
 
 export function ContentDistributionChart() {
+  const { t } = useTranslation();
+  
+  const contentDistributionData = [
+    { name: t('admin.dashboard.charts.products', 'Products'), value: 45, color: '#8b5cf6' },
+    { name: t('admin.dashboard.charts.services', 'Services'), value: 32, color: '#10b981' },
+    { name: t('admin.dashboard.charts.vacancies', 'Vacancies'), value: 28, color: '#f59e0b' },
+    { name: t('admin.dashboard.charts.events', 'Events'), value: 18, color: '#0ea5e9' },
+  ];
+
   return (
     <div className="chart-card">
       <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#030359', marginBottom: 20 }}>
-        Content Distribution
+        {t('admin.dashboard.charts.contentDistribution', 'Content Distribution')}
       </h3>
       <ResponsiveContainer width="100%" height={300}>
         <PieChart>
@@ -86,7 +70,7 @@ export function ContentDistributionChart() {
               <Cell key={`cell-${index}`} fill={entry.color} />
             ))}
           </Pie>
-          <Tooltip formatter={(value) => `${value} items`} />
+          <Tooltip formatter={(value) => `${value} ${t('admin.dashboard.charts.items', 'items')}`} />
         </PieChart>
       </ResponsiveContainer>
       <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
@@ -102,10 +86,20 @@ export function ContentDistributionChart() {
 }
 
 export function ContentTypeBarChart() {
+  const { t } = useTranslation();
+  
+  const contentTypeData = [
+    { type: t('admin.dashboard.charts.products', 'Products'), count: 45, published: 40, draft: 5 },
+    { type: t('admin.dashboard.charts.services', 'Services'), count: 32, published: 30, draft: 2 },
+    { type: t('admin.dashboard.charts.vacancies', 'Vacancies'), count: 28, published: 25, draft: 3 },
+    { type: t('admin.dashboard.charts.events', 'Events'), count: 18, published: 18, draft: 0 },
+    { type: t('admin.dashboard.charts.news', 'News'), count: 12, published: 12, draft: 0 },
+  ];
+  
   return (
     <div className="chart-card">
       <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#030359', marginBottom: 20 }}>
-        Content Status Overview
+        {t('admin.dashboard.charts.contentStatusOverview', 'Content Status Overview')}
       </h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={contentTypeData}>
@@ -114,8 +108,8 @@ export function ContentTypeBarChart() {
           <YAxis stroke="#94a3b8" style={{ fontSize: '0.8rem' }} />
           <Tooltip content={customTooltip} />
           <Legend />
-          <Bar dataKey="published" stackId="a" fill="#10b981" name="Published" />
-          <Bar dataKey="draft" stackId="a" fill="#f59e0b" name="Draft" />
+          <Bar dataKey="published" stackId="a" fill="#10b981" name={t('admin.dashboard.charts.published', 'Published')} />
+          <Bar dataKey="draft" stackId="a" fill="#f59e0b" name={t('admin.dashboard.charts.draft', 'Draft')} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -123,10 +117,22 @@ export function ContentTypeBarChart() {
 }
 
 export function ActivityTrendChart() {
+  const { t } = useTranslation();
+  
+  const activityData = [
+    { date: 'Mon', applications: 12, submissions: 8, views: 45 },
+    { date: 'Tue', applications: 19, submissions: 12, views: 58 },
+    { date: 'Wed', applications: 15, submissions: 9, views: 52 },
+    { date: 'Thu', applications: 25, submissions: 15, views: 68 },
+    { date: 'Fri', applications: 22, submissions: 18, views: 72 },
+    { date: 'Sat', applications: 8, submissions: 5, views: 30 },
+    { date: 'Sun', applications: 5, submissions: 3, views: 20 },
+  ];
+  
   return (
     <div className="chart-card">
       <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#030359', marginBottom: 20 }}>
-        Weekly Activity Trend
+        {t('admin.dashboard.charts.weeklyActivityTrend', 'Weekly Activity Trend')}
       </h3>
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart data={activityData}>
@@ -151,7 +157,7 @@ export function ActivityTrendChart() {
             stroke="#8b5cf6"
             fillOpacity={1}
             fill="url(#colorApplications)"
-            name="Applications"
+            name={t('admin.dashboard.charts.applications', 'Applications')}
           />
           <Area
             type="monotone"
@@ -159,7 +165,7 @@ export function ActivityTrendChart() {
             stroke="#0ea5e9"
             fillOpacity={1}
             fill="url(#colorSubmissions)"
-            name="Submissions"
+            name={t('admin.dashboard.charts.submissions', 'Submissions')}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -168,10 +174,22 @@ export function ActivityTrendChart() {
 }
 
 export function EngagementLineChart() {
+  const { t } = useTranslation();
+  
+  const activityData = [
+    { date: 'Mon', applications: 12, submissions: 8, views: 45 },
+    { date: 'Tue', applications: 19, submissions: 12, views: 58 },
+    { date: 'Wed', applications: 15, submissions: 9, views: 52 },
+    { date: 'Thu', applications: 25, submissions: 15, views: 68 },
+    { date: 'Fri', applications: 22, submissions: 18, views: 72 },
+    { date: 'Sat', applications: 8, submissions: 5, views: 30 },
+    { date: 'Sun', applications: 5, submissions: 3, views: 20 },
+  ];
+  
   return (
     <div className="chart-card">
       <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#030359', marginBottom: 20 }}>
-        Content Views & Engagement
+        {t('admin.dashboard.charts.contentViewsEngagement', 'Content Views & Engagement')}
       </h3>
       <ResponsiveContainer width="100%" height={300}>
         <LineChart data={activityData}>
@@ -187,7 +205,7 @@ export function EngagementLineChart() {
             strokeWidth={2}
             dot={{ fill: '#f59e0b', r: 4 }}
             activeDot={{ r: 6 }}
-            name="Page Views"
+            name={t('admin.dashboard.charts.pageViews', 'Page Views')}
           />
           <Line
             type="monotone"
@@ -196,7 +214,7 @@ export function EngagementLineChart() {
             strokeWidth={2}
             dot={{ fill: '#10b981', r: 4 }}
             activeDot={{ r: 6 }}
-            name="Applications"
+            name={t('admin.dashboard.charts.applications', 'Applications')}
           />
         </LineChart>
       </ResponsiveContainer>

@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import HomePage from '../pages/home/HomePage';
 import AboutPage from '../pages/home/AboutPage';
 import ServicesPage from '../pages/services/ServicesPage';
@@ -55,24 +56,26 @@ function HomeEntry() {
 }
 
 function LoadingScreen() {
+  const { t } = useTranslation();
   return (
     <div className="wave-bg" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
       <div className="card text-center" style={{ minWidth: 280 }}>
         <div className="spinner" />
-        <p className="text-muted">Loading…</p>
+        <p className="text-muted">{t('common.loading')}</p>
       </div>
     </div>
   );
 }
 
 function NotFound() {
+  const { t } = useTranslation();
   return (
     <div className="wave-bg" style={{ minHeight: '100vh', paddingTop: 32 }}>
       <div className="page-container text-center" style={{ paddingTop: 80 }}>
         <div style={{ fontSize: '5rem', fontWeight: 700, color: '#14b8a6', fontFamily: 'var(--font-display)' }}>404</div>
-        <h1 className="page-title">Page not found</h1>
-        <p className="page-subtitle" style={{ margin: '0 auto 32px' }}>The page you're looking for doesn't exist or has been moved.</p>
-        <a href="/" className="btn btn-primary">Go Home</a>
+        <h1 className="page-title">{t('common.pageNotFound')}</h1>
+        <p className="page-subtitle" style={{ margin: '0 auto 32px' }}>{t('common.pageNotFoundText')}</p>
+        <a href="/" className="btn btn-primary">{t('common.goHome')}</a>
       </div>
     </div>
   );
@@ -118,7 +121,7 @@ export default function AppRoutes() {
         <Route path="/events/:id/book" element={<EventRegistrationPage />} />
         <Route path="/news" element={<NewsPage />} />
         <Route path="/news/:id" element={<NewsDetailsPage />} />
-        <Route path="/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
+        <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/communication" element={<CommunicationPage />} />
         <Route path="/my-communications" element={<RequireAuth><MyCommunicationsPage /></RequireAuth>} />
         <Route path="/my-communications/:id" element={<RequireAuth><CommunicationThreadPage /></RequireAuth>} />

@@ -38,12 +38,12 @@ const RESOURCE_TYPES = [
   { id: 'Event', label: 'Events', icon: CalendarDays, color: '#14b8a6' },
 ];
 
-const PRESET_OPTIONS = [
-  { value: 'last7days', label: 'Last 7 days' },
-  { value: 'last30days', label: 'Last 30 days' },
-  { value: 'last90days', label: 'Last 90 days' },
-  { value: 'ytd', label: 'Year to date' },
-  { value: 'custom', label: 'Custom range' }
+const getPresetOptions = (t) => [
+  { value: 'last7days', label: t('admin.analytics.preset.last7days', 'Last 7 days') },
+  { value: 'last30days', label: t('admin.analytics.preset.last30days', 'Last 30 days') },
+  { value: 'last90days', label: t('admin.analytics.preset.last90days', 'Last 90 days') },
+  { value: 'ytd', label: t('admin.analytics.preset.ytd', 'Year to date') },
+  { value: 'custom', label: t('admin.analytics.preset.custom', 'Custom range') }
 ];
 
 export default function AnalyticsDashboard() {
@@ -74,6 +74,8 @@ export default function AnalyticsDashboard() {
   const [exporting, setExporting] = useState({ pdf: false, csv: false });
   const [error, setError] = useState(null);
   const [availableDimensions, setAvailableDimensions] = useState([]);
+  
+  const PRESET_OPTIONS = getPresetOptions(t);
 
   // Fetch analytics data
   const { metrics, loading, error: analyticsError, refetch } = useAnalytics({
@@ -224,7 +226,7 @@ export default function AnalyticsDashboard() {
                   textTransform: 'uppercase',
                   borderRadius: '100px',
                 }}>
-                  <Sparkles size={14} /> Real-time Platform Intelligence
+                  <Sparkles size={14} /> {t('admin.analytics.realtimeIntel', 'Real-time Platform Intelligence')}
                 </span>
                 <span style={{
                   fontSize: '0.75rem',
@@ -233,7 +235,7 @@ export default function AnalyticsDashboard() {
                   alignItems: 'center',
                   gap: 4
                 }}>
-                  • Updated live
+                  • {t('admin.analytics.updatedLive', 'Updated live')}
                 </span>
               </div>
 
@@ -268,7 +270,7 @@ export default function AnalyticsDashboard() {
                 className="analytics-action-btn"
                 onClick={() => refetch()}
                 disabled={loading}
-                title="Refresh Analytics Data"
+                title={t('admin.analytics.refreshTitle', 'Refresh Analytics Data')}
                 style={{
                   padding: '12px 18px',
                   background: 'rgba(255, 255, 255, 0.08)',
@@ -286,7 +288,7 @@ export default function AnalyticsDashboard() {
                 }}
               >
                 <RefreshCw size={16} className={loading ? 'spinning' : ''} />
-                Refresh
+                {t('admin.analytics.refresh', 'Refresh')}
               </button>
 
               <button
@@ -311,7 +313,7 @@ export default function AnalyticsDashboard() {
                 }}
               >
                 <Download size={16} />
-                {exporting.csv ? 'Exporting...' : 'Export CSV'}
+                {exporting.csv ? t('admin.analytics.exporting', 'Exporting...') : t('admin.analytics.exportCsv', 'Export CSV')}
               </button>
 
               <button
@@ -336,7 +338,7 @@ export default function AnalyticsDashboard() {
                 }}
               >
                 <Printer size={16} />
-                Print / PDF
+                {t('admin.analytics.printPdf', 'Print / PDF')}
               </button>
             </div>
           </div>
@@ -360,7 +362,7 @@ export default function AnalyticsDashboard() {
           }}>
             <AlertCircle size={20} style={{ flexShrink: 0 }} />
             <div style={{ flex: 1 }}>
-              <strong>Analytics Request Error:</strong> {displayError}
+              <strong>{t('admin.analytics.errorTitle', 'Analytics Request Error:')}</strong> {displayError}
             </div>
             <button 
               onClick={() => refetch()}
@@ -375,7 +377,7 @@ export default function AnalyticsDashboard() {
                 fontSize: '0.82rem'
               }}
             >
-              Retry
+              {t('admin.analytics.retry', 'Retry')}
             </button>
           </div>
         )}
@@ -607,7 +609,7 @@ export default function AnalyticsDashboard() {
                   gap: 8
                 }}>
                   <Filter size={16} color="#8b5cf6" />
-                  Dimension Filters ({availableDimensions.length} available)
+                  {t('admin.analytics.dimensionFilters', 'Dimension Filters')} ({availableDimensions.length} {t('admin.analytics.available', 'available')})
                 </h4>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   {availableDimensions.map(dimension => {
@@ -667,8 +669,8 @@ export default function AnalyticsDashboard() {
               animation: 'spin 0.8s linear infinite',
               marginBottom: '20px'
             }} />
-            <h3 style={{ color: '#030359', fontWeight: 700, margin: '0 0 8px' }}>Fetching Analytics Data...</h3>
-            <p style={{ color: '#64748b', fontSize: '0.9rem', margin: 0 }}>Gathering metrics for {selectedResource}...</p>
+            <h3 style={{ color: '#030359', fontWeight: 700, margin: '0 0 8px' }}>{t('admin.analytics.fetchingData', 'Fetching Analytics Data...')}</h3>
+            <p style={{ color: '#64748b', fontSize: '0.9rem', margin: 0 }}>{t('admin.analytics.gatheringMetrics', 'Gathering metrics for')} {t(`admin.analytics.resource.${selectedResource}`, selectedResource)}...</p>
           </div>
         )}
 

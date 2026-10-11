@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, Link, Navigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeft, Download, CheckCircle, Clock, X, Eye, 
   Mail, Phone, Calendar, User, FileText, Briefcase 
@@ -36,11 +37,12 @@ const apiStatusFor = (status) => ({
 }[status] || 'submitted');
 
 export default function VacancyApplicantsPage() {
+  const { t } = useTranslation();
   const { vacancyId } = useParams();
   const location = useLocation();
   const isInternshipApplicants = location.pathname.startsWith('/internships/');
   const managementPath = isInternshipApplicants ? '/internships' : '/vacancies';
-  const managementLabel = isInternshipApplicants ? 'Internship Management' : 'Vacancies';
+  const managementLabel = isInternshipApplicants ? t('admin.internships.management', 'Internship Management') : t('admin.vacancies.management', 'Vacancies');
   const [vacancy, setVacancy] = useState(null);
   const [vacancyApplicants, setVacancyApplicants] = useState([]);
   const [selectedApplicant, setSelectedApplicant] = useState(null);
@@ -231,30 +233,30 @@ export default function VacancyApplicantsPage() {
     <div style={{ paddingTop: 32, paddingBottom: 64 }}>
       <div className="page-container">
         <PageHeader 
-          badge={{ label: isInternshipApplicants ? 'INTERNSHIP APPLICANTS' : 'APPLICANTS', className: 'badge-orange' }}
-          title={vacancy?.title || 'Applicants'}
-          subtitle={vacancy ? `${vacancy.applicantCount ?? vacancyApplicants.length} applicants for ${vacancy.department || 'department'}` : 'Loading applicants...'}
+          badge={{ label: isInternshipApplicants ? t('admin.internships.applicantsBadge', 'INTERNSHIP APPLICANTS') : t('admin.vacancies.applicantsBadge', 'APPLICANTS'), className: 'badge-orange' }}
+          title={vacancy?.title || t('admin.vacancies.applicantsTitle', 'Applicants')}
+          subtitle={vacancy ? t('admin.vacancies.applicantsSubtitle', { count: vacancy.applicantCount ?? vacancyApplicants.length, department: vacancy.department || t('common.department', 'department'), defaultValue: `${vacancy.applicantCount ?? vacancyApplicants.length} applicants for ${vacancy.department || 'department'}` }) : t('admin.vacancies.loadingApplicants', 'Loading applicants...')}
         >
           <button className="btn btn-primary btn-sm" onClick={exportApplicantsCsv} disabled={!vacancyApplicants.length}>
-            Export CSV
+            {t('admin.vacancies.exportCsv', 'Export CSV')}
           </button>
-          <Link to={managementPath} className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> Back to {managementLabel}</Link>
-          <Link to="/" className="btn btn-ghost btn-sm">&larr; Dashboard</Link>
+          <Link to={managementPath} className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> {t('common.backTo', 'Back to')} {managementLabel}</Link>
+          <Link to="/" className="btn btn-ghost btn-sm">&larr; {t('admin.dashboard.title', 'Dashboard')}</Link>
         </PageHeader>
 
         {loading ? (
           <div className="card" style={{ padding: 40, textAlign: 'center' }}>
-            <p style={{ color: '#64748b' }}>Loading applicants...</p>
+            <p style={{ color: '#64748b' }}>{t('admin.vacancies.loadingApplicants', 'Loading applicants...')}</p>
           </div>
         ) : (
           <>
             {/* ── Status Metrics Cards ── */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 16, marginBottom: 32 }}>
               {[
-                { label: 'New', count: statusStats.new, color: '#64748b' },
-                { label: 'Reviewed', count: statusStats.reviewed, color: '#f59e0b' },
-                { label: 'Shortlisted', count: statusStats.shortlisted, color: '#10b981' },
-                { label: 'Rejected', count: statusStats.rejected, color: '#ef4444' },
+                { label: t('admin.vacancies.statusLabels.new', 'New'), count: statusStats.new, color: '#64748b' },
+                { label: t('admin.vacancies.statusLabels.reviewed', 'Reviewed'), count: statusStats.reviewed, color: '#f59e0b' },
+                { label: t('admin.vacancies.statusLabels.shortlisted', 'Shortlisted'), count: statusStats.shortlisted, color: '#10b981' },
+                { label: t('admin.vacancies.statusLabels.rejected', 'Rejected'), count: statusStats.rejected, color: '#ef4444' },
               ].map(({ label, count, color }) => (
                 <div key={label} className="card" style={{ padding: 20, textAlign: 'center' }}>
                   <p style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 8 }}>
@@ -272,16 +274,16 @@ export default function VacancyApplicantsPage() {
               <SearchBar 
                 value={search} 
                 onChange={setSearch} 
-                placeholder="Search applicants by name or email…" 
+                placeholder={t('admin.vacancies.searchApplicants', 'Search applicants by name or email…')} 
                 style={{ flex: 1, minWidth: 300 }}
               />
               <div className="tab-bar">
                 {[
-                  { key: 'all', label: 'All' },
-                  { key: 'new', label: 'New' },
-                  { key: 'reviewed', label: 'Reviewed' },
-                  { key: 'shortlisted', label: 'Shortlisted' },
-                  { key: 'rejected', label: 'Rejected' },
+                  { key: 'all', label: t('admin.vacancies.tabs.all', 'All') },
+                  { key: 'new', label: t('admin.vacancies.statusLabels.new', 'New') },
+                  { key: 'reviewed', label: t('admin.vacancies.statusLabels.reviewed', 'Reviewed') },
+                  { key: 'shortlisted', label: t('admin.vacancies.statusLabels.shortlisted', 'Shortlisted') },
+                  { key: 'rejected', label: t('admin.vacancies.statusLabels.rejected', 'Rejected') },
                 ].map(({ key, label }) => (
                   <button
                     key={key}
@@ -299,12 +301,12 @@ export default function VacancyApplicantsPage() {
                 ))}
               </div>
               {(search || statusFilter !== 'all') && (
-                <button className="btn btn-ghost btn-sm" onClick={clearFilters}>Clear filters</button>
+                <button className="btn btn-ghost btn-sm" onClick={clearFilters}>{t('admin.vacancies.clearFilters', 'Clear filters')}</button>
               )}
             </div>
 
             <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
-              Showing <strong style={{ color: '#030359' }}>{filtered.length}</strong> of {vacancyApplicants.length} applicants
+              {t('admin.vacancies.showingApplicants', { shown: filtered.length, total: vacancyApplicants.length, defaultValue: `Showing ${filtered.length} of ${vacancyApplicants.length} applicants` })}
             </p>
 
             {/* ── Full Width Applicants Table ── */}
@@ -313,14 +315,14 @@ export default function VacancyApplicantsPage() {
                 <table className="admin-applicants-table">
                   <thead className="admin-applicants-table-head">
                     <tr>
-                      <th>Applicant Name</th>
-                      <th>Email</th>
-                      <th>Phone</th>
-                      <th>Experience</th>
-                      <th>Applied Date</th>
-                      <th>Status</th>
-                      <th>Resume</th>
-                      <th style={{ textAlign: 'right' }}>Actions</th>
+                      <th>{t('admin.vacancies.applicantTable.name', 'Applicant Name')}</th>
+                      <th>{t('admin.vacancies.applicantTable.email', 'Email')}</th>
+                      <th>{t('admin.vacancies.applicantTable.phone', 'Phone')}</th>
+                      <th>{t('admin.vacancies.applicantTable.experience', 'Experience')}</th>
+                      <th>{t('admin.vacancies.applicantTable.appliedDate', 'Applied Date')}</th>
+                      <th>{t('admin.vacancies.applicantTable.status', 'Status')}</th>
+                      <th>{t('admin.vacancies.applicantTable.resume', 'Resume')}</th>
+                      <th style={{ textAlign: 'right' }}>{t('admin.vacancies.applicantTable.actions', 'Actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -353,7 +355,7 @@ export default function VacancyApplicantsPage() {
                             disabled={!hasDownloadableResume(applicant.resume)}
                             style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                           >
-                            <Download size={12} /> {hasDownloadableResume(applicant.resume) ? 'Resume' : 'CV'}
+                            <Download size={12} /> {hasDownloadableResume(applicant.resume) ? t('admin.vacancies.applicantTable.resume', 'Resume') : 'CV'}
                           </button>
                         </td>
                         <td style={{ textAlign: 'right' }}>
@@ -362,7 +364,7 @@ export default function VacancyApplicantsPage() {
                             onClick={() => setSelectedApplicant(applicant)}
                             style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
                           >
-                            <Eye size={13} /> View Detail
+                            <Eye size={13} /> {t('admin.vacancies.applicantTable.viewDetail', 'View Detail')}
                           </button>
                         </td>
                       </tr>
@@ -372,9 +374,9 @@ export default function VacancyApplicantsPage() {
               </div>
             ) : (
               <div className="card" style={{ padding: 40, textAlign: 'center' }}>
-                <p style={{ color: '#64748b' }}>No applicants match your filters.</p>
+                <p style={{ color: '#64748b' }}>{t('admin.vacancies.noApplicantsMatch', 'No applicants match your filters.')}</p>
                 <button className="btn btn-ghost btn-sm" onClick={clearFilters} style={{ marginTop: 16 }}>
-                  Clear filters
+                  {t('admin.vacancies.clearFilters', 'Clear filters')}
                 </button>
               </div>
             )}
@@ -487,7 +489,7 @@ export default function VacancyApplicantsPage() {
                 }}>
                   <div>
                     <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 4 }}>
-                      Email
+                      {t('admin.vacancies.applicantDetail.email', 'Email')}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.88rem', color: '#0f172a', fontWeight: 600 }}>
                       <Mail size={14} color="#ea580c" />
@@ -499,7 +501,7 @@ export default function VacancyApplicantsPage() {
 
                   <div>
                     <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 4 }}>
-                      Phone
+                      {t('admin.vacancies.applicantDetail.phone', 'Phone')}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.88rem', color: '#0f172a', fontWeight: 600 }}>
                       <Phone size={14} color="#ea580c" />
@@ -509,7 +511,7 @@ export default function VacancyApplicantsPage() {
 
                   <div>
                     <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 4 }}>
-                      Experience
+                      {t('admin.vacancies.applicantDetail.experience', 'Experience')}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.88rem', color: '#0f172a', fontWeight: 600 }}>
                       <Briefcase size={14} color="#ea580c" />
@@ -519,7 +521,7 @@ export default function VacancyApplicantsPage() {
 
                   <div>
                     <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 4 }}>
-                      Submission Time
+                      {t('admin.vacancies.applicantDetail.submissionTime', 'Submission Time')}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.88rem', color: '#0f172a', fontWeight: 600 }}>
                       <Calendar size={14} color="#ea580c" />
@@ -531,7 +533,7 @@ export default function VacancyApplicantsPage() {
                 {/* Status Update Control */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 6 }}>
-                    Application Status
+                    {t('admin.vacancies.applicantDetail.applicationStatus', 'Application Status')}
                   </label>
                   <select
                     className="select"
@@ -540,11 +542,11 @@ export default function VacancyApplicantsPage() {
                     onChange={(event) => updateApplicantStatus(event.target.value)}
                     style={{ width: '100%', padding: '10px 14px', borderRadius: 8, borderColor: '#cbd5e1' }}
                   >
-                    <option value="new">New</option>
-                    <option value="reviewed">Under review</option>
-                    <option value="shortlisted">Shortlisted</option>
-                    <option value="rejected">Rejected</option>
-                    <option value="hired">Hired</option>
+                    <option value="new">{t('admin.vacancies.statusLabels.new', 'New')}</option>
+                    <option value="reviewed">{t('admin.vacancies.statusLabels.underReview', 'Under review')}</option>
+                    <option value="shortlisted">{t('admin.vacancies.statusLabels.shortlisted', 'Shortlisted')}</option>
+                    <option value="rejected">{t('admin.vacancies.statusLabels.rejected', 'Rejected')}</option>
+                    <option value="hired">{t('admin.vacancies.statusLabels.hired', 'Hired')}</option>
                   </select>
                   {statusError && <p className="error-msg mt-4">{statusError}</p>}
                 </div>
@@ -553,7 +555,7 @@ export default function VacancyApplicantsPage() {
                 {selectedApplicant.coverLetter && (
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700, marginBottom: 6 }}>
-                      <FileText size={14} /> Cover Letter
+                      <FileText size={14} /> {t('admin.vacancies.applicantDetail.coverLetter', 'Cover Letter')}
                     </div>
                     <div style={{
                       padding: 16,
@@ -586,7 +588,7 @@ export default function VacancyApplicantsPage() {
                   className="btn btn-ghost btn-sm"
                   onClick={() => setSelectedApplicant(null)}
                 >
-                  Close
+                  {t('common.close', 'Close')}
                 </button>
 
                 <button
@@ -595,7 +597,7 @@ export default function VacancyApplicantsPage() {
                   disabled={!hasDownloadableResume(selectedApplicant.resume)}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
                 >
-                  <Download size={14} /> Download Resume
+                  <Download size={14} /> {t('admin.vacancies.applicantDetail.downloadResume', 'Download Resume')}
                 </button>
               </div>
             </div>

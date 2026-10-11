@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Clock, Tag, MessageSquare, Users, Award, Target } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { servicesApi } from '../../services/servicesApi';
 
 function isConsultancyService(item) {
@@ -9,6 +10,7 @@ function isConsultancyService(item) {
 }
 
 export default function ConsultancyServiceDetailPage() {
+  const { t } = useTranslation();
   const params = useParams();
   const slug = params.slug || params.id;
   const [service, setService] = useState(null);
@@ -50,7 +52,7 @@ export default function ConsultancyServiceDetailPage() {
     return (
       <div className="wave-bg" style={{ paddingTop: 32 }}>
         <div className="page-container" style={{ textAlign: 'center', padding: '70px 0', color: '#64748b' }}>
-          <p>Loading consultancy service…</p>
+          <p>{t('consultancyDetail.loading')}</p>
         </div>
       </div>
     );
@@ -59,10 +61,10 @@ export default function ConsultancyServiceDetailPage() {
   if (notFound || !service) return <Navigate to="/services" replace />;
 
   const benefits = [
-    { icon: Target, title: 'Personalized Approach', description: 'Tailored solutions specific to your business needs and challenges' },
-    { icon: Users, title: 'Expert Guidance', description: 'Access to industry experts with proven track records' },
-    { icon: Award, title: 'Measurable Results', description: 'Focus on outcomes that drive real business value' },
-    { icon: MessageSquare, title: 'Collaborative Process', description: 'Work together with our team to develop actionable strategies' },
+    { icon: Target, title: t('consultancyDetail.benefits.personalized'), description: t('consultancyDetail.benefits.personalizedText') },
+    { icon: Users, title: t('consultancyDetail.benefits.expert'), description: t('consultancyDetail.benefits.expertText') },
+    { icon: Award, title: t('consultancyDetail.benefits.results'), description: t('consultancyDetail.benefits.resultsText') },
+    { icon: MessageSquare, title: t('consultancyDetail.benefits.collaborative'), description: t('consultancyDetail.benefits.collaborativeText') },
   ];
 
   return (
@@ -73,31 +75,31 @@ export default function ConsultancyServiceDetailPage() {
           className="btn btn-ghost btn-sm"
           style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginBottom: 24 }}
         >
-          <ArrowLeft size={15} /> Back to Services
+          <ArrowLeft size={15} /> {t('consultancyDetail.back')}
         </Link>
 
         <div style={{ maxWidth: 980, margin: '0 auto' }}>
           <div className="page-header" style={{ textAlign: 'left', marginBottom: 28 }}>
-            <span className="badge badge-slate" style={{ marginBottom: 14 }}>Consultancy</span>
+            <span className="badge badge-slate" style={{ marginBottom: 14 }}>{t('consultancyDetail.category')}</span>
             <h1 className="page-title">{service.name}</h1>
-            <p className="page-subtitle" style={{ marginLeft: 0 }}>{service.description || 'Professional consultancy services to help your business grow.'}</p>
+            <p className="page-subtitle" style={{ marginLeft: 0 }}>{service.description || t('consultancyDetail.descriptionFallback')}</p>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 24, alignItems: 'start' }}>
             <div>
               <div className="card" style={{ padding: 28, marginBottom: 24 }}>
-                <h2 style={{ color: '#030359', marginBottom: 14 }}>About This Consultancy</h2>
+                <h2 style={{ color: '#030359', marginBottom: 14 }}>{t('consultancyDetail.about')}</h2>
                 <p style={{ color: '#475569', lineHeight: 1.8, marginBottom: 24 }}>
-                  {service.description || 'Our consultancy services provide expert guidance and strategic support to help your organization achieve its goals.'}
+                  {service.description || t('consultancyDetail.descriptionFallback')}
                 </p>
 
-                <h3 style={{ color: '#030359', marginBottom: 14 }}>What’s Included</h3>
+                <h3 style={{ color: '#030359', marginBottom: 14 }}>{t('consultancyDetail.included')}</h3>
                 {[
-                  'Expert consultation with experienced professionals',
-                  'Tailored recommendations for your specific needs',
-                  'Strategic planning and implementation support',
-                  'Ongoing guidance and follow-up sessions',
-                  'Access to industry best practices and insights',
+                  t('consultancyDetail.features.expert'),
+                  t('consultancyDetail.features.tailored'),
+                  t('consultancyDetail.features.planning'),
+                  t('consultancyDetail.features.followUp'),
+                  t('consultancyDetail.features.bestPractices'),
                 ].map(item => (
                   <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
                     <CheckCircle2 size={17} color="#f27c22" style={{ marginTop: 3, flexShrink: 0 }} />
@@ -117,7 +119,7 @@ export default function ConsultancyServiceDetailPage() {
               </div>
 
               <div className="card" style={{ padding: 28 }}>
-                <h2 style={{ color: '#030359', marginBottom: 20 }}>What You'll Gain</h2>
+                <h2 style={{ color: '#030359', marginBottom: 20 }}>{t('consultancyDetail.gains')}</h2>
                 <div style={{ display: 'grid', gap: 20 }}>
                   {benefits.map((benefit, index) => (
                     <div key={index} style={{ display: 'flex', gap: 16, alignItems: 'start' }}>
@@ -144,25 +146,25 @@ export default function ConsultancyServiceDetailPage() {
             </div>
 
             <aside className="card" style={{ padding: 26, position: 'sticky', top: 100 }}>
-              <h3 style={{ color: '#030359', marginBottom: 20 }}>Consultancy Information</h3>
+              <h3 style={{ color: '#030359', marginBottom: 20 }}>{t('consultancyDetail.information')}</h3>
               <div style={{ display: 'grid', gap: 16 }}>
                 <div>
-                  <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>Category</span>
-                  <strong style={{ color: '#030359' }}>Consultancy</strong>
+                  <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>{t('consultancyDetail.categoryLabel')}</span>
+                  <strong style={{ color: '#030359' }}>{t('consultancyDetail.category')}</strong>
                 </div>
                 <div>
-                  <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>Duration</span>
-                  <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#030359' }}><Clock size={15} /> {service.duration || 'Contact us'}</strong>
+                  <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>{t('consultancyDetail.duration')}</span>
+                  <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#030359' }}><Clock size={15} /> {service.duration || t('consultancyDetail.contactUs')}</strong>
                 </div>
                 {service.price && (
                   <div>
-                    <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>Price</span>
+                    <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>{t('consultancyDetail.price')}</span>
                     <strong style={{ color: '#030359' }}>{service.currency} {Number(service.price).toLocaleString()}</strong>
                   </div>
                 )}
                 {service.targetAudience && (
                   <div>
-                    <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>Target Audience</span>
+                    <span style={{ display: 'block', fontSize: '.78rem', color: '#64748b', marginBottom: 5 }}>{t('consultancyDetail.audience')}</span>
                     <strong style={{ color: '#030359' }}>{service.targetAudience}</strong>
                   </div>
                 )}
@@ -172,10 +174,10 @@ export default function ConsultancyServiceDetailPage() {
                 className="btn btn-primary"
                 style={{ display: 'block', textAlign: 'center', textDecoration: 'none', marginTop: 24 }}
               >
-                Apply for Consultancy
+                {t('consultancyDetail.apply')}
               </Link>
               <p style={{ textAlign: 'center', color: '#64748b', fontSize: '0.8rem', marginTop: 8 }}>
-                Login required to apply
+                {t('consultancyDetail.loginRequired')}
               </p>
             </aside>
           </div>

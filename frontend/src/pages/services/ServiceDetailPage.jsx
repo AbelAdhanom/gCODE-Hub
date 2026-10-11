@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { servicesApi } from '../../services/servicesApi';
 
@@ -28,6 +29,7 @@ function isConsultancyService(item) {
 }
 
 export default function ServiceDetailPage() {
+  const { t } = useTranslation();
   const params = useParams();
   const slug = params.slug || params.id;
   const [service, setService] = useState(null);
@@ -77,7 +79,7 @@ export default function ServiceDetailPage() {
     return (
       <div className="wave-bg" style={{ paddingTop: 32 }}>
         <div className="page-container" style={{ textAlign: 'center', padding: '70px 0', color: '#64748b' }}>
-          <p>Loading service…</p>
+          <p>{t('serviceDetail.loading')}</p>
         </div>
       </div>
     );

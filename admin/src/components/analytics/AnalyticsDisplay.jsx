@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   TrendingUp, 
   BarChart2, 
@@ -34,6 +35,8 @@ export function AnalyticsDisplay({
   loading,
   onPerformerClick
 }) {
+  const { t } = useTranslation();
+  
   if (loading) {
     return (
       <div style={{
@@ -51,7 +54,7 @@ export function AnalyticsDisplay({
           animation: 'spin 0.8s linear infinite',
           marginBottom: '16px'
         }} />
-        <p style={{ fontWeight: 600, color: '#030359' }}>Loading analytics metrics...</p>
+        <p style={{ fontWeight: 600, color: '#030359' }}>{t('admin.analytics.loadingMetrics')}</p>
       </div>
     );
   }
@@ -67,8 +70,8 @@ export function AnalyticsDisplay({
         color: '#64748b'
       }}>
         <Activity size={36} style={{ marginBottom: 16, opacity: 0.5, color: '#ff8a00' }} />
-        <h4 style={{ margin: '0 0 8px', color: '#030359', fontSize: '1.1rem' }}>No Data Available</h4>
-        <p style={{ margin: 0, fontSize: '0.9rem' }}>Select a resource type and date range above to visualize performance.</p>
+        <h4 style={{ margin: '0 0 8px', color: '#030359', fontSize: '1.1rem' }}>{t('admin.analytics.noData')}</h4>
+        <p style={{ margin: 0, fontSize: '0.9rem' }}>{t('admin.analytics.selectResource')}</p>
       </div>
     );
   }
@@ -109,10 +112,10 @@ export function AnalyticsDisplay({
               }}>
                 <Zap size={18} />
               </span>
-              Key Performance Indicators
+              {t('admin.analytics.kpi')}
             </h3>
             <span style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 500 }}>
-              {Object.keys(keyMetrics).length} Overview Metrics
+              {t('admin.analytics.overviewMetrics', { count: Object.keys(keyMetrics).length })}
             </span>
           </div>
 
@@ -216,7 +219,7 @@ export function AnalyticsDisplay({
                     borderTop: '1px stroke #f1f5f9'
                   }}>
                     <Sparkles size={13} />
-                    <span>Real-time backend metric</span>
+                    <span>{t('admin.analytics.realtimeMetric')}</span>
                   </div>
                 </div>
               );
@@ -255,13 +258,13 @@ export function AnalyticsDisplay({
               }}>
                 <TrendingUp size={18} />
               </span>
-              Trend & Activity Over Time
+              {t('admin.analytics.trendActivity')}
             </h3>
           </div>
 
           <TimeTrendChart
             data={timeTrend}
-            title={`${resourceType} Volume & Engagement Trends`}
+            title={t('admin.analytics.volumeTrends', { resourceType })}
           />
         </section>
       )}
@@ -296,7 +299,7 @@ export function AnalyticsDisplay({
               }}>
                 <BarChart2 size={18} />
               </span>
-              Distribution & Breakdown Charts
+              {t('admin.analytics.distributionCharts')}
             </h3>
           </div>
 
@@ -347,7 +350,7 @@ export function AnalyticsDisplay({
               }}>
                 <Layers size={18} />
               </span>
-              Dimensional Share & Percentages
+              {t('admin.analytics.dimensionalShare')}
             </h3>
           </div>
 
@@ -385,7 +388,7 @@ export function AnalyticsDisplay({
               }}>
                 <Award size={18} />
               </span>
-              Top Performing {resourceType}s
+              {t('admin.analytics.topPerformers', { resourceType })}
             </h3>
           </div>
 

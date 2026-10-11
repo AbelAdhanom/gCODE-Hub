@@ -58,7 +58,7 @@ export default function TenderFormPage() {
         status: tender.status || 'draft',
       });
     } catch (err) {
-      setError('Failed to load tender: ' + err.message);
+      setError(t('admin.tenders.form.failedLoad', 'Failed to load tender:') + ' ' + err.message);
     } finally {
       setLoading(false);
     }
@@ -81,7 +81,7 @@ export default function TenderFormPage() {
     const maxSizeKB = 500;
     const maxSizeBytes = maxSizeKB * 1024;
     if (file.size > maxSizeBytes) {
-      setError(`File is too large. Maximum size is ${maxSizeKB}KB. Please upload a smaller file or use a URL link instead.`);
+      setError(t('admin.tenders.form.fileTooLarge', { size: maxSizeKB, defaultValue: `File is too large. Maximum size is ${maxSizeKB}KB. Please upload a smaller file or use a URL link instead.` }));
       return;
     }
 
@@ -98,7 +98,7 @@ export default function TenderFormPage() {
       setError(null);
       setForm(prev => ({ ...prev, rfpUrl: dataUrl }));
     } catch (err) {
-      setError(err.message || 'Failed to upload the RFP file.');
+      setError(err.message || t('admin.tenders.form.failedUpload', 'Failed to upload the RFP file.'));
     }
   };
 
@@ -112,13 +112,13 @@ export default function TenderFormPage() {
 
       // Validate required fields
       if (!form.title.trim()) {
-        throw new Error('Title is required');
+        throw new Error(t('admin.form.titleRequired', 'Title is required'));
       }
       if (!form.deadline) {
-        throw new Error('Deadline is required');
+        throw new Error(t('admin.form.deadlineRequired', 'Deadline is required'));
       }
       if (!form.description.trim()) {
-        throw new Error('Description is required');
+        throw new Error(t('admin.form.descriptionRequired', 'Description is required'));
       }
 
       // Prepare data
@@ -165,8 +165,8 @@ export default function TenderFormPage() {
       <div className="page-container">
         <PageHeader 
           badge={{ label: isEditing ? t('admin.form.edit', 'EDIT') : t('admin.form.create', 'CREATE'), className: 'badge-orange' }}
-          title={isEditing ? 'Edit Tender' : 'Create New Tender'}
-          subtitle={isEditing ? 'Update tender details' : 'Add a new tender opportunity'}
+          title={isEditing ? t('admin.tenders.form.editTender', 'Edit Tender') : t('admin.tenders.form.createTender', 'Create New Tender')}
+          subtitle={isEditing ? t('admin.tenders.form.updateSubtitle', 'Update tender details') : t('admin.tenders.form.createSubtitle', 'Add a new tender opportunity')}
         >
           <Link to="/tenders" className="btn btn-ghost btn-sm">← {t('admin.form.backToList', 'Back to Tenders')}</Link>
         </PageHeader>
@@ -181,28 +181,28 @@ export default function TenderFormPage() {
         {success && (
           <div className="alert alert-success mb-24">
             <CheckCircle2 size={15} />
-            <span>Tender {isEditing ? 'updated' : 'created'} successfully! Redirecting...</span>
+            <span>{isEditing ? t('admin.tenders.form.tenderUpdated', 'Tender updated successfully! Redirecting...') : t('admin.tenders.form.tenderCreated', 'Tender created successfully! Redirecting...')}</span>
           </div>
         )}
 
         {loading ? (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
             <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
-            <p>Loading tender...</p>
+            <p>{t('admin.tenders.form.loadingTender', 'Loading tender...')}</p>
           </div>
         ) : (
           <div className="card" style={{ padding: 32 }}>
             <form onSubmit={handleSubmit}>
               {/* Title */}
               <div className="form-group">
-                <label htmlFor="title">Tender Title *</label>
+                <label htmlFor="title">{t('admin.tenders.form.tenderTitle', 'Tender Title')} *</label>
                 <input
                   type="text"
                   id="title"
                   name="title"
                   value={form.title}
                   onChange={handleChange}
-                  placeholder="e.g., Supply of Cloud Infrastructure Services"
+                  placeholder={t('admin.tenders.form.placeholders.title', 'e.g., Supply of Cloud Infrastructure Services')}
                   className="form-input"
                   disabled={saving}
                 />
@@ -210,23 +210,23 @@ export default function TenderFormPage() {
 
               {/* Reference Number */}
               <div className="form-group">
-                <label htmlFor="referenceNumber">Reference Number</label>
+                <label htmlFor="referenceNumber">{t('admin.tenders.form.referenceNumber', 'Reference Number')}</label>
                 <input
                   type="text"
                   id="referenceNumber"
                   name="referenceNumber"
                   value={form.referenceNumber}
                   onChange={handleChange}
-                  placeholder="Auto-generated if left empty"
+                  placeholder={t('admin.tenders.form.autoGenerated', 'Auto-generated if left empty')}
                   className="form-input"
                   disabled={saving}
                 />
-                <small style={{ color: '#64748b' }}>Leave empty for auto-generation</small>
+                <small style={{ color: '#64748b' }}>{t('admin.tenders.form.leaveEmpty', 'Leave empty for auto-generation')}</small>
               </div>
 
               {/* RFP / Document URL */}
               <div className="form-group">
-                <label>RFP / Bid Document</label>
+                <label>{t('admin.tenders.form.rfpDocument', 'RFP / Bid Document')}</label>
                 <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                   <button
                     type="button"
@@ -235,7 +235,7 @@ export default function TenderFormPage() {
                     disabled={saving}
                     style={{ padding: '8px 12px', fontSize: '0.8rem' }}
                   >
-                    Use Link
+                    {t('admin.tenders.form.useLink', 'Use Link')}
                   </button>
                   <button
                     type="button"
@@ -244,7 +244,7 @@ export default function TenderFormPage() {
                     disabled={saving}
                     style={{ padding: '8px 12px', fontSize: '0.8rem' }}
                   >
-                    Upload File
+                    {t('admin.tenders.form.uploadFile', 'Upload File')}
                   </button>
                 </div>
 
@@ -256,11 +256,11 @@ export default function TenderFormPage() {
                       name="rfpUrl"
                       value={form.rfpUrl}
                       onChange={handleChange}
-                      placeholder="https://example.com/rfp-document.pdf"
+                      placeholder={t('admin.tenders.form.placeholders.rfpUrl', 'https://example.com/rfp-document.pdf')}
                       className="form-input"
                       disabled={saving}
                     />
-                    <small style={{ color: '#64748b' }}>Add a public document link for the tender RFP.</small>
+                    <small style={{ color: '#64748b' }}>{t('admin.tenders.form.addDocumentLink', 'Add a public document link for the tender RFP.')}</small>
                   </>
                 ) : (
                   <>
@@ -274,7 +274,7 @@ export default function TenderFormPage() {
                       disabled={saving}
                     />
                     <small style={{ color: '#64748b' }}>
-                      {rfpFileName ? `Selected file: ${rfpFileName}` : 'Upload the RFP document to store it with the tender.'}
+                      {rfpFileName ? `${t('admin.tenders.form.selectedFile', 'Selected file:')} ${rfpFileName}` : t('admin.tenders.form.uploadRfpDoc', 'Upload the RFP document to store it with the tender.')}
                     </small>
                   </>
                 )}
@@ -283,7 +283,7 @@ export default function TenderFormPage() {
               {/* Category & Status Row */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div className="form-group">
-                  <label htmlFor="category">Category</label>
+                  <label htmlFor="category">{t('admin.tenders.form.category', 'Category')}</label>
                   <select
                     id="category"
                     name="category"
@@ -292,12 +292,12 @@ export default function TenderFormPage() {
                     className="form-input"
                     disabled={saving}
                   >
-                    <option value="Technology">Technology</option>
-                    <option value="Software">Software</option>
-                    <option value="Services">Services</option>
-                    <option value="Consulting">Consulting</option>
-                    <option value="Infrastructure">Infrastructure</option>
-                    <option value="Other">Other</option>
+                    <option value="Technology">{t('admin.tenders.form.categories.technology', 'Technology')}</option>
+                    <option value="Software">{t('admin.tenders.form.categories.software', 'Software')}</option>
+                    <option value="Services">{t('admin.tenders.form.categories.services', 'Services')}</option>
+                    <option value="Consulting">{t('admin.tenders.form.categories.consulting', 'Consulting')}</option>
+                    <option value="Infrastructure">{t('admin.tenders.form.categories.infrastructure', 'Infrastructure')}</option>
+                    <option value="Other">{t('admin.tenders.form.categories.other', 'Other')}</option>
                   </select>
                 </div>
 
@@ -311,9 +311,9 @@ export default function TenderFormPage() {
                     className="form-input"
                     disabled={saving}
                   >
-                    <option value="draft">{t('admin.form.draft', 'Draft')}</option>
-                    <option value="published">{t('admin.form.published', 'Published')}</option>
-                    <option value="closed">Closed</option>
+                    <option value="draft">{t('admin.form.statuses.draft', 'Draft')}</option>
+                    <option value="published">{t('admin.form.statuses.published', 'Published')}</option>
+                    <option value="closed">{t('admin.form.statuses.closed', 'Closed')}</option>
                   </select>
                 </div>
               </div>
@@ -321,21 +321,21 @@ export default function TenderFormPage() {
               {/* Budget & Deadline Row */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div className="form-group">
-                  <label htmlFor="budget">Budget</label>
+                  <label htmlFor="budget">{t('admin.tenders.form.budget', 'Budget')}</label>
                   <input
                     type="text"
                     id="budget"
                     name="budget"
                     value={form.budget}
                     onChange={handleChange}
-                    placeholder="e.g., 250,000 – 500,000 Birr"
+                    placeholder={t('admin.tenders.form.placeholders.budget', 'e.g., 250,000 – 500,000 Birr')}
                     className="form-input"
                     disabled={saving}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="deadline">Deadline *</label>
+                  <label htmlFor="deadline">{t('admin.tenders.form.deadline', 'Deadline')} *</label>
                   <input
                     type="date"
                     id="deadline"
@@ -356,7 +356,7 @@ export default function TenderFormPage() {
                   name="description"
                   value={form.description}
                   onChange={handleChange}
-                  placeholder="Detailed description of the tender..."
+                  placeholder={t('admin.tenders.form.placeholders.description', 'Detailed description of the tender...')}
                   className="form-input"
                   rows="5"
                   disabled={saving}
@@ -365,34 +365,34 @@ export default function TenderFormPage() {
 
               {/* Requirements */}
               <div className="form-group">
-                <label htmlFor="requirements">Requirements</label>
+                <label htmlFor="requirements">{t('admin.tenders.form.requirements', 'Requirements')}</label>
                 <textarea
                   id="requirements"
                   name="requirements"
                   value={form.requirements}
                   onChange={handleChange}
-                  placeholder="One requirement per line"
+                  placeholder={t('admin.tenders.form.onePerLine', 'One requirement per line')}
                   className="form-input"
                   rows="3"
                   disabled={saving}
                 />
-                <small style={{ color: '#64748b' }}>Enter each requirement on a new line</small>
+                <small style={{ color: '#64748b' }}>{t('admin.tenders.form.onePerLine', 'Enter each requirement on a new line')}</small>
               </div>
 
               {/* Documents */}
               <div className="form-group">
-                <label htmlFor="documents">Documents</label>
+                <label htmlFor="documents">{t('admin.tenders.form.documents', 'Documents')}</label>
                 <textarea
                   id="documents"
                   name="documents"
                   value={form.documents}
                   onChange={handleChange}
-                  placeholder="Comma-separated document names"
+                  placeholder={t('admin.tenders.form.commaSeparated', 'Comma-separated document names')}
                   className="form-input"
                   rows="2"
                   disabled={saving}
                 />
-                <small style={{ color: '#64748b' }}>Enter document names separated by commas</small>
+                <small style={{ color: '#64748b' }}>{t('admin.tenders.form.commaSeparated', 'Enter document names separated by commas')}</small>
               </div>
 
               {/* Actions */}
@@ -403,7 +403,7 @@ export default function TenderFormPage() {
                   disabled={saving}
                 >
                   <Save size={16} />
-                  {saving ? 'Saving...' : (isEditing ? 'Update Tender' : 'Create Tender')}
+                  {saving ? t('admin.form.saving', 'Saving...') : (isEditing ? t('admin.form.update', 'Update Tender') : t('admin.form.create', 'Create Tender'))}
                 </button>
                 <Link to="/tenders" className="btn btn-ghost">
                   {t('admin.form.cancel', 'Cancel')}
@@ -442,8 +442,8 @@ export default function TenderFormPage() {
         }
         .form-input:focus {
           outline: none;
-          border-color: #030359;
-          box-shadow: 0 0 0 3px rgba(3, 3, 89, 0.1);
+          border-color: #f27c22;
+          box-shadow: 0 0 0 3px rgba(242, 124, 34, 0.1);
         }
         .form-input:disabled {
           background: #f8fafc;
@@ -470,11 +470,11 @@ export default function TenderFormPage() {
           transition: all 0.2s;
         }
         .btn-primary {
-          background: #030359;
+          background: linear-gradient(135deg, #f27c22, #ff8a00);
           color: white;
         }
         .btn-primary:hover:not(:disabled) {
-          background: #050047;
+          background: linear-gradient(135deg, #e56b11, #f27c22);
         }
         .btn-ghost {
           background: transparent;

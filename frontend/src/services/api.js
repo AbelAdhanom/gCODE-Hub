@@ -1,6 +1,22 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3002/api';
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
+const getLanguage = () => localStorage.getItem('language') || localStorage.getItem('gcode-language') || 'en';
+
+const localizeResponse = value => {
+  if (Array.isArray(value)) return value.map(localizeResponse);
+  if (!value || typeof value !== 'object' || getLanguage() !== 'am') return value;
+
+  return Object.entries(value).reduce((localized, [key, field]) => {
+    if (key.endsWith('Am')) return localized;
+    const amValue = value[`${key}Am`];
+    localized[key] = amValue !== undefined && amValue !== null && amValue !== ''
+      ? amValue
+      : localizeResponse(field);
+    return localized;
+  }, {});
+};
+
 class ApiService {
   constructor(baseURL) {
     this.baseURL = baseURL;
@@ -40,7 +56,7 @@ class ApiService {
 
       const contentType = response.headers.get('content-type');
       if (contentType && contentType.includes('application/json')) {
-        return await response.json();
+        return localizeResponse(await response.json());
       }
       
       return await response.text();

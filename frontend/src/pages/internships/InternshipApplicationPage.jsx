@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeft, Briefcase, Building2, Calendar, CheckCircle, 
   Clock, FileText, Mail, MapPin, Phone, Upload, User, 
@@ -10,7 +11,7 @@ import { useAuth } from '../../hooks/useAuth';
 import './InternshipApplicationPage.css';
 
 /* ─── Helpers ──────────────────────────────────────────────────────────── */
-const fmt = d => d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+const fmt = d => d ? new Date(d).toLocaleDateString(localStorage.getItem('language') === 'am' ? 'am-ET-u-ca-gregory' : undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
 const localKey = (base, email) => `${base}:${String(email || 'guest').toLowerCase()}`;
 const readLocal = (key, fallback = []) => { try { const v = localStorage.getItem(key); const parsed = v ? JSON.parse(v) : fallback; return Array.isArray(parsed) ? parsed : fallback } catch { return fallback } };
 const writeLocal = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true } catch { return false } };
@@ -72,6 +73,7 @@ function Field({ label, required, error, children, hint }) {
 
 /* ─── File Upload ──────────────────────────────────────────────────────── */
 function FileUpload({ value, onChange, error }) {
+  const { t } = useTranslation();
   const ref = useRef();
   const [dragging, setDragging] = useState(false);
 
@@ -95,7 +97,7 @@ function FileUpload({ value, onChange, error }) {
       role="button"
       tabIndex={0}
       onKeyDown={e => e.key === 'Enter' && !value && ref.current?.click()}
-      aria-label="Upload CV"
+      aria-label={t('internshipApplication.uploadCv')}
     >
       <input
         ref={ref}
@@ -115,7 +117,7 @@ function FileUpload({ value, onChange, error }) {
             className="ia-file-remove"
             type="button"
             onClick={e => { e.stopPropagation(); onChange(null); }}
-            aria-label="Remove file"
+            aria-label={t('internshipApplication.removeFile')}
           >
             <X size={14} />
           </button>
@@ -123,8 +125,8 @@ function FileUpload({ value, onChange, error }) {
       ) : (
         <div className="ia-file-empty">
           <div className="ia-file-icon"><Upload size={22} /></div>
-          <strong>Drop your CV here or click to upload</strong>
-          <span>PDF, DOC, DOCX — max 5 MB</span>
+          <strong>{t('internshipApplication.dropCv')}</strong>
+          <span>{t('internshipApplication.fileTypes')}</span>
         </div>
       )}
     </div>
@@ -133,28 +135,29 @@ function FileUpload({ value, onChange, error }) {
 
 /* ─── Success screen ───────────────────────────────────────────────────── */
 function SuccessScreen({ internship, refNumber }) {
+  const { t } = useTranslation();
   return (
     <div className="ia-success">
       <div className="ia-success__glow" />
       <div className="ia-success__icon">
         <CheckCircle size={36} />
       </div>
-      <span className="ia-success__eyebrow">Application Received</span>
-      <h2>You're all set, {internship.title}!</h2>
+      <span className="ia-success__eyebrow">{t('internshipApplication.success.eyebrow')}</span>
+      <h2>{t('internshipApplication.success.title', { title: internship.title })}</h2>
       <p className="ia-success__message">
-        Your application has been successfully submitted. Our team will review your profile and get back to you within <strong>5–7 business days</strong>.
+        {t('internshipApplication.success.message')} <strong>{t('internshipApplication.success.reviewTime')}</strong>.
       </p>
       <div className="ia-success__ref">
-        <span>Reference Number</span>
+        <span>{t('internshipApplication.success.reference')}</span>
         <strong>{refNumber}</strong>
-        <small>Save this number for your records. You'll need it if you contact us about your application.</small>
+        <small>{t('internshipApplication.success.keepReference')}</small>
       </div>
       <div className="ia-success__timeline">
         {[
-          { icon: <CheckCircle size={16} />, label: 'Application submitted', done: true },
-          { icon: <Clock size={16} />, label: 'Under review (5–7 days)', done: false },
-          { icon: <Users size={16} />, label: 'Interview invitation', done: false },
-          { icon: <Briefcase size={16} />, label: 'Internship start', done: false },
+          { icon: <CheckCircle size={16} />, label: t('internshipApplication.success.timelineSubmitted'), done: true },
+          { icon: <Clock size={16} />, label: t('internshipApplication.success.timelineReview'), done: false },
+          { icon: <Users size={16} />, label: t('internshipApplication.success.timelineInterview'), done: false },
+          { icon: <Briefcase size={16} />, label: t('internshipApplication.success.timelineStart'), done: false },
         ].map((step, i) => (
           <div key={i} className={`ia-timeline-step ${step.done ? 'done' : ''}`}>
             <div className="ia-timeline-icon">{step.icon}</div>
@@ -164,10 +167,10 @@ function SuccessScreen({ internship, refNumber }) {
       </div>
       <div className="ia-success__actions">
         <Link to="/internships" className="ia-btn ia-btn--secondary">
-          <ArrowLeft size={16} /> Browse Internships
+          <ArrowLeft size={16} /> {t('internshipApplication.browseInternships')}
         </Link>
         <Link to="/my-applications" className="ia-btn ia-btn--primary">
-          Track My Applications <ChevronRight size={16} />
+          {t('internshipApplication.trackApplications')} <ChevronRight size={16} />
         </Link>
       </div>
     </div>
@@ -176,6 +179,7 @@ function SuccessScreen({ internship, refNumber }) {
 
 /* ─── Main Page ────────────────────────────────────────────────────────── */
 export default function InternshipApplicationPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { user } = useAuth();
 
@@ -192,7 +196,12 @@ export default function InternshipApplicationPage() {
   const [done, setDone] = useState(false);
   const [refNumber, setRefNumber] = useState('');
 
-  const STEPS = ['Personal Info', 'Education', 'Documents', 'Review'];
+  const STEPS = [
+    t('internshipApplication.steps.personal'),
+    t('internshipApplication.steps.education'),
+    t('internshipApplication.steps.documents'),
+    t('internshipApplication.steps.review'),
+  ];
 
   /* load internship */
   useEffect(() => {
@@ -221,23 +230,23 @@ export default function InternshipApplicationPage() {
   const validateStep = (s) => {
     const errs = {};
     if (s === 1) {
-      if (!form.firstName.trim()) errs.firstName = 'First name is required.';
-      if (!form.lastName.trim()) errs.lastName = 'Last name is required.';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Enter a valid email address.';
-      if (!form.phone.trim()) errs.phone = 'Phone number is required.';
-      else if (!/^\+?[0-9\s().-]{7,20}$/.test(form.phone.trim())) errs.phone = 'Enter a valid phone number.';
-      if (!form.gender) errs.gender = 'Please select your gender.';
+      if (!form.firstName.trim()) errs.firstName = t('internshipApplication.errors.firstName');
+      if (!form.lastName.trim()) errs.lastName = t('internshipApplication.errors.lastName');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = t('internshipApplication.errors.email');
+      if (!form.phone.trim()) errs.phone = t('internshipApplication.errors.phone');
+      else if (!/^\+?[0-9\s().-]{7,20}$/.test(form.phone.trim())) errs.phone = t('internshipApplication.errors.validPhone');
+      if (!form.gender) errs.gender = t('internshipApplication.errors.gender');
     }
     if (s === 2) {
-      if (!form.university.trim()) errs.university = 'University name is required.';
-      if (!form.major.trim()) errs.major = 'Field of study is required.';
-      if (!form.yearOfStudy) errs.yearOfStudy = 'Year of study is required.';
+      if (!form.university.trim()) errs.university = t('internshipApplication.errors.university');
+      if (!form.major.trim()) errs.major = t('internshipApplication.errors.major');
+      if (!form.yearOfStudy) errs.yearOfStudy = t('internshipApplication.errors.year');
     }
     if (s === 3) {
-      if (!cvFile) errs.cvFile = 'Please upload your CV.';
-      else if (cvFile.size > 5 * 1024 * 1024) errs.cvFile = 'File size must be under 5 MB.';
+      if (!cvFile) errs.cvFile = t('internshipApplication.errors.cv');
+      else if (cvFile.size > 5 * 1024 * 1024) errs.cvFile = t('internshipApplication.errors.fileSize');
       if (!form.coverLetter.trim() || form.coverLetter.trim().length < 50)
-        errs.coverLetter = 'Cover letter must be at least 50 characters.';
+        errs.coverLetter = t('internshipApplication.errors.coverLetter');
     }
     return errs;
   };
@@ -281,7 +290,7 @@ export default function InternshipApplicationPage() {
       setDone(true);
     } catch (err) {
       if (!isNetworkError(err)) {
-        setSubmitError(err.message || 'Could not submit your application. Please try again.');
+        setSubmitError(err.message || t('internshipApplication.errors.submit'));
         return;
       }
       // Offline fallback
@@ -305,16 +314,16 @@ export default function InternshipApplicationPage() {
   if (loading) return (
     <div className="ia-page ia-page--loading">
       <div className="ia-spinner"><Loader2 size={32} className="ia-spin" /></div>
-      <p>Loading internship details…</p>
+      <p>{t('internshipApplication.loading')}</p>
     </div>
   );
 
   if (loadError || !internship) return (
     <div className="ia-page ia-page--error">
       <AlertCircle size={48} color="#ef4444" />
-      <h2>Internship Not Found</h2>
-      <p>{loadError || 'The requested internship could not be found.'}</p>
-      <Link to="/internships" className="ia-btn ia-btn--primary">Browse Internships</Link>
+      <h2>{t('internshipApplication.notFound')}</h2>
+      <p>{loadError || t('internshipApplication.notFoundText')}</p>
+      <Link to="/internships" className="ia-btn ia-btn--primary">{t('internshipApplication.browseInternships')}</Link>
     </div>
   );
 
@@ -333,11 +342,11 @@ export default function InternshipApplicationPage() {
         <div className="ia-hero__bg" />
         <div className="ia-container">
           <Link to="/internships" className="ia-back-link">
-            <ArrowLeft size={16} /> Back to all internships
+            <ArrowLeft size={16} /> {t('internshipApplication.backToInternships')}
           </Link>
           <div className="ia-hero__content">
             <div className="ia-hero__text">
-              <span className="ia-hero__kicker">Internship Application</span>
+              <span className="ia-hero__kicker">{t('internshipApplication.kicker')}</span>
               <h1 className="ia-hero__title">{internship.title}</h1>
               <div className="ia-hero__meta">
                 {internship.department && (
@@ -347,7 +356,7 @@ export default function InternshipApplicationPage() {
                   <span><MapPin size={14} /> {internship.location}</span>
                 )}
                 {internship.deadline && (
-                  <span><Calendar size={14} /> Deadline: {fmt(internship.deadline)}</span>
+                  <span><Calendar size={14} /> {t('internshipApplication.deadline')}: {fmt(internship.deadline)}</span>
                 )}
               </div>
             </div>
@@ -379,29 +388,29 @@ export default function InternshipApplicationPage() {
               <div className="ia-section-header">
                 <div className="ia-section-icon"><User size={18} /></div>
                 <div>
-                  <h2>Personal Information</h2>
-                  <p>Tell us about yourself so we can reach you.</p>
+                  <h2>{t('internshipApplication.personalTitle')}</h2>
+                  <p>{t('internshipApplication.personalSubtitle')}</p>
                 </div>
               </div>
               <div className="ia-grid ia-grid--2">
-                <Field label="First Name" required error={errors.firstName}>
+                <Field label={t('internshipApplication.firstName')} required error={errors.firstName}>
                   <input className="ia-input" value={form.firstName} onChange={update('firstName')}
                     placeholder="e.g. Abebe" autoComplete="given-name" />
                 </Field>
-                <Field label="Last Name" required error={errors.lastName}>
+                <Field label={t('internshipApplication.lastName')} required error={errors.lastName}>
                   <input className="ia-input" value={form.lastName} onChange={update('lastName')}
                     placeholder="e.g. Kebede" autoComplete="family-name" />
                 </Field>
               </div>
               <div className="ia-grid ia-grid--2">
-                <Field label="Email Address" required error={errors.email} hint="We'll send your confirmation here">
+                <Field label={t('internshipApplication.email')} required error={errors.email} hint={t('internshipApplication.emailHint')}>
                   <div className="ia-input-icon-wrap">
                     <Mail size={16} className="ia-input-icon" />
                     <input className="ia-input ia-input--icon" type="email" value={form.email}
                       onChange={update('email')} placeholder="your@email.com" autoComplete="email" />
                   </div>
                 </Field>
-                <Field label="Phone Number" required error={errors.phone} hint="Include country code (e.g. +251)">
+                <Field label={t('internshipApplication.phone')} required error={errors.phone} hint={t('internshipApplication.phoneHint')}>
                   <div className="ia-input-icon-wrap">
                     <Phone size={16} className="ia-input-icon" />
                     <input className="ia-input ia-input--icon" type="tel" value={form.phone}
@@ -410,15 +419,15 @@ export default function InternshipApplicationPage() {
                 </Field>
               </div>
               <div className="ia-grid ia-grid--2">
-                <Field label="Gender" required error={errors.gender}>
+                <Field label={t('internshipApplication.gender')} required error={errors.gender}>
                   <select className="ia-input ia-select" value={form.gender} onChange={update('gender')}>
-                    <option value="Female">Female</option>
-                    <option value="Male">Male</option>
-                    <option value="Non-binary">Non-binary</option>
-                    <option value="Prefer not to say">Prefer not to say</option>
+                    <option value="Female">{t('internshipApplication.genders.female')}</option>
+                    <option value="Male">{t('internshipApplication.genders.male')}</option>
+                    <option value="Non-binary">{t('internshipApplication.genders.nonBinary')}</option>
+                    <option value="Prefer not to say">{t('internshipApplication.genders.preferNotToSay')}</option>
                   </select>
                 </Field>
-                <Field label="LinkedIn Profile" hint="Optional">
+                <Field label={t('internshipApplication.linkedin')} hint={t('internshipApplication.optional')}>
                   <input className="ia-input" value={form.linkedin} onChange={update('linkedin')}
                     placeholder="linkedin.com/in/your-profile" />
                 </Field>
@@ -432,61 +441,61 @@ export default function InternshipApplicationPage() {
               <div className="ia-section-header">
                 <div className="ia-section-icon"><Briefcase size={18} /></div>
                 <div>
-                  <h2>Education & Background</h2>
-                  <p>Share your academic background and experience.</p>
+                  <h2>{t('internshipApplication.educationTitle')}</h2>
+                  <p>{t('internshipApplication.educationSubtitle')}</p>
                 </div>
               </div>
-              <Field label="University / College" required error={errors.university}>
+              <Field label={t('internshipApplication.university')} required error={errors.university}>
                 <input className="ia-input" value={form.university} onChange={update('university')}
                   placeholder="e.g. Addis Ababa University" />
               </Field>
               <div className="ia-grid ia-grid--2">
-                <Field label="Field of Study" required error={errors.major}>
+                <Field label={t('internshipApplication.major')} required error={errors.major}>
                   <input className="ia-input" value={form.major} onChange={update('major')}
                     placeholder="e.g. Computer Science" />
                 </Field>
-                <Field label="Year of Study" required error={errors.yearOfStudy}>
+                <Field label={t('internshipApplication.year')} required error={errors.yearOfStudy}>
                   <select className="ia-input ia-select" value={form.yearOfStudy} onChange={update('yearOfStudy')}>
-                    <option value="">Select year…</option>
-                    <option value="1st Year">1st Year</option>
-                    <option value="2nd Year">2nd Year</option>
-                    <option value="3rd Year">3rd Year</option>
-                    <option value="4th Year">4th Year</option>
-                    <option value="5th Year">5th Year</option>
-                    <option value="Graduate">Graduate / Postgraduate</option>
-                    <option value="Recent Graduate">Recent Graduate</option>
+                    <option value="">{t('internshipApplication.selectYear')}</option>
+                    <option value="1st Year">{t('internshipApplication.years.first')}</option>
+                    <option value="2nd Year">{t('internshipApplication.years.second')}</option>
+                    <option value="3rd Year">{t('internshipApplication.years.third')}</option>
+                    <option value="4th Year">{t('internshipApplication.years.fourth')}</option>
+                    <option value="5th Year">{t('internshipApplication.years.fifth')}</option>
+                    <option value="Graduate">{t('internshipApplication.years.graduate')}</option>
+                    <option value="Recent Graduate">{t('internshipApplication.years.recentGraduate')}</option>
                   </select>
                 </Field>
               </div>
               <div className="ia-grid ia-grid--2">
-                <Field label="GPA / CGPA" hint="Optional — format: 3.75/4.00">
+                <Field label="GPA / CGPA" hint={t('internshipApplication.gpaHint')}>
                   <input className="ia-input" value={form.gpa} onChange={update('gpa')}
                     placeholder="e.g. 3.75 / 4.00" />
                 </Field>
-                <Field label="Availability" hint="When can you start?">
+                <Field label={t('internshipApplication.availability')} hint={t('internshipApplication.availabilityHint')}>
                   <select className="ia-input ia-select" value={form.availability} onChange={update('availability')}>
-                    <option value="">Select availability…</option>
-                    <option value="Immediately">Immediately</option>
-                    <option value="2 weeks">In 2 weeks</option>
-                    <option value="1 month">In 1 month</option>
-                    <option value="3 months">In 3 months</option>
-                    <option value="After graduation">After graduation</option>
+                    <option value="">{t('internshipApplication.selectAvailability')}</option>
+                    <option value="Immediately">{t('internshipApplication.availabilityOptions.immediately')}</option>
+                    <option value="2 weeks">{t('internshipApplication.availabilityOptions.twoWeeks')}</option>
+                    <option value="1 month">{t('internshipApplication.availabilityOptions.oneMonth')}</option>
+                    <option value="3 months">{t('internshipApplication.availabilityOptions.threeMonths')}</option>
+                    <option value="After graduation">{t('internshipApplication.availabilityOptions.afterGraduation')}</option>
                   </select>
                 </Field>
               </div>
-              <Field label="Portfolio / GitHub" hint="Optional — links to your work">
+              <Field label={t('internshipApplication.portfolio')} hint={t('internshipApplication.portfolioHint')}>
                 <input className="ia-input" value={form.portfolio} onChange={update('portfolio')}
                   placeholder="github.com/yourname or your-portfolio.com" />
               </Field>
-              <Field label="How did you hear about us?" hint="Optional">
+              <Field label={t('internshipApplication.heardAbout')} hint={t('internshipApplication.optional')}>
                 <select className="ia-input ia-select" value={form.hearAboutUs} onChange={update('hearAboutUs')}>
-                  <option value="">Select…</option>
-                  <option value="Website">gCODE Hub Website</option>
-                  <option value="Social Media">Social Media</option>
-                  <option value="University">University / College</option>
-                  <option value="Friend">Friend / Colleague</option>
-                  <option value="Job Board">Job Board</option>
-                  <option value="Other">Other</option>
+                  <option value="">{t('internshipApplication.select')}</option>
+                  <option value="Website">gCODE Hub</option>
+                  <option value="Social Media">{t('internshipApplication.heardOptions.social')}</option>
+                  <option value="University">{t('internshipApplication.heardOptions.university')}</option>
+                  <option value="Friend">{t('internshipApplication.heardOptions.friend')}</option>
+                  <option value="Job Board">{t('internshipApplication.heardOptions.jobBoard')}</option>
+                  <option value="Other">{t('internshipApplication.heardOptions.other')}</option>
                 </select>
               </Field>
             </div>
@@ -498,29 +507,29 @@ export default function InternshipApplicationPage() {
               <div className="ia-section-header">
                 <div className="ia-section-icon"><FileText size={18} /></div>
                 <div>
-                  <h2>Documents & Cover Letter</h2>
-                  <p>Upload your CV and write a compelling cover letter.</p>
+                  <h2>{t('internshipApplication.documentsTitle')}</h2>
+                  <p>{t('internshipApplication.documentsSubtitle')}</p>
                 </div>
               </div>
-              <Field label="CV / Résumé" required error={errors.cvFile}>
+              <Field label={t('internshipApplication.cv')} required error={errors.cvFile}>
                 <FileUpload value={cvFile} onChange={setCvFile} error={!!errors.cvFile} />
               </Field>
-              <Field label="Cover Letter" required error={errors.coverLetter}
-                hint={`${form.coverLetter.length} characters — minimum 50`}>
+              <Field label={t('internshipApplication.coverLetter')} required error={errors.coverLetter}
+                hint={t('internshipApplication.characterHint', { count: form.coverLetter.length })}>
                 <textarea
                   className="ia-input ia-textarea"
                   value={form.coverLetter}
                   onChange={update('coverLetter')}
-                  placeholder="Introduce yourself and explain why you're the perfect fit for this internship. Mention your skills, what you hope to learn, and what you can contribute to gCODE Hub…"
+                  placeholder={t('internshipApplication.coverLetterPlaceholder')}
                   rows={8}
                 />
               </Field>
-              <Field label="Why this internship?" hint="Optional — what excites you about this role?">
+              <Field label={t('internshipApplication.motivation')} hint={t('internshipApplication.motivationHint')}>
                 <textarea
                   className="ia-input ia-textarea"
                   value={form.motivation}
                   onChange={update('motivation')}
-                  placeholder="Share your specific motivation for this role…"
+                  placeholder={t('internshipApplication.motivationPlaceholder')}
                   rows={4}
                 />
               </Field>
@@ -533,19 +542,19 @@ export default function InternshipApplicationPage() {
               <div className="ia-section-header">
                 <div className="ia-section-icon"><CheckCircle size={18} /></div>
                 <div>
-                  <h2>Review Your Application</h2>
-                  <p>Please review all details before submitting.</p>
+                  <h2>{t('internshipApplication.reviewTitle')}</h2>
+                  <p>{t('internshipApplication.reviewSubtitle')}</p>
                 </div>
               </div>
 
               <div className="ia-review-group">
-                <h3 className="ia-review-title">Personal Information</h3>
+                <h3 className="ia-review-title">{t('internshipApplication.personalTitle')}</h3>
                 <div className="ia-review-grid">
                   {[
-                    { label: 'Full Name', value: `${form.firstName} ${form.lastName}` },
-                    { label: 'Email', value: form.email },
-                    { label: 'Phone', value: form.phone },
-                    { label: 'Gender', value: form.gender },
+                    { label: t('internshipApplication.fullName'), value: `${form.firstName} ${form.lastName}` },
+                    { label: t('internshipApplication.email'), value: form.email },
+                    { label: t('internshipApplication.phone'), value: form.phone },
+                    { label: t('internshipApplication.gender'), value: t(`internshipApplication.genders.${form.gender === 'Female' ? 'female' : form.gender === 'Male' ? 'male' : form.gender === 'Non-binary' ? 'nonBinary' : 'preferNotToSay'}`) },
                     { label: 'LinkedIn', value: form.linkedin || '—' },
                   ].map(({ label, value }) => (
                     <div key={label} className="ia-review-item">
@@ -557,15 +566,15 @@ export default function InternshipApplicationPage() {
               </div>
 
               <div className="ia-review-group">
-                <h3 className="ia-review-title">Education</h3>
+                <h3 className="ia-review-title">{t('internshipApplication.educationTitle')}</h3>
                 <div className="ia-review-grid">
                   {[
-                    { label: 'University', value: form.university },
-                    { label: 'Major', value: form.major },
-                    { label: 'Year', value: form.yearOfStudy },
+                    { label: t('internshipApplication.university'), value: form.university },
+                    { label: t('internshipApplication.major'), value: form.major },
+                    { label: t('internshipApplication.year'), value: form.yearOfStudy ? t(`internshipApplication.years.${{ '1st Year': 'first', '2nd Year': 'second', '3rd Year': 'third', '4th Year': 'fourth', '5th Year': 'fifth', Graduate: 'graduate', 'Recent Graduate': 'recentGraduate' }[form.yearOfStudy] || 'first'}`) : '—' },
                     { label: 'GPA', value: form.gpa || '—' },
-                    { label: 'Availability', value: form.availability || '—' },
-                    { label: 'Portfolio', value: form.portfolio || '—' },
+                    { label: t('internshipApplication.availability'), value: form.availability ? t(`internshipApplication.availabilityOptions.${{ Immediately: 'immediately', '2 weeks': 'twoWeeks', '1 month': 'oneMonth', '3 months': 'threeMonths', 'After graduation': 'afterGraduation' }[form.availability] || 'immediately'}`) : '—' },
+                    { label: t('internshipApplication.portfolio'), value: form.portfolio || '—' },
                   ].map(({ label, value }) => (
                     <div key={label} className="ia-review-item">
                       <span className="ia-review-label">{label}</span>
@@ -576,17 +585,17 @@ export default function InternshipApplicationPage() {
               </div>
 
               <div className="ia-review-group">
-                <h3 className="ia-review-title">Documents</h3>
+                <h3 className="ia-review-title">{t('internshipApplication.documentsTitle')}</h3>
                 {cvFile ? (
                   <div className="ia-review-file">
                     <FileText size={18} color="#f27c22" />
                     <span>{cvFile.name}</span>
                     <span className="ia-review-file-size">{(cvFile.size / 1024).toFixed(0)} KB</span>
                   </div>
-                ) : <p className="ia-review-missing">No CV uploaded</p>}
+                ) : <p className="ia-review-missing">{t('internshipApplication.noCv')}</p>}
                 {form.coverLetter && (
                   <div className="ia-review-letter">
-                    <h4>Cover Letter</h4>
+                    <h4>{t('internshipApplication.coverLetter')}</h4>
                     <p>{form.coverLetter.length > 300 ? form.coverLetter.slice(0, 300) + '…' : form.coverLetter}</p>
                   </div>
                 )}
@@ -594,8 +603,7 @@ export default function InternshipApplicationPage() {
 
               <div className="ia-terms">
                 <p>
-                  By submitting this application, you confirm that all information provided is accurate and complete.
-                  Your data will be handled in accordance with gCODE Hub's privacy policy.
+                  {t('internshipApplication.terms')}
                 </p>
               </div>
             </div>
@@ -605,13 +613,13 @@ export default function InternshipApplicationPage() {
           <div className="ia-nav-buttons">
             {step > 1 && (
               <button type="button" className="ia-btn ia-btn--ghost" onClick={prev}>
-                <ArrowLeft size={16} /> Previous
+                <ArrowLeft size={16} /> {t('internshipApplication.previous')}
               </button>
             )}
             <div style={{ flex: 1 }} />
             {step < STEPS.length ? (
               <button type="button" className="ia-btn ia-btn--primary" onClick={next}>
-                Continue <ChevronRight size={16} />
+                {t('internshipApplication.continue')} <ChevronRight size={16} />
               </button>
             ) : (
               <button
@@ -621,9 +629,9 @@ export default function InternshipApplicationPage() {
                 disabled={submitting}
               >
                 {submitting ? (
-                  <><Loader2 size={16} className="ia-spin" /> Submitting…</>
+                  <><Loader2 size={16} className="ia-spin" /> {t('internshipApplication.submitting')}</>
                 ) : (
-                  <><CheckCircle size={16} /> Submit Application</>
+                  <><CheckCircle size={16} /> {t('internshipApplication.submit')}</>
                 )}
               </button>
             )}
@@ -633,19 +641,19 @@ export default function InternshipApplicationPage() {
         {/* Sidebar */}
         <aside className="ia-sidebar">
           <div className="ia-sidebar-card">
-            <h3 className="ia-sidebar-title">About this Role</h3>
+            <h3 className="ia-sidebar-title">{t('internshipApplication.aboutRole')}</h3>
             <div className="ia-sidebar-detail">
               <Building2 size={16} />
-              <span>{internship.department || 'Technology'}</span>
+              <span>{internship.department || t('internshipApplication.technology')}</span>
             </div>
             <div className="ia-sidebar-detail">
               <MapPin size={16} />
-              <span>{internship.location || 'Ethiopia'}</span>
+              <span>{internship.location || t('internshipApplication.ethiopia')}</span>
             </div>
             {internship.deadline && (
               <div className="ia-sidebar-detail">
                 <Calendar size={16} />
-                <span>Deadline: {fmt(internship.deadline)}</span>
+                <span>{t('internshipApplication.deadline')}: {fmt(internship.deadline)}</span>
               </div>
             )}
             {internship.description && (
@@ -654,19 +662,19 @@ export default function InternshipApplicationPage() {
           </div>
 
           <div className="ia-sidebar-card ia-sidebar-card--tips">
-            <h3 className="ia-sidebar-title">💡 Application Tips</h3>
+            <h3 className="ia-sidebar-title">{t('internshipApplication.tipsTitle')}</h3>
             <ul className="ia-tips-list">
-              <li>Tailor your cover letter to this specific role</li>
-              <li>Highlight relevant projects and skills</li>
-              <li>Keep your CV concise — 1-2 pages maximum</li>
-              <li>Double-check your contact information</li>
+              <li>{t('internshipApplication.tips.tailor')}</li>
+              <li>{t('internshipApplication.tips.highlight')}</li>
+              <li>{t('internshipApplication.tips.concise')}</li>
+              <li>{t('internshipApplication.tips.contact')}</li>
             </ul>
           </div>
 
           <div className="ia-sidebar-progress">
             <div className="ia-sidebar-progress-label">
-              <span>Step {step} of {STEPS.length}</span>
-              <span>{Math.round((step / STEPS.length) * 100)}% complete</span>
+              <span>{t('internshipApplication.stepProgress', { step, total: STEPS.length })}</span>
+              <span>{t('internshipApplication.percentComplete', { percent: Math.round((step / STEPS.length) * 100) })}</span>
             </div>
             <div className="ia-progress-bar">
               <div className="ia-progress-fill" style={{ width: `${(step / STEPS.length) * 100}%` }} />

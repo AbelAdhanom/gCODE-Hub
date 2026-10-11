@@ -135,11 +135,11 @@ export default function AdminVacancyListPage() {
 
   const getStatusBadge = (status) => {
     const badges = {
-      published: { className: 'badge-success', label: 'Published' },
-      draft: { className: 'badge-secondary', label: 'Draft' },
-      closed: { className: 'badge-danger', label: 'Closed' },
+      published: { className: 'badge-success', label: t('admin.form.statuses.published', 'Published') },
+      draft: { className: 'badge-secondary', label: t('admin.form.statuses.draft', 'Draft') },
+      closed: { className: 'badge-danger', label: t('admin.form.statuses.closed', 'Closed') },
     };
-    return badges[status] || { className: 'badge-secondary', label: status || 'Unknown' };
+    return badges[status] || { className: 'badge-secondary', label: status || t('common.unknown', 'Unknown') };
   };
 
   const clearFilters = () => {
@@ -207,7 +207,7 @@ export default function AdminVacancyListPage() {
           <div className="tab-bar">
             {[
               { key: 'all', label: t('admin.vacancies.tabs.all', 'All') },
-              { key: 'draft', label: 'Draft' },
+              { key: 'draft', label: t('admin.form.statuses.draft', 'Draft') },
               { key: 'published', label: t('admin.vacancies.tabs.open', 'Published') },
               { key: 'closed', label: t('admin.vacancies.tabs.closed', 'Closed') },
             ].map(({ key, label }) => (
@@ -267,7 +267,7 @@ export default function AdminVacancyListPage() {
                     <th>{t('admin.vacancies.table.type', 'Department')}</th>
                     <th>{t('admin.vacancies.table.location', 'Location / Salary')}</th>
                     <th>{t('admin.vacancies.table.deadline', 'Deadline')}</th>
-                    <th>Applicants</th>
+                    <th>{t('admin.vacancies.table.applicants', 'Applicants')}</th>
                     <th>{t('admin.vacancies.table.status', 'Status')}</th>
                     <th style={{ textAlign: 'right' }}>{t('admin.vacancies.table.actions', 'Actions')}</th>
                   </tr>
@@ -334,10 +334,10 @@ export default function AdminVacancyListPage() {
                           <button
                             className="btn btn-ghost btn-sm"
                             onClick={() => navigate(`/vacancies/${vacancy.id}/applicants`)}
-                            title="View Applicants"
+                            title={t('admin.vacancies.actions.viewApplicants', 'View Applicants')}
                           >
                             <Eye size={14} />
-                            <span style={{ marginLeft: 6 }}>View Applicants</span>
+                            <span style={{ marginLeft: 6 }}>{t('admin.vacancies.actions.viewApplicants', 'View Applicants')}</span>
                           </button>
                           <button
                             className="btn btn-ghost btn-sm"

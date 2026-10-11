@@ -1,8 +1,10 @@
 import { useState, useRef } from 'react';
 import { Upload, File, X } from 'lucide-react';
 import { fileSize } from '../../utils';
+import { useTranslation } from 'react-i18next';
 
 export default function UploadZone({ label, accept = '*', multiple = false, files, setFiles, error }) {
+  const { t } = useTranslation();
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef();
 
@@ -32,10 +34,10 @@ export default function UploadZone({ label, accept = '*', multiple = false, file
       >
         <Upload size={28} color={dragging ? 'var(--teal-500)' : 'var(--slate-400)'} style={{ margin: '0 auto 10px', display: 'block' }} />
         <p style={{ fontWeight: 600, color: dragging ? 'var(--teal-700)' : 'var(--slate-600)', fontSize: '0.9rem' }}>
-          {dragging ? 'Drop here' : 'Click to browse or drag & drop'}
+          {dragging ? t('common.dropHere') : t('common.browseOrDrop')}
         </p>
         <p style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 4 }}>
-          {accept !== '*' ? `Accepted: ${accept}` : 'Any file type'} {multiple ? '(multiple allowed)' : ''}
+          {accept !== '*' ? `${t('common.accepted')}: ${accept}` : t('common.anyFileType')} {multiple ? `(${t('common.multipleAllowed')})` : ''}
         </p>
         <input ref={inputRef} type="file" accept={accept} multiple={multiple} style={{ display: 'none' }}
           onChange={e => addFiles(e.target.files)} />

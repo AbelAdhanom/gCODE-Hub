@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, CheckCircle, Clock, Tag } from 'lucide-react';
 import { productsApi } from '../../services/productsApi';
 import { servicesApi } from '../../services/servicesApi';
@@ -7,18 +8,15 @@ import ConfirmScreen from '../../components/common/ConfirmScreen';
 import { generateRef } from '../../utils';
 import { useAuth } from '../../hooks/useAuth';
 
-const formTitles = { consultancy: 'Request a Consultation', development: 'Submit a Dev Enquiry', training: 'Training Enquiry' };
-const categoryLabels = { consultancy: 'Consultancy', development: 'Development', training: 'Training' };
-
-function formatPrice(item) {
+function formatPrice(item, t) {
   if (item.price != null) {
     const amount = Number(item.price).toLocaleString();
-    return `From ${amount} ${item.currency === 'ETB' ? 'Birr' : item.currency || 'Birr'}`;
+    return t('productDetail.fromPrice', { amount, currency: item.currency === 'ETB' ? t('productDetail.birr') : item.currency || t('productDetail.birr') });
   }
-  return 'Contact us';
+  return t('productDetail.contactUs');
 }
 
-function mapApiItem(item, kind) {
+function mapApiItem(item, kind, t) {
   const categorySlug = kind === 'product'
     ? (item.category?.slug || 'development')
     : ((item.category?.slug || '').includes('training') ? 'training' : 'consultancy');
@@ -29,13 +27,14 @@ function mapApiItem(item, kind) {
     category: categorySlug,
     title: item.name,
     description: item.description || '',
-    price: kind === 'product' ? formatPrice(item) : 'Contact us',
+    price: kind === 'product' ? formatPrice(item, t) : t('productDetail.contactUs'),
     duration: '—',
     tags: item.tags || [],
   };
 }
 
 export default function ProductDetailPage() {
+  const { t } = useTranslation();
   const { id: slug } = useParams();
   const { user } = useAuth();
   const [product, setProduct] = useState(null);
@@ -55,7 +54,7 @@ export default function ProductDetailPage() {
         try {
           const response = await productsApi.getProductBySlug(slug);
           if (response?.data) {
-            setProduct(mapApiItem(response.data, 'product'));
+            setProduct(mapApiItem(response.data, 'product', t));
             return;
           }
         } catch {
@@ -64,7 +63,7 @@ export default function ProductDetailPage() {
 
         const response = await servicesApi.getServiceBySlug(slug);
         if (response?.data) {
-          setProduct(mapApiItem(response.data, 'service'));
+          setProduct(mapApiItem(response.data, 'service', t));
           return;
         }
 
@@ -78,13 +77,13 @@ export default function ProductDetailPage() {
     };
 
     if (slug) loadItem();
-  }, [slug]);
+  }, [slug, t]);
 
   if (loading) {
     return (
       <div className="wave-bg" style={{ paddingTop: 32 }}>
         <div className="page-container" style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-          <p>Loading...</p>
+          <p>{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -94,9 +93,9 @@ export default function ProductDetailPage() {
 
   const validate = () => {
     const e = {};
-    if (!form.name.trim()) e.name = 'Required';
-    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = 'Valid email required';
-    if (!form.message.trim()) e.message = 'Please describe your needs';
+    if (!form.name.trim()) e.name = t('productDetail.errors.required');
+    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = t('productDetail.errors.email');
+    if (!form.message.trim()) e.message = t('productDetail.errors.message');
     return e;
   };
 
@@ -132,23 +131,23 @@ export default function ProductDetailPage() {
       setRefNumber(generateRef(product.category === 'consultancy' ? 'CON' : product.category === 'development' ? 'DEV' : 'TRN'));
     } catch (err) {
       console.error('Failed to submit inquiry:', err);
-      alert('Failed to submit enquiry: ' + (err.message || 'Please try again'));
+      alert(`${t('productDetail.errors.submit')}: ${err.message || t('productDetail.errors.retry')}`);
     } finally {
       setSubmitting(false);
     }
   };
 
   const backLink = product.category === 'development' ? '/products' : '/services';
-  const backLabel = product.category === 'development' ? 'Back to Products' : 'Back to Services';
+  const backLabel = product.category === 'development' ? t('productDetail.backProducts') : t('productDetail.backServices');
 
   if (refNumber) return (
     <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <ConfirmScreen
-          title="Enquiry Submitted"
-          message={`Thank you for your interest in "${product.title}". Our team will review your enquiry and respond within 1–2 business days.`}
+          title={t('productDetail.confirmTitle')}
+          message={t('productDetail.confirmMessage', { title: product.title })}
           refNumber={refNumber}
-          links={[{ label: `← ${backLabel}`, to: backLink, primary: false }, { label: 'View More', to: backLink, primary: true }]}
+          links={[{ label: `← ${backLabel}`, to: backLink, primary: false }, { label: t('productDetail.viewMore'), to: backLink, primary: true }]}
         />
       </div>
     </div>
@@ -165,7 +164,7 @@ export default function ProductDetailPage() {
           <div>
             <div style={{ marginBottom: 12 }}>
               <span className={`badge ${product.category === 'consultancy' ? 'badge-teal' : product.category === 'development' ? 'badge-sky' : 'badge-slate'}`}>
-                {categoryLabels[product.category] || product.category}
+                {t(`productDetail.categories.${product.category}`, { defaultValue: product.category })}
               </span>
             </div>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--purple-300)', marginBottom: 16, lineHeight: 1.2 }}>
@@ -181,21 +180,19 @@ export default function ProductDetailPage() {
             </div>
 
             <div className="card" style={{ padding: '28px' }}>
-              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>About This Service</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>{t('productDetail.about')}</h3>
               <p style={{ color: '#cbd5e1', lineHeight: 1.8, marginBottom: 24 }}>{product.description}</p>
-              <p style={{ color: '#cbd5e1', lineHeight: 1.8 }}>
-                Our team brings deep domain experience to every engagement. We work closely with your stakeholders to ensure outcomes are practical, measurable, and aligned with your business goals.
-              </p>
+              <p style={{ color: '#cbd5e1', lineHeight: 1.8 }}>{t('productDetail.description')}</p>
             </div>
 
             <div className="card" style={{ padding: '28px', marginTop: 20 }}>
-              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>What's Included</h3>
+              <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 14 }}>{t('productDetail.included')}</h3>
               {[
-                'Initial scoping and requirements workshop',
-                'Dedicated project lead and point of contact',
-                'Regular progress updates and status reports',
-                'Final deliverables with comprehensive documentation',
-                '30-day post-delivery support window',
+                t('productDetail.features.scoping'),
+                t('productDetail.features.lead'),
+                t('productDetail.features.updates'),
+                t('productDetail.features.deliverables'),
+                t('productDetail.features.support'),
               ].map(item => (
                 <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
                   <CheckCircle size={15} color="var(--teal-500)" style={{ marginTop: 3, flexShrink: 0 }} />
@@ -205,27 +202,27 @@ export default function ProductDetailPage() {
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 20 }}>
-              {product.tags.map(t => (
-                <span key={t} style={{
+              {product.tags.map(tag => (
+                <span key={tag} style={{
                   padding: '5px 14px', background: 'rgba(124,58,237,0.08)',
                   borderRadius: 100, fontSize: '0.8rem', color: '#a78bfa', fontWeight: 500,
                   border: '1px solid rgba(124,58,237,0.2)',
-                }}>{t}</span>
+                }}>{tag}</span>
               ))}
             </div>
           </div>
 
           <div className="card" style={{ padding: '32px', position: 'sticky', top: 96 }}>
             <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--purple-300)', marginBottom: 24 }}>
-              {formTitles[product.category] || 'Submit an Enquiry'}
+              {t(`productDetail.formTitles.${product.category}`, { defaultValue: t('productDetail.formTitles.default') })}
             </h3>
             <form onSubmit={handleSubmit} noValidate>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {[
-                  { key: 'name', label: 'Full Name *', placeholder: 'Abel Adhanom', type: 'text' },
-                  { key: 'email', label: 'Email Address *', placeholder: 'abela@gmail.com', type: 'email' },
-                  { key: 'company', label: 'Company / Organisation', placeholder: 'Acme Corp', type: 'text' },
-                  { key: 'phone', label: 'Phone Number', placeholder: '+251 9XX XXX XXX', type: 'tel' },
+                  { key: 'name', label: `${t('productDetail.fullName')} *`, placeholder: t('productDetail.namePlaceholder'), type: 'text' },
+                  { key: 'email', label: `${t('productDetail.email')} *`, placeholder: t('productDetail.emailPlaceholder'), type: 'email' },
+                  { key: 'company', label: t('productDetail.company'), placeholder: t('productDetail.companyPlaceholder'), type: 'text' },
+                  { key: 'phone', label: t('productDetail.phone'), placeholder: '+251 9XX XXX XXX', type: 'tel' },
                 ].map(({ key, label, placeholder, type }) => (
                   <div key={key} className="form-group">
                     <label>{label}</label>
@@ -237,39 +234,39 @@ export default function ProductDetailPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <div className="form-group">
-                    <label>Budget Range</label>
+                    <label>{t('productDetail.budget')}</label>
                     <select className="select" value={form.budget} onChange={e => setForm(p => ({ ...p, budget: e.target.value }))}>
-                      <option value="">Select…</option>
-                      <option>Under 5,000 Birr</option>
-                      <option>5,000 – 20,000 Birr</option>
-                      <option>20,000 – 50,000 Birr</option>
-                      <option>Over 50,000 Birr</option>
+                      <option value="">{t('productDetail.select')}</option>
+                      <option>{t('productDetail.budgetOptions.under')}</option>
+                      <option>{t('productDetail.budgetOptions.mid')}</option>
+                      <option>{t('productDetail.budgetOptions.high')}</option>
+                      <option>{t('productDetail.budgetOptions.over')}</option>
                     </select>
                   </div>
                   <div className="form-group">
-                    <label>Timeline</label>
+                    <label>{t('productDetail.timeline')}</label>
                     <select className="select" value={form.timeline} onChange={e => setForm(p => ({ ...p, timeline: e.target.value }))}>
-                      <option value="">Select…</option>
-                      <option>ASAP</option>
-                      <option>Within 1 month</option>
-                      <option>1–3 months</option>
-                      <option>3–6 months</option>
+                      <option value="">{t('productDetail.select')}</option>
+                      <option>{t('productDetail.timelineOptions.asap')}</option>
+                      <option>{t('productDetail.timelineOptions.month')}</option>
+                      <option>{t('productDetail.timelineOptions.oneToThree')}</option>
+                      <option>{t('productDetail.timelineOptions.threeToSix')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="form-group">
-                  <label>What do you need? *</label>
-                  <textarea className={`textarea ${errors.message ? 'error' : ''}`} rows={4} placeholder="Describe your project or requirements…"
+                  <label>{t('productDetail.needs')} *</label>
+                  <textarea className={`textarea ${errors.message ? 'error' : ''}`} rows={4} placeholder={t('productDetail.needsPlaceholder')}
                     value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} />
                   {errors.message && <p className="error-msg mt-4">{errors.message}</p>}
                 </div>
 
                 <button type="submit" className="btn btn-primary w-full" style={{ justifyContent: 'center', marginTop: 8 }} disabled={submitting}>
-                  {submitting ? 'Submitting…' : 'Submit Enquiry'}
+                  {submitting ? t('productDetail.submitting') : t('productDetail.submit')}
                 </button>
                 <p style={{ fontSize: '0.75rem', color: '#64748b', textAlign: 'center' }}>
-                  We respond within 1–2 business days
+                  {t('productDetail.responseTime')}
                 </p>
               </div>
             </form>

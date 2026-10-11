@@ -5,20 +5,36 @@ import {
   MapPin, Clock, Banknote, ArrowRight, X, Search, Loader2,
   Briefcase, SlidersHorizontal, Sparkles
 } from 'lucide-react';
-import { formatDate, daysUntil } from '../../utils';
+import { formatDate, daysUntil, localizeVacancyDisplay } from '../../utils';
 import { vacanciesApi } from '../../services/vacanciesApi';
 import '../styles/pages-shared.css';
 
-const TYPES = ['Full-time', 'Contract', 'Part-time'];
+const TYPES = ['full-time', 'contract', 'part-time'];
 const SORT_OPTIONS = [
-  { value: 'relevance', label: 'Most Relevant' },
-  { value: 'newest',    label: 'Newest First' },
-  { value: 'deadline',  label: 'Deadline Soon' },
-  { value: 'salary',    label: 'Highest Salary' },
+  { value: 'relevance' },
+  { value: 'newest' },
+  { value: 'deadline' },
+  { value: 'salary' },
 ];
+
+const DEPARTMENT_KEYS = {
+  Sales: 'sales',
+  Design: 'design',
+  Operations: 'operations',
+  Engineering: 'engineering',
+};
 
 export default function VacanciesPage() {
   const { t } = useTranslation();
+  const translateDepartment = department => t(`vacancies.departments.${DEPARTMENT_KEYS[department] || 'other'}`, {
+    department,
+    defaultValue: department,
+  });
+  const translateType = type => {
+    const normalizedType = String(type).toLowerCase().replace(/[-_ ]/g, '');
+    const typeKey = normalizedType === 'fulltime' ? 'fullTime' : normalizedType === 'parttime' ? 'partTime' : 'contract';
+    return t(`vacancies.types.${typeKey}`, { defaultValue: type });
+  };
   const [searchParams, setSearchParams] = useSearchParams();
   const [vacanciesList, setVacanciesList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,11 +55,11 @@ export default function VacanciesPage() {
         const list = res?.data?.data ?? res?.data?.items ?? [];
         if (Array.isArray(list)) {
           const onlyJobs = list.filter(v => (v.type || '').toLowerCase() !== 'internship');
-          setVacanciesList(onlyJobs.map(v => ({
+          setVacanciesList(onlyJobs.map(v => localizeVacancyDisplay({
             ...v,
             salary:     v.salary || v.salaryRange || 'Competitive',
             postedDate: v.createdAt || v.publishedAt,
-          })));
+          }, t)));
         }
       } catch (err) {
         console.error('Failed to load vacancies:', err);
@@ -52,7 +68,7 @@ export default function VacanciesPage() {
       }
     }
     load();
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const p = new URLSearchParams();
@@ -119,7 +135,7 @@ export default function VacanciesPage() {
               )}
             </div>
             <select className="pp-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-              {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(`vacancies.sort.${o.value}`)}</option>)}
             </select>
             {activeCount > 0 && (
               <button className="pp-reset-btn" onClick={clearAll}>{t('vacancies.resetFilters', 'Reset filters')}</button>
@@ -137,7 +153,7 @@ export default function VacanciesPage() {
                       key={d}
                       className={`pp-chip ${selectedDepts.includes(d) ? 'active' : ''}`}
                       onClick={() => toggleDept(d)}
-                    >{d}</button>
+                    >{translateDepartment(d)}</button>
                   ))}
                   <span style={{ width: 1, height: 20, background: '#e2e8f0', margin: '0 4px' }} />
                 </>
@@ -148,7 +164,7 @@ export default function VacanciesPage() {
                   key={t}
                   className={`pp-chip ${selectedTypes.includes(t) ? 'active' : ''}`}
                   onClick={() => toggleType(t)}
-                >{t}</button>
+                >{translateType(t)}</button>
               ))}
             </div>
           )}
@@ -165,12 +181,12 @@ export default function VacanciesPage() {
               )}
               {selectedDepts.map(d => (
                 <span key={d} className="pp-active-pill">
-                  {d} <button onClick={() => toggleDept(d)}><X size={10} /></button>
+                  {translateDepartment(d)} <button onClick={() => toggleDept(d)}><X size={10} /></button>
                 </span>
               ))}
               {selectedTypes.map(t => (
                 <span key={t} className="pp-active-pill">
-                  {t} <button onClick={() => toggleType(t)}><X size={10} /></button>
+                  {translateType(t)} <button onClick={() => toggleType(t)}><X size={10} /></button>
                 </span>
               ))}
             </div>
@@ -181,7 +197,7 @@ export default function VacanciesPage() {
         <div className="pp-results-meta">
           <span><strong>{filtered.length}</strong> {t('vacancies.found', { count: filtered.length, defaultValue: `position${filtered.length !== 1 ? 's' : ''} found` })}</span>
           {sortBy !== 'relevance' && (
-            <span>{t('vacancies.sortedBy', 'Sorted by:')} {SORT_OPTIONS.find(s => s.value === sortBy)?.label}</span>
+            <span>{t('vacancies.sortedBy', 'Sorted by:')} {t(`vacancies.sort.${sortBy}`)}</span>
           )}
         </div>
 
@@ -214,19 +230,19 @@ export default function VacanciesPage() {
                 <Link key={v.id} to={`/vacancies/${v.slug || v.id}`} className="pp-card pp-job-card" style={{ textDecoration: 'none' }}>
                   <div className="pp-card__body">
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
-                      {v.department && <span className="pp-badge pp-badge--dept">{v.department}</span>}
-                      {v.type       && <span className="pp-badge pp-badge--type">{v.type}</span>}
+                      {v.department && <span className="pp-badge pp-badge--dept">{v.displayDepartment}</span>}
+                      {v.type       && <span className="pp-badge pp-badge--type">{v.displayType}</span>}
                       {days <= 7    && <span className="pp-badge pp-badge--urgent">{t('vacancies.urgent', 'Urgent')}</span>}
                     </div>
                     
-                    <h3 className="pp-card__title" style={{ minHeight: '52px' }}>{v.title}</h3>
+                    <h3 className="pp-card__title" style={{ minHeight: '52px' }}>{v.displayTitle}</h3>
                     
                     <div className="pp-card__meta" style={{ marginTop: 'auto', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9', paddingTop: '14px', paddingBottom: '14px', marginBottom: '20px', gap: '10px' }}>
                       <div className="pp-meta-item">
-                        <MapPin size={16} /> {v.location || 'Ethiopia'}
+                        <MapPin size={16} /> {v.displayLocation || t('vacancies.defaultLocation')}
                       </div>
                       <div className="pp-meta-item">
-                        <Banknote size={16} /> {v.salary}
+                        <Banknote size={16} /> {v.displaySalary}
                       </div>
                       <div className={`pp-meta-item ${days <= 7 ? 'urgent' : ''}`}>
                         <Clock size={16} />

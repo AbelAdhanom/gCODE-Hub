@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeft, CheckCircle, User, Mail, Phone, Users, Calendar, 
   FileText, AlertCircle, Building2, Sparkles, ShieldCheck, 
@@ -12,6 +13,7 @@ import './TrainingApplicationPage.css';
 const makeRef = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
 
 export default function TrainingApplicationPage() {
+  const { t } = useTranslation();
   const { slug } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -50,14 +52,14 @@ export default function TrainingApplicationPage() {
         const item = response?.data;
         
         if (!item) {
-          setError('Training not found');
+          setError(t('trainingApplication.notFound'));
           return;
         }
         
         setService(item);
       } catch (err) {
         console.error('Failed to load service:', err);
-        setError(err.message || 'Failed to load training details');
+        setError(err.message || t('trainingApplication.loadError'));
       } finally {
         setLoading(false);
       }
@@ -72,31 +74,31 @@ export default function TrainingApplicationPage() {
     setError('');
 
     if (!form.name.trim()) {
-      setError('Full name is required.');
+      setError(t('trainingApplication.errors.name'));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setError('Please enter a valid email address.');
+      setError(t('trainingApplication.errors.email'));
       return;
     }
     if (!form.phone.trim()) {
-      setError('Phone number is required.');
+      setError(t('trainingApplication.errors.phone'));
       return;
     }
     if (!/^\+?[0-9\s().-]{7,20}$/.test(form.phone.trim())) {
-      setError('Please enter a valid phone number.');
+      setError(t('trainingApplication.errors.validPhone'));
       return;
     }
     if (!form.organization.trim()) {
-      setError('Organization name is required.');
+      setError(t('trainingApplication.errors.organization'));
       return;
     }
     if (!form.participantCount || form.participantCount < 1) {
-      setError('Please enter a valid number of participants.');
+      setError(t('trainingApplication.errors.participants'));
       return;
     }
     if (!form.preferredDates.trim()) {
-      setError('Please specify your preferred training dates.');
+      setError(t('trainingApplication.errors.dates'));
       return;
     }
 
@@ -112,7 +114,7 @@ export default function TrainingApplicationPage() {
       setRefNumber(referenceNumber);
       setDone(true);
     } catch (err) {
-      setError(err.message || 'We could not submit your training application. Please try again.');
+      setError(err.message || t('trainingApplication.errors.submit'));
     } finally {
       setSubmitting(false);
     }
@@ -123,7 +125,7 @@ export default function TrainingApplicationPage() {
       <div className="tap-page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', padding: '60px 20px' }}>
           <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#f27c22', margin: '0 auto 16px' }} />
-          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>Loading training details…</p>
+          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>{t('trainingApplication.loading')}</p>
         </div>
       </div>
     );
@@ -134,16 +136,16 @@ export default function TrainingApplicationPage() {
       <div className="tap-page">
         <div className="tap-container" style={{ textAlign: 'center', padding: '80px 20px' }}>
           <AlertCircle size={48} color="#ef4444" style={{ marginBottom: 16 }} />
-          <h1 style={{ fontSize: '1.8rem', marginBottom: 12, color: '#0f172a' }}>Training Not Found</h1>
+          <h1 style={{ fontSize: '1.8rem', marginBottom: 12, color: '#0f172a' }}>{t('trainingApplication.notFound')}</h1>
           <p style={{ color: '#64748b', marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
-            {error || 'The training program you are looking for does not exist or has been removed.'}
+            {error || t('trainingApplication.notFoundText')}
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/services" className="tap-submit-btn" style={{ textDecoration: 'none' }}>
-              Browse Training
+              {t('trainingApplication.browseTraining')}
             </Link>
             <button onClick={() => navigate(-1)} className="tap-back-btn">
-              Go Back
+              {t('trainingApplication.goBack')}
             </button>
           </div>
         </div>
@@ -157,10 +159,10 @@ export default function TrainingApplicationPage() {
         {/* ── Top Bar ── */}
         <div className="tap-topbar">
           <Link to="/services" className="tap-back-btn">
-            <ArrowLeft size={15} /> Back to Training
+            <ArrowLeft size={15} /> {t('trainingApplication.back')}
           </Link>
           <div className="tap-badge">
-            <Sparkles size={13} /> Training Application
+            <Sparkles size={13} /> {t('trainingApplication.badge')}
           </div>
         </div>
 
@@ -170,26 +172,25 @@ export default function TrainingApplicationPage() {
             <div className="tap-success__icon">
               <CheckCircle size={38} />
             </div>
-            <h2 className="tap-success__title">Application Submitted!</h2>
+              <h2 className="tap-success__title">{t('trainingApplication.successTitle')}</h2>
             <p className="tap-success__msg">
-              Your training application for <strong>"{service?.name}"</strong> has been received. 
-              Our team will review your cohort request and contact you within <strong>24–48 hours</strong>.
+              {t('trainingApplication.successMessage', { name: service?.name, time: t('trainingApplication.responseTime') })}
             </p>
             {refNumber && (
               <div className="tap-ref-box">
-                <div className="tap-ref-lbl">Application Reference</div>
+                <div className="tap-ref-lbl">{t('trainingApplication.reference')}</div>
                 <div className="tap-ref-val">{refNumber}</div>
                 <small style={{ display: 'block', color: '#166534', marginTop: 4, fontSize: '0.78rem' }}>
-                  Please save this reference code for your records.
+                  {t('trainingApplication.keepReference')}
                 </small>
               </div>
             )}
             <div className="tap-success-actions">
               <Link to="/services" className="tap-back-btn">
-                Browse More Services
+                {t('trainingApplication.browseServices')}
               </Link>
               <Link to="/my-applications" className="tap-submit-btn" style={{ textDecoration: 'none' }}>
-                View My Applications <ArrowRight size={14} />
+                {t('trainingApplication.myApplications')} <ArrowRight size={14} />
               </Link>
             </div>
           </div>
@@ -208,7 +209,7 @@ export default function TrainingApplicationPage() {
                 </div>
                 <div>
                   <span className="tap-sidebar__cat">
-                    {service?.category?.name || 'Professional Training'}
+                    {service?.category?.name || t('trainingApplication.professionalTraining')}
                   </span>
                   <h3 className="tap-sidebar__title">{service?.name}</h3>
                 </div>
@@ -222,23 +223,23 @@ export default function TrainingApplicationPage() {
               <div className="tap-perks">
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Custom team &amp; corporate training modules</span>
+                  <span>{t('trainingApplication.perks.custom')}</span>
                 </div>
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Certified instructors &amp; hands-on labs</span>
+                  <span>{t('trainingApplication.perks.certified')}</span>
                 </div>
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Official certificate of completion for all attendees</span>
+                  <span>{t('trainingApplication.perks.certificate')}</span>
                 </div>
               </div>
 
               {/* Support note */}
               <div className="tap-sidebar__help">
-                <strong>Need custom curriculum?</strong>
+                <strong>{t('trainingApplication.customCurriculum')}</strong>
                 <p style={{ margin: '4px 0 0', color: '#64748b' }}>
-                  Mention your requirements in the notes field and our coordinators will reach out.
+                  {t('trainingApplication.customCurriculumText')}
                 </p>
               </div>
             </aside>
@@ -246,9 +247,9 @@ export default function TrainingApplicationPage() {
             {/* ── Compact Form Card ── */}
             <main className="tap-card">
               <div className="tap-card__header">
-                <h1 className="tap-card__title">Apply for Training</h1>
+                <h1 className="tap-card__title">{t('trainingApplication.title')}</h1>
                 <p className="tap-card__subtitle">
-                  Fill in your organization and cohort details below. We'll coordinate schedules and pricing.
+                  {t('trainingApplication.subtitle')}
                 </p>
               </div>
 
@@ -264,7 +265,7 @@ export default function TrainingApplicationPage() {
                   {/* Full Name */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <User size={14} /> Full name <span className="req">*</span>
+                      <User size={14} /> {t('trainingApplication.fullName')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
@@ -272,7 +273,7 @@ export default function TrainingApplicationPage() {
                       name="name"
                       value={form.name}
                       onChange={e => setForm({ ...form, name: e.target.value })}
-                      placeholder="e.g., Amanuel Gezahegne"
+                      placeholder={t('trainingApplication.namePlaceholder')}
                       required
                     />
                   </div>
@@ -280,7 +281,7 @@ export default function TrainingApplicationPage() {
                   {/* Email */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Mail size={14} /> Email address <span className="req">*</span>
+                      <Mail size={14} /> {t('trainingApplication.email')} <span className="req">*</span>
                     </label>
                     <input
                       type="email"
@@ -288,7 +289,7 @@ export default function TrainingApplicationPage() {
                       name="email"
                       value={form.email}
                       onChange={e => setForm({ ...form, email: e.target.value })}
-                      placeholder="you@company.com"
+                      placeholder={t('trainingApplication.emailPlaceholder')}
                       required
                     />
                   </div>
@@ -296,7 +297,7 @@ export default function TrainingApplicationPage() {
                   {/* Phone */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Phone size={14} /> Phone number <span className="req">*</span>
+                      <Phone size={14} /> {t('trainingApplication.phone')} <span className="req">*</span>
                     </label>
                     <input
                       type="tel"
@@ -312,7 +313,7 @@ export default function TrainingApplicationPage() {
                   {/* Organization */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Building2 size={14} /> Organization / Company <span className="req">*</span>
+                      <Building2 size={14} /> {t('trainingApplication.organization')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
@@ -320,7 +321,7 @@ export default function TrainingApplicationPage() {
                       name="organization"
                       value={form.organization}
                       onChange={e => setForm({ ...form, organization: e.target.value })}
-                      placeholder="Company or institution name"
+                      placeholder={t('trainingApplication.organizationPlaceholder')}
                       required
                     />
                   </div>
@@ -328,7 +329,7 @@ export default function TrainingApplicationPage() {
                   {/* Participants Count */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Users size={14} /> Number of participants <span className="req">*</span>
+                      <Users size={14} /> {t('trainingApplication.participants')} <span className="req">*</span>
                     </label>
                     <input
                       type="number"
@@ -344,7 +345,7 @@ export default function TrainingApplicationPage() {
                   {/* Preferred Dates */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Calendar size={14} /> Preferred training dates <span className="req">*</span>
+                      <Calendar size={14} /> {t('trainingApplication.preferredDates')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
@@ -352,7 +353,7 @@ export default function TrainingApplicationPage() {
                       name="preferredDates"
                       value={form.preferredDates}
                       onChange={e => setForm({ ...form, preferredDates: e.target.value })}
-                      placeholder="e.g., Next month, or Oct 15 - 20"
+                      placeholder={t('trainingApplication.datesPlaceholder')}
                       required
                     />
                   </div>
@@ -360,28 +361,28 @@ export default function TrainingApplicationPage() {
                   {/* Special Requirements */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <FileText size={14} /> Special requirements <span style={{ color: '#94a3b8', fontWeight: 400 }}>(Optional)</span>
+                      <FileText size={14} /> {t('trainingApplication.specialRequirements')} <span style={{ color: '#94a3b8', fontWeight: 400 }}>({t('trainingApplication.optional')})</span>
                     </label>
                     <textarea
                       className="tap-textarea"
                       name="specialRequirements"
                       value={form.specialRequirements}
                       onChange={e => setForm({ ...form, specialRequirements: e.target.value })}
-                      placeholder="Specific focus areas, skill level, online or on-site…"
+                      placeholder={t('trainingApplication.specialPlaceholder')}
                     />
                   </div>
 
                   {/* Additional Message */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <FileText size={14} /> Additional message <span style={{ color: '#94a3b8', fontWeight: 400 }}>(Optional)</span>
+                      <FileText size={14} /> {t('trainingApplication.additionalMessage')} <span style={{ color: '#94a3b8', fontWeight: 400 }}>({t('trainingApplication.optional')})</span>
                     </label>
                     <textarea
                       className="tap-textarea"
                       name="message"
                       value={form.message}
                       onChange={e => setForm({ ...form, message: e.target.value })}
-                      placeholder="Any additional context for our instructors…"
+                      placeholder={t('trainingApplication.messagePlaceholder')}
                     />
                   </div>
                 </div>
@@ -390,7 +391,7 @@ export default function TrainingApplicationPage() {
                 <div className="tap-action-row">
                   <div className="tap-security-note">
                     <ShieldCheck size={16} color="#16a34a" />
-                    <span>Secure application • We reply within 24–48 hours</span>
+                    <span>{t('trainingApplication.secureNote', { time: t('trainingApplication.responseTime') })}</span>
                   </div>
 
                   <button
@@ -401,11 +402,11 @@ export default function TrainingApplicationPage() {
                     {submitting ? (
                       <>
                         <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
-                        Submitting…
+                        {t('trainingApplication.submitting')}
                       </>
                     ) : (
                       <>
-                        Submit Training Application <ArrowRight size={15} />
+                        {t('trainingApplication.submit')} <ArrowRight size={15} />
                       </>
                     )}
                   </button>

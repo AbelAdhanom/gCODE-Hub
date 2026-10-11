@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Clock, User, Calendar, CheckCircle, Phone, Mail, MapPin, Star, FileText, Target, Lightbulb, Users, Award } from 'lucide-react';
 import { publicApi } from '../../services/publicApi';
 import { isNetworkError } from '../../services/publicApi';
+import { formatDate } from '../../utils';
 import './ConsultationDetailPage.css';
 
 export default function ConsultationDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [consultation, setConsultation] = useState(null);
@@ -29,7 +32,7 @@ export default function ConsultationDetailPage() {
         setRelatedConsultations(related);
       } catch (err) {
         if (!isNetworkError(err)) {
-          setError(err.message || 'Failed to load consultation details');
+          setError(err.message || t('consultationDetail.loadError'));
         }
       } finally {
         setLoading(false);
@@ -37,14 +40,14 @@ export default function ConsultationDetailPage() {
     };
 
     if (id) loadConsultation();
-  }, [id]);
+  }, [id, t]);
 
   if (loading) {
     return (
       <div className="wave-bg" style={{ paddingTop: 32 }}>
         <div className="page-container" style={{ textAlign: 'center', padding: '100px 0' }}>
           <div className="spinner" />
-          <p style={{ color: '#64748b', marginTop: 16 }}>Loading consultation details...</p>
+          <p style={{ color: '#64748b', marginTop: 16 }}>{t('consultationDetail.loading')}</p>
         </div>
       </div>
     );
@@ -55,9 +58,9 @@ export default function ConsultationDetailPage() {
       <div className="wave-bg" style={{ paddingTop: 32 }}>
         <div className="page-container" style={{ textAlign: 'center', padding: '80px 20px' }}>
           <div style={{ fontSize: '4rem', marginBottom: 20 }}>🔍</div>
-          <h1 style={{ fontSize: '2rem', marginBottom: 12, color: '#1f2937' }}>Consultation Not Found</h1>
+          <h1 style={{ fontSize: '2rem', marginBottom: 12, color: '#1f2937' }}>{t('consultationDetail.notFound')}</h1>
           <p style={{ color: '#64748b', marginBottom: 32, maxWidth: 500, margin: '0 auto 32px' }}>
-            {error || 'The consultation you are looking for does not exist or has been removed.'}
+            {error || t('consultationDetail.notFoundText')}
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link
@@ -65,14 +68,14 @@ export default function ConsultationDetailPage() {
               className="btn btn-primary"
               style={{ textDecoration: 'none' }}
             >
-              Browse Consultations
+              {t('consultationDetail.browse')}
             </Link>
             <button
               onClick={() => navigate(-1)}
               className="btn btn-ghost"
               style={{ textDecoration: 'none' }}
             >
-              Go Back
+              {t('consultationDetail.goBack')}
             </button>
           </div>
         </div>
@@ -81,10 +84,10 @@ export default function ConsultationDetailPage() {
   }
 
   const benefits = [
-    { icon: Target, title: 'Personalized Approach', description: 'Tailored solutions specific to your business needs and challenges' },
-    { icon: Lightbulb, title: 'Expert Insights', description: 'Access to industry experts with proven track records' },
-    { icon: Users, title: 'Collaborative Process', description: 'Work together with our team to develop actionable strategies' },
-    { icon: Award, title: 'Measurable Results', description: 'Focus on outcomes that drive real business value' },
+    { icon: Target, title: t('consultationDetail.benefits.personalized'), description: t('consultationDetail.benefits.personalizedText') },
+    { icon: Lightbulb, title: t('consultationDetail.benefits.expert'), description: t('consultationDetail.benefits.expertText') },
+    { icon: Users, title: t('consultationDetail.benefits.collaborative'), description: t('consultationDetail.benefits.collaborativeText') },
+    { icon: Award, title: t('consultationDetail.benefits.results'), description: t('consultationDetail.benefits.resultsText') },
   ];
 
   const getStatusClass = (status) => {
@@ -107,18 +110,18 @@ export default function ConsultationDetailPage() {
           className="btn btn-ghost btn-sm"
           style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginBottom: 24 }}
         >
-          <ArrowLeft size={15} /> Back to Consultations
+          <ArrowLeft size={15} /> {t('consultationDetail.back')}
         </Link>
 
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           {/* Header Section */}
           <div style={{ marginBottom: 40 }}>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-              <span className="badge badge-slate">{consultation.category || 'Consultation'}</span>
-              <span className="badge badge-teal">{consultation.duration || '60 minutes'}</span>
+              <span className="badge badge-slate">{consultation.category || t('consultationFlow.defaultCategory')}</span>
+              <span className="badge badge-teal">{consultation.duration || t('consultationFlow.defaultDuration')}</span>
               {consultation.status && (
                 <span className={`consultation-status-badge ${getStatusClass(consultation.status)}`}>
-                  {consultation.status.replace('_', ' ').toUpperCase()}
+                  {t(`myConsultations.status.${consultation.status}`, { defaultValue: consultation.status.replace('_', ' ') }).toUpperCase()}
                 </span>
               )}
             </div>
@@ -136,15 +139,15 @@ export default function ConsultationDetailPage() {
             <div>
               {/* Description Section */}
               <div className="card" style={{ padding: 32, marginBottom: 24 }}>
-                <h2 style={{ color: '#030359', marginBottom: 16, fontSize: '1.5rem' }}>About This Consultation</h2>
+                <h2 style={{ color: '#030359', marginBottom: 16, fontSize: '1.5rem' }}>{t('consultationDetail.about')}</h2>
                 <p style={{ color: '#475569', lineHeight: 1.8, fontSize: '1.05rem' }}>
-                  {consultation.description || 'Get expert guidance and support for your specific needs. Our consultations are designed to provide actionable insights and practical solutions.'}
+                  {consultation.description || t('consultationDetail.descriptionFallback')}
                 </p>
               </div>
 
               {/* Benefits Section */}
               <div className="card" style={{ padding: 32, marginBottom: 24 }}>
-                <h2 style={{ color: '#030359', marginBottom: 24, fontSize: '1.5rem' }}>What You'll Gain</h2>
+                <h2 style={{ color: '#030359', marginBottom: 24, fontSize: '1.5rem' }}>{t('consultationDetail.benefitsTitle')}</h2>
                 <div style={{ display: 'grid', gap: 20 }}>
                   {benefits.map((benefit, index) => (
                     <div key={index} className="benefit-card" style={{ display: 'flex', gap: 16, alignItems: 'start' }}>
@@ -171,26 +174,26 @@ export default function ConsultationDetailPage() {
 
               {/* Consultant Information */}
               <div className="card" style={{ padding: 32, marginBottom: 24 }}>
-                <h2 style={{ color: '#030359', marginBottom: 20, fontSize: '1.5rem' }}>Your Consultant</h2>
+                <h2 style={{ color: '#030359', marginBottom: 20, fontSize: '1.5rem' }}>{t('consultationDetail.consultant')}</h2>
                 <div style={{ display: 'flex', gap: 20, alignItems: 'center', marginBottom: 20 }}>
                   <div className="consultant-avatar">
                     {consultation.consultant?.charAt(0) || 'G'}
                   </div>
                   <div>
                     <h3 style={{ color: '#1f2937', marginBottom: 4, fontSize: '1.2rem' }}>
-                      {consultation.consultant || 'gCODE Hub Advisory Team'}
+                      {consultation.consultant || t('consultationDetail.advisoryTeam')}
                     </h3>
-                    <p style={{ color: '#64748b', fontSize: '0.95rem' }}>Expert Consultant</p>
+                    <p style={{ color: '#64748b', fontSize: '0.95rem' }}>{t('consultationDetail.expertConsultant')}</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#64748b' }}>
                     <Star size={16} color="#f27c22" fill="#f27c22" />
-                    <span>4.9 Rating</span>
+                    <span>{t('consultationDetail.rating')}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#64748b' }}>
                     <Users size={16} />
-                    <span>50+ Consultations</span>
+                    <span>{t('consultationDetail.consultationsCount')}</span>
                   </div>
                 </div>
               </div>
@@ -198,7 +201,7 @@ export default function ConsultationDetailPage() {
               {/* Related Consultations */}
               {relatedConsultations.length > 0 && (
                 <div className="card" style={{ padding: 32 }}>
-                  <h2 style={{ color: '#030359', marginBottom: 20, fontSize: '1.5rem' }}>Related Consultations</h2>
+                  <h2 style={{ color: '#030359', marginBottom: 20, fontSize: '1.5rem' }}>{t('consultationDetail.related')}</h2>
                   <div style={{ display: 'grid', gap: 16 }}>
                     {relatedConsultations.map(related => (
                       <Link
@@ -234,22 +237,22 @@ export default function ConsultationDetailPage() {
             <aside>
               {/* Booking Card */}
               <div className="card booking-sidebar" style={{ padding: 28, position: 'sticky', top: 100, marginBottom: 24 }}>
-                <h3 style={{ color: '#030359', marginBottom: 20, fontSize: '1.3rem' }}>Book This Consultation</h3>
+                <h3 style={{ color: '#030359', marginBottom: 20, fontSize: '1.3rem' }}>{t('consultationDetail.book')}</h3>
                 
                 <div style={{ display: 'grid', gap: 16, marginBottom: 24 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <Clock size={20} color="#f27c22" />
                     <div>
-                      <span style={{ display: 'block', fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>Duration</span>
-                      <strong style={{ color: '#1f2937' }}>{consultation.duration || '60 minutes'}</strong>
+                      <span style={{ display: 'block', fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>{t('consultationFlow.duration')}</span>
+                      <strong style={{ color: '#1f2937' }}>{consultation.duration || t('consultationFlow.defaultDuration')}</strong>
                     </div>
                   </div>
                   
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <User size={20} color="#f27c22" />
                     <div>
-                      <span style={{ display: 'block', fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>Format</span>
-                      <strong style={{ color: '#1f2937' }}>One-on-One Session</strong>
+                      <span style={{ display: 'block', fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>{t('consultationDetail.format')}</span>
+                      <strong style={{ color: '#1f2937' }}>{t('consultationDetail.oneOnOne')}</strong>
                     </div>
                   </div>
 
@@ -257,8 +260,8 @@ export default function ConsultationDetailPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <Calendar size={20} color="#f27c22" />
                       <div>
-                        <span style={{ display: 'block', fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>Available From</span>
-                        <strong style={{ color: '#1f2937' }}>{new Date(consultation.preferredDate).toLocaleDateString()}</strong>
+                        <span style={{ display: 'block', fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>{t('consultationDetail.availableFrom')}</span>
+                        <strong style={{ color: '#1f2937' }}>{formatDate(consultation.preferredDate)}</strong>
                       </div>
                     </div>
                   )}
@@ -269,17 +272,17 @@ export default function ConsultationDetailPage() {
                   className="btn btn-primary"
                   style={{ width: '100%', justifyContent: 'center', marginBottom: 12 }}
                 >
-                  Apply for Consultation
+                  {t('consultationDetail.apply')}
                 </Link>
                 
                 <p style={{ textAlign: 'center', color: '#64748b', fontSize: '0.85rem' }}>
-                  Free cancellation up to 24 hours before
+                  {t('consultationDetail.cancellation')}
                 </p>
               </div>
 
               {/* Contact Information */}
               <div className="card" style={{ padding: 24 }}>
-                <h3 style={{ color: '#030359', marginBottom: 16, fontSize: '1.1rem' }}>Need Help?</h3>
+                <h3 style={{ color: '#030359', marginBottom: 16, fontSize: '1.1rem' }}>{t('consultationDetail.needHelp')}</h3>
                 <div style={{ display: 'grid', gap: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#64748b' }}>
                     <Phone size={16} />

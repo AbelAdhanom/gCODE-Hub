@@ -20,6 +20,14 @@ i18n
     interpolation: {
       escapeValue: false, // React already safeguards from xss
     },
+    react: {
+      useSuspense: false,
+      bindI18n: 'languageChanged',
+      bindI18nStore: '',
+      transEmptyNodeValue: '',
+      transSupportBasicHtmlNodes: true,
+      transKeepBasicHtmlNodesFor: ['br', 'strong', 'i'],
+    },
   });
 
 export default i18n;

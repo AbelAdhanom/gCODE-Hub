@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeft, Download, Calendar, Banknote, CheckCircle, 
   FileText, Loader2, ExternalLink, Sparkles, Building2, 
@@ -78,6 +79,7 @@ startxref
 }
 
 export default function TenderDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const [tender, setTender] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -104,16 +106,16 @@ export default function TenderDetailPage() {
             id: res.id,
             slug: res.slug || res.id,
             title: res.title,
-            category: res.category || res.department || 'Technology',
+            category: res.category || res.department || t('tenderDetail.technology'),
             refNumber: res.referenceNumber || 'TNR',
             deadline: res.deadline,
-            budget: res.estimatedBudget ? `ETB ${Number(res.estimatedBudget).toLocaleString()}` : (res.budget || 'Negotiable'),
+            budget: res.estimatedBudget ? `ETB ${Number(res.estimatedBudget).toLocaleString()}` : (res.budget || t('tenderDetail.negotiable')),
             description: res.description,
             requirements: res.requiredDocuments || [
-              'Valid business license & tax registration (TIN/VAT)',
-              'Minimum 3 years demonstrable experience in relevant domain',
-              'Audited financial statements for the past 2 years',
-              'Certificate of professional competence from relevant authority',
+              t('tenderDetail.defaultRequirements.license'),
+              t('tenderDetail.defaultRequirements.experience'),
+              t('tenderDetail.defaultRequirements.financial'),
+              t('tenderDetail.defaultRequirements.certificate'),
             ],
             documents: res.legalDocuments?.length ? res.legalDocuments : [
               'Technical-Specifications.pdf',
@@ -138,7 +140,7 @@ export default function TenderDetailPage() {
       <div className="tap-page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', padding: '60px 20px' }}>
           <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#f27c22', margin: '0 auto 16px' }} />
-          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>Loading tender details…</p>
+          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>{t('tenderDetail.loading')}</p>
         </div>
       </div>
     );
@@ -150,10 +152,10 @@ export default function TenderDetailPage() {
 
   const validate = () => {
     const e = {};
-    if (!form.company.trim()) e.company = 'Company name is required';
-    if (!form.contact.trim()) e.contact = 'Primary contact name is required';
-    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = 'Valid email is required';
-    if (proposalFiles.length === 0) e.proposal = 'Please upload your proposal document';
+    if (!form.company.trim()) e.company = t('tenderDetail.errors.company');
+    if (!form.contact.trim()) e.contact = t('tenderDetail.errors.contact');
+    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = t('tenderDetail.errors.email');
+    if (proposalFiles.length === 0) e.proposal = t('tenderDetail.errors.proposal');
     return e;
   };
 
@@ -199,26 +201,25 @@ export default function TenderDetailPage() {
             <div className="tap-success__icon">
               <CheckCircle size={38} />
             </div>
-            <h2 className="tap-success__title">Proposal Submitted!</h2>
+            <h2 className="tap-success__title">{t('tenderDetail.confirmTitle')}</h2>
             <p className="tap-success__msg">
-              Your proposal for <strong>"{tender.title}"</strong> ({tender.refNumber}) has been securely logged. 
-              Our procurement evaluation committee will review all submissions following the closing deadline.
+              {t('tenderDetail.confirmMessage', { title: tender.title, reference: tender.refNumber })}
             </p>
             {refNumber && (
               <div className="tap-ref-box">
-                <div className="tap-ref-lbl">Bid Reference Number</div>
+                <div className="tap-ref-lbl">{t('tenderDetail.bidReference')}</div>
                 <div className="tap-ref-val">{refNumber}</div>
                 <small style={{ display: 'block', color: '#166534', marginTop: 4, fontSize: '0.78rem' }}>
-                  Please save this reference number for all procurement communications.
+                  {t('tenderDetail.keepReference')}
                 </small>
               </div>
             )}
             <div className="tap-success-actions">
               <Link to="/tenders" className="tap-back-btn">
-                ← All Tenders
+                ← {t('tenderDetail.allTenders')}
               </Link>
               <Link to="/my-applications" className="tap-submit-btn" style={{ textDecoration: 'none' }}>
-                View My Submissions <ArrowRight size={14} />
+                {t('tenderDetail.mySubmissions')} <ArrowRight size={14} />
               </Link>
             </div>
           </div>
@@ -235,10 +236,10 @@ export default function TenderDetailPage() {
           {/* Top Bar */}
           <div className="tap-topbar">
             <button className="tap-back-btn" onClick={() => setStep('detail')}>
-              <ArrowLeft size={15} /> Back to Tender Details
+              <ArrowLeft size={15} /> {t('tenderDetail.backToDetails')}
             </button>
             <div className="tap-badge">
-              <Sparkles size={13} /> Tender Bid Submission
+              <Sparkles size={13} /> {t('tenderDetail.submissionBadge')}
             </div>
           </div>
 
@@ -265,29 +266,29 @@ export default function TenderDetailPage() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', color: days <= 7 ? '#dc2626' : '#475569', fontWeight: days <= 7 ? 600 : 400 }}>
                   <Calendar size={14} color={days <= 7 ? '#dc2626' : '#f27c22'} />
-                  <span>Closes {formatDate(tender.deadline)} ({days > 0 ? `${days}d left` : 'Today'})</span>
+                  <span>{t('tenderDetail.closes', { date: formatDate(tender.deadline) })} ({days > 0 ? t('tenderDetail.daysLeft', { count: days }) : t('tenderDetail.today')})</span>
                 </div>
               </div>
 
               <div className="tap-perks">
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Formal procurement evaluation process</span>
+                  <span>{t('tenderDetail.perks.evaluation')}</span>
                 </div>
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Transparent opening &amp; scoring</span>
+                  <span>{t('tenderDetail.perks.transparent')}</span>
                 </div>
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Encrypted proposal storage</span>
+                  <span>{t('tenderDetail.perks.secure')}</span>
                 </div>
               </div>
 
               <div className="tap-sidebar__help">
-                <strong>Procurement Support</strong>
+                <strong>{t('tenderDetail.support')}</strong>
                 <p style={{ margin: '4px 0 0', color: '#64748b' }}>
-                  Need tender document clarification? Email procurement@gcode.et.
+                  {t('tenderDetail.supportText')}
                 </p>
               </div>
             </aside>
@@ -295,9 +296,9 @@ export default function TenderDetailPage() {
             {/* Form Card */}
             <main className="tap-card">
               <div className="tap-card__header">
-                <h1 className="tap-card__title">Submit Bid Proposal</h1>
+                <h1 className="tap-card__title">{t('tenderDetail.submitTitle')}</h1>
                 <p className="tap-card__subtitle">
-                  Tender Reference: <strong>{tender.refNumber}</strong> — Enter company details and upload required bid documents.
+                  {t('tenderDetail.formSubtitle', { reference: tender.refNumber })}
                 </p>
               </div>
 
@@ -306,12 +307,12 @@ export default function TenderDetailPage() {
                   {/* Company Name */}
                   <div className="tap-form-group full-width">
                     <label className="tap-label">
-                      <Building2 size={14} /> Company / Organization Name <span className="req">*</span>
+                      <Building2 size={14} /> {t('tenderDetail.company')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
                       className={`tap-input ${errors.company ? 'error' : ''}`}
-                      placeholder="e.g., Acme Technologies PLC"
+                      placeholder={t('tenderDetail.companyPlaceholder')}
                       value={form.company}
                       onChange={e => setForm(p => ({ ...p, company: e.target.value }))}
                       required
@@ -322,7 +323,7 @@ export default function TenderDetailPage() {
                   {/* Registration Number */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <FileText size={14} /> Registration / TIN Number
+                      <FileText size={14} /> {t('tenderDetail.registrationNumber')}
                     </label>
                     <input
                       type="text"
@@ -336,30 +337,30 @@ export default function TenderDetailPage() {
                   {/* Domain Experience */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Building2 size={14} /> Years in Business
+                      <Building2 size={14} /> {t('tenderDetail.yearsInBusiness')}
                     </label>
                     <select
                       className="tap-select"
                       value={form.experience}
                       onChange={e => setForm(p => ({ ...p, experience: e.target.value }))}
                     >
-                      <option value="">Select experience…</option>
-                      <option value="1-2 years">1–2 years</option>
-                      <option value="3-5 years">3–5 years</option>
-                      <option value="6-10 years">6–10 years</option>
-                      <option value="10+ years">10+ years</option>
+                      <option value="">{t('tenderDetail.selectExperience')}</option>
+                      <option value="1-2 years">{t('tenderDetail.experienceOptions.oneToTwo')}</option>
+                      <option value="3-5 years">{t('tenderDetail.experienceOptions.threeToFive')}</option>
+                      <option value="6-10 years">{t('tenderDetail.experienceOptions.sixToTen')}</option>
+                      <option value="10+ years">{t('tenderDetail.experienceOptions.overTen')}</option>
                     </select>
                   </div>
 
                   {/* Primary Contact */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <User size={14} /> Primary Contact Name <span className="req">*</span>
+                      <User size={14} /> {t('tenderDetail.primaryContact')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
                       className={`tap-input ${errors.contact ? 'error' : ''}`}
-                      placeholder="Contact person full name"
+                      placeholder={t('tenderDetail.contactPlaceholder')}
                       value={form.contact}
                       onChange={e => setForm(p => ({ ...p, contact: e.target.value }))}
                       required
@@ -370,7 +371,7 @@ export default function TenderDetailPage() {
                   {/* Email */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Mail size={14} /> Contact Email Address <span className="req">*</span>
+                      <Mail size={14} /> {t('tenderDetail.contactEmail')} <span className="req">*</span>
                     </label>
                     <input
                       type="email"
@@ -386,7 +387,7 @@ export default function TenderDetailPage() {
                   {/* Phone */}
                   <div className="tap-form-group full-width">
                     <label className="tap-label">
-                      <Phone size={14} /> Contact Phone Number
+                      <Phone size={14} /> {t('tenderDetail.contactPhone')}
                     </label>
                     <input
                       type="tel"
@@ -400,10 +401,10 @@ export default function TenderDetailPage() {
                   {/* Technical & Financial Proposal */}
                   <div className="tap-form-group full-width">
                     <label className="tap-label">
-                      <FileText size={14} /> Technical &amp; Financial Proposal <span className="req">*</span>
+                      <FileText size={14} /> {t('tenderDetail.proposal')} <span className="req">*</span>
                     </label>
                     <UploadZone
-                      label="Upload Proposal (PDF, DOC, DOCX, XLSX — max 10 MB)"
+                      label={t('tenderDetail.uploadProposal')}
                       accept=".pdf,.doc,.docx,.xlsx"
                       multiple
                       files={proposalFiles}
@@ -415,10 +416,10 @@ export default function TenderDetailPage() {
                   {/* Supporting Documents */}
                   <div className="tap-form-group full-width">
                     <label className="tap-label">
-                      <FileText size={14} /> Supporting Documents (Licenses, TIN, Certifications)
+                      <FileText size={14} /> {t('tenderDetail.supportingDocuments')}
                     </label>
                     <UploadZone
-                      label="Upload Supporting Documents (Optional)"
+                      label={t('tenderDetail.uploadSupporting')}
                       accept=".pdf,.doc,.docx,.jpg,.png"
                       multiple
                       files={supportDocs}
@@ -429,11 +430,11 @@ export default function TenderDetailPage() {
                   {/* Comments */}
                   <div className="tap-form-group full-width">
                     <label className="tap-label">
-                      <FileText size={14} /> Additional Comments / Clarifications <span style={{ color: '#94a3b8', fontWeight: 400 }}>(Optional)</span>
+                      <FileText size={14} /> {t('tenderDetail.comments')} <span style={{ color: '#94a3b8', fontWeight: 400 }}>({t('tenderDetail.optional')})</span>
                     </label>
                     <textarea
                       className="tap-textarea"
-                      placeholder="Any notes or scope clarifications for the tender committee…"
+                      placeholder={t('tenderDetail.commentsPlaceholder')}
                       value={form.comments}
                       onChange={e => setForm(p => ({ ...p, comments: e.target.value }))}
                     />
@@ -444,22 +445,22 @@ export default function TenderDetailPage() {
                 <div className="tap-action-row">
                   <div className="tap-security-note">
                     <ShieldCheck size={16} color="#16a34a" />
-                    <span>Confidential &amp; verified procurement submission</span>
+                    <span>{t('tenderDetail.secureSubmission')}</span>
                   </div>
 
                   <div style={{ display: 'flex', gap: 10 }}>
                     <button type="button" className="tap-back-btn" onClick={() => setStep('detail')} disabled={submitting}>
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                     <button type="submit" className="tap-submit-btn" disabled={submitting}>
                       {submitting ? (
                         <>
                           <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
-                          Submitting Bid…
+                          {t('tenderDetail.submitting')}
                         </>
                       ) : (
                         <>
-                          Submit Proposal <ArrowRight size={15} />
+                          {t('tenderDetail.submitProposal')} <ArrowRight size={15} />
                         </>
                       )}
                     </button>
@@ -480,10 +481,10 @@ export default function TenderDetailPage() {
         {/* Top bar */}
         <div className="tap-topbar">
           <Link to="/tenders" className="tap-back-btn">
-            <ArrowLeft size={15} /> All Tenders
+            <ArrowLeft size={15} /> {t('tenderDetail.allTenders')}
           </Link>
           <div className="tap-badge">
-            <Sparkles size={13} /> Procurement Tender
+            <Sparkles size={13} /> {t('tenderDetail.tenderBadge')}
           </div>
         </div>
 
@@ -492,14 +493,14 @@ export default function TenderDetailPage() {
           <div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
               <span className="pp-badge pp-badge--dept">{tender.category}</span>
-              {days <= 10 && <span className="pp-badge pp-badge--urgent">Closing Soon</span>}
+              {days <= 10 && <span className="pp-badge pp-badge--urgent">{t('tenderDetail.closingSoon')}</span>}
             </div>
 
             <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', margin: '0 0 6px', lineHeight: 1.25 }}>
               {tender.title}
             </h1>
             <p style={{ fontSize: '0.85rem', color: '#64748b', fontFamily: 'monospace', margin: '0 0 20px', fontWeight: 600 }}>
-              Ref: {tender.refNumber}
+              {t('tenderDetail.reference')}: {tender.refNumber}
             </p>
 
             <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: 24 }}>
@@ -507,27 +508,27 @@ export default function TenderDetailPage() {
                 <Banknote size={15} /> {tender.budget}
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: days <= 7 ? '#dc2626' : '#64748b', fontSize: '0.9rem' }}>
-                <Calendar size={15} /> Closes {formatDate(tender.deadline)} ({days} days)
+                <Calendar size={15} /> {t('tenderDetail.closes', { date: formatDate(tender.deadline) })} ({t('tenderDetail.daysCount', { count: days })})
               </span>
             </div>
 
             {tender.rfpUrl && (
               <div style={{ marginBottom: 20 }}>
                 <button type="button" className="tap-submit-btn" onClick={openRfpDocument} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <ExternalLink size={15} /> Open Official RFP Document
+                  <ExternalLink size={15} /> {t('tenderDetail.openRfp')}
                 </button>
               </div>
             )}
 
             {/* Scope of Work */}
             <div className="tap-card" style={{ marginBottom: 20, padding: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 12px' }}>Scope of Work</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 12px' }}>{t('tenderDetail.scope')}</h3>
               <p style={{ color: '#475569', lineHeight: 1.75, margin: 0 }}>{tender.description}</p>
             </div>
 
             {/* Requirements */}
             <div className="tap-card" style={{ marginBottom: 20, padding: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 14px' }}>Eligibility Requirements</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 14px' }}>{t('tenderDetail.eligibility')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {tender.requirements.map(r => (
                   <div key={r} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
@@ -540,9 +541,9 @@ export default function TenderDetailPage() {
 
             {/* Tender Documents */}
             <div className="tap-card" style={{ padding: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>Tender Documents</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>{t('tenderDetail.documents')}</h3>
               <p style={{ fontSize: '0.86rem', color: '#64748b', margin: '0 0 16px' }}>
-                Download and review all technical documents before submitting your proposal.
+                {t('tenderDetail.documentsText')}
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {tender.documents.map(doc => {
@@ -568,7 +569,7 @@ export default function TenderDetailPage() {
                         <FileText size={18} color="#ea580c" />
                         <div>
                           <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0f172a' }}>{doc}</div>
-                          <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>PDF Document</div>
+                          <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>{t('tenderDetail.pdfDocument')}</div>
                         </div>
                       </div>
                       <div style={{ color: '#ea580c' }}>
@@ -584,9 +585,9 @@ export default function TenderDetailPage() {
           {/* Sticky Bid Action Card */}
           <div style={{ position: 'sticky', top: 90 }}>
             <div className="tap-card" style={{ padding: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>Submit a Bid</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>{t('tenderDetail.submitBid')}</h3>
               <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0 0 18px', lineHeight: 1.6 }}>
-                Submit technical and financial proposals before the deadline.
+                {t('tenderDetail.submitBidText')}
               </p>
 
               <div style={{
@@ -597,13 +598,13 @@ export default function TenderDetailPage() {
                 marginBottom: 18
               }}>
                 <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 700, marginBottom: 2 }}>
-                  Submission Deadline
+                  {t('tenderDetail.deadline')}
                 </div>
                 <div style={{ fontWeight: 800, color: days <= 7 ? '#dc2626' : '#c2410c', fontSize: '1rem' }}>
                   {formatDate(tender.deadline)}
                 </div>
                 <div style={{ fontSize: '0.78rem', color: days <= 7 ? '#dc2626' : '#ea580c', marginTop: 2 }}>
-                  {days > 0 ? `${days} days remaining` : 'Closing today'}
+                  {days > 0 ? t('tenderDetail.daysRemaining', { count: days }) : t('tenderDetail.closingToday')}
                 </div>
               </div>
 
@@ -612,11 +613,11 @@ export default function TenderDetailPage() {
                 style={{ width: '100%', marginBottom: 12 }} 
                 onClick={() => setStep('submit')}
               >
-                Submit Proposal <ArrowRight size={15} />
+                {t('tenderDetail.submitProposal')} <ArrowRight size={15} />
               </button>
 
               <p style={{ fontSize: '0.76rem', color: '#94a3b8', textAlign: 'center', margin: 0 }}>
-                Late submissions will not be accepted.
+                {t('tenderDetail.lateNotice')}
               </p>
             </div>
           </div>

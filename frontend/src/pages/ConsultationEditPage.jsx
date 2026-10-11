@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Calendar, CheckCircle2, Clock, MessageSquare, Phone, Save, ArrowLeft, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 export default function ConsultationEditPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -23,7 +25,7 @@ export default function ConsultationEditPage() {
   const loadConsultation = async () => {
     const token = localStorage.getItem('auth_token');
     if (!token) {
-      setError('Authentication required');
+      setError(t('consultationManagement.authRequired'));
       setLoading(false);
       return;
     }
@@ -36,7 +38,7 @@ export default function ConsultationEditPage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to load consultation');
+        throw new Error(t('consultationManagement.errors.load'));
       }
 
       const data = await response.json();
@@ -48,7 +50,7 @@ export default function ConsultationEditPage() {
         attachmentUrl: data.attachmentUrl || '',
       });
     } catch (err) {
-      setError(err.message || 'Failed to load consultation');
+      setError(err.message || t('consultationManagement.errors.load'));
     } finally {
       setLoading(false);
     }
@@ -56,7 +58,7 @@ export default function ConsultationEditPage() {
 
   useEffect(() => {
     loadConsultation();
-  }, [id]);
+  }, [id, t]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -65,27 +67,27 @@ export default function ConsultationEditPage() {
 
   const validateForm = () => {
     if (!formData.subject.trim()) {
-      setError('Subject is required');
+      setError(t('consultationManagement.errors.subject'));
       return false;
     }
     if (formData.subject.length > 255) {
-      setError('Subject must be less than 255 characters');
+      setError(t('consultationManagement.errors.subjectLength'));
       return false;
     }
     if (!formData.description.trim()) {
-      setError('Description is required');
+      setError(t('consultationManagement.errors.description'));
       return false;
     }
     if (formData.contactPhone && !/^\+?[0-9\s().-]{7,20}$/.test(formData.contactPhone.trim())) {
-      setError('Please enter a valid phone number');
+      setError(t('consultationManagement.errors.phone'));
       return false;
     }
     if (formData.preferredDate && new Date(formData.preferredDate) < new Date()) {
-      setError('Preferred date must be in the future');
+      setError(t('consultationManagement.errors.futureDate'));
       return false;
     }
     if (formData.attachmentUrl && !/^(https?:\/\/)?[\w\-]+(\.[\w\-]+)+[/#?]?.*$/.test(formData.attachmentUrl.trim())) {
-      setError('Please enter a valid URL for attachment');
+      setError(t('consultationManagement.errors.url'));
       return false;
     }
     return true;
@@ -110,12 +112,12 @@ export default function ConsultationEditPage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to update consultation');
+        throw new Error(t('consultationManagement.errors.update'));
       }
 
       setSuccess(true);
     } catch (err) {
-      setError(err.message || 'Failed to update consultation');
+      setError(err.message || t('consultationManagement.errors.update'));
     } finally {
       setSubmitting(false);
     }
@@ -126,7 +128,7 @@ export default function ConsultationEditPage() {
       <div className="page-container">
         <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
           <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
-          <p>Loading consultation details…</p>
+          <p>{t('consultationManagement.loading')}</p>
         </div>
       </div>
     );
@@ -137,9 +139,9 @@ export default function ConsultationEditPage() {
       <div className="page-container">
         <div className="card" style={{ padding: 48, textAlign: 'center', maxWidth: 600, margin: '0 auto' }}>
           <CheckCircle2 size={64} color="#10b981" style={{ marginBottom: 24 }} />
-          <h2 style={{ color: '#030359', marginBottom: 8 }}>Consultation Updated!</h2>
+          <h2 style={{ color: '#030359', marginBottom: 8 }}>{t('consultationManagement.editSuccessTitle')}</h2>
           <p style={{ color: '#64748b', marginBottom: 24 }}>
-            Your consultation request has been updated successfully.
+            {t('consultationManagement.editSuccessMessage')}
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
             <button 
@@ -148,7 +150,7 @@ export default function ConsultationEditPage() {
               style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
             >
               <MessageSquare size={14} />
-              View My Consultations
+              {t('myConsultations.title')}
             </button>
             <button 
               className="btn btn-secondary" 
@@ -156,7 +158,7 @@ export default function ConsultationEditPage() {
               style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
             >
               <ArrowLeft size={14} />
-              Back to Consultations
+              {t('consultationManagement.backConsultations')}
             </button>
           </div>
         </div>
@@ -169,10 +171,10 @@ export default function ConsultationEditPage() {
       <div className="page-header">
         <Link to="/my-consultations" className="btn btn-ghost btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
           <ArrowLeft size={14} />
-          Back to My Consultations
+          {t('consultationManagement.backMyConsultations')}
         </Link>
-        <h1 className="page-title">Edit Consultation</h1>
-        <p style={{ color: '#64748b' }}>Update your consultation request details</p>
+        <h1 className="page-title">{t('consultationManagement.editTitle')}</h1>
+        <p style={{ color: '#64748b' }}>{t('consultationManagement.editSubtitle')}</p>
       </div>
 
       <div className="card" style={{ maxWidth: 800, margin: '0 auto' }}>
@@ -185,14 +187,14 @@ export default function ConsultationEditPage() {
 
         <form onSubmit={handleSubmit} className="form-group">
           <div className="form-group">
-            <label htmlFor="subject">Subject *</label>
+            <label htmlFor="subject">{t('consultationManagement.subject')} *</label>
             <input
               type="text"
               id="subject"
               name="subject"
               value={formData.subject}
               onChange={handleChange}
-              placeholder="Enter consultation subject"
+              placeholder={t('consultationManagement.subjectPlaceholder')}
               className="input"
               required
               maxLength={255}
@@ -200,13 +202,13 @@ export default function ConsultationEditPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="description">Description *</label>
+            <label htmlFor="description">{t('consultationManagement.description')} *</label>
             <textarea
               id="description"
               name="description"
               value={formData.description}
               onChange={handleChange}
-              placeholder="Describe your consultation needs, goals, or questions..."
+              placeholder={t('consultationManagement.descriptionPlaceholder')}
               className="textarea"
               rows={6}
               required
@@ -214,7 +216,7 @@ export default function ConsultationEditPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="contactPhone">Phone Number</label>
+            <label htmlFor="contactPhone">{t('consultationManagement.phone')}</label>
             <input
               type="tel"
               id="contactPhone"
@@ -227,7 +229,7 @@ export default function ConsultationEditPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="preferredDate">Preferred Date</label>
+            <label htmlFor="preferredDate">{t('consultationManagement.preferredDate')}</label>
             <input
               type="date"
               id="preferredDate"
@@ -240,7 +242,7 @@ export default function ConsultationEditPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="attachmentUrl">Attachment URL (Optional)</label>
+            <label htmlFor="attachmentUrl">{t('consultationManagement.attachment')}</label>
             <input
               type="url"
               id="attachmentUrl"
@@ -262,12 +264,12 @@ export default function ConsultationEditPage() {
               {submitting ? (
                 <>
                   <Clock size={14} style={{ animation: 'spin 0.8s linear infinite' }} />
-                  Updating...
+                  {t('consultationManagement.updating')}
                 </>
               ) : (
                 <>
                   <Save size={14} />
-                  Update Consultation
+                  {t('consultationManagement.update')}
                 </>
               )}
             </button>
@@ -278,7 +280,7 @@ export default function ConsultationEditPage() {
               style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
             >
               <ArrowLeft size={14} />
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </form>

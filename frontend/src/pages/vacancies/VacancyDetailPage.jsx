@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeft, MapPin, Clock, Banknote, CheckCircle, Briefcase, 
   Sparkles, ShieldCheck, ArrowRight, User, Mail, Phone, Globe, 
@@ -11,6 +12,7 @@ import { vacanciesApi } from '../../services/vacanciesApi';
 import '../styles/pages-shared.css';
 
 export default function VacancyDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const [vacancy, setVacancy] = useState(null);
   const [loadingVacancy, setLoadingVacancy] = useState(true);
@@ -52,7 +54,7 @@ export default function VacancyDetailPage() {
       <div className="tap-page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', padding: '60px 20px' }}>
           <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#f27c22', margin: '0 auto 16px' }} />
-          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>Loading vacancy details…</p>
+          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>{t('vacancyDetail.loading')}</p>
         </div>
       </div>
     );
@@ -68,12 +70,12 @@ export default function VacancyDetailPage() {
 
   const validate = () => {
     const e = {};
-    if (!form.firstName.trim()) e.firstName = 'First name is required.';
-    if (!form.lastName.trim()) e.lastName = 'Last name is required.';
-    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = 'Valid email is required.';
-    if (!form.phone.trim()) e.phone = 'Phone number is required.';
-    if (cvFiles.length === 0) e.cv = 'Please upload your CV.';
-    if (!form.coverLetter.trim() || form.coverLetter.length < 50) e.coverLetter = 'Cover letter must be at least 50 characters.';
+    if (!form.firstName.trim()) e.firstName = t('vacancyDetail.errors.firstName');
+    if (!form.lastName.trim()) e.lastName = t('vacancyDetail.errors.lastName');
+    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = t('vacancyDetail.errors.email');
+    if (!form.phone.trim()) e.phone = t('vacancyDetail.errors.phone');
+    if (cvFiles.length === 0) e.cv = t('vacancyDetail.errors.cv');
+    if (!form.coverLetter.trim() || form.coverLetter.length < 50) e.coverLetter = t('vacancyDetail.errors.coverLetter');
     return e;
   };
 
@@ -108,7 +110,7 @@ export default function VacancyDetailPage() {
       setStep('confirm');
     } catch (err) {
       console.error('Application submission failed:', err);
-      setSubmissionError(err.message || 'Unable to submit your application. Please try again.');
+      setSubmissionError(err.message || t('vacancyDetail.errors.submit'));
     } finally {
       setSubmitting(false);
     }
@@ -123,26 +125,26 @@ export default function VacancyDetailPage() {
             <div className="tap-success__icon">
               <CheckCircle size={38} />
             </div>
-            <h2 className="tap-success__title">Application Submitted!</h2>
+            <h2 className="tap-success__title">{t('vacancyDetail.confirmTitle')}</h2>
             <p className="tap-success__msg">
               Your application for <strong>"{vacancy.title}"</strong> has been received. 
-              Our recruitment team will review your application and reach out to shortlisted candidates within <strong>5–7 business days</strong>.
+              {t('vacancyDetail.confirmMessage')} <strong>{t('vacancyDetail.reviewTime')}</strong>.
             </p>
             {refNumber && (
               <div className="tap-ref-box">
-                <div className="tap-ref-lbl">Application Reference Number</div>
+                <div className="tap-ref-lbl">{t('vacancyDetail.referenceNumber')}</div>
                 <div className="tap-ref-val">{refNumber}</div>
                 <small style={{ display: 'block', color: '#166534', marginTop: 4, fontSize: '0.78rem' }}>
-                  Keep this code for your reference when inquiring about this application.
+                  {t('vacancyDetail.keepReference')}
                 </small>
               </div>
             )}
             <div className="tap-success-actions">
               <Link to="/vacancies" className="tap-back-btn">
-                ← All Vacancies
+                ← {t('vacancyDetail.allVacancies')}
               </Link>
               <Link to="/my-applications" className="tap-submit-btn" style={{ textDecoration: 'none' }}>
-                Track My Applications <ArrowRight size={14} />
+                {t('vacancyDetail.trackApplications')} <ArrowRight size={14} />
               </Link>
             </div>
           </div>
@@ -159,10 +161,10 @@ export default function VacancyDetailPage() {
           {/* Top Bar */}
           <div className="tap-topbar">
             <button className="tap-back-btn" onClick={() => setStep('detail')}>
-              <ArrowLeft size={15} /> Back to Job Details
+              <ArrowLeft size={15} /> {t('vacancyDetail.backToDetails')}
             </button>
             <div className="tap-badge">
-              <Sparkles size={13} /> Job Application
+              <Sparkles size={13} /> {t('vacancyDetail.applicationBadge')}
             </div>
           </div>
 
@@ -174,7 +176,7 @@ export default function VacancyDetailPage() {
                   <Briefcase size={24} />
                 </div>
                 <div>
-                  <span className="tap-sidebar__cat">{vacancy.department || 'Open Position'}</span>
+                  <span className="tap-sidebar__cat">{vacancy.department || t('vacancyDetail.openPosition')}</span>
                   <h3 className="tap-sidebar__title">{vacancy.title}</h3>
                 </div>
               </div>
@@ -191,7 +193,7 @@ export default function VacancyDetailPage() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', color: days <= 7 ? '#dc2626' : '#475569', fontWeight: days <= 7 ? 600 : 400 }}>
                   <Clock size={14} color={days <= 7 ? '#dc2626' : '#f27c22'} />
-                  <span>Closes {formatDate(vacancy.deadline)} ({days > 0 ? `${days} days left` : 'Closing today'})</span>
+                  <span>{t('vacancyDetail.closes', { date: formatDate(vacancy.deadline) })} ({days > 0 ? t('vacancyDetail.daysLeft', { count: days }) : t('vacancyDetail.closingToday')})</span>
                 </div>
               </div>
 
@@ -199,22 +201,22 @@ export default function VacancyDetailPage() {
               <div className="tap-perks">
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Fast review by hiring managers</span>
+                  <span>{t('vacancyDetail.benefits.fastReview')}</span>
                 </div>
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Equal opportunity &amp; inclusive workspace</span>
+                  <span>{t('vacancyDetail.benefits.inclusive')}</span>
                 </div>
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Competitive compensation &amp; career growth</span>
+                  <span>{t('vacancyDetail.benefits.growth')}</span>
                 </div>
               </div>
 
               <div className="tap-sidebar__help">
-                <strong>Need assistance?</strong>
+                <strong>{t('vacancyDetail.needHelp')}</strong>
                 <p style={{ margin: '4px 0 0', color: '#64748b' }}>
-                  Having trouble uploading? Email us at careers@gcode.et with your reference.
+                  {t('vacancyDetail.helpText')}
                 </p>
               </div>
             </aside>
@@ -222,9 +224,9 @@ export default function VacancyDetailPage() {
             {/* ── Compact 2-Col Form Card ── */}
             <main className="tap-card">
               <div className="tap-card__header">
-                <h1 className="tap-card__title">Apply for {vacancy.title}</h1>
+                <h1 className="tap-card__title">{t('vacancyDetail.applyFor', { title: vacancy.title })}</h1>
                 <p className="tap-card__subtitle">
-                  Fill out your personal information and upload your CV to submit your application.
+                  {t('vacancyDetail.formSubtitle')}
                 </p>
               </div>
 
@@ -240,12 +242,12 @@ export default function VacancyDetailPage() {
                   {/* First Name */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <User size={14} /> First Name <span className="req">*</span>
+                      <User size={14} /> {t('vacancyDetail.firstName')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
                       className={`tap-input ${errors.firstName ? 'error' : ''}`}
-                      placeholder="e.g., Abel"
+                      placeholder={t('vacancyDetail.firstNamePlaceholder')}
                       value={form.firstName}
                       onChange={e => setForm(p => ({ ...p, firstName: e.target.value }))}
                       required
@@ -256,12 +258,12 @@ export default function VacancyDetailPage() {
                   {/* Last Name */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <User size={14} /> Last Name <span className="req">*</span>
+                      <User size={14} /> {t('vacancyDetail.lastName')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
                       className={`tap-input ${errors.lastName ? 'error' : ''}`}
-                      placeholder="e.g., Adhanom"
+                      placeholder={t('vacancyDetail.lastNamePlaceholder')}
                       value={form.lastName}
                       onChange={e => setForm(p => ({ ...p, lastName: e.target.value }))}
                       required
@@ -272,7 +274,7 @@ export default function VacancyDetailPage() {
                   {/* Email */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Mail size={14} /> Email Address <span className="req">*</span>
+                      <Mail size={14} /> {t('vacancyDetail.email')} <span className="req">*</span>
                     </label>
                     <input
                       type="email"
@@ -288,7 +290,7 @@ export default function VacancyDetailPage() {
                   {/* Phone */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Phone size={14} /> Phone Number <span className="req">*</span>
+                      <Phone size={14} /> {t('vacancyDetail.phone')} <span className="req">*</span>
                     </label>
                     <input
                       type="tel"
@@ -304,23 +306,23 @@ export default function VacancyDetailPage() {
                   {/* Gender */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <User size={14} /> Gender <span className="req">*</span>
+                      <User size={14} /> {t('vacancyDetail.gender')} <span className="req">*</span>
                     </label>
                     <select 
                       className="tap-select"
                       value={form.gender}
                       onChange={e => setForm(p => ({ ...p, gender: e.target.value }))}
                     >
-                      <option value="Female">Female</option>
-                      <option value="Male">Male</option>
-                      <option value="Other">Other / Prefer not to say</option>
+                      <option value="Female">{t('vacancyDetail.genders.female')}</option>
+                      <option value="Male">{t('vacancyDetail.genders.male')}</option>
+                      <option value="Other">{t('vacancyDetail.genders.other')}</option>
                     </select>
                   </div>
 
                   {/* Portfolio */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Globe size={14} /> Portfolio / LinkedIn URL
+                      <Globe size={14} /> {t('vacancyDetail.portfolio')}
                     </label>
                     <input
                       type="url"
@@ -334,10 +336,10 @@ export default function VacancyDetailPage() {
                   {/* CV Upload */}
                   <div className="tap-form-group full-width">
                     <label className="tap-label">
-                      <FileText size={14} /> CV / Résumé <span className="req">*</span>
+                      <FileText size={14} /> {t('vacancyDetail.cv')} <span className="req">*</span>
                     </label>
                     <UploadZone
-                      label="Upload CV (PDF, DOC, DOCX — max 5 MB)"
+                      label={t('vacancyDetail.uploadCv')}
                       accept=".pdf,.doc,.docx"
                       files={cvFiles}
                       setFiles={setCvFiles}
@@ -349,16 +351,16 @@ export default function VacancyDetailPage() {
                   <div className="tap-form-group full-width">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <label className="tap-label">
-                        <FileText size={14} /> Cover Letter <span className="req">*</span>
+                        <FileText size={14} /> {t('vacancyDetail.coverLetter')} <span className="req">*</span>
                       </label>
                       <span style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
-                        {form.coverLetter.length} characters (min 50)
+                        {t('vacancyDetail.characterCount', { count: form.coverLetter.length })}
                       </span>
                     </div>
                     <textarea
                       className={`tap-textarea ${errors.coverLetter ? 'error' : ''}`}
                       rows={4}
-                      placeholder="Tell us why you're a great fit for this role and what you will bring to the gCODE team…"
+                      placeholder={t('vacancyDetail.coverLetterPlaceholder')}
                       value={form.coverLetter}
                       onChange={e => setForm(p => ({ ...p, coverLetter: e.target.value }))}
                       style={{ height: 100 }}
@@ -371,7 +373,7 @@ export default function VacancyDetailPage() {
                 <div className="tap-action-row">
                   <div className="tap-security-note">
                     <ShieldCheck size={16} color="#16a34a" />
-                    <span>Confidential &amp; secure application</span>
+                    <span>{t('vacancyDetail.secureApplication')}</span>
                   </div>
 
                   <div style={{ display: 'flex', gap: 10 }}>
@@ -381,7 +383,7 @@ export default function VacancyDetailPage() {
                       onClick={() => setStep('detail')} 
                       disabled={submitting}
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                     <button 
                       type="submit" 
@@ -391,11 +393,11 @@ export default function VacancyDetailPage() {
                       {submitting ? (
                         <>
                           <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
-                          Submitting…
+                          {t('vacancyDetail.submitting')}
                         </>
                       ) : (
                         <>
-                          Submit Application <ArrowRight size={15} />
+                          {t('vacancyDetail.submitApplication')} <ArrowRight size={15} />
                         </>
                       )}
                     </button>
@@ -416,10 +418,10 @@ export default function VacancyDetailPage() {
         {/* Top bar */}
         <div className="tap-topbar">
           <Link to="/vacancies" className="tap-back-btn">
-            <ArrowLeft size={15} /> All Vacancies
+            <ArrowLeft size={15} /> {t('vacancyDetail.allVacancies')}
           </Link>
           <div className="tap-badge">
-            <Sparkles size={13} /> Open Position
+            <Sparkles size={13} /> {t('vacancyDetail.openPosition')}
           </div>
         </div>
 
@@ -429,7 +431,7 @@ export default function VacancyDetailPage() {
           <div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
               <span className="pp-badge pp-badge--dept">{vacancy.department}</span>
-              {days <= 7 && <span className="pp-badge pp-badge--urgent">Urgent: {days}d left</span>}
+              {days <= 7 && <span className="pp-badge pp-badge--urgent">{t('vacancyDetail.urgentDays', { count: days })}</span>}
             </div>
 
             <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', margin: '0 0 16px', lineHeight: 1.25 }}>
@@ -438,28 +440,28 @@ export default function VacancyDetailPage() {
 
             <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: 24 }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#64748b', fontSize: '0.88rem' }}>
-                <Briefcase size={15} color="#ea580c" /> {vacancy.type || 'Full-time'}
+                <Briefcase size={15} color="#ea580c" /> {vacancy.type || t('vacancyDetail.fullTime')}
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#64748b', fontSize: '0.88rem' }}>
                 <MapPin size={15} color="#ea580c" /> {vacancy.location || 'Ethiopia'}
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#64748b', fontSize: '0.88rem' }}>
-                <Banknote size={15} color="#ea580c" /> {vacancy.salary || vacancy.salaryRange || 'Competitive'}
+                <Banknote size={15} color="#ea580c" /> {vacancy.salary || vacancy.salaryRange || t('vacancyDetail.competitiveSalary')}
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: days <= 7 ? '#dc2626' : '#64748b', fontSize: '0.88rem', fontWeight: days <= 7 ? 600 : 400 }}>
-                <Clock size={15} color={days <= 7 ? '#dc2626' : '#ea580c'} /> Closes {formatDate(vacancy.deadline)}
+                <Clock size={15} color={days <= 7 ? '#dc2626' : '#ea580c'} /> {t('vacancyDetail.closes', { date: formatDate(vacancy.deadline) })}
               </span>
             </div>
 
             {/* About Role */}
             <div className="tap-card" style={{ marginBottom: 20, padding: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 12px' }}>About the Role</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 12px' }}>{t('vacancyDetail.aboutRole')}</h3>
               <p style={{ color: '#475569', lineHeight: 1.75, margin: 0 }}>{vacancy.description}</p>
             </div>
 
             {/* Responsibilities */}
             <div className="tap-card" style={{ marginBottom: 20, padding: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 14px' }}>Key Responsibilities</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 14px' }}>{t('vacancyDetail.responsibilities')}</h3>
               {responsibilities.length ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {responsibilities.map(r => (
@@ -470,13 +472,13 @@ export default function VacancyDetailPage() {
                   ))}
                 </div>
               ) : (
-                <p style={{ color: '#64748b', margin: 0 }}>Responsibilities will be discussed in detail during the interview process.</p>
+                <p style={{ color: '#64748b', margin: 0 }}>{t('vacancyDetail.noResponsibilities')}</p>
               )}
             </div>
 
             {/* Requirements */}
             <div className="tap-card" style={{ padding: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 14px' }}>Requirements &amp; Qualifications</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 14px' }}>{t('vacancyDetail.requirements')}</h3>
               {requirements.length ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {requirements.map(r => (
@@ -487,7 +489,7 @@ export default function VacancyDetailPage() {
                   ))}
                 </div>
               ) : (
-                <p style={{ color: '#64748b', margin: 0 }}>Requirements are summarized in the job description.</p>
+                <p style={{ color: '#64748b', margin: 0 }}>{t('vacancyDetail.noRequirements')}</p>
               )}
             </div>
           </div>
@@ -495,9 +497,9 @@ export default function VacancyDetailPage() {
           {/* Sticky Apply Action Card */}
           <div style={{ position: 'sticky', top: 90 }}>
             <div className="tap-card" style={{ padding: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>Ready to Apply?</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>{t('vacancyDetail.readyToApply')}</h3>
               <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0 0 18px', lineHeight: 1.6 }}>
-                Submit your CV and details to start your journey with gCODE Hub.
+                {t('vacancyDetail.applyDescription')}
               </p>
 
               <div style={{
@@ -508,13 +510,13 @@ export default function VacancyDetailPage() {
                 marginBottom: 18
               }}>
                 <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 700, marginBottom: 2 }}>
-                  Application Deadline
+                  {t('vacancyDetail.deadline')}
                 </div>
                 <div style={{ fontWeight: 800, color: days <= 7 ? '#dc2626' : '#c2410c', fontSize: '1rem' }}>
                   {formatDate(vacancy.deadline)}
                 </div>
                 <div style={{ fontSize: '0.78rem', color: days <= 7 ? '#dc2626' : '#ea580c', marginTop: 2 }}>
-                  {days > 0 ? `${days} days remaining` : 'Closing today'}
+                  {days > 0 ? t('vacancyDetail.daysRemaining', { count: days }) : t('vacancyDetail.closingToday')}
                 </div>
               </div>
 
@@ -523,11 +525,11 @@ export default function VacancyDetailPage() {
                 style={{ width: '100%', marginBottom: 12 }} 
                 onClick={() => setStep('apply')}
               >
-                Apply for this Role <ArrowRight size={15} />
+                {t('vacancyDetail.applyForRole')} <ArrowRight size={15} />
               </button>
 
               <p style={{ fontSize: '0.76rem', color: '#94a3b8', textAlign: 'center', margin: 0 }}>
-                Takes ~5 minutes. CV and brief cover letter required.
+                {t('vacancyDetail.timeEstimate')}
               </p>
             </div>
           </div>

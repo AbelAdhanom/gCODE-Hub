@@ -1,7 +1,9 @@
 import { CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function ConfirmScreen({ title, message, refNumber, links = [] }) {
+  const { t } = useTranslation();
   return (
     <div className="card confirm-screen animate-fade-up">
       <div className="confirm-icon">
@@ -14,11 +16,11 @@ export default function ConfirmScreen({ title, message, refNumber, links = [] })
       {refNumber && (
         <div>
           <p style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            Your reference number
+            {t('common.referenceNumber')}
           </p>
           <div className="ref-number">{refNumber}</div>
           <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 10 }}>
-            Keep this for your records. We'll be in touch soon.
+            {t('common.keepReference')}
           </p>
         </div>
       )}

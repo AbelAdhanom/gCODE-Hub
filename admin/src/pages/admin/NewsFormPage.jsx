@@ -106,9 +106,9 @@ export default function NewsFormPage() {
     <div className="admin-page admin-content-page">
       <div className="page-container">
         <PageHeader
-          badge={{ label: edit ? t('admin.form.edit', 'EDIT ARTICLE') : t('admin.form.create', 'NEW ARTICLE'), className: 'badge-orange' }}
-          title={edit ? 'Edit News Article' : 'Create News Article'}
-          subtitle={t('admin.form.manageInfo', 'Prepare clear, professional content before publishing it to the public website.')}
+          badge={{ label: edit ? t('admin.form.edit', 'EDIT') : t('admin.form.create', 'CREATE'), className: 'badge-orange' }}
+          title={edit ? t('admin.news.form.editArticle', 'Edit News Article') : t('admin.news.form.createArticle', 'Create News Article')}
+          subtitle={t('admin.news.form.createSubtitle', 'Create and manage articles for the public website.')}
         >
           <Link to="/news" className="btn btn-ghost">
             <ArrowLeft size={16} /> {t('admin.form.backToList', 'Back to News')}
@@ -129,32 +129,32 @@ export default function NewsFormPage() {
                 <FileText size={19} />
               </div>
               <div>
-                <h2>Article details</h2>
+                <h2>{t('admin.news.form.articleDetails', 'Article details')}</h2>
                 <p>{t('admin.form.manageInfo', 'Headline, publication information, and full article content.')}</p>
               </div>
             </div>
 
             <div className="form-grid">
               <div className="form-group full">
-                <label>Headline *</label>
+                <label>{t('admin.news.form.headline', 'Headline')} *</label>
                 <input
                   className="input"
                   name="title"
                   value={form.title}
                   onChange={change}
-                  placeholder="Write a clear news headline"
+                  placeholder={t('admin.news.form.placeholders.headline', 'Write a clear news headline')}
                   required
                 />
               </div>
 
               <div className="form-group">
-                <label>Author</label>
+                <label>{t('admin.news.form.author', 'Author')}</label>
                 <input
                   className="input"
                   name="author"
                   value={form.author}
                   onChange={change}
-                  placeholder="Author name"
+                  placeholder={t('admin.news.form.author', 'Author name')}
                 />
               </div>
 
@@ -173,7 +173,7 @@ export default function NewsFormPage() {
               </div>
 
               <div className="form-group">
-                <label>Publication date</label>
+                <label>{t('admin.news.form.publicationDate', 'Publication date')}</label>
                 <input
                   className="input"
                   type="datetime-local"
@@ -183,11 +183,10 @@ export default function NewsFormPage() {
                 />
               </div>
 
-              {/* Image Upload Section */}
               <div className="form-group full" style={{ background: '#f8fafc', padding: '20px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontWeight: 600, color: '#030359' }}>
                   <ImageIcon size={18} />
-                  Article Image
+                  {t('admin.news.form.articleImage', 'Article Image')}
                 </label>
                 
                 {/* Tab selection for image source */}
