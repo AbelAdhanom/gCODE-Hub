@@ -13,7 +13,8 @@ import {
   FileText, 
   GraduationCap, 
   BookOpen, 
-  Newspaper, 
+  Newspaper,
+  Handshake, 
   CalendarDays, 
   Filter, 
   Sparkles,
@@ -36,6 +37,7 @@ const RESOURCE_TYPES = [
   { id: 'Course', label: 'Courses', icon: BookOpen, color: '#6366f1' },
   { id: 'News', label: 'News', icon: Newspaper, color: '#f59e0b' },
   { id: 'Event', label: 'Events', icon: CalendarDays, color: '#14b8a6' },
+  { id: 'Partnership', label: 'Partnerships', icon: Handshake, color: '#10b981' },
 ];
 
 const getPresetOptions = (t) => [

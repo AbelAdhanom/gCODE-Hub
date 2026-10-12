@@ -30,6 +30,7 @@ import ConsultationDetailPageNew from '../pages/consultations/ConsultationDetail
 import ConsultationApplicationPage from '../pages/consultations/ConsultationApplicationPage';
 import MyCommunicationsPage from '../pages/communications/MyCommunicationsPage';
 import CommunicationThreadPage from '../pages/communications/CommunicationThreadPage';
+import PartnershipRequestPage from '../pages/partnerships/PartnershipRequestPage';
 
 
 function RequireAuth({ children }) {
@@ -125,6 +126,7 @@ export default function AppRoutes() {
         <Route path="/communication" element={<CommunicationPage />} />
         <Route path="/my-communications" element={<RequireAuth><MyCommunicationsPage /></RequireAuth>} />
         <Route path="/my-communications/:id" element={<RequireAuth><CommunicationThreadPage /></RequireAuth>} />
+        <Route path="/partnerships/request" element={<PartnershipRequestPage />} />
       </Route>
 
       <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />

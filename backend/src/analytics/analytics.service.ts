@@ -1098,4 +1098,119 @@ export class AnalyticsService {
 
     return trendData;
   }
+
+  /**
+   * Get partnership analytics
+   */
+  async getPartnershipAnalytics(dateRange?: { start?: string; end?: string }): Promise<AnalyticsResult> {
+    const dates = this.parseDateRange(dateRange?.start, dateRange?.end);
+
+    const totalPartnerships = await this.db.partnership.count({
+      where: {
+        createdAt: { lte: dates.end }
+      }
+    });
+
+    const activePartnerships = await this.db.partnership.count({
+      where: {
+        status: 'active',
+        createdAt: { lte: dates.end }
+      }
+    });
+
+    const pendingRequests = await this.db.partnership.count({
+      where: {
+        status: 'pending',
+        createdAt: { lte: dates.end }
+      }
+    });
+
+    // By Partnership Type
+    const byTypeData = await this.db.partnership.groupBy({
+      by: ['partnershipType'],
+      _count: { id: true },
+      where: {
+        createdAt: { lte: dates.end }
+      }
+    });
+
+    const totalTypes = byTypeData.reduce((sum, item) => sum + item._count.id, 0);
+    const byType = byTypeData
+      .map(item => ({
+        label: item.partnershipType || 'General',
+        value: item._count.id,
+        percentage: totalTypes > 0 ? Math.round((item._count.id / totalTypes) * 100) / 10 : 0
+      }))
+      .sort((a, b) => b.value - a.value);
+
+    // By Status
+    const byStatusData = await this.db.partnership.groupBy({
+      by: ['status'],
+      _count: { id: true },
+      where: {
+        createdAt: { lte: dates.end }
+      }
+    });
+
+    const totalStatus = byStatusData.reduce((sum, item) => sum + item._count.id, 0);
+    const byStatus = byStatusData
+      .map(item => ({
+        label: item.status.charAt(0).toUpperCase() + item.status.slice(1),
+        value: item._count.id,
+        percentage: totalStatus > 0 ? Math.round((item._count.id / totalStatus) * 100) / 10 : 0
+      }))
+      .sort((a, b) => b.value - a.value);
+
+    // Top Recent Partnerships
+    const topRecent = await this.db.partnership.findMany({
+      where: {
+        createdAt: { gte: dates.start, lte: dates.end }
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 5
+    });
+
+    const topPerformers = topRecent.map(p => ({
+      name: p.organizationName,
+      metric: 'Status: ' + p.status,
+      value: new Date(p.createdAt).toLocaleDateString()
+    }));
+
+    // Time Trend
+    const timeTrendData = await this.db.partnership.findMany({
+      where: {
+        createdAt: { gte: dates.start, lte: dates.end }
+      },
+      select: { createdAt: true }
+    });
+
+    const trendMap: Record<string, number> = {};
+    for (const record of timeTrendData) {
+      const dateStr = record.createdAt.toISOString().split('T')[0];
+      trendMap[dateStr] = (trendMap[dateStr] || 0) + 1;
+    }
+
+    const timeTrend = Object.entries(trendMap)
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([date, count]) => ({
+        date,
+        total: count,
+        value: count
+      }));
+
+    return {
+      keyMetrics: {
+        totalPartnerships: { label: 'Total Partnerships', value: totalPartnerships, previousValue: 0 },
+        activePartnerships: { label: 'Active Partners', value: activePartnerships, previousValue: 0 },
+        pendingRequests: { label: 'Pending Requests', value: pendingRequests, previousValue: 0 }
+      },
+      dimensions: {
+        byType: byType.length > 0 ? byType : [{ label: 'No Data', value: 1, percentage: 100 }],
+        byStatus: byStatus.length > 0 ? byStatus : [{ label: 'No Data', value: 1, percentage: 100 }]
+      },
+      topPerformers,
+      timeTrend
+    };
+  }
+
 }

@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { Activity, BookOpen, LayoutDashboard, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, CalendarDays, Newspaper, ChevronRight, BarChart3, ShieldAlert, MessageSquare, MessageCircle } from 'lucide-react';
+import { Activity, BookOpen, LayoutDashboard, Settings, Menu, X, Briefcase, FileText, Package, GraduationCap, CalendarDays, Newspaper, ChevronRight, BarChart3, ShieldAlert, MessageSquare, MessageCircle, Handshake } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import AdminHeader from '../components/admin/AdminHeader';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,7 @@ const links = [
       { to: '/services/training', tKey: 'training' },
     ]
   },
+  { to: '/partnerships', tKey: 'partnerships', icon: Handshake },
   { to: '/vacancies', tKey: 'vacancies', icon: FileText },
   { to: '/internships', tKey: 'internships', icon: GraduationCap },
   { to: '/tenders', tKey: 'tenders', icon: FileText },

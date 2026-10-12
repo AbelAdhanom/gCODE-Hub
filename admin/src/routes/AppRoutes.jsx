@@ -37,6 +37,8 @@ import AdminFaqListPage from '../pages/admin/AdminFaqListPage';
 import AdminFaqFormPage from '../pages/admin/AdminFaqFormPage';
 import AdminCommunicationsPage from '../pages/admin/AdminCommunicationsPage';
 import AdminCommunicationDetailPage from '../pages/admin/AdminCommunicationDetailPage';
+import AdminPartnershipListPage from '../pages/admin/AdminPartnershipListPage';
+import AdminPartnershipDetailPage from '../pages/admin/AdminPartnershipDetailPage';
 import AdminLayout from '../layouts/AdminLayout';
 import { useAuth } from '../hooks/useAuth';
 
@@ -142,6 +144,8 @@ export default function AppRoutes() {
         <Route path="/communications/:id" element={<AdminCommunicationDetailPage />} />
         <Route path="/analytics" element={<AnalyticsDashboard />} />
         <Route path="/audit-logs" element={<AdminAuditLogs />} />
+        <Route path="/partnerships" element={<AdminPartnershipListPage />} />
+        <Route path="/partnerships/:id" element={<AdminPartnershipDetailPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

@@ -22,6 +22,7 @@ const getColumns = (t) => [
       [t('nav.events', 'Events'), '/events'],
       [t('nav.news', 'News'), '/news'],
       [t('nav.faq', 'Community FAQ'), '/faqs'],
+      [t('nav.partner', 'Partner With Us'), '/partnerships/request'],
     ],
   },
 ];

@@ -109,6 +109,10 @@ export default function AdminHeader() {
               query={query}
               selectedIndex={selectedIndex}
               onSelectIndex={setSelectedIndex}
+              onSelect={() => {
+                setQuery('');
+                setIsOpen(false);
+              }}
             />
           )}
         </div>

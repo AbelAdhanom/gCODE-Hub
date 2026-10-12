@@ -66,6 +66,7 @@
 
   .admin-header__container {
     gap: 12px;
+    justify-content: flex-end;
   }
 
   .admin-header__logo {
@@ -73,9 +74,12 @@
   }
 
   .admin-header__search-container {
+    position: static;
     flex: 1;
-    min-width: 200px;
+    min-width: 0;
     max-width: none;
+    display: flex;
+    justify-content: flex-end;
   }
 
   .admin-header__actions {
@@ -91,11 +95,16 @@
 
   .admin-header__container {
     gap: 8px;
+    justify-content: flex-end;
   }
 
   .admin-header__search-container {
+    position: static;
     flex: 1;
-    min-width: 180px;
+    min-width: 0;
+    max-width: none;
+    display: flex;
+    justify-content: flex-end;
   }
 
   .admin-header__logo {

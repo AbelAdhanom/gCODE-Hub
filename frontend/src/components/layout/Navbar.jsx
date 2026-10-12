@@ -349,12 +349,7 @@ export default function Navbar() {
           </div>
 
           <div className="public-navbar__actions">
-            <div
-              ref={languageRef}
-              className="public-language-item"
-              onMouseEnter={() => setLanguageOpen(true)}
-              onMouseLeave={() => setLanguageOpen(false)}
-            >
+            <div className="public-language-item">
               <button
                 type="button"
                 className={`public-language-trigger ${languageOpen ? 'is-open' : ''}`}
@@ -364,12 +359,10 @@ export default function Navbar() {
                 onClick={() => setLanguageOpen(v => !v)}
               >
                 <Globe size={19} strokeWidth={2.1} aria-hidden="true" />
-                <span className="public-language-current">{(i18n.language || 'en').toUpperCase()}</span>
+                <span className="public-language-current" style={{ fontWeight: 'bold' }}>
+                  {i18n.language === 'am' ? 'AM' : 'EN'}
+                </span>
               </button>
-              <LanguageDropdown
-                isOpen={languageOpen}
-                onClose={() => setLanguageOpen(false)}
-              />
             </div>
 
             <div

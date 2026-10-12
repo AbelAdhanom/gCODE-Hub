@@ -24,6 +24,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { AuditLogsModule } from './audit-logs/audit-logs.module';
 import { FaqsModule } from './faqs/faqs.module';
 import { CommunicationsModule } from './communications/communications.module';
+import { PartnershipsModule } from './partnerships/partnerships.module';
 
 @Module({
     imports: [
@@ -46,6 +47,7 @@ import { CommunicationsModule } from './communications/communications.module';
         AuditLogsModule,
         FaqsModule,
         CommunicationsModule,
+        PartnershipsModule,
     ],
     controllers: [AppController, PublicController],
     providers: [AppService],
