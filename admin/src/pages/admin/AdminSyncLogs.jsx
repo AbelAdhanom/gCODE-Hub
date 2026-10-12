@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import { RefreshCw, AlertCircle, CheckCircle2, Clock, Activity } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import PageHeader from '../../components/common/PageHeader';
+import { useTranslation } from 'react-i18next';
 
 /**
  * GCH-148: Sync Status Dashboard
  * GCH-152: View Sync Error/Status Log
  */
 export default function AdminSyncLogs() {
+  const { t } = useTranslation();
   const { lastSync, triggerSync, isSyncing } = useApp();
   const [logs, setLogs] = useState([]);
   const [stats, setStats] = useState(null);
@@ -107,9 +109,9 @@ export default function AdminSyncLogs() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader 
-          badge={{ label: 'LOGS', className: 'badge-orange' }}
-          title="Sync Logs & Status Dashboard"
-          subtitle="LMS synchronization history from backend"
+          badge={{ label: t('admin.syncLogs.badge', 'LOGS'), className: 'badge-orange' }}
+          title={t('admin.syncLogs.title', 'Sync Logs & Status Dashboard')}
+          subtitle={t('admin.syncLogs.subtitle', 'LMS synchronization history from backend')}
         >
           <button 
             className="btn btn-primary btn-sm"
@@ -117,9 +119,9 @@ export default function AdminSyncLogs() {
             disabled={isSyncing}
           >
             <RefreshCw size={14} style={{ animation: isSyncing ? 'spin 0.8s linear infinite' : 'none' }} />
-            {isSyncing ? 'Syncing…' : 'Sync Now'}
+            {isSyncing ? t('admin.courses.syncing', 'Syncing…') : t('admin.syncLogs.syncNow', 'Sync Now')}
           </button>
-          <Link to="/" className="btn btn-ghost btn-sm">← Dashboard</Link>
+          <Link to="/" className="btn btn-ghost btn-sm">← {t('admin.syncLogs.dashboard', 'Dashboard')}</Link>
         </PageHeader>
 
         {/* Sync Status Alert */}
@@ -143,7 +145,7 @@ export default function AdminSyncLogs() {
               <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#ffffff', marginBottom: 4 }}>
                 {stats.totalSyncs}
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>TOTAL SYNCS</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>{t('admin.syncLogs.stats.totalSyncs', 'TOTAL SYNCS')}</div>
             </div>
 
             <div className="card" style={{ padding: '20px', textAlign: 'center' }}>
@@ -151,7 +153,7 @@ export default function AdminSyncLogs() {
               <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#10b981', marginBottom: 4 }}>
                 {stats.successfulSyncs}
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>SUCCESS RATE: {stats.successRate}</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>{t('admin.syncLogs.stats.successRate', 'SUCCESS RATE')}: {stats.successRate}</div>
             </div>
 
             <div className="card" style={{ padding: '20px', textAlign: 'center' }}>
@@ -159,7 +161,7 @@ export default function AdminSyncLogs() {
               <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#ef4444', marginBottom: 4 }}>
                 {stats.failedSyncs}
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>FAILED SYNCS</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>{t('admin.syncLogs.stats.failedSyncs', 'FAILED SYNCS')}</div>
             </div>
 
             <div className="card" style={{ padding: '20px', textAlign: 'center' }}>
@@ -167,7 +169,7 @@ export default function AdminSyncLogs() {
               <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#f59e0b', marginBottom: 4 }}>
                 {stats.averageDuration}
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>AVG DURATION</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>{t('admin.syncLogs.stats.avgDuration', 'AVG DURATION')}</div>
             </div>
           </div>
         )}
@@ -181,7 +183,7 @@ export default function AdminSyncLogs() {
                 className={`tab-btn ${filter === f ? 'active' : ''}`}
                 onClick={() => setFilter(f)}
               >
-                {f === 'all' ? '📋 All' : f === 'success' ? '✅ Success' : f === 'error' ? '❌ Error' : '⏳ In Progress'}
+                {f === 'all' ? `📋 ${t('admin.syncLogs.tabs.all', 'All')}` : f === 'success' ? `✅ ${t('admin.syncLogs.tabs.success', 'Success')}` : f === 'error' ? `❌ ${t('admin.syncLogs.tabs.error', 'Error')}` : `⏳ ${t('admin.syncLogs.tabs.inProgress', 'In Progress')}`}
                 <span style={{
                   marginLeft: 6, fontSize: '0.7rem', fontWeight: 700,
                   color: filter === f ? 'rgba(255,255,255,0.7)' : '#64748b',
@@ -197,20 +199,20 @@ export default function AdminSyncLogs() {
         {loading ? (
           <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
             <RefreshCw size={24} style={{ animation: 'spin 1s linear infinite', margin: '0 auto 16px' }} />
-            Loading sync logs...
+            {t('admin.courses.loading', 'Loading sync logs...')}
           </div>
         ) : filteredLogs.length > 0 ? (
           <div className="card">
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                  <th style={{ textAlign: 'left', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>Timestamp</th>
-                  <th style={{ textAlign: 'left', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>Status</th>
-                  <th style={{ textAlign: 'left', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>Message</th>
-                  <th style={{ textAlign: 'center', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>Processed</th>
-                  <th style={{ textAlign: 'center', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>Success</th>
-                  <th style={{ textAlign: 'center', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>Failed</th>
-                  <th style={{ textAlign: 'right', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>Duration</th>
+                  <th style={{ textAlign: 'left', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>{t('admin.syncLogs.table.timestamp', 'Timestamp')}</th>
+                  <th style={{ textAlign: 'left', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>{t('admin.syncLogs.table.status', 'Status')}</th>
+                  <th style={{ textAlign: 'left', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>{t('admin.syncLogs.table.message', 'Message')}</th>
+                  <th style={{ textAlign: 'center', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>{t('admin.syncLogs.table.processed', 'Processed')}</th>
+                  <th style={{ textAlign: 'center', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>{t('admin.syncLogs.table.success', 'Success')}</th>
+                  <th style={{ textAlign: 'center', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>{t('admin.syncLogs.table.failed', 'Failed')}</th>
+                  <th style={{ textAlign: 'right', padding: 12, fontSize: '0.875rem', fontWeight: 600 }}>{t('admin.syncLogs.table.duration', 'Duration')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -225,7 +227,7 @@ export default function AdminSyncLogs() {
                         log.status === 'error' ? 'red' : 
                         'amber'
                       }`}>
-                        {log.status === 'success' ? '✅ Success' : log.status === 'error' ? '❌ Error' : '⏳ In Progress'}
+                        {log.status === 'success' ? `✅ ${t('admin.syncLogs.statusLabels.success', 'SUCCESS')}` : log.status === 'error' ? `❌ ${t('admin.syncLogs.statusLabels.error', 'ERROR')}` : '⏳ In Progress'}
                       </span>
                     </td>
                     <td style={{ padding: 12, fontSize: '0.875rem', color: '#cbd5e1' }}>

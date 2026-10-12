@@ -357,7 +357,7 @@ export default function AdminTenderListPage() {
                       width: 32,
                       height: 32,
                       border: currentPage === pageNum ? 'none' : '1px solid #e2e8f0',
-                      background: currentPage === pageNum ? '#030359' : 'white',
+                      background: currentPage === pageNum ? 'linear-gradient(135deg, #f27c22, #ff8a00)' : 'white',
                       color: currentPage === pageNum ? 'white' : '#030359',
                       borderRadius: 4,
                       cursor: 'pointer',
@@ -455,9 +455,9 @@ export default function AdminTenderListPage() {
           background: #f1f5f9;
         }
         .tab-btn.active {
-          background: #030359;
+          background: linear-gradient(135deg, #f27c22, #ff8a00);
           color: white;
-          border-color: #030359;
+          border-color: #f27c22;
         }
         .select {
           padding: 6px 12px;
@@ -522,11 +522,11 @@ export default function AdminTenderListPage() {
           transition: all 0.2s;
         }
         .btn-primary {
-          background: #030359;
+          background: linear-gradient(135deg, #f27c22, #ff8a00);
           color: white;
         }
         .btn-primary:hover:not(:disabled) {
-          background: #050047;
+          background: linear-gradient(135deg, #e56b11, #f27c22);
         }
         .btn-ghost {
           background: transparent;

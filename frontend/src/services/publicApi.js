@@ -3,10 +3,10 @@ import { apiService } from './api.js';
 const unwrap = r => r && typeof r === 'object' && 'data' in r ? r.data : r;
 const collection = r => {
   const v = unwrap(r);
-  if (Array.isArray(v)) return v;
-  if (v && Array.isArray(v.items)) return v.items;
-  if (v && Array.isArray(v.results)) return v.results;
-  if (v && Array.isArray(v.data)) return v.data;
+  if (Array.isArray(v)) return translateContent(v);
+  if (v && Array.isArray(v.items)) return translateContent(v.items);
+  if (v && Array.isArray(v.results)) return translateContent(v.results);
+  if (v && Array.isArray(v.data)) return translateContent(v.data);
   return [];
 };
 
@@ -14,17 +14,23 @@ const collection = r => {
  * Get the current language from localStorage or default to 'en'
  */
 const getLanguage = () => {
-  return localStorage.getItem('gcode-language') || 'en';
+  return localStorage.getItem('language') || localStorage.getItem('gcode-language') || 'en';
 };
 
-/**
- * Add language parameter to URL if language is not English
- */
-const withLanguage = (url, language) => {
-  const lang = language || getLanguage();
-  if (!lang || lang === 'en') return url;
-  const separator = url.includes('?') ? '&' : '?';
-  return `${url}${separator}language=${lang}`;
+const withLanguage = url => url;
+
+const translateContent = value => {
+  if (Array.isArray(value)) return value.map(translateContent);
+  if (!value || typeof value !== 'object' || getLanguage() !== 'am') return value;
+
+  return Object.entries(value).reduce((translated, [key, field]) => {
+    if (key.endsWith('Am')) return translated;
+    const amValue = value[`${key}Am`];
+    translated[key] = amValue !== undefined && amValue !== null && amValue !== ''
+      ? amValue
+      : translateContent(field);
+    return translated;
+  }, {});
 };
 
 const normalizeEvent = (event) => {
@@ -81,9 +87,9 @@ const auth = () => {
 };
 const resource = r => {
   const v = unwrap(r);
-  if (v && v.item && typeof v.item === 'object') return v.item;
-  if (v && v.result && typeof v.result === 'object') return v.result;
-  return v;
+  if (v && v.item && typeof v.item === 'object') return translateContent(v.item);
+  if (v && v.result && typeof v.result === 'object') return translateContent(v.result);
+  return translateContent(v);
 };
 export const isNetworkError = e => {
   const m = String(e?.message || '').toLowerCase();

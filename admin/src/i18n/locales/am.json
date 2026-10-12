@@ -91,7 +91,116 @@
         "unknown": "ያልታወቀ",
         "syncNow": "አሁን አመሳስል",
         "syncing": "በማመሳሰል ላይ..."
+      },
+      "charts": {
+        "contentDistribution": "የይዘት ስርጭት",
+        "contentStatusOverview": "የይዘት ሁኔታ አጠቃላይ እይታ",
+        "weeklyActivityTrend": "ሳምንታዊ የእንቅስቃሴ አዝማሚያ",
+        "contentViewsEngagement": "የይዘት እይታዎች እና ተሳትፎ",
+        "products": "ምርቶች",
+        "services": "አገልግሎቶች",
+        "vacancies": "ክፍት የስራ ቦታዎች",
+        "events": "ክስተቶች",
+        "news": "ዜና",
+        "published": "የታተመ",
+        "draft": "ረቂቅ",
+        "applications": "ማመልከቻዎች",
+        "submissions": "ማስገቢያዎች",
+        "pageViews": "የገጽ እይታዎች",
+        "items": "እቃዎች"
       }
+    },
+    "courses": {
+      "management": "አስተዳደር",
+      "title": "የኮርስ አስተዳደር",
+      "subtitle": "የLMS መረጃ ለመጨረሻ ጊዜ የተመሳሰለው:",
+      "syncNow": "አሁን አመሳስል",
+      "syncing": "በማመሳሰል ላይ…",
+      "syncingMessage": "የኮርስ መረጃን ከLMS በማመሳሰል ላይ — እባክዎ ይጠብቁ…",
+      "searchPlaceholder": "ኮርሶችን ወይም አሰልጣኞችን ይፈልጉ…",
+      "tabs": {
+        "all": "ሁሉም",
+        "active": "ንቁ",
+        "full": "ሙሉ"
+      },
+      "allCategories": "ሁሉም ምድቦች",
+      "clearFilters": "ማጣሪያዎችን አጽዳ",
+      "showing": "በማሳየት ላይ",
+      "of": "ከ",
+      "coursesText": "ኮርሶች",
+      "table": {
+        "courseTitle": "የኮርስ ርዕስ",
+        "category": "ምድብ",
+        "trainer": "አሰልጣኝ",
+        "enrollment": "ምዝገባ",
+        "status": "ሁኔታ",
+        "cpdPts": "የCPD ነጥቦች",
+        "lastSync": "የመጨረሻ ማመሳሰል",
+        "actions": "እርምጃዎች",
+        "edit": "አርትዕ"
+      },
+      "noCoursesMatch": "ምንም ኮርሶች ከአሁኑ ማጣሪያዎችዎ ጋር አይዛመዱም።"
+    },
+    "productsPage": {
+      "management": "ምርቶች",
+      "title": "የምርት አስተዳደር",
+      "subtitle": "ሁሉንም የምርት አቅርቦቶችን ያስተዳድሩ",
+      "addNewProduct": "አዲስ ምርት ያክሉ",
+      "viewInquiries": "ጥያቄዎችን ይመልከቱ",
+      "searchPlaceholder": "ምርቶችን ይፈልጉ…",
+      "allStatus": "ሁሉም ሁኔታ",
+      "allCategories": "ሁሉም ምድቦች",
+      "showing": "ከ{{total}} ውስጥ {{count}} ምርቶችን በማሳየት ላይ",
+      "of": "ከ",
+      "products": "ምርቶች",
+      "table": {
+        "title": "ርዕስ",
+        "price": "ዋጋ",
+        "category": "ምድብ",
+        "featured": "ተለይቶ የቀረበ",
+        "status": "ሁኔታ",
+        "actions": "እርምጃዎች",
+        "edit": "አርትዕ",
+        "uncategorized": "ያልተመደበ",
+        "active": "ንቁ"
+      },
+      "noProducts": "ምንም ምርቶች አልተገኙም።",
+      "confirmDelete": "እርግጠኛ ነዎት ይህን እቃ መሰረዝ ይፈልጋሉ?",
+      "deleteError": "መሰረዝ አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
+      "loadError": "ምርቶችን መጫን አልተሳካም። እባክዎ እንደገና ይሞክሩ።"
+    },
+    "syncLogs": {
+      "badge": "ምዝግብ ማስታወሻዎች",
+      "title": "የማመሳሰል ምዝግብ ማስታወሻዎች እና የሁኔታ ዳሽቦርድ",
+      "subtitle": "ከጀርባ አገልጋይ የLMS ማመሳሰል ታሪክ",
+      "syncNow": "አሁን አመሳስል",
+      "dashboard": "ዳሽቦርድ",
+      "stats": {
+        "totalSyncs": "ጠቅላላ ማመሳሰሎች",
+        "successRate": "የስኬት መጠን",
+        "failedSyncs": "የተከሰቱ ማመሳሰሎች",
+        "avgDuration": "አማካይ የቆይታ ጊዜ"
+      },
+      "tabs": {
+        "all": "ሁሉም",
+        "success": "ስኬት",
+        "error": "ስህተት",
+        "inProgress": "በሂደት ላይ"
+      },
+      "table": {
+        "timestamp": "የጊዜ ማህተም",
+        "status": "ሁኔታ",
+        "message": "መልዕክት",
+        "processed": "የተሰራ",
+        "success": "ስኬት",
+        "failed": "ተከስቷል",
+        "duration": "የቆይታ ጊዜ"
+      },
+      "statusLabels": {
+        "success": "ስኬት",
+        "error": "ስህተት"
+      },
+      "noLogs": "ምንም የማመሳሰል ምዝግብ ማስታወሻዎች የሉም።"
     },
     "products": {
       "management": "አስተዳደር",
@@ -178,14 +287,22 @@
     },
     "vacancies": {
       "management": "ክፍት የስራ ቦታዎች",
+      "applicantsBadge": "አመልካቾች",
+      "applicantsTitle": "አመልካቾች",
+      "applicantsSubtitle": "{{count}} አመልካቾች ለ{{department}}",
+      "loadingApplicants": "አመልካቾችን በመጫን ላይ...",
+      "exportCsv": "ወደ CSV ላክ",
+      "searchApplicants": "አመልካቾችን በስም ወይም በኢሜይል ይፈልጉ…",
+      "showingApplicants": "ከ{{total}} ውስጥ {{shown}} አመልካቾችን በማሳየት ላይ",
+      "noApplicantsMatch": "ምንም አመልካቾች ከማጣሪያዎችዎ ጋር አይዛመዱም።",
       "title": "የክፍት የስራ ቦታ አስተዳደር",
       "subtitle": "የስራ ክፍት ቦታዎችን ይፍጠሩ እና ያስተዳድሩ",
       "addNew": "ክፍት የስራ ቦታ ለጥፍ",
       "bulkImport": "በብዛት አስገባ",
       "backToDashboard": "ዳሽቦርድ",
-      "searchPlaceholder": "ክፍት የስራ ቦታዎችን ይፈልጉ…",
+      "searchPlaceholder": "በርዕስ፣ በክፍል፣ ወይም በቦታ ይፈልጉ…",
       "tabs": {
-        "all": "ሁሉም ክፍት የስራ ቦታዎች",
+        "all": "ሁሉም",
         "open": "ክፍት",
         "closed": "ዝግ"
       },
@@ -194,7 +311,7 @@
         "fullTime": "የሙሉ ጊዜ",
         "partTime": "የትርፍ ጊዜ",
         "contract": "ውል",
-        "allCategories": "ሁሉም ምድቦች"
+        "allCategories": "ሁሉም ክፍሎች"
       },
       "clearFilters": "ማጣሪያዎችን አጽዳ",
       "showing": "ከ{{total}} ውስጥ {{count}} ክፍት የስራ ቦታዎችን በማሳየት ላይ",
@@ -205,10 +322,43 @@
       "table": {
         "title": "ርዕስ",
         "company": "ኩባንያ",
-        "type": "ዓይነት",
-        "location": "አካባቢ",
+        "type": "ክፍል",
+        "location": "አካባቢ / ደመወዝ",
         "deadline": "ቀነ-ገደብ",
+        "applicants": "አመልካቾች",
+        "status": "ሁኔታ",
         "actions": "እርምጃዎች"
+      },
+      "actions": {
+        "viewApplicants": "አመልካቾችን ይመልከቱ"
+      },
+      "statusLabels": {
+        "new": "አዲስ",
+        "reviewed": "ተገምግሟል",
+        "underReview": "በግምገማ ላይ",
+        "shortlisted": "በአጭር ዝርዝር ውስጥ",
+        "rejected": "ውድቅ ተደርጓል",
+        "hired": "ተቀጥሯል"
+      },
+      "applicantTable": {
+        "name": "የአመልካች ስም",
+        "email": "ኢሜይል",
+        "phone": "ስልክ",
+        "experience": "ልምድ",
+        "appliedDate": "የተተገበረበት ቀን",
+        "status": "ሁኔታ",
+        "resume": "ሪዝዩሜ",
+        "actions": "እርምጃዎች",
+        "viewDetail": "ዝርዝር ይመልከቱ"
+      },
+      "applicantDetail": {
+        "email": "ኢሜይል",
+        "phone": "ስልክ",
+        "experience": "ልምድ",
+        "submissionTime": "የማስገባት ጊዜ",
+        "applicationStatus": "የማመልከቻ ሁኔታ",
+        "coverLetter": "የሽፋን ደብዳቤ",
+        "downloadResume": "ሪዝዩሜ አውርድ"
       }
     },
     "internships": {
@@ -294,6 +444,28 @@
       "proposals": "የጨረታ ሀሳቦች",
       "dashboard": "ዳሽቦርድ",
       "searchPlaceholder": "ጨረታዎችን ይፈልጉ…",
+      "biddersBadge": "ጨረታ አቅራቢዎች",
+      "tenderBidders": "የጨረታ አቅራቢዎች",
+      "biddersForTitle": "ጨረታ አቅራቢዎች ለ \"{{title}}\"",
+      "biddersSubtitle": "{{count}} የጨረታ አቅራቢ ማስገቢያ ከህዝብ ጣቢያ ተቀብሏል",
+      "exportCsv": "CSV ላክ",
+      "backToTenders": "ወደ ጨረታዎች ተመለስ",
+      "loadingProposals": "ሀሳቦችን በመጫን ላይ…",
+      "noProposals": "እስካሁን ምንም ሀሳቦች አልተቀበሉም",
+      "submittedDate": "የቀረበበት",
+      "statusReceived": "ተቀብሏል",
+      "submissionDetails": "የማስገባት ዝርዝሮች",
+      "contactPerson": "የመገኛ አድራሻ ሰው",
+      "email": "ኢሜይል",
+      "phone": "ስልክ",
+      "company": "ኩባንያ",
+      "contact": "ግንኙነት",
+      "experienceNotes": "ልምድ / ማስታወሻዎች",
+      "submittedDateLabel": "የቀረበበት ቀን",
+      "downloadProposal": "ሀሳብ አውርድ",
+      "awardBidder": "ይህን ጨረታ አቅራቢ ሽልማት ስጥ",
+      "tenderAwarded": "ጨረታ ሽልማት ተሰጥቷል",
+      "selectProposal": "ዝርዝሮችን ለማየት ሀሳብ ይምረጡ",
       "tabs": {
         "all": "ሁሉም ጨረታዎች",
         "open": "ክፍት",
@@ -318,6 +490,49 @@
         "deadline": "ቀነ-ገደብ",
         "status": "ሁኔታ",
         "actions": "እርምጃዎች"
+      },
+      "form": {
+        "editTender": "ጨረታ አርትዕ",
+        "createTender": "አዲስ ጨረታ ይፍጠሩ",
+        "updateSubtitle": "የጨረታ ዝርዝሮችን ያዘምኑ",
+        "createSubtitle": "አዲስ የጨረታ እድል ያክሉ",
+        "tenderTitle": "የጨረታ ርዕስ",
+        "referenceNumber": "የማጣቀሻ ቁጥር",
+        "rfpDocument": "የRFP / የግዥ ሰነድ",
+        "useLink": "አገናኝ ተጠቀም",
+        "uploadFile": "ፋይል ስቅል",
+        "category": "ምድብ",
+        "budget": "በጀት",
+        "deadline": "ቀነ-ገደብ",
+        "requirements": "መስፈርቶች",
+        "documents": "ሰነዶች",
+        "tenderCreated": "ጨረታ በተሳካ ሁኔታ ተፈጥሯል! በመላክ ላይ...",
+        "tenderUpdated": "ጨረታ በተሳካ ሁኔታ ዘምኗል! በመላክ ላይ...",
+        "loadingTender": "ጨረታን በመጫን ላይ...",
+        "autoGenerated": "ባዶ ከሆነ በራስ ሰር ይፈጠራል",
+        "leaveEmpty": "ለራስ-ሰር ማመንጨት ባዶ ይተዉ",
+        "addDocumentLink": "ለጨረታው RFP የህዝብ የሰነድ አገናኝ ያክሉ።",
+        "uploadRfpDoc": "የRFP ሰነዱን ከጨረታው ጋር ለማስቀመጥ ስቅሉ።",
+        "selectedFile": "የተመረጠ ፋይል:",
+        "onePerLine": "እያንዳንዱን መስፈርት በአዲስ መስመር ያስገቡ",
+        "commaSeparated": "በነጠላ ሰረዝ የተለዩ የሰነድ ስሞችን ያስገቡ",
+        "fileTooLarge": "ፋይሉ በጣም ትልቅ ነው። ከፍተኛ መጠን {{size}}KB ነው። እባክዎ ትንሽ ፋይል ስቅሉ ወይም ይልቁንም URL አገናኝ ይጠቀሙ።",
+        "failedUpload": "የRFP ፋይሉን ስቅል አልተሳካም።",
+        "failedLoad": "ጨረታን መጫን አልተሳካም:",
+        "categories": {
+          "technology": "ቴክኖሎጂ",
+          "software": "ሶፍትዌር",
+          "services": "አገልግሎቶች",
+          "consulting": "ማማከር",
+          "infrastructure": "መሰረተ ልማት",
+          "other": "ሌላ"
+        },
+        "placeholders": {
+          "title": "ለምሳሌ፣ የክላውድ መሰረተ ልማት አገልግሎቶች አቅርቦት",
+          "rfpUrl": "https://example.com/rfp-document.pdf",
+          "budget": "ለምሳሌ፣ 250,000 – 500,000 ብር",
+          "description": "የጨረታው ዝርዝር መግለጫ..."
+        }
       }
     },
     "events": {
@@ -352,6 +567,35 @@
         "type": "ዓይነት",
         "status": "ሁኔታ",
         "actions": "እርምጃዎች"
+      },
+      "form": {
+        "editEvent": "ክስተት አርትዕ",
+        "createEvent": "ክስተት ይፍጠሩ",
+        "editSubtitle": "የክስተት ዝርዝሮችን ያዘምኑ",
+        "createSubtitle": "የክስተት መረጃ ግልጽ፣ ትክክለኛ እና ለህትመት ዝግጁ ያድርጉ።",
+        "eventDetails": "የክስተት ዝርዝሮች",
+        "eventTitle": "የክስተት ርዕስ",
+        "startDate": "የመጀመሪያ ቀን",
+        "endDate": "የመጨረሻ ቀን",
+        "locationVenue": "አካባቢ / ቦታ",
+        "eventImage": "የክስተት ምስል",
+        "uploadFile": "ፋይል ስቅል",
+        "imageUrl": "የምስል አድራሻ (URL)",
+        "removeImage": "ምስል አስወግድ",
+        "addVenue": "ቦታ ወይም የመስመር ላይ አድራሻ ያክሉ",
+        "publicationStatus": "የህትመት ሁኔታ",
+        "cancelled": "ተሰርዟል",
+        "loadingEvent": "ክስተት በመጫን ላይ…",
+        "saveEvent": "ክስተት አስቀምጥ",
+        "unableLoad": "ክስተትን መጫን አልተቻለም።",
+        "unableSave": "ክስተትን ማስቀመጥ አልተቻለም።",
+        "titleRequired": "የክስተት ርዕስ ያስፈልጋል።",
+        "recommended": "የሚመከር: የመሬት አቀማመጥ ምስል (16:9 ጥምርታ)፣ ከፍተኛ 2MB። JPG፣ PNG፣ GIF ይደገፋል።",
+        "placeholder": {
+          "title": "ለምሳሌ፣ የዲጂታል ለውጥ ወርክሾፕ",
+          "description": "ስለ ክስተቱ፣ አጀንዳ፣ ታዳሚዎች ወይም ሌሎች ጠቃሚ ዝርዝሮችን ይግለጹ…",
+          "imageUrl": "https://example.com/event-image.jpg"
+        }
       }
     },
     "news": {
@@ -367,6 +611,19 @@
         "author": "ደራሲ",
         "status": "ሁኔታ",
         "actions": "እርምጃዎች"
+      },
+      "form": {
+        "createArticle": "የዜና መጣጥፍ ይፍጠሩ",
+        "editArticle": "መጣጥፍን ያርትዑ",
+        "createSubtitle": "ለህዝብ ድረ-ገጽ መጣጥፎችን ይፍጠሩ እና ያስተዳድሩ።",
+        "articleDetails": "የመጣጥፍ ዝርዝሮች",
+        "headline": "አርዕስተ ዜና",
+        "author": "ደራሲ",
+        "publicationDate": "የህትመት ቀን",
+        "articleImage": "የመጣጥፍ ምስል",
+        "placeholders": {
+          "headline": "ግልጽ የዜና አርዕስተ ዜና ይጻፉ"
+        }
       }
     },
     "form": {
@@ -397,7 +654,74 @@
       "save": "አስቀምጥ",
       "update": "አዘምን",
       "cancel": "ሰርዝ",
-      "saving": "በማስቀመጥ ላይ..."
+      "saving": "በማስቀመጥ ላይ...",
+      "editInternship": "ልምምድ አርትዕ",
+      "createInternship": "ልምምድ ይፍጠሩ",
+      "editVacancy": "ክፍት የስራ ቦታ አርትዕ",
+      "createVacancy": "ክፍት የስራ ቦታ ይፍጠሩ",
+      "createInternshipSubtitle": "የልምምድ ፕሮግራም ይፍጠሩ ወይም ያዘምኑ",
+      "updateVacancySubtitle": "የክፍት የስራ ቦታ ዝርዝሮችን ያዘምኑ",
+      "createVacancySubtitle": "አዲስ የስራ ክፍት ቦታ ያክሉ",
+      "internshipDetails": "የልምምድ ዝርዝሮች",
+      "vacancyDetails": "የክፍት የስራ ቦታ ዝርዝሮች",
+      "provideInfo": "አመልካቾች እድሉን ለመረዳት ግልጽ መረጃ ያቅርቡ።",
+      "programmeTitle": "የፕሮግራም ርዕስ",
+      "jobTitle": "የስራ ርዕስ",
+      "department": "ክፍል",
+      "programmeType": "የፕሮግራም ዓይነት",
+      "employmentType": "የስራ ዓይነት",
+      "targetGenderPreference": "የታለመ የጾታ ምርጫ",
+      "location": "አካባቢ",
+      "salaryRange": "የደመወዝ ክልል",
+      "requiredEducation": "የሚፈለግ ትምህርት",
+      "requiredExperience": "የሚፈለግ ልምድ",
+      "opportunityImage": "የእድል ምስል",
+      "applicationDeadline": "የማመልከቻ ቀነ-ገደብ",
+      "loadingVacancy": "ክፍት የስራ ቦታ በመጫን ላይ...",
+      "internshipCreated": "ልምምድ በተሳካ ሁኔታ ተፈጥሯል! በመላክ ላይ...",
+      "internshipUpdated": "ልምምድ በተሳካ ሁኔታ ዘምኗል! በመላክ ላይ...",
+      "vacancyCreated": "ክፍት የስራ ቦታ በተሳካ ሁኔታ ተፈጥሯል! በመላክ ላይ...",
+      "vacancyUpdated": "ክፍት የስራ ቦታ በተሳካ ሁኔታ ዘምኗል! በመላክ ላይ...",
+      "updateInternship": "ልምምድ አዘምን",
+      "updateVacancy": "ክፍት የስራ ቦታ አዘምን",
+      "titleRequired": "ርዕስ ያስፈልጋል",
+      "descriptionRequired": "መግለጫ ያስፈልጋል",
+      "deadlineRequired": "ቀነ-ገደብ ያስፈልጋል",
+      "somethingWrong": "የሆነ ችግር ተፈጥሯል",
+      "placeholders": {
+        "jobTitle": "ከፍተኛ የፊት አጋር ገንቢ",
+        "location": "አዲስ አበባ፣ ኢትዮጵያ",
+        "salaryRange": "ብር 40,000 - 80,000",
+        "requiredEducation": "በኮምፒውተር ሳይንስ የመጀመሪያ ዲግሪ",
+        "requiredExperience": "ከ2+ አመታት በላይ",
+        "description": "ሚናውን እና ኃላፊነቶችን ይግለጹ",
+        "imageUrl": "https://example.com/internship-image.jpg"
+      },
+      "departments": {
+        "engineering": "ምህንድስና",
+        "product": "ምርት",
+        "design": "ዲዛይን",
+        "marketing": "ማርኬቲንግ",
+        "operations": "ስራዎች",
+        "finance": "ፋይናንስ",
+        "humanResources": "የሰው ኃይል"
+      },
+      "employmentTypes": {
+        "fullTime": "የሙሉ ጊዜ",
+        "partTime": "የትርፍ ጊዜ",
+        "contract": "ውል",
+        "internship": "ልምምድ"
+      },
+      "genderPreferences": {
+        "any": "ማንኛውም / ምንም ምርጫ የለም",
+        "female": "ሴቶች ብቻ (የልዩነት ቅጥር ግብ)",
+        "male": "ወንዶች ብቻ"
+      },
+      "statuses": {
+        "draft": "ረቂቅ",
+        "published": "የታተመ",
+        "closed": "ዝግ"
+      }
     },
     "header": {
       "searchPlaceholder": "ሁሉንም ይፈልጉ... (Ctrl+K)"
@@ -437,6 +761,16 @@
       "endDate": "የመጨረሻ ቀን",
       "applyCustom": "ብጁ የቀን ወሰን ተግብር",
       "dimensionFilters": "የመለኪያ ማጣሪያዎች (አማራጭ)",
+      "loadingMetrics": "የትንታኔ መለኪያዎችን በመጫን ላይ...",
+      "noData": "ምንም መረጃ የለም",
+      "kpi": "ቁልፍ የአፈጻጸም አመልካቾች",
+      "overviewMetrics": "{{count}} አጠቃላይ መለኪያዎች",
+      "realtimeMetric": "የእውነተኛ ጊዜ የጀርባ መለኪያ",
+      "trendActivity": "አዝማሚያ እና እንቅስቃሴ በጊዜ ሂደት",
+      "volumeTrends": "የ{{resourceType}} መጠን እና ተሳትፎ አዝማሚያዎች",
+      "distributionCharts": "ስርጭት እና ፍንጭ ገበታዎች",
+      "dimensionalShare": "የመለኪያ ድርሻ እና መቶኛዎች",
+      "topPerformers": "ከፍተኛ አፈጻጸም ያላቸው {{resourceType}}ዎች",
       "resource": {
         "Vacancy": "ክፍት ስራዎች",
         "Product": "ምርቶች",
@@ -453,6 +787,39 @@
         "last90days": "ባለፉት 90 ቀናት",
         "ytd": "ከአመቱ መጀመሪያ ጀምሮ",
         "custom": "ብጁ ወሰን"
+      },
+      "realtimeIntel": "የእውነተኛ ጊዜ የመድረክ ብልህነት",
+      "updatedLive": "በቀጥታ ተዘምኗል",
+      "refreshTitle": "የትንታኔ መረጃን አድስ",
+      "refresh": "አድስ",
+      "exportCsv": "CSV ላክ",
+      "exporting": "በመላክ ላይ...",
+      "printPdf": "አትም / PDF",
+      "errorTitle": "የትንታኔ ጥያቄ ስህተት:",
+      "retry": "እንደገና ሞክር",
+      "fetchingData": "የትንታኔ መረጃን በማምጣት ላይ...",
+      "gatheringMetrics": "መለኪያዎችን በመሰብሰብ ላይ ለ",
+      "dimensionFilters": "የመለኪያ ማጣሪያዎች",
+      "available": "ይገኛሉ",
+      "kpi": {
+        "totalProducts": "ጠቅላላ ምርቶች",
+        "totalInquiries": "ጠቅላላ ጥያቄዎች",
+        "avgInquiryValue": "አማካይ የጥያቄ ዋጋ",
+        "activeProducts": "ንቁ ምርቶች",
+        "inactiveProducts": "ንቁ ያልሆኑ ምርቶች",
+        "realTimeMetric": "የእውነተኛ ጊዜ የጀርባ መለኪያ"
+      },
+      "trends": {
+        "title": "አዝማሚያ እና እንቅስቃሴ በጊዜ ሂደት",
+        "volumeEngagement": "የምርት መጠን እና ተሳትፎ አዝማሚያዎች",
+        "dailyProgression": "ዕለታዊ እድገት (8 ቀናት)",
+        "trendActivity": "አዝማሚያ እና እንቅስቃሴ በጊዜ ሂደት",
+        "productVolume": "የምርት መጠን እና ተሳትፎ አዝማሚያዎች",
+        "inactiveProducts": "ንቁ ያልሆኑ ምርቶች",
+        "realTimeMetric": "የእውነተኛ ጊዜ የጀርባ መለኪያ",
+        "distributionBreakdown": "ስርጭት እና ፍንጭ ገበታዎች",
+        "bar": "አሞሌ",
+        "pie": "ፓይ"
       }
     },
     "auditLog": {
@@ -559,5 +926,12 @@
       "uploadLogo": "አርማ ይስቀሉ",
       "partnerId": "የአጋር መታወቂያ:"
     }
+  },
+  "common": {
+    "loading": "በመጫን ላይ...",
+    "close": "ዝጋ",
+    "unknown": "ያልታወቀ",
+    "department": "ክፍል",
+    "backTo": "ተመለስ ወደ"
   }
 }

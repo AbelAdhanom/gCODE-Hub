@@ -36,30 +36,30 @@ const getHeroSlides = (t) => [
   },
 ];
 
-const newsCards = [
+const getNewsCards = (t) => [
   {
     image: slide3,
     tag: 'NEWS',
-    date: 'August 4, 2026',
-    source: 'gCODE Newsroom',
-    title: 'gCODE signs digital transformation partnership with three regional bureaus',
-    text: 'The three-year engagement covers systems assessment, HRM rollout and continuous capacity development for over 400 staff.',
+    date: t('home.news.card1.date', 'August 4, 2026'),
+    source: t('home.news.card1.source', 'gCODE Newsroom'),
+    title: t('home.news.card1.title', 'gCODE signs digital transformation partnership with three regional bureaus'),
+    text: t('home.news.card1.text', 'The three-year engagement covers systems assessment, HRM rollout and continuous capacity development for over 400 staff.'),
   },
   {
     image: gallery2,
     tag: 'PRODUCT',
-    date: 'July 19, 2026',
-    source: 'Product Team',
-    title: 'Ethiopian Calendar 3.0 released with offline holidays and Amharic widgets',
-    text: 'A rebuilt date engine, home-screen widgets and Ge’ez numerals — now serving users across Ethiopia and the diaspora.',
+    date: t('home.news.card2.date', 'July 19, 2026'),
+    source: t('home.news.card2.source', 'Product Team'),
+    title: t('home.news.card2.title', 'Ethiopian Calendar 3.0 released with offline holidays and Amharic widgets'),
+    text: t('home.news.card2.text', 'A rebuilt date engine, home-screen widgets and Ge\'ez numerals — now serving users across Ethiopia and the diaspora.'),
   },
   {
     image: gallery1,
     tag: 'EVENT',
-    date: 'June 28, 2026',
-    source: 'Training Academy',
-    title: '420 trainees graduate from the AI & Cybersecurity cohort',
-    text: 'Our largest cohort yet completed twelve weeks of hands-on labs, capstone projects and industry mentorship.',
+    date: t('home.news.card3.date', 'June 28, 2026'),
+    source: t('home.news.card3.source', 'Training Academy'),
+    title: t('home.news.card3.title', '420 trainees graduate from the AI & Cybersecurity cohort'),
+    text: t('home.news.card3.text', 'Our largest cohort yet completed twelve weeks of hands-on labs, capstone projects and industry mentorship.'),
   },
 ];
 
@@ -73,6 +73,7 @@ export default function HomePage() {
   const { t } = useTranslation();
   const [activeSlide, setActiveSlide] = useState(0);
   const heroSlides = getHeroSlides(t);
+  const newsCards = getNewsCards(t);
   
   useEffect(() => {
     const timer = window.setInterval(() => setActiveSlide(v => (v + 1) % heroSlides.length), 6000);

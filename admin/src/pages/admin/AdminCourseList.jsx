@@ -5,8 +5,10 @@ import { useApp } from '../../context/AppContext';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { formatDateTime } from '../../utils';
+import { useTranslation } from 'react-i18next';
 
 export default function AdminCourseList() {
+  const { t } = useTranslation();
   const { courses, isSyncing, triggerSync, lastSync } = useApp();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -40,32 +42,32 @@ export default function AdminCourseList() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader 
-          badge={{ label: 'MANAGEMENT', className: 'badge-orange' }}
-          title="Course Management"
-          subtitle={`LMS data last synced: ${formatDateTime(lastSync)}`}
+          badge={{ label: t('admin.courses.management', 'MANAGEMENT'), className: 'badge-orange' }}
+          title={t('admin.courses.title', 'Course Management')}
+          subtitle={`${t('admin.courses.subtitle', 'LMS data last synced:')} ${formatDateTime(lastSync)}`}
         >
           <button className="btn btn-primary btn-sm" onClick={triggerSync} disabled={isSyncing}>
             <RefreshCw size={14} style={{ animation: isSyncing ? 'spin 0.8s linear infinite' : 'none' }} />
-            {isSyncing ? 'Syncing…' : 'Sync Now'}
+            {isSyncing ? t('admin.courses.syncing', 'Syncing…') : t('admin.courses.syncNow', 'Sync Now')}
           </button>
-          <Link to="/" className="btn btn-ghost btn-sm">← Dashboard</Link>
+          <Link to="/" className="btn btn-ghost btn-sm">← {t('admin.sidebar.dashboard', 'Dashboard')}</Link>
         </PageHeader>
 
         {isSyncing && (
           <div className="alert alert-info mb-24">
             <RefreshCw size={15} style={{ animation: 'spin 0.8s linear infinite', flexShrink: 0 }} />
-            <span>Syncing course data from LMS — please wait…</span>
+            <span>{t('admin.courses.syncingMessage', 'Syncing course data from LMS — please wait…')}</span>
           </div>
         )}
 
         {/* Filters */}
         <div className="admin-course-filters" style={{ marginBottom: 20 }}>
-          <SearchBar value={search} onChange={setSearch} placeholder="Search courses or trainers…" style={{ maxWidth: 320 }} />
+          <SearchBar value={search} onChange={setSearch} placeholder={t('admin.courses.searchPlaceholder', 'Search courses or trainers…')} style={{ maxWidth: 320 }} />
           <div className="tab-bar">
             {[
-              { key: 'all', label: 'All' },
-              { key: 'active', label: 'Active' },
-              { key: 'full', label: 'Full' },
+              { key: 'all', label: t('admin.courses.tabs.all', 'All') },
+              { key: 'active', label: t('admin.courses.tabs.active', 'Active') },
+              { key: 'full', label: t('admin.courses.tabs.full', 'Full') },
             ].map(({ key, label }) => (
               <button
                 key={key}
@@ -89,16 +91,16 @@ export default function AdminCourseList() {
             onChange={e => setCatFilter(e.target.value)}
           >
             {categories.map(c => (
-              <option key={c} value={c}>{c === 'all' ? 'All Categories' : c}</option>
+              <option key={c} value={c}>{c === 'all' ? t('admin.courses.allCategories', 'All Categories') : c}</option>
             ))}
           </select>
           {(search || statusFilter !== 'all' || catFilter !== 'all') && (
-            <button className="btn btn-ghost btn-sm" onClick={clearAll}>Clear filters</button>
+            <button className="btn btn-ghost btn-sm" onClick={clearAll}>{t('admin.courses.clearFilters', 'Clear filters')}</button>
           )}
         </div>
 
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
-          Showing <strong style={{ color: '#030359' }}>{filtered.length}</strong> of {courses.length} courses
+          {t('admin.courses.showing', 'Showing')} <strong style={{ color: '#030359' }}>{filtered.length}</strong> {t('admin.courses.of', 'of')} {courses.length} {t('admin.courses.coursesText', 'courses')}
         </p>
 
         {/* Table */}
@@ -107,14 +109,14 @@ export default function AdminCourseList() {
             <table className="admin-course-table">
               <thead className="admin-course-table-head">
                 <tr>
-                  <th>Course Title</th>
-                  <th>Category</th>
-                  <th>Trainer</th>
-                  <th>Enrollment</th>
-                  <th>Status</th>
-                  <th>CPD Pts</th>
-                  <th>Last Sync</th>
-                  <th>Actions</th>
+                  <th>{t('admin.courses.table.courseTitle', 'Course Title')}</th>
+                  <th>{t('admin.courses.table.category', 'Category')}</th>
+                  <th>{t('admin.courses.table.trainer', 'Trainer')}</th>
+                  <th>{t('admin.courses.table.enrollment', 'Enrollment')}</th>
+                  <th>{t('admin.courses.table.status', 'Status')}</th>
+                  <th>{t('admin.courses.table.cpdPts', 'CPD Pts')}</th>
+                  <th>{t('admin.courses.table.lastSync', 'Last Sync')}</th>
+                  <th>{t('admin.courses.table.actions', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -159,7 +161,7 @@ export default function AdminCourseList() {
                       </td>
                       <td>
                         <Link to={`/courses/${course.id}`} className="btn btn-secondary btn-sm">
-                          <Edit2 size={12} /> Edit
+                          <Edit2 size={12} /> {t('admin.courses.table.edit', 'Edit')}
                         </Link>
                       </td>
                     </tr>
@@ -171,8 +173,8 @@ export default function AdminCourseList() {
         ) : (
           <div className="card" style={{ textAlign: 'center', padding: '56px' }}>
             <BookOpen size={36} style={{ margin: '0 auto 16px', opacity: 0.25, color: '#030359' }} />
-            <p style={{ marginBottom: 16, color: '#64748b', fontSize: '0.95rem' }}>No courses match your current filters.</p>
-            <button className="btn btn-ghost btn-sm" onClick={clearAll}>Clear filters</button>
+            <p style={{ marginBottom: 16, color: '#64748b', fontSize: '0.95rem' }}>{t('admin.courses.noCoursesMatch', 'No courses match your current filters.')}</p>
+            <button className="btn btn-ghost btn-sm" onClick={clearAll}>{t('admin.courses.clearFilters', 'Clear filters')}</button>
           </div>
         )}
 

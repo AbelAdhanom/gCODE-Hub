@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, CheckCircle, User, Mail, Phone, Calendar, FileText, AlertCircle } from 'lucide-react';
 import { publicApi } from '../../services/publicApi';
 import { isNetworkError } from '../../services/publicApi';
@@ -27,6 +28,7 @@ const writeLocal = (key, value) => {
 };
 
 export default function ConsultationApplicationPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -64,7 +66,7 @@ export default function ConsultationApplicationPage() {
         setConsultation(data);
       } catch (err) {
         if (!isNetworkError(err)) {
-          setError(err.message || 'Failed to load consultation details');
+          setError(err.message || t('consultationApplication.loadError'));
         }
       } finally {
         setLoading(false);
@@ -72,7 +74,7 @@ export default function ConsultationApplicationPage() {
     };
 
     if (id) loadConsultation();
-  }, [id]);
+  }, [id, t]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -80,31 +82,31 @@ export default function ConsultationApplicationPage() {
     setError('');
 
     if (!form.name.trim()) {
-      setError('Full name is required.');
+      setError(t('consultationFlow.errors.name'));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setError('Please enter a valid email address.');
+      setError(t('consultationFlow.errors.email'));
       return;
     }
     if (!form.phone.trim()) {
-      setError('Phone number is required.');
+      setError(t('consultationFlow.errors.phone'));
       return;
     }
     if (!/^\+?[0-9\s().-]{7,20}$/.test(form.phone.trim())) {
-      setError('Please enter a valid phone number.');
+      setError(t('consultationFlow.errors.validPhone'));
       return;
     }
     if (!form.preferredDate) {
-      setError('Please select a preferred date.');
+      setError(t('consultationFlow.errors.date'));
       return;
     }
     if (form.preferredDate < new Date().toISOString().slice(0, 10)) {
-      setError('Please select a future date.');
+      setError(t('consultationFlow.errors.futureDate'));
       return;
     }
     if (!form.preferredTime) {
-      setError('Please select a preferred time.');
+      setError(t('consultationFlow.errors.time'));
       return;
     }
 
@@ -118,7 +120,7 @@ export default function ConsultationApplicationPage() {
       setDone(true);
     } catch (err) {
       if (!isNetworkError(err)) {
-        setError(err.message || 'We could not submit your consultation application. Please try again.');
+        setError(err.message || t('consultationApplication.submitError'));
         return;
       }
       const key = localKey('gcode-my-consultations', user?.email || form.email);
@@ -132,7 +134,7 @@ export default function ConsultationApplicationPage() {
         status: 'Pending',
         createdAt: new Date().toISOString()
       }, ...readLocal(key, [])])) {
-        setError('We could not save your consultation application locally. Please try again.');
+        setError(t('consultationApplication.saveError'));
         return;
       }
       setRefNumber(referenceNumber);
@@ -147,7 +149,7 @@ export default function ConsultationApplicationPage() {
       <div className="wave-bg" style={{ paddingTop: 32 }}>
         <div className="page-container" style={{ textAlign: 'center', padding: '100px 0' }}>
           <div className="spinner" />
-          <p style={{ color: '#64748b', marginTop: 16 }}>Loading consultation details...</p>
+          <p style={{ color: '#64748b', marginTop: 16 }}>{t('consultationApplication.loading')}</p>
         </div>
       </div>
     );
@@ -158,9 +160,9 @@ export default function ConsultationApplicationPage() {
       <div className="wave-bg" style={{ paddingTop: 32 }}>
         <div className="page-container" style={{ textAlign: 'center', padding: '80px 20px' }}>
           <AlertCircle size={48} color="#ef4444" style={{ marginBottom: 16 }} />
-          <h1 style={{ fontSize: '2rem', marginBottom: 12, color: '#1f2937' }}>Consultation Not Found</h1>
+          <h1 style={{ fontSize: '2rem', marginBottom: 12, color: '#1f2937' }}>{t('consultationApplication.notFound')}</h1>
           <p style={{ color: '#64748b', marginBottom: 32, maxWidth: 500, margin: '0 auto 32px' }}>
-            {error || 'The consultation you are looking for does not exist or has been removed.'}
+            {error || t('consultationApplication.notFoundText')}
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link
@@ -168,14 +170,14 @@ export default function ConsultationApplicationPage() {
               className="btn btn-primary"
               style={{ textDecoration: 'none' }}
             >
-              Browse Consultations
+              {t('consultationFlow.view')}
             </Link>
             <button
               onClick={() => navigate(-1)}
               className="btn btn-ghost"
               style={{ textDecoration: 'none' }}
             >
-              Go Back
+              {t('consultationDetail.goBack')}
             </button>
           </div>
         </div>
@@ -189,10 +191,10 @@ export default function ConsultationApplicationPage() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div>
             <h1 className="page-title" style={{ textAlign: 'left', marginBottom: '4px', fontSize: '1.75rem' }}>
-              Apply for Consultation
+              {t('consultationApplication.title')}
             </h1>
             <p className="page-subtitle" style={{ marginLeft: 0, margin: 0, fontSize: '0.95rem' }}>
-              {consultation?.title || 'Consultation Application'}
+              {consultation?.title || t('consultationApplication.title')}
             </p>
           </div>
           <Link
@@ -200,7 +202,7 @@ export default function ConsultationApplicationPage() {
             className="btn btn-ghost btn-sm"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}
           >
-            <ArrowLeft size={15} /> Back
+            <ArrowLeft size={15} /> {t('consultationApplication.back')}
           </Link>
         </div>
 
@@ -219,11 +221,10 @@ export default function ConsultationApplicationPage() {
                   <CheckCircle size={32} color="white" />
                 </div>
                 <h2 style={{ color: '#030359', marginBottom: 12, fontSize: '1.4rem' }}>
-                  Application Submitted!
+                  {t('consultationApplication.successTitle')}
                 </h2>
                 <p style={{ color: '#64748b', marginBottom: 20, lineHeight: 1.5, fontSize: '0.95rem' }}>
-                  Your consultation application for "{consultation?.title}" has been received. 
-                  We'll review it and update your application status in My Consultations.
+                  {t('consultationApplication.successMessage', { title: consultation?.title })}
                 </p>
                 {refNumber && (
                   <div style={{ 
@@ -234,7 +235,7 @@ export default function ConsultationApplicationPage() {
                     marginBottom: 20
                   }}>
                     <span style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: 2 }}>
-                      Your reference number
+                      {t('common.referenceNumber')}
                     </span>
                     <strong style={{ fontSize: '1.1rem', color: '#10b981' }}>{refNumber}</strong>
                   </div>
@@ -245,14 +246,14 @@ export default function ConsultationApplicationPage() {
                     className="btn btn-ghost btn-sm"
                     style={{ textDecoration: 'none' }}
                   >
-                    ← All Consultations
+                    ← {t('consultationFlow.allConsultations')}
                   </Link>
                   <Link
                     to="/my-consultations"
                     className="btn btn-primary btn-sm"
                     style={{ textDecoration: 'none' }}
                   >
-                    View My Consultations
+                    {t('consultationFlow.myConsultations')}
                   </Link>
                 </div>
               </div>
@@ -281,7 +282,7 @@ export default function ConsultationApplicationPage() {
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
                       <User size={14} className="text-purple-500" />
-                      Full name *
+                      {t('consultationFlow.fullName')} *
                     </label>
                     <input
                       type="text"
@@ -290,7 +291,7 @@ export default function ConsultationApplicationPage() {
                       value={form.name}
                       onChange={e => setForm({ ...form, name: e.target.value })}
                       required
-                      placeholder="e.g. Abebe Kebede"
+                      placeholder={t('consultationApplication.namePlaceholder')}
                       style={{ padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem' }}
                     />
                   </div>
@@ -298,7 +299,7 @@ export default function ConsultationApplicationPage() {
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
                       <Mail size={14} className="text-purple-500" />
-                      Email address *
+                      {t('consultationFlow.email')} *
                     </label>
                     <input
                       type="email"
@@ -307,7 +308,7 @@ export default function ConsultationApplicationPage() {
                       value={form.email}
                       onChange={e => setForm({ ...form, email: e.target.value })}
                       required
-                      placeholder="e.g. abebe@example.com"
+                      placeholder={t('consultationApplication.emailPlaceholder')}
                       style={{ padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem' }}
                     />
                   </div>
@@ -317,7 +318,7 @@ export default function ConsultationApplicationPage() {
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
                       <Phone size={14} className="text-purple-500" />
-                      Phone number *
+                      {t('consultationFlow.phone')} *
                     </label>
                     <input
                       type="tel"
@@ -335,7 +336,7 @@ export default function ConsultationApplicationPage() {
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
                       <FileText size={14} className="text-purple-500" />
-                      Organization
+                      {t('consultationApplication.organization')}
                     </label>
                     <input
                       type="text"
@@ -343,7 +344,7 @@ export default function ConsultationApplicationPage() {
                       name="organization"
                       value={form.organization}
                       onChange={e => setForm({ ...form, organization: e.target.value })}
-                      placeholder="Company or institution (optional)"
+                      placeholder={t('consultationApplication.organizationPlaceholder')}
                       style={{ padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem' }}
                     />
                   </div>
@@ -353,7 +354,7 @@ export default function ConsultationApplicationPage() {
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
                       <Calendar size={14} className="text-purple-500" />
-                      Preferred date *
+                      {t('consultationFlow.preferredDate')} *
                     </label>
                     <input
                       type="date"
@@ -370,7 +371,7 @@ export default function ConsultationApplicationPage() {
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
                       <Calendar size={14} className="text-purple-500" />
-                      Preferred time *
+                      {t('consultationFlow.preferredTime')} *
                     </label>
                     <input
                       type="time"
@@ -387,14 +388,14 @@ export default function ConsultationApplicationPage() {
                 <div className="form-group" style={{ marginTop: '16px', marginBottom: 0 }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#030359', marginBottom: '6px', fontSize: '0.9rem' }}>
                     <FileText size={14} className="text-purple-500" />
-                    Additional Information
+                    {t('consultationApplication.additionalInformation')}
                   </label>
                   <textarea
                     className="textarea"
                     name="message"
                     value={form.message}
                     onChange={e => setForm({ ...form, message: e.target.value })}
-                    placeholder="Tell us what you would like to discuss..."
+                    placeholder={t('consultationFlow.messagePlaceholder')}
                     rows={3}
                     style={{ padding: '10px 14px', borderRadius: '8px', resize: 'vertical', fontSize: '0.95rem' }}
                   />
@@ -416,7 +417,7 @@ export default function ConsultationApplicationPage() {
                     transition: 'all 0.2s ease'
                   }}
                 >
-                  {submitting ? 'Submitting application…' : 'Submit Application Request'}
+                  {submitting ? t('consultationFlow.submitting') : t('consultationApplication.submit')}
                 </button>
               </form>
             )}

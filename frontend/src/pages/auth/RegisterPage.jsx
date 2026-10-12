@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import gcodeLogo from '../../assets/gcode-hub-logo.png';
 import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function RegisterPage() {
+  const { t, i18n } = useTranslation();
   const { register, registerWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [values, setValues] = useState({ name: '', email: '', password: '', confirm: '' });
@@ -22,7 +24,7 @@ export default function RegisterPage() {
       await registerWithGoogle(profile);
       navigate('/login', { replace: true, state: { registered: true, google: true } });
     } catch (err) {
-      setError(err.message || 'Unable to create the Google account.');
+      setError(err.message || t('auth.errors.googleRegister'));
     } finally {
       setBusy(false);
     }
@@ -31,15 +33,15 @@ export default function RegisterPage() {
   const submit = async e => {
     e.preventDefault();
     setError('');
-    if (values.password.length < 6) return setError('Password must be at least 6 characters.');
-    if (values.password !== values.confirm) return setError('Passwords do not match.');
+    if (values.password.length < 6) return setError(t('auth.errors.passwordLength'));
+    if (values.password !== values.confirm) return setError(t('auth.errors.passwordMismatch'));
 
     setBusy(true);
     try {
       await register({ name: values.name, email: values.email, password: values.password });
       navigate('/login', { replace: true, state: { registered: true } });
     } catch (err) {
-      setError(err.message || 'Unable to create the account.');
+      setError(err.message || t('auth.errors.register'));
     } finally {
       setBusy(false);
     }
@@ -48,19 +50,23 @@ export default function RegisterPage() {
   return (
     <div className="auth-page-v2">
       <div className="auth-card-v2">
+        <div className="auth-language-switch" aria-label={t('common.language')}>
+          <button type="button" onClick={() => { i18n.changeLanguage('en'); localStorage.setItem('language', 'en'); }} aria-pressed={i18n.language === 'en'}>English</button>
+          <button type="button" onClick={() => { i18n.changeLanguage('am'); localStorage.setItem('language', 'am'); }} aria-pressed={i18n.language === 'am'}>አማርኛ</button>
+        </div>
         <div className="auth-brand-v2">
           <img src={gcodeLogo} alt="gCODE-Hub Logo" className="auth-brand-logo-v2" />
           <div className="auth-brand-text-v2">
             <h2>gCODE-<span>Hub</span></h2>
-            <p>Secure Portal</p>
+            <p>{t('auth.securePortal')}</p>
           </div>
         </div>
 
-        <span className="auth-greeting-badge">Get started</span>
+        <span className="auth-greeting-badge">{t('auth.getStarted')}</span>
         
         <div className="auth-form-header">
-          <h1>Register</h1>
-          <p>Create your gCODE-Hub account.</p>
+          <h1>{t('auth.register')}</h1>
+          <p>{t('auth.registerSubtitle')}</p>
         </div>
 
         {error && (
@@ -69,7 +75,7 @@ export default function RegisterPage() {
 
         <form onSubmit={submit} className="auth-fields">
           <div className="auth-field">
-            <label htmlFor="reg-name">Full name</label>
+            <label htmlFor="reg-name">{t('auth.fullName')}</label>
             <div className="auth-input-wrap-v2">
               <UserRound size={18} className="auth-input-icon" />
               <input
@@ -77,7 +83,7 @@ export default function RegisterPage() {
                 className="auth-input-v2 auth-input-email"
                 value={values.name}
                 onChange={change('name')}
-                placeholder="John Doe"
+                placeholder={t('auth.namePlaceholder')}
                 autoComplete="name"
                 required
               />
@@ -85,7 +91,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="auth-field">
-            <label htmlFor="reg-email">Email address</label>
+            <label htmlFor="reg-email">{t('auth.email')}</label>
             <div className="auth-input-wrap-v2">
               <Mail size={18} className="auth-input-icon" />
               <input
@@ -94,7 +100,7 @@ export default function RegisterPage() {
                 type="email"
                 value={values.email}
                 onChange={change('email')}
-                placeholder="you@example.com"
+                placeholder={t('auth.emailPlaceholder')}
                 autoComplete="email"
                 required
               />
@@ -102,7 +108,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="auth-field">
-            <label htmlFor="reg-password">Password</label>
+            <label htmlFor="reg-password">{t('auth.password')}</label>
             <div className="auth-input-wrap-v2">
               <LockKeyhole size={18} className="auth-input-icon" />
               <input
@@ -115,14 +121,14 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 required
               />
-              <button type="button" className="auth-eye-v2" onClick={() => setShow(v => !v)}>
+              <button type="button" className="auth-eye-v2" onClick={() => setShow(v => !v)} aria-label={show ? t('auth.hidePassword') : t('auth.showPassword')}>
                 {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
 
           <div className="auth-field">
-            <label htmlFor="reg-confirm">Confirm password</label>
+            <label htmlFor="reg-confirm">{t('auth.confirmPassword')}</label>
             <div className="auth-input-wrap-v2">
               <LockKeyhole size={18} className="auth-input-icon" />
               <input
@@ -139,15 +145,15 @@ export default function RegisterPage() {
           </div>
 
           <button type="submit" className="auth-submit-v2" disabled={busy}>
-            {busy ? 'Creating account...' : 'Create account'}
+            {busy ? t('auth.creatingAccount') : t('auth.createAccount')}
           </button>
         </form>
 
-        <div className="auth-divider-v2"><span>or</span></div>
+        <div className="auth-divider-v2"><span>{t('auth.or')}</span></div>
         <GoogleAuthButton mode="signup" onSuccess={handleGoogleSuccess} onError={setError} disabled={busy} />
 
         <div className="auth-footer-v2">
-          Already have an account? <Link to="/login">Sign in</Link>
+          {t('auth.haveAccount')} <Link to="/login">{t('auth.signIn')}</Link>
         </div>
       </div>
     </div>

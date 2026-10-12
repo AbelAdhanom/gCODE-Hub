@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HelpCircle, ChevronDown, MessageSquare, Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { publicApi } from '../../services/publicApi';
 import '../styles/faq.css';
 
 export default function FaqPage() {
+  const { t } = useTranslation();
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -40,20 +42,20 @@ export default function FaqPage() {
     <div className="faq-page-wrapper">
       <div className="faq-header">
         <div className="faq-badge">
-          <MessageSquare size={16} /> Community Forum & FAQ
+          <MessageSquare size={16} /> {t('faq.badge')}
         </div>
         <h1 className="faq-title">
-          How can we help you today?
+          {t('faq.title')}
         </h1>
         <p className="faq-subtitle">
-          Browse through our most frequently asked questions to find the answers you need.
+          {t('faq.subtitle')}
         </p>
         
         <div className="faq-search-wrapper">
           <Search className="faq-search-icon" size={20} />
           <input 
             type="text" 
-            placeholder="Search for answers..."
+            placeholder={t('faq.searchPlaceholder')}
             className="faq-search-input"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -64,7 +66,7 @@ export default function FaqPage() {
       {loading ? (
         <div className="faq-loading">
           <div className="faq-spinner"></div>
-          Loading FAQs...
+          {t('faq.loading')}
         </div>
       ) : filteredFaqs.length > 0 ? (
         <div className="faq-content">
@@ -117,10 +119,10 @@ export default function FaqPage() {
       ) : (
         <div className="faq-empty">
           <HelpCircle size={48} className="faq-empty-icon" />
-          <h3>No answers found</h3>
-          <p>We couldn't find any FAQs matching your search.</p>
+          <h3>{t('faq.emptyTitle')}</h3>
+          <p>{t('faq.emptyText')}</p>
           <button onClick={() => setSearch('')} className="faq-clear-btn">
-            Clear search
+            {t('faq.clearSearch')}
           </button>
         </div>
       )}

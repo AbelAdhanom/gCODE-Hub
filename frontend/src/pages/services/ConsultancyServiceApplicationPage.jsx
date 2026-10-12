@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeft, CheckCircle, User, Mail, Phone, Calendar, 
   FileText, AlertCircle, Building2, Sparkles, ShieldCheck, 
@@ -12,6 +13,7 @@ import '../styles/pages-shared.css';
 const makeRef = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
 
 export default function ConsultancyServiceApplicationPage() {
+  const { t } = useTranslation();
   const { slug } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -50,14 +52,14 @@ export default function ConsultancyServiceApplicationPage() {
         const item = response?.data;
         
         if (!item) {
-          setError('Consultancy service not found');
+          setError(t('consultancyApplication.notFound'));
           return;
         }
         
         setService(item);
       } catch (err) {
         console.error('Failed to load service:', err);
-        setError(err.message || 'Failed to load consultancy details');
+        setError(err.message || t('consultancyApplication.loadError'));
       } finally {
         setLoading(false);
       }
@@ -72,39 +74,39 @@ export default function ConsultancyServiceApplicationPage() {
     setError('');
 
     if (!form.name.trim()) {
-      setError('Full name is required.');
+      setError(t('consultancyApplication.errors.name'));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setError('Please enter a valid email address.');
+      setError(t('consultancyApplication.errors.email'));
       return;
     }
     if (!form.phone.trim()) {
-      setError('Phone number is required.');
+      setError(t('consultancyApplication.errors.phone'));
       return;
     }
     if (!/^\+?[0-9\s().-]{7,20}$/.test(form.phone.trim())) {
-      setError('Please enter a valid phone number.');
+      setError(t('consultancyApplication.errors.validPhone'));
       return;
     }
     if (!form.organization.trim()) {
-      setError('Organization name is required.');
+      setError(t('consultancyApplication.errors.organization'));
       return;
     }
     if (!form.preferredDate) {
-      setError('Please select a preferred date.');
+      setError(t('consultationFlow.errors.date'));
       return;
     }
     if (form.preferredDate < new Date().toISOString().slice(0, 10)) {
-      setError('Please select a future date.');
+      setError(t('consultationFlow.errors.futureDate'));
       return;
     }
     if (!form.preferredTime) {
-      setError('Please select a preferred time.');
+      setError(t('consultationFlow.errors.time'));
       return;
     }
     if (!form.subject.trim()) {
-      setError('Please provide a subject for your consultation.');
+      setError(t('consultancyApplication.errors.subject'));
       return;
     }
 
@@ -122,7 +124,7 @@ export default function ConsultancyServiceApplicationPage() {
       setDone(true);
     } catch (err) {
       console.error('Consultancy application error:', err);
-      setError(err.message || 'We could not submit your consultancy application. Please try again.');
+      setError(err.message || t('consultancyApplication.errors.submit'));
     } finally {
       setSubmitting(false);
     }
@@ -133,7 +135,7 @@ export default function ConsultancyServiceApplicationPage() {
       <div className="tap-page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', padding: '60px 20px' }}>
           <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#f27c22', margin: '0 auto 16px' }} />
-          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>Loading consultancy details…</p>
+          <p style={{ color: '#64748b', fontSize: '0.95rem' }}>{t('consultancyApplication.loading')}</p>
         </div>
       </div>
     );
@@ -144,16 +146,16 @@ export default function ConsultancyServiceApplicationPage() {
       <div className="tap-page">
         <div className="tap-container" style={{ textAlign: 'center', padding: '80px 20px' }}>
           <AlertCircle size={48} color="#ef4444" style={{ marginBottom: 16 }} />
-          <h1 style={{ fontSize: '1.8rem', marginBottom: 12, color: '#0f172a' }}>Consultancy Not Found</h1>
+          <h1 style={{ fontSize: '1.8rem', marginBottom: 12, color: '#0f172a' }}>{t('consultancyApplication.notFound')}</h1>
           <p style={{ color: '#64748b', marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
-            {error || 'The consultancy service you are looking for does not exist or has been removed.'}
+            {error || t('consultancyApplication.notFoundText')}
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/services" className="tap-submit-btn" style={{ textDecoration: 'none' }}>
-              Browse Services
+              {t('consultancyApplication.browseServices')}
             </Link>
             <button onClick={() => navigate(-1)} className="tap-back-btn">
-              Go Back
+              {t('consultancyApplication.goBack')}
             </button>
           </div>
         </div>
@@ -167,10 +169,10 @@ export default function ConsultancyServiceApplicationPage() {
         {/* Top Bar */}
         <div className="tap-topbar">
           <Link to="/services" className="tap-back-btn">
-            <ArrowLeft size={15} /> Back to Services
+            <ArrowLeft size={15} /> {t('consultancyApplication.back')}
           </Link>
           <div className="tap-badge">
-            <Sparkles size={13} /> Advisory &amp; Consultation
+            <Sparkles size={13} /> {t('consultancyApplication.badge')}
           </div>
         </div>
 
@@ -180,26 +182,25 @@ export default function ConsultancyServiceApplicationPage() {
             <div className="tap-success__icon">
               <CheckCircle size={38} />
             </div>
-            <h2 className="tap-success__title">Consultation Request Received!</h2>
+            <h2 className="tap-success__title">{t('consultancyApplication.successTitle')}</h2>
             <p className="tap-success__msg">
-              Your consultation request for <strong>"{service?.name}"</strong> has been logged. 
-              Our senior consultants will review your brief and confirm the meeting slot within <strong>24 business hours</strong>.
+              {t('consultancyApplication.successMessage', { name: service?.name, time: t('consultancyApplication.responseTime') })}
             </p>
             {refNumber && (
               <div className="tap-ref-box">
-                <div className="tap-ref-lbl">Consultation Reference</div>
+                <div className="tap-ref-lbl">{t('consultancyApplication.reference')}</div>
                 <div className="tap-ref-val">{refNumber}</div>
                 <small style={{ display: 'block', color: '#166534', marginTop: 4, fontSize: '0.78rem' }}>
-                  Please quote this reference number during all correspondence.
+                  {t('consultancyApplication.keepReference')}
                 </small>
               </div>
             )}
             <div className="tap-success-actions">
               <Link to="/services" className="tap-back-btn">
-                Browse More Services
+                {t('consultancyApplication.browseServices')}
               </Link>
               <Link to="/my-consultations" className="tap-submit-btn" style={{ textDecoration: 'none' }}>
-                View My Consultations <ArrowRight size={14} />
+                {t('myConsultations.title')} <ArrowRight size={14} />
               </Link>
             </div>
           </div>
@@ -214,7 +215,7 @@ export default function ConsultancyServiceApplicationPage() {
                 </div>
                 <div>
                   <span className="tap-sidebar__cat">
-                    {service?.category?.name || 'Enterprise Advisory'}
+                    {service?.category?.name || t('consultancyApplication.category')}
                   </span>
                   <h3 className="tap-sidebar__title">{service?.name}</h3>
                 </div>
@@ -228,22 +229,22 @@ export default function ConsultancyServiceApplicationPage() {
               <div className="tap-perks">
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Direct 1-on-1 access to senior domain experts</span>
+                  <span>{t('consultancyApplication.perks.experts')}</span>
                 </div>
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Tailored architectural &amp; strategy review</span>
+                  <span>{t('consultancyApplication.perks.review')}</span>
                 </div>
                 <div className="tap-perk">
                   <Check size={16} className="tap-perk-icon" />
-                  <span>Actionable roadmap &amp; recommendations brief</span>
+                  <span>{t('consultancyApplication.perks.roadmap')}</span>
                 </div>
               </div>
 
               <div className="tap-sidebar__help">
-                <strong>Urgent request?</strong>
+                <strong>{t('consultancyApplication.urgent')}</strong>
                 <p style={{ margin: '4px 0 0', color: '#64748b' }}>
-                  For high-priority advisory, contact advisory@gcode.et directly.
+                  {t('consultancyApplication.urgentText')}
                 </p>
               </div>
             </aside>
@@ -251,9 +252,9 @@ export default function ConsultancyServiceApplicationPage() {
             {/* Compact Form Card */}
             <main className="tap-card">
               <div className="tap-card__header">
-                <h1 className="tap-card__title">Apply for Consultancy</h1>
+                <h1 className="tap-card__title">{t('consultancyApplication.title')}</h1>
                 <p className="tap-card__subtitle">
-                  Provide your organization details and session preferences below.
+                  {t('consultancyApplication.subtitle')}
                 </p>
               </div>
 
@@ -269,7 +270,7 @@ export default function ConsultancyServiceApplicationPage() {
                   {/* Full Name */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <User size={14} /> Full name <span className="req">*</span>
+                      <User size={14} /> {t('consultationFlow.fullName')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
@@ -277,7 +278,7 @@ export default function ConsultancyServiceApplicationPage() {
                       name="name"
                       value={form.name}
                       onChange={e => setForm({ ...form, name: e.target.value })}
-                      placeholder="e.g., Amanuel Gezahegne"
+                      placeholder={t('consultancyApplication.namePlaceholder')}
                       required
                     />
                   </div>
@@ -285,7 +286,7 @@ export default function ConsultancyServiceApplicationPage() {
                   {/* Email */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Mail size={14} /> Email address <span className="req">*</span>
+                      <Mail size={14} /> {t('consultationFlow.email')} <span className="req">*</span>
                     </label>
                     <input
                       type="email"
@@ -293,7 +294,7 @@ export default function ConsultancyServiceApplicationPage() {
                       name="email"
                       value={form.email}
                       onChange={e => setForm({ ...form, email: e.target.value })}
-                      placeholder="you@company.com"
+                      placeholder={t('consultancyApplication.emailPlaceholder')}
                       required
                     />
                   </div>
@@ -301,7 +302,7 @@ export default function ConsultancyServiceApplicationPage() {
                   {/* Phone */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Phone size={14} /> Phone number <span className="req">*</span>
+                      <Phone size={14} /> {t('consultationFlow.phone')} <span className="req">*</span>
                     </label>
                     <input
                       type="tel"
@@ -317,7 +318,7 @@ export default function ConsultancyServiceApplicationPage() {
                   {/* Organization */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Building2 size={14} /> Organization / Company <span className="req">*</span>
+                      <Building2 size={14} /> {t('consultancyApplication.organization')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
@@ -325,7 +326,7 @@ export default function ConsultancyServiceApplicationPage() {
                       name="organization"
                       value={form.organization}
                       onChange={e => setForm({ ...form, organization: e.target.value })}
-                      placeholder="Company name"
+                      placeholder={t('consultancyApplication.organizationPlaceholder')}
                       required
                     />
                   </div>
@@ -333,7 +334,7 @@ export default function ConsultancyServiceApplicationPage() {
                   {/* Preferred Date */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Calendar size={14} /> Preferred date <span className="req">*</span>
+                      <Calendar size={14} /> {t('consultationFlow.preferredDate')} <span className="req">*</span>
                     </label>
                     <input
                       type="date"
@@ -349,7 +350,7 @@ export default function ConsultancyServiceApplicationPage() {
                   {/* Preferred Time */}
                   <div className="tap-form-group">
                     <label className="tap-label">
-                      <Clock size={14} /> Preferred time slot <span className="req">*</span>
+                      <Clock size={14} /> {t('consultancyApplication.preferredTime')} <span className="req">*</span>
                     </label>
                     <select
                       className="tap-select"
@@ -358,18 +359,18 @@ export default function ConsultancyServiceApplicationPage() {
                       onChange={e => setForm({ ...form, preferredTime: e.target.value })}
                       required
                     >
-                      <option value="">Select time slot…</option>
-                      <option value="09:00 - 10:00">Morning (09:00 – 10:00)</option>
-                      <option value="10:30 - 11:30">Morning (10:30 – 11:30)</option>
-                      <option value="14:00 - 15:00">Afternoon (14:00 – 15:00)</option>
-                      <option value="15:30 - 16:30">Afternoon (15:30 – 16:30)</option>
+                      <option value="">{t('consultancyApplication.selectTime')}</option>
+                      <option value="09:00 - 10:00">{t('consultancyApplication.timeOptions.morningOne')}</option>
+                      <option value="10:30 - 11:30">{t('consultancyApplication.timeOptions.morningTwo')}</option>
+                      <option value="14:00 - 15:00">{t('consultancyApplication.timeOptions.afternoonOne')}</option>
+                      <option value="15:30 - 16:30">{t('consultancyApplication.timeOptions.afternoonTwo')}</option>
                     </select>
                   </div>
 
                   {/* Subject */}
                   <div className="tap-form-group full-width">
                     <label className="tap-label">
-                      <FileText size={14} /> Consultation Subject / Goal <span className="req">*</span>
+                      <FileText size={14} /> {t('consultancyApplication.subject')} <span className="req">*</span>
                     </label>
                     <input
                       type="text"
@@ -377,7 +378,7 @@ export default function ConsultancyServiceApplicationPage() {
                       name="subject"
                       value={form.subject}
                       onChange={e => setForm({ ...form, subject: e.target.value })}
-                      placeholder="e.g., Cloud migration strategy or security assessment"
+                      placeholder={t('consultancyApplication.subjectPlaceholder')}
                       required
                     />
                   </div>
@@ -385,14 +386,14 @@ export default function ConsultancyServiceApplicationPage() {
                   {/* Message */}
                   <div className="tap-form-group full-width">
                     <label className="tap-label">
-                      <MessageSquare size={14} /> Additional Project Details <span style={{ color: '#94a3b8', fontWeight: 400 }}>(Optional)</span>
+                      <MessageSquare size={14} /> {t('consultancyApplication.details')} <span style={{ color: '#94a3b8', fontWeight: 400 }}>({t('consultancyApplication.optional')})</span>
                     </label>
                     <textarea
                       className="tap-textarea"
                       name="message"
                       value={form.message}
                       onChange={e => setForm({ ...form, message: e.target.value })}
-                      placeholder="Share your current challenges, timeline, or team context…"
+                      placeholder={t('consultancyApplication.detailsPlaceholder')}
                       style={{ height: 90 }}
                     />
                   </div>
@@ -402,7 +403,7 @@ export default function ConsultancyServiceApplicationPage() {
                 <div className="tap-action-row">
                   <div className="tap-security-note">
                     <ShieldCheck size={16} color="#16a34a" />
-                    <span>Confidential advisory • Response within 24 hours</span>
+                    <span>{t('consultancyApplication.secureNote', { time: t('consultancyApplication.responseTime') })}</span>
                   </div>
 
                   <button
@@ -413,11 +414,11 @@ export default function ConsultancyServiceApplicationPage() {
                     {submitting ? (
                       <>
                         <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
-                        Submitting…
+                        {t('consultancyApplication.submitting')}
                       </>
                     ) : (
                       <>
-                        Schedule Consultation <ArrowRight size={15} />
+                        {t('consultancyApplication.submit')} <ArrowRight size={15} />
                       </>
                     )}
                   </button>

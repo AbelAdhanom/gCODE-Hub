@@ -691,9 +691,9 @@ body {
 }
 
 .tab-btn.active {
-  background: rgba(29,78,216,0.3);
-  color: #e2e8f0;
-  border: 1px solid rgba(29,78,216,0.5);
+  background: linear-gradient(135deg, #f27c22, #ff8a00);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(242, 124, 34, 0.3);
 }
 
 .tab-btn:hover {
@@ -1250,8 +1250,9 @@ body {
 }
 
 .tab-btn.active {
-  background: #ff8a00;
+  background: linear-gradient(135deg, #f27c22, #ff8a00);
   color: #ffffff;
+  box-shadow: 0 4px 12px rgba(242, 124, 34, 0.3);
 }
 
 .table-wrap {

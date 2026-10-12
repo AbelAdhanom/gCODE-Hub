@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Mail, Phone, Calendar, Download, AlertCircle, RefreshCw, ArrowLeft } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { tendersApi } from '../../services/tendersApi';
 import { formatDateTime, formatDate } from '../../utils';
 
 export default function TenderProposalsPage() {
+  const { t } = useTranslation();
   const { tenderId } = useParams();
   const [tender, setTender] = useState(null);
   const [proposals, setProposals] = useState([]);
@@ -97,14 +99,14 @@ export default function TenderProposalsPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader 
-          badge={{ label: 'BIDDERS', className: 'badge-orange' }}
-          title={tender ? `Bidders for "${tender.title}"` : 'Tender Bidders'}
-          subtitle={`${proposals.length} bidder submission${proposals.length !== 1 ? 's' : ''} received from the public site`}
+          badge={{ label: t('admin.tenders.biddersBadge'), className: 'badge-orange' }}
+          title={tender ? t('admin.tenders.biddersForTitle', { title: tender.title }) : t('admin.tenders.tenderBidders')}
+          subtitle={t('admin.tenders.biddersSubtitle', { count: proposals.length })}
         >
           <button className="btn btn-primary btn-sm" onClick={exportProposalsCsv} disabled={!proposals.length}>
-            Export CSV
+            {t('admin.tenders.exportCsv')}
           </button>
-          <Link to="/tenders" className="btn btn-ghost btn-sm">← Back to Tenders</Link>
+          <Link to="/tenders" className="btn btn-ghost btn-sm">← {t('admin.tenders.backToTenders')}</Link>
         </PageHeader>
 
         {error && (
@@ -117,7 +119,7 @@ export default function TenderProposalsPage() {
         {loading ? (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
             <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
-            <p>Loading proposals…</p>
+            <p>{t('admin.tenders.loadingProposals')}</p>
           </div>
         ) : proposals.length > 0 ? (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 20 }}>
@@ -148,7 +150,7 @@ export default function TenderProposalsPage() {
                         </p>
                         <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
                           <Calendar size={12} style={{ display: 'inline', marginRight: 4 }} />
-                          Submitted {formatDateTime(proposal.submittedAt)}
+                          {t('admin.tenders.submittedDate')} {formatDateTime(proposal.submittedAt)}
                         </p>
                       </div>
                       <span style={{
@@ -159,7 +161,7 @@ export default function TenderProposalsPage() {
                         background: '#d1fae5',
                         color: '#065f46',
                       }}>
-                        Received
+                        {t('admin.tenders.statusReceived')}
                       </span>
                     </div>
                   </div>
@@ -172,18 +174,18 @@ export default function TenderProposalsPage() {
               {selectedProposal ? (
                 <div className="card" style={{ padding: 20, position: 'sticky', top: 20 }}>
                   <h3 style={{ color: '#1e293b', marginBottom: 16, fontWeight: 600 }}>
-                    Submission Details
+                    {t('admin.tenders.submissionDetails')}
                   </h3>
 
                   <div className="detail-item">
-                    <label>Contact Person</label>
+                    <label>{t('admin.tenders.contactPerson')}</label>
                     <p>{selectedProposal.user?.fullName || 'N/A'}</p>
                   </div>
 
                   <div className="detail-item">
                     <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Mail size={14} />
-                      Email
+                      {t('admin.tenders.email')}
                     </label>
                     <p>
                       <a href={`mailto:${selectedProposal.user?.email}`} style={{ color: '#030359', textDecoration: 'none' }}>
@@ -196,7 +198,7 @@ export default function TenderProposalsPage() {
                     <div className="detail-item">
                       <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <Phone size={14} />
-                        Phone
+                        {t('admin.tenders.phone')}
                       </label>
                       <p>
                         <a href={`tel:${selectedProposal.user.profile.phone}`} style={{ color: '#030359', textDecoration: 'none' }}>
@@ -210,14 +212,14 @@ export default function TenderProposalsPage() {
                     <>
                       {selectedProposal.company && (
                         <div className="detail-item">
-                          <label>Company</label>
+                          <label>{t('admin.tenders.company')}</label>
                           <p>{selectedProposal.company}</p>
                         </div>
                       )}
 
                       {(selectedProposal.contact || selectedProposal.user?.profile?.firstName || selectedProposal.user?.profile?.lastName) && (
                         <div className="detail-item">
-                          <label>Contact</label>
+                          <label>{t('admin.tenders.contact')}</label>
                           <p>{selectedProposal.contact || `${selectedProposal.user?.profile?.firstName || ''} ${selectedProposal.user?.profile?.lastName || ''}`.trim() || 'N/A'}</p>
                         </div>
                       )}
@@ -226,7 +228,7 @@ export default function TenderProposalsPage() {
 
                   {(selectedProposal.experience || selectedProposal.notes) && (
                     <div className="detail-item">
-                      <label>Experience / Notes</label>
+                      <label>{t('admin.tenders.experienceNotes')}</label>
                       <p style={{ fontSize: '0.85rem', lineHeight: '1.5' }}>
                         {selectedProposal.experience || selectedProposal.notes || 'N/A'}
                       </p>
@@ -236,7 +238,7 @@ export default function TenderProposalsPage() {
                   <div className="detail-item">
                     <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Calendar size={14} />
-                      Submitted Date
+                      {t('admin.tenders.submittedDateLabel')}
                     </label>
                     <p>{formatDate(selectedProposal.submittedAt)}</p>
                   </div>
@@ -251,7 +253,7 @@ export default function TenderProposalsPage() {
                         style={{ width: '100%', justifyContent: 'center', marginTop: 16 }}
                       >
                         <Download size={14} />
-                        Download Proposal
+                        {t('admin.tenders.downloadProposal')}
                       </a>
                     </div>
                   )}
@@ -263,20 +265,20 @@ export default function TenderProposalsPage() {
                       disabled={!selectedProposal?.user?.id || tender?.status === 'awarded'}
                       style={{ width: '100%', justifyContent: 'center' }}
                     >
-                      {tender?.status === 'awarded' ? 'Tender Awarded' : 'Award This Bidder'}
+                      {tender?.status === 'awarded' ? t('admin.tenders.tenderAwarded') : t('admin.tenders.awardBidder')}
                     </button>
                   </div>
                 </div>
               ) : (
                 <div className="card" style={{ padding: 20, textAlign: 'center', color: '#94a3b8' }}>
-                  <p>Select a proposal to view details</p>
+                  <p>{t('admin.tenders.selectProposal')}</p>
                 </div>
               )}
             </div>
           </div>
         ) : (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
-            <p>No proposals received yet</p>
+            <p>{t('admin.tenders.noProposals')}</p>
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   Clock, Users, ArrowRight, GraduationCap, Search, SlidersHorizontal, 
   X, Grid, List, RotateCcw, Filter, Sparkles, Layers, Code, 
@@ -39,6 +40,7 @@ function parsePrice(priceStr) {
 }
 
 export default function CoursesPage() {
+  const { t } = useTranslation();
   const { courses } = useApp();
   const [search, setSearch] = useState('');
   const [level, setLevel] = useState('All Levels');
@@ -49,6 +51,21 @@ export default function CoursesPage() {
   const [viewMode, setViewMode] = useState('grid');
 
   const categories = useMemo(() => ['All', ...new Set(courses.map(c => c.category))], [courses]);
+  const categoryKeys = {
+    All: 'all',
+    'Data & Analytics': 'dataAnalytics',
+    'Software Development': 'softwareDevelopment',
+    Cybersecurity: 'cybersecurity',
+    'Leadership & Project Mgt': 'leadership',
+    'Business & Tech': 'businessTech',
+  };
+  const translateCategory = category => t(`courses.categories.${categoryKeys[category] || 'other'}`, {
+    category,
+    defaultValue: category,
+  });
+  const translateLevel = value => t(`courses.levels.${{
+    'All Levels': 'all', Beginner: 'beginner', Intermediate: 'intermediate', Advanced: 'advanced',
+  }[value] || 'other'}`, { defaultValue: value });
 
   const filtered = useMemo(() => {
     let list = courses.filter(c => {
@@ -115,15 +132,15 @@ export default function CoursesPage() {
         <div className="page-header" style={{ marginBottom: 32 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
             <span className="badge badge-teal" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Sparkles size={13} /> Instructor-Led Programmes
+              <Sparkles size={13} /> {t('courses.instructorLed')}
             </span>
             <span style={{ fontSize: '0.8rem', color: '#94a3b8', background: 'rgba(255,255,255,0.06)', padding: '4px 12px', borderRadius: 100, border: '1px solid rgba(255,255,255,0.08)' }}>
-              {courses.length} Accredited Professional Courses
+              {t('courses.accreditedCount', { count: courses.length })}
             </span>
           </div>
-          <h1 className="page-title">Professional Course Catalog</h1>
+          <h1 className="page-title">{t('courses.title')}</h1>
           <p className="page-subtitle" style={{ maxWidth: 720 }}>
-            Master in-demand tech and leadership skills. Filter by category, difficulty level, or availability and reserve your seat.
+            {t('courses.subtitle')}
           </p>
 
           {/* Quick Metrics Bar */}
@@ -139,7 +156,7 @@ export default function CoursesPage() {
               </div>
               <div>
                 <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#ffffff' }}>{courses.length}</div>
-                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Total Active Courses</div>
+                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{t('courses.totalActive')}</div>
               </div>
             </div>
 
@@ -149,7 +166,7 @@ export default function CoursesPage() {
               </div>
               <div>
                 <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#ffffff' }}>{availableCount}</div>
-                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Open for Enrolment</div>
+                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{t('courses.openForEnrollment')}</div>
               </div>
             </div>
 
@@ -159,7 +176,7 @@ export default function CoursesPage() {
               </div>
               <div>
                 <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#ffffff' }}>{categories.length - 1}</div>
-                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Specialised Tracks</div>
+                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{t('courses.specializedTracks')}</div>
               </div>
             </div>
           </div>
@@ -178,7 +195,7 @@ export default function CoursesPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <SlidersHorizontal size={18} color="#a78bfa" />
                 <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.05rem', color: '#ffffff' }}>
-                  Filter Courses
+                  {t('courses.filterCourses')}
                 </span>
               </div>
               {activeFilterCount > 0 && (
@@ -190,7 +207,7 @@ export default function CoursesPage() {
                     fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer'
                   }}
                 >
-                  <RotateCcw size={12} /> Reset ({activeFilterCount})
+                  <RotateCcw size={12} /> {t('courses.resetCount', { count: activeFilterCount })}
                 </button>
               )}
             </div>
@@ -198,7 +215,7 @@ export default function CoursesPage() {
             {/* Category Filter */}
             <div style={{ marginBottom: 24 }}>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#94a3b8', marginBottom: 12 }}>
-                Category
+                {t('courses.category')}
               </label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {categories.map(c => {
@@ -221,7 +238,7 @@ export default function CoursesPage() {
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <IconComp size={14} color={isActive ? '#a78bfa' : '#94a3b8'} />
-                        <span>{c}</span>
+                        <span>{translateCategory(c)}</span>
                       </div>
                       <span style={{
                         fontSize: '0.72rem', padding: '2px 8px', borderRadius: 10,
@@ -239,7 +256,7 @@ export default function CoursesPage() {
             {/* Level / Difficulty Filter */}
             <div style={{ marginBottom: 24 }}>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#94a3b8', marginBottom: 12 }}>
-                Difficulty Level
+                {t('courses.difficulty')}
               </label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {levels.map(l => {
@@ -262,7 +279,7 @@ export default function CoursesPage() {
                         width: 8, height: 8, borderRadius: '50%',
                         background: l === 'Beginner' ? '#10b981' : l === 'Intermediate' ? '#0ea5e9' : l === 'Advanced' ? '#f59e0b' : '#a78bfa'
                       }} />
-                      <span>{l}</span>
+                      <span>{translateLevel(l)}</span>
                     </button>
                   );
                 })}
@@ -272,7 +289,7 @@ export default function CoursesPage() {
             {/* Availability Filter */}
             <div style={{ marginBottom: 24 }}>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#94a3b8', marginBottom: 12 }}>
-                Seat Availability
+                {t('courses.seatAvailability')}
               </label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {['All', 'Available', 'Full'].map(s => {
@@ -292,7 +309,7 @@ export default function CoursesPage() {
                         cursor: 'pointer', transition: 'all 0.18s ease'
                       }}
                     >
-                      <span>{s === 'All' ? 'All Statuses' : s === 'Available' ? 'Open Seats Only' : 'Waitlist / Full'}</span>
+                      <span>{t(`courses.availability.${s === 'All' ? 'all' : s === 'Available' ? 'available' : 'full'}`)}</span>
                       <span style={{ fontSize: '0.72rem', opacity: 0.7 }}>({count})</span>
                     </button>
                   );
@@ -303,7 +320,7 @@ export default function CoursesPage() {
             {/* Price Tier Filter */}
             <div>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#94a3b8', marginBottom: 12 }}>
-                Tuition Fee Tier
+                {t('courses.tuitionTier')}
               </label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {priceOptions.map(p => {
@@ -323,7 +340,7 @@ export default function CoursesPage() {
                       }}
                     >
                       <Banknote size={14} opacity={isActive ? 1 : 0.6} />
-                      <span>{p.label}</span>
+                      <span>{t(`courses.prices.${p.id === 'all' ? 'all' : p.id === 'under_25,000' ? 'under' : p.id === '25,000_35,000' ? 'mid' : 'premium'}`)}</span>
                     </button>
                   );
                 })}
@@ -349,7 +366,7 @@ export default function CoursesPage() {
                   type="text"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  placeholder="Search course title, trainer, or keywords…"
+                  placeholder={t('courses.searchPlaceholder')}
                   style={{
                     width: '100%', padding: '10px 36px 10px 38px', borderRadius: 'var(--radius-sm)',
                     background: 'rgba(13, 11, 30, 0.6)', border: '1px solid rgba(255, 255, 255, 0.12)',
@@ -368,7 +385,7 @@ export default function CoursesPage() {
 
               {/* Sort Selector */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: '0.8rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>Sort by:</span>
+                <span style={{ fontSize: '0.8rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>{t('courses.sortBy')}</span>
                 <select
                   className="course-sort-select"
                   value={sort}
@@ -381,7 +398,7 @@ export default function CoursesPage() {
                 >
                   {sortOptions.map(s => (
                     <option key={s.id} value={s.id} style={{ background: '#120f2d', color: '#ffffff' }}>
-                      {s.label}
+                      {t(`courses.sort.${s.id}`)}
                     </option>
                   ))}
                 </select>
@@ -392,7 +409,7 @@ export default function CoursesPage() {
                 <button
                   className={`course-view-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
                   onClick={() => setViewMode('grid')}
-                  title="Card Grid View"
+                  title={t('courses.gridView')}
                   style={{
                     padding: '6px 10px', borderRadius: 6, border: 'none',
                     background: viewMode === 'grid' ? 'rgba(124, 58, 237, 0.3)' : 'transparent',
@@ -404,7 +421,7 @@ export default function CoursesPage() {
                 <button
                   className={`course-view-btn ${viewMode === 'list' ? 'is-active' : ''}`}
                   onClick={() => setViewMode('list')}
-                  title="Compact List View"
+                  title={t('courses.listView')}
                   style={{
                     padding: '6px 10px', borderRadius: 6, border: 'none',
                     background: viewMode === 'list' ? 'rgba(124, 58, 237, 0.3)' : 'transparent',
@@ -419,7 +436,7 @@ export default function CoursesPage() {
             {/* Active Filter Tags Bar */}
             {activeFilterCount > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>Active Filters:</span>
+                <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>{t('courses.activeFilters')}</span>
                 
                 {cat !== 'All' && (
                   <span style={{
@@ -427,7 +444,7 @@ export default function CoursesPage() {
                     background: 'rgba(124, 58, 237, 0.15)', border: '1px solid rgba(124, 58, 237, 0.3)',
                     color: '#c4b5fd', fontSize: '0.78rem', fontWeight: 500
                   }}>
-                    Category: {cat}
+                    {t('courses.category')}: {translateCategory(cat)}
                     <X size={12} style={{ cursor: 'pointer' }} onClick={() => setCat('All')} />
                   </span>
                 )}
@@ -438,7 +455,7 @@ export default function CoursesPage() {
                     background: 'rgba(14, 165, 233, 0.15)', border: '1px solid rgba(14, 165, 233, 0.3)',
                     color: '#7dd3fc', fontSize: '0.78rem', fontWeight: 500
                   }}>
-                    Level: {level}
+                    {t('courses.level')}: {translateLevel(level)}
                     <X size={12} style={{ cursor: 'pointer' }} onClick={() => setLevel('All Levels')} />
                   </span>
                 )}
@@ -449,7 +466,7 @@ export default function CoursesPage() {
                     background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)',
                     color: '#6ee7b7', fontSize: '0.78rem', fontWeight: 500
                   }}>
-                    Seats: {availability}
+                    {t('courses.seats')}: {t(`courses.availability.${availability.toLowerCase()}`)}
                     <X size={12} style={{ cursor: 'pointer' }} onClick={() => setAvailability('All')} />
                   </span>
                 )}
@@ -460,7 +477,7 @@ export default function CoursesPage() {
                     background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)',
                     color: '#fcd34d', fontSize: '0.78rem', fontWeight: 500
                   }}>
-                    Price: {priceOptions.find(p => p.id === priceTier)?.label}
+                    {t('courses.price')}: {t(`courses.prices.${priceTier === 'under_25,000' ? 'under' : priceTier === '25,000_35,000' ? 'mid' : 'premium'}`)}
                     <X size={12} style={{ cursor: 'pointer' }} onClick={() => setPriceTier('all')} />
                   </span>
                 )}
@@ -471,7 +488,7 @@ export default function CoursesPage() {
                     background: 'rgba(255, 255, 255, 0.1)', border: '1px solid rgba(255, 255, 255, 0.2)',
                     color: '#ffffff', fontSize: '0.78rem', fontWeight: 500
                   }}>
-                    Search: "{search}"
+                    {t('courses.search')}: "{search}"
                     <X size={12} style={{ cursor: 'pointer' }} onClick={() => setSearch('')} />
                   </span>
                 )}
@@ -480,7 +497,7 @@ export default function CoursesPage() {
                   onClick={clearAll}
                   style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '0.78rem', textDecoration: 'underline', cursor: 'pointer', marginLeft: 4 }}
                 >
-                  Clear all
+                  {t('courses.clearAll')}
                 </button>
               </div>
             )}
@@ -488,7 +505,7 @@ export default function CoursesPage() {
             {/* Results Count Bar */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-                Showing <strong style={{ color: '#ffffff' }}>{filtered.length}</strong> of {courses.length} courses
+                {t('courses.showing', { count: filtered.length, total: courses.length })}
               </p>
             </div>
 
@@ -499,13 +516,13 @@ export default function CoursesPage() {
                   <Filter size={28} color="#a78bfa" />
                 </div>
                 <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: 'var(--purple-300)', marginBottom: 8 }}>
-                  No Courses Match Your Criteria
+                  {t('courses.emptyTitle')}
                 </h3>
                 <p style={{ color: '#94a3b8', fontSize: '0.9rem', maxWidth: 420, margin: '0 auto 20px', lineHeight: 1.6 }}>
-                  Try adjusting your category selection, difficulty level, or search keyword to view available courses.
+                  {t('courses.emptyText')}
                 </p>
                 <button className="btn btn-primary btn-sm" onClick={clearAll} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <RotateCcw size={14} /> Clear All Filters
+                  <RotateCcw size={14} /> {t('courses.clearAllFilters')}
                 </button>
               </div>
             ) : viewMode === 'grid' ? (
@@ -522,15 +539,15 @@ export default function CoursesPage() {
 
                         {/* Top Badges */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                          <span className={`badge ${levelColor[course.level]}`}>{course.level}</span>
+                          <span className={`badge ${levelColor[course.level]}`}>{translateLevel(course.level)}</span>
                           <span className={`badge ${statusColor[course.status] || 'badge-slate'}`}>
-                            {isFull ? 'Full' : `${spotsLeft} spot${spotsLeft !== 1 ? 's' : ''} left`}
+                            {isFull ? t('courses.full') : t('courses.spotsLeft', { count: spotsLeft })}
                           </span>
                         </div>
 
                         {/* Category */}
                         <p style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#a78bfa', marginBottom: 8 }}>
-                          {course.category}
+                          {translateCategory(course.category)}
                         </p>
 
                         {/* Title */}
@@ -555,7 +572,7 @@ export default function CoursesPage() {
                           </div>
                           <div style={{ overflow: 'hidden' }}>
                             <div style={{ fontSize: '0.82rem', color: '#ffffff', fontWeight: 600, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{course.trainer}</div>
-                            <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Lead Instructor</div>
+                            <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{t('courses.leadInstructor')}</div>
                           </div>
                         </div>
 
@@ -599,19 +616,19 @@ export default function CoursesPage() {
                       }}>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                            <span className={`badge ${levelColor[course.level]}`}>{course.level}</span>
-                            <span style={{ fontSize: '0.75rem', color: '#a78bfa', fontWeight: 600 }}>{course.category}</span>
+                            <span className={`badge ${levelColor[course.level]}`}>{translateLevel(course.level)}</span>
+                            <span style={{ fontSize: '0.75rem', color: '#a78bfa', fontWeight: 600 }}>{translateCategory(course.category)}</span>
                           </div>
                           <h4 style={{ color: 'var(--purple-300)', fontSize: '0.98rem', fontWeight: 600, margin: 0 }}>
                             {course.title}
                           </h4>
                           <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: 2 }}>
-                            Trainer: {course.trainer} · {course.duration}
+                            {t('courses.trainer')}: {course.trainer} · {course.duration}
                           </div>
                         </div>
 
                         <div style={{ fontSize: '0.82rem', color: isFull ? '#ef4444' : '#34d399', whiteSpace: 'nowrap', fontWeight: 600 }}>
-                          {isFull ? 'Full' : `${spotsLeft} spots left`}
+                          {isFull ? t('courses.full') : t('courses.spotsLeft', { count: spotsLeft })}
                         </div>
 
                         <div style={{ fontSize: '0.95rem', color: '#ffffff', fontWeight: 700, whiteSpace: 'nowrap' }}>
@@ -619,7 +636,7 @@ export default function CoursesPage() {
                         </div>
 
                         <span className="btn btn-primary btn-sm" style={{ pointerEvents: 'none', padding: '6px 12px', fontSize: '0.78rem' }}>
-                          Enroll <ArrowRight size={12} />
+                          {t('courses.enroll')} <ArrowRight size={12} />
                         </span>
                       </div>
                     </Link>

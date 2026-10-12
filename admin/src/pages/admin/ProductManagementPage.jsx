@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Edit2, Trash2, Plus, MessageSquare } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { productsApi } from '../../services/productsApi';
@@ -26,6 +27,7 @@ function extractList(response) {
 }
 
 export default function ProductManagementPage() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -49,7 +51,7 @@ export default function ProductManagementPage() {
       const list = extractList(response).map(mapProduct);
       setProducts(list);
     } catch (err) {
-      setError('Failed to load products. Please try again.');
+      setError(t('admin.productsPage.loadError', 'Failed to load products. Please try again.'));
       setProducts([]);
     } finally {
       setLoading(false);
@@ -77,12 +79,12 @@ export default function ProductManagementPage() {
   );
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
+    if (window.confirm(t('admin.productsPage.confirmDelete', 'Are you sure you want to delete this item?'))) {
       try {
         await productsApi.delete(id);
         setProducts(products.filter(product => product.id !== id));
       } catch (err) {
-        setError('Failed to delete product. Please try again.');
+        setError(t('admin.productsPage.deleteError', 'Failed to delete. Please try again.'));
         console.error('Error deleting product:', err);
       }
     }
@@ -98,21 +100,21 @@ export default function ProductManagementPage() {
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: 'PRODUCTS', className: 'badge-orange' }}
-          title="Product Management"
-          subtitle="Manage all product offerings"
+          badge={{ label: t('admin.productsPage.management', 'PRODUCTS'), className: 'badge-orange' }}
+          title={t('admin.productsPage.title', 'Product Management')}
+          subtitle={t('admin.productsPage.subtitle', 'Manage all product offerings')}
         >
           <Link 
             to="/products/create" 
             state={{ type: 'product' }}
             className="btn btn-primary btn-sm"
           >
-            <Plus size={14} /> Add New Product
+            <Plus size={14} /> {t('admin.productsPage.addNewProduct', 'Add New Product')}
           </Link>
           <Link to="/products/inquiries" className="btn btn-secondary btn-sm">
-            <MessageSquare size={14} /> View Inquiries
+            <MessageSquare size={14} /> {t('admin.productsPage.viewInquiries', 'View Inquiries')}
           </Link>
-          <Link to="/dashboard" className="btn btn-ghost btn-sm">← Dashboard</Link>
+          <Link to="/dashboard" className="btn btn-ghost btn-sm">← {t('admin.dashboard.title', 'Dashboard')}</Link>
         </PageHeader>
 
         {error && (
@@ -127,7 +129,7 @@ export default function ProductManagementPage() {
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder="Search products…"
+            placeholder={t('admin.productsPage.searchPlaceholder', 'Search products…')}
             style={{ maxWidth: 320 }}
           />
 
@@ -137,27 +139,27 @@ export default function ProductManagementPage() {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
+            <option value="all">{t('admin.productsPage.allStatus', 'All Status')}</option>
+            <option value="active">{t('admin.productsPage.table.active', 'Active')}</option>
+            <option value="archived">{t('admin.form.statuses.archived', 'Archived')}</option>
           </select>
           <select className="select" style={{ width: 'auto', minWidth: 160 }} value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
-            <option value="all">All Categories</option>
+            <option value="all">{t('admin.productsPage.allCategories', 'All Categories')}</option>
             {[...new Set(products.map(product => product.category))].sort().map(category => <option key={category} value={category}>{category}</option>)}
           </select>
           {(search || statusFilter !== 'all' || categoryFilter !== 'all') && (
-            <button className="btn btn-ghost btn-sm" onClick={clearAll}>Clear filters</button>
+            <button className="btn btn-ghost btn-sm" onClick={clearAll}>{t('admin.courses.clearFilters', 'Clear filters')}</button>
           )}
         </div>
 
         <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
-          {loading ? 'Loading...' : `Showing ${filtered.length} of ${products.length} products`}
+          {loading ? t('common.loading', 'Loading...') : t('admin.productsPage.showing', { count: filtered.length, total: products.length, defaultValue: `Showing ${filtered.length} of ${products.length} products` })}
         </p>
 
         {loading && (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
             <div className="spinner" style={{ marginBottom: 20 }} />
-            <p>Loading products…</p>
+            <p>{t('common.loading', 'Loading products…')}</p>
           </div>
         )}
 
@@ -166,12 +168,12 @@ export default function ProductManagementPage() {
             <table className="admin-course-table">
               <thead className="admin-course-table-head">
                 <tr>
-                  <th>Title</th>
-                  <th>Price</th>
-                  <th>Category</th>
-                  <th>Featured</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{t('admin.productsPage.table.title', 'Title')}</th>
+                  <th>{t('admin.productsPage.table.price', 'Price')}</th>
+                  <th>{t('admin.productsPage.table.category', 'Category')}</th>
+                  <th>{t('admin.productsPage.table.featured', 'Featured')}</th>
+                  <th>{t('admin.productsPage.table.status', 'Status')}</th>
+                  <th>{t('admin.productsPage.table.actions', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -188,12 +190,12 @@ export default function ProductManagementPage() {
                     </td>
                     <td>
                       <span className={`badge ${product.featured ? 'badge-amber' : 'badge-slate'}`}>
-                        {product.featured ? 'Featured' : 'Regular'}
+                        {product.featured ? t('admin.productsPage.table.featured', 'Featured') : t('admin.products.table.regular', 'Regular')}
                       </span>
                     </td>
                     <td>
                       <span className={`badge ${product.status === 'active' ? 'badge-green' : 'badge-slate'}`}>
-                        {product.status}
+                        {product.status === 'active' ? t('admin.productsPage.table.active', 'Active') : t('admin.form.statuses.archived', 'Archived')}
                       </span>
                     </td>
                     <td>
@@ -201,7 +203,7 @@ export default function ProductManagementPage() {
                         <Link
                           to={`/products/${product.id}/edit`}
                           className="btn btn-secondary btn-sm"
-                          title="Edit"
+                          title={t('admin.productsPage.table.edit', 'Edit')}
                         >
                           <Edit2 size={14} />
                         </Link>
@@ -221,9 +223,9 @@ export default function ProductManagementPage() {
           </div>
         ) : !loading && (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-            <p>No products found.</p>
+            <p>{t('admin.productsPage.noProducts', 'No products found.')}</p>
             <Link to="/products/create" className="btn btn-primary mt-16">
-              <Plus size={14} /> Create First Product
+              <Plus size={14} /> {t('admin.products.createFirst', 'Create First Product')}
             </Link>
           </div>
         )}

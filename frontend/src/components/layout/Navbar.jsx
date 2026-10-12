@@ -120,14 +120,15 @@ function NavLinks(t) {
   ];
 }
 
-function formatNotificationDate(value) {
+function formatNotificationDate(value, language) {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(language === 'am' ? 'am-ET-u-ca-gregory' : 'en', { month: 'short', day: 'numeric' });
 }
 
 function NotificationDropdown({ items, loading, onClose }) {
+  const { t, i18n } = useTranslation();
   const latest = items.slice(0, 5);
   const unread = items.filter(item => !item.read).length;
 
@@ -135,13 +136,13 @@ function NotificationDropdown({ items, loading, onClose }) {
     <div
       className="public-notification-dropdown"
       role="dialog"
-      aria-label="Notifications"
+      aria-label={t('common.notifications.title')}
       onClick={event => event.stopPropagation()}
     >
       <div className="public-notification-dropdown__head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <strong>Notifications</strong>
-          <span style={{ display: 'block', fontSize: '0.8rem', color: '#64748b' }}>{unread ? `${unread} unread` : 'All caught up'}</span>
+          <strong>{t('common.notifications.title')}</strong>
+          <span style={{ display: 'block', fontSize: '0.8rem', color: '#64748b' }}>{unread ? t('common.notifications.unread', { count: unread }) : t('common.notifications.allCaughtUp')}</span>
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           {unread > 0 && (
@@ -159,7 +160,7 @@ function NotificationDropdown({ items, loading, onClose }) {
               className="public-nav-link"
               style={{ fontSize: '0.75rem', padding: '2px 6px', background: 'transparent', color: '#8b5cf6', border: 'none', cursor: 'pointer' }}
             >
-              Mark all read
+              {t('common.notifications.markAllRead')}
             </button>
           )}
           <Bell size={18} aria-hidden="true" style={{ marginLeft: 4 }} />
@@ -168,7 +169,7 @@ function NotificationDropdown({ items, loading, onClose }) {
 
       <div className="public-notification-dropdown__list">
         {loading && !items.length ? (
-          <div className="public-notification-dropdown__state">Loading notifications...</div>
+          <div className="public-notification-dropdown__state">{t('common.notifications.loading')}</div>
         ) : latest.length ? (
           latest.map(item => (
             <Link
@@ -179,26 +180,26 @@ function NotificationDropdown({ items, loading, onClose }) {
             >
               <span className="public-notification-dropdown__dot" aria-hidden="true" />
               <span className="public-notification-dropdown__content">
-                <strong>{item.title || 'Notifications'}</strong>
-                <span>{item.message || 'You have a new update.'}</span>
-                <small><Clock3 size={12} aria-hidden="true" /> {formatNotificationDate(item.date || item.createdAt)}</small>
+                <strong>{item.title || t('common.notifications.title')}</strong>
+                <span>{item.message || t('common.notifications.newUpdate')}</span>
+                <small><Clock3 size={12} aria-hidden="true" /> {formatNotificationDate(item.date || item.createdAt, i18n.language)}</small>
               </span>
             </Link>
           ))
         ) : (
-          <div className="public-notification-dropdown__state">No notifications</div>
+          <div className="public-notification-dropdown__state">{t('common.notifications.empty')}</div>
         )}
       </div>
 
       <Link to="/notifications" className="public-notification-dropdown__footer" onClick={onClose}>
-        View all notifications
+        {t('common.notifications.viewAll')}
       </Link>
     </div>
   );
 }
 
 function LanguageDropdown({ isOpen, onClose }) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const languages = [
     { code: 'en', name: 'English', flag: '🇬🇧' },
     { code: 'am', name: 'አማርኛ', flag: '🇪🇹' },
@@ -214,7 +215,7 @@ function LanguageDropdown({ isOpen, onClose }) {
     <div
       className={`public-language-dropdown ${isOpen ? 'open' : ''}`}
       role="dialog"
-      aria-label="Language"
+      aria-label={t('common.language')}
       onClick={event => event.stopPropagation()}
     >
       <div className="public-language-dropdown__list">
@@ -351,13 +352,11 @@ export default function Navbar() {
             <div className="public-language-item">
               <button
                 type="button"
-                className="public-language-trigger"
-                aria-label="Toggle Language"
-                onClick={() => {
-                  const nextLang = i18n.language === 'en' ? 'am' : 'en';
-                  i18n.changeLanguage(nextLang);
-                  localStorage.setItem('language', nextLang);
-                }}
+                className={`public-language-trigger ${languageOpen ? 'is-open' : ''}`}
+                aria-label={t('common.language')}
+                aria-expanded={languageOpen}
+                aria-haspopup="dialog"
+                onClick={() => setLanguageOpen(v => !v)}
               >
                 <Globe size={19} strokeWidth={2.1} aria-hidden="true" />
                 <span className="public-language-current" style={{ fontWeight: 'bold' }}>
@@ -387,7 +386,7 @@ export default function Navbar() {
               <button
                 type="button"
                 className={`public-notification-trigger ${notificationsOpen || location.pathname === '/notifications' ? 'is-open' : ''}`}
-                aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
+                aria-label={unread ? t('common.notifications.unreadLabel', { count: unread }) : t('common.notifications.title')}
                 aria-expanded={notificationsOpen}
                 aria-haspopup="dialog"
                 onClick={() => {
@@ -396,7 +395,7 @@ export default function Navbar() {
                 }}
               >
                 <Bell size={19} strokeWidth={2.1} aria-hidden="true" />
-                {unread > 0 && <span className="public-notification-badge" aria-label={`${unread} unread notifications`}>{unread > 99 ? '99+' : unread}</span>}
+                {unread > 0 && <span className="public-notification-badge" aria-label={t('common.notifications.unreadLabel', { count: unread })}>{unread > 99 ? '99+' : unread}</span>}
               </button>
               {notificationsOpen && (
                 <NotificationDropdown
@@ -422,13 +421,13 @@ export default function Navbar() {
 
       {open && <div className="public-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />}
 
-      <aside className={`public-drawer ${open ? 'open' : ''}`} aria-hidden={!open} aria-label="Mobile navigation">
+      <aside className={`public-drawer ${open ? 'open' : ''}`} aria-hidden={!open} aria-label={t('common.mobileNavigation')}>
         <div className="public-drawer__head">
           <Link to="/" onClick={() => setOpen(false)} className="public-drawer__brand">
             <span className="public-drawer__brand-mark"><img src={logo} alt="" /></span>
             <span>gCODE<span>-Hub</span></span>
           </Link>
-          <button onClick={() => setOpen(false)} aria-label="Close navigation" type="button"><X size={22} /></button>
+          <button onClick={() => setOpen(false)} aria-label={t('common.closeNavigation')} type="button"><X size={22} /></button>
         </div>
 
         <nav className="public-drawer__links">

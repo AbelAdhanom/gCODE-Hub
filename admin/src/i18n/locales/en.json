@@ -91,7 +91,116 @@
         "unknown": "unknown",
         "syncNow": "Sync Now",
         "syncing": "Syncing..."
+      },
+      "charts": {
+        "contentDistribution": "Content Distribution",
+        "contentStatusOverview": "Content Status Overview",
+        "weeklyActivityTrend": "Weekly Activity Trend",
+        "contentViewsEngagement": "Content Views & Engagement",
+        "products": "Products",
+        "services": "Services",
+        "vacancies": "Vacancies",
+        "events": "Events",
+        "news": "News",
+        "published": "Published",
+        "draft": "Draft",
+        "applications": "Applications",
+        "submissions": "Submissions",
+        "pageViews": "Page Views",
+        "items": "items"
       }
+    },
+    "courses": {
+      "management": "MANAGEMENT",
+      "title": "Course Management",
+      "subtitle": "LMS data last synced:",
+      "syncNow": "Sync Now",
+      "syncing": "Syncing…",
+      "syncingMessage": "Syncing course data from LMS — please wait…",
+      "searchPlaceholder": "Search courses or trainers…",
+      "tabs": {
+        "all": "All",
+        "active": "Active",
+        "full": "Full"
+      },
+      "allCategories": "All Categories",
+      "clearFilters": "Clear filters",
+      "showing": "Showing",
+      "of": "of",
+      "coursesText": "courses",
+      "table": {
+        "courseTitle": "Course Title",
+        "category": "Category",
+        "trainer": "Trainer",
+        "enrollment": "Enrollment",
+        "status": "Status",
+        "cpdPts": "CPD Pts",
+        "lastSync": "Last Sync",
+        "actions": "Actions",
+        "edit": "Edit"
+      },
+      "noCoursesMatch": "No courses match your current filters."
+    },
+    "productsPage": {
+      "management": "PRODUCTS",
+      "title": "Product Management",
+      "subtitle": "Manage all product offerings",
+      "addNewProduct": "Add New Product",
+      "viewInquiries": "View Inquiries",
+      "searchPlaceholder": "Search products…",
+      "allStatus": "All Status",
+      "allCategories": "All Categories",
+      "showing": "Showing",
+      "of": "of",
+      "products": "products",
+      "table": {
+        "title": "TITLE",
+        "price": "PRICE",
+        "category": "CATEGORY",
+        "featured": "FEATURED",
+        "status": "STATUS",
+        "actions": "ACTIONS",
+        "edit": "Edit",
+        "uncategorized": "UNCATEGORIZED",
+        "active": "ACTIVE"
+      },
+      "noProducts": "No products found.",
+      "confirmDelete": "Are you sure you want to delete this item?",
+      "deleteError": "Failed to delete",
+      "loadError": "Could not load"
+    },
+    "syncLogs": {
+      "badge": "LOGS",
+      "title": "Sync Logs & Status Dashboard",
+      "subtitle": "LMS synchronization history from backend",
+      "syncNow": "Sync Now",
+      "dashboard": "Dashboard",
+      "stats": {
+        "totalSyncs": "TOTAL SYNCS",
+        "successRate": "SUCCESS RATE",
+        "failedSyncs": "FAILED SYNCS",
+        "avgDuration": "AVG DURATION"
+      },
+      "tabs": {
+        "all": "All",
+        "success": "Success",
+        "error": "Error",
+        "inProgress": "In Progress"
+      },
+      "table": {
+        "timestamp": "Timestamp",
+        "status": "Status",
+        "message": "Message",
+        "processed": "Processed",
+        "success": "Success",
+        "failed": "Failed",
+        "duration": "Duration"
+      },
+      "statusLabels": {
+        "success": "SUCCESS",
+        "error": "ERROR"
+      },
+      "noLogs": "No sync logs available."
     },
     "products": {
       "management": "MANAGEMENT",
@@ -294,6 +403,28 @@
       "proposals": "Tender Proposals",
       "dashboard": "Dashboard",
       "searchPlaceholder": "Search tenders…",
+      "biddersBadge": "BIDDERS",
+      "tenderBidders": "Tender Bidders",
+      "biddersForTitle": "Bidders for \"{{title}}\"",
+      "biddersSubtitle": "{{count}} bidder submission received from the public site",
+      "exportCsv": "Export CSV",
+      "backToTenders": "Back to Tenders",
+      "loadingProposals": "Loading proposals…",
+      "noProposals": "No proposals received yet",
+      "submittedDate": "Submitted",
+      "statusReceived": "Received",
+      "submissionDetails": "Submission Details",
+      "contactPerson": "Contact Person",
+      "email": "Email",
+      "phone": "Phone",
+      "company": "Company",
+      "contact": "Contact",
+      "experienceNotes": "Experience / Notes",
+      "submittedDateLabel": "Submitted Date",
+      "downloadProposal": "Download Proposal",
+      "awardBidder": "Award This Bidder",
+      "tenderAwarded": "Tender Awarded",
+      "selectProposal": "Select a proposal to view details",
       "tabs": {
         "all": "All Tenders",
         "open": "Open",
@@ -318,6 +449,49 @@
         "deadline": "Deadline",
         "status": "Status",
         "actions": "Actions"
+      },
+      "form": {
+        "editTender": "Edit Tender",
+        "createTender": "Create New Tender",
+        "updateSubtitle": "Update tender details",
+        "createSubtitle": "Add a new tender opportunity",
+        "tenderTitle": "Tender Title",
+        "referenceNumber": "Reference Number",
+        "rfpDocument": "RFP / Bid Document",
+        "useLink": "Use Link",
+        "uploadFile": "Upload File",
+        "category": "Category",
+        "budget": "Budget",
+        "deadline": "Deadline",
+        "requirements": "Requirements",
+        "documents": "Documents",
+        "tenderCreated": "Tender created successfully! Redirecting...",
+        "tenderUpdated": "Tender updated successfully! Redirecting...",
+        "loadingTender": "Loading tender...",
+        "autoGenerated": "Auto-generated if left empty",
+        "leaveEmpty": "Leave empty for auto-generation",
+        "addDocumentLink": "Add a public document link for the tender RFP.",
+        "uploadRfpDoc": "Upload the RFP document to store it with the tender.",
+        "selectedFile": "Selected file:",
+        "onePerLine": "Enter each requirement on a new line",
+        "commaSeparated": "Enter document names separated by commas",
+        "fileTooLarge": "File is too large. Maximum size is {{size}}KB. Please upload a smaller file or use a URL link instead.",
+        "failedUpload": "Failed to upload the RFP file.",
+        "failedLoad": "Failed to load tender:",
+        "categories": {
+          "technology": "Technology",
+          "software": "Software",
+          "services": "Services",
+          "consulting": "Consulting",
+          "infrastructure": "Infrastructure",
+          "other": "Other"
+        },
+        "placeholders": {
+          "title": "e.g., Supply of Cloud Infrastructure Services",
+          "rfpUrl": "https://example.com/rfp-document.pdf",
+          "budget": "e.g., 250,000 – 500,000 Birr",
+          "description": "Detailed description of the tender..."
+        }
       }
     },
     "events": {
@@ -352,6 +526,35 @@
         "type": "Type",
         "status": "Status",
         "actions": "Actions"
+      },
+      "form": {
+        "editEvent": "Edit Event",
+        "createEvent": "Create Event",
+        "editSubtitle": "Update event details",
+        "createSubtitle": "Keep event information clear, accurate, and ready for publication.",
+        "eventDetails": "Event details",
+        "eventTitle": "Event title",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "locationVenue": "Location / venue",
+        "eventImage": "Event Image",
+        "uploadFile": "Upload File",
+        "imageUrl": "Image URL",
+        "removeImage": "Remove Image",
+        "addVenue": "Add venue or online location",
+        "publicationStatus": "Publication status",
+        "cancelled": "Cancelled",
+        "loadingEvent": "Loading event…",
+        "saveEvent": "Save Event",
+        "unableLoad": "Unable to load event.",
+        "unableSave": "Unable to save event.",
+        "titleRequired": "Event title is required.",
+        "recommended": "Recommended: Landscape image (16:9 ratio), max 2MB. Supports JPG, PNG, GIF.",
+        "placeholder": {
+          "title": "e.g. Digital Transformation Workshop",
+          "description": "Describe the event, agenda, audience, or other useful details…",
+          "imageUrl": "https://example.com/event-image.jpg"
+        }
       }
     },
     "news": {
@@ -367,6 +570,19 @@
         "author": "Author",
         "status": "Status",
         "actions": "Actions"
+      },
+      "form": {
+        "createArticle": "Create News Article",
+        "editArticle": "Edit Article",
+        "createSubtitle": "Create and manage articles for the public website.",
+        "articleDetails": "Article details",
+        "headline": "Headline",
+        "author": "Author",
+        "publicationDate": "Publication date",
+        "articleImage": "Article Image",
+        "placeholders": {
+          "headline": "Write a clear news headline"
+        }
       }
     },
     "form": {
@@ -397,7 +613,74 @@
       "save": "Save",
       "update": "Update",
       "cancel": "Cancel",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "editInternship": "Edit Internship",
+      "createInternship": "Create Internship",
+      "editVacancy": "Edit Vacancy",
+      "createVacancy": "Create Vacancy",
+      "createInternshipSubtitle": "Create or update an internship programme",
+      "updateVacancySubtitle": "Update the vacancy details",
+      "createVacancySubtitle": "Add a new job opening",
+      "internshipDetails": "Internship details",
+      "vacancyDetails": "Vacancy details",
+      "provideInfo": "Provide clear information so applicants can understand the opportunity.",
+      "programmeTitle": "Programme Title",
+      "jobTitle": "Job Title",
+      "department": "Department",
+      "programmeType": "Programme Type",
+      "employmentType": "Employment Type",
+      "targetGenderPreference": "Target Gender Preference",
+      "location": "Location",
+      "salaryRange": "Salary Range",
+      "requiredEducation": "Required Education",
+      "requiredExperience": "Required Experience",
+      "opportunityImage": "Opportunity Image",
+      "applicationDeadline": "Application Deadline",
+      "loadingVacancy": "Loading vacancy...",
+      "internshipCreated": "Internship created successfully! Redirecting...",
+      "internshipUpdated": "Internship updated successfully! Redirecting...",
+      "vacancyCreated": "Vacancy created successfully! Redirecting...",
+      "vacancyUpdated": "Vacancy updated successfully! Redirecting...",
+      "updateInternship": "Update Internship",
+      "updateVacancy": "Update Vacancy",
+      "titleRequired": "Title is required",
+      "descriptionRequired": "Description is required",
+      "deadlineRequired": "Deadline is required",
+      "somethingWrong": "Something went wrong",
+      "placeholders": {
+        "jobTitle": "Senior Frontend Developer",
+        "location": "Addis Ababa, Ethiopia",
+        "salaryRange": "ETB 40,000 - 80,000",
+        "requiredEducation": "Bachelor's degree in Computer Science",
+        "requiredExperience": "2+ years",
+        "description": "Describe the role and responsibilities",
+        "imageUrl": "https://example.com/internship-image.jpg"
+      },
+      "departments": {
+        "engineering": "Engineering",
+        "product": "Product",
+        "design": "Design",
+        "marketing": "Marketing",
+        "operations": "Operations",
+        "finance": "Finance",
+        "humanResources": "Human Resources"
+      },
+      "employmentTypes": {
+        "fullTime": "Full-time",
+        "partTime": "Part-time",
+        "contract": "Contract",
+        "internship": "Internship"
+      },
+      "genderPreferences": {
+        "any": "Any / No Preference",
+        "female": "Female Only (Diversity Hiring Target)",
+        "male": "Male Only"
+      },
+      "statuses": {
+        "draft": "Draft",
+        "published": "Published",
+        "closed": "Closed"
+      }
     },
     "header": {
       "searchPlaceholder": "Search everything... (Ctrl+K)"
@@ -426,20 +709,6 @@
       "reply": "Reply",
       "noMessages": "No messages found."
     },
-    "auditLog": {
-      "title": "Audit Logs",
-      "subtitle": "System activity and security events",
-      "refresh": "Refresh",
-      "refreshing": "Refreshing...",
-      "date": "Date & Time",
-      "user": "User",
-      "action": "Action",
-      "entity": "Entity",
-      "ipAddress": "IP Address",
-      "noLogs": "No audit logs found.",
-      "system": "System",
-      "unknown": "Unknown"
-    },
     "analytics": {
       "title": "Executive Analytics Dashboard",
       "subtitle": "Comprehensive cross-platform metrics, resource usage trends, multidimensional insights, and conversion analysis for data-driven decisions.",
@@ -460,6 +729,17 @@
       "endDate": "End Date",
       "applyCustom": "Apply Custom Date Range",
       "dimensionFilters": "Dimension Filters (Optional)",
+      "loadingMetrics": "Loading analytics metrics...",
+      "noData": "No Data Available",
+      "selectResource": "Select a resource type and date range above to visualize performance.",
+      "kpi": "Key Performance Indicators",
+      "overviewMetrics": "{{count}} Overview Metrics",
+      "realtimeMetric": "Real-time backend metric",
+      "trendActivity": "Trend & Activity Over Time",
+      "volumeTrends": "{{resourceType}} Volume & Engagement Trends",
+      "distributionCharts": "Distribution & Breakdown Charts",
+      "dimensionalShare": "Dimensional Share & Percentages",
+      "topPerformers": "Top Performing {{resourceType}}s",
       "resource": {
         "Vacancy": "Vacancies",
         "Product": "Products",
@@ -476,7 +756,54 @@
         "last90days": "Last 90 days",
         "ytd": "Year to date",
         "custom": "Custom range"
+      },
+      "realtimeIntel": "Real-time Platform Intelligence",
+      "updatedLive": "Updated live",
+      "refreshTitle": "Refresh Analytics Data",
+      "refresh": "Refresh",
+      "exportCsv": "Export CSV",
+      "exporting": "Exporting...",
+      "printPdf": "Print / PDF",
+      "errorTitle": "Analytics Request Error:",
+      "retry": "Retry",
+      "fetchingData": "Fetching Analytics Data...",
+      "gatheringMetrics": "Gathering metrics for",
+      "dimensionFilters": "Dimension Filters",
+      "available": "available",
+      "kpi": {
+        "totalProducts": "Total Products",
+        "totalInquiries": "Total Inquiries",
+        "avgInquiryValue": "Avg Inquiry Value",
+        "activeProducts": "Active Products",
+        "inactiveProducts": "Inactive Products",
+        "realTimeMetric": "Real-time backend metric"
+      },
+      "trends": {
+        "title": "Trend & Activity Over Time",
+        "volumeEngagement": "Product Volume & Engagement Trends",
+        "dailyProgression": "Daily Progression (8 days)",
+        "trendActivity": "Trend & Activity Over Time",
+        "productVolume": "Product Volume & Engagement Trends",
+        "inactiveProducts": "Inactive Products",
+        "realTimeMetric": "Real-time backend metric",
+        "distributionBreakdown": "Distribution & Breakdown Charts",
+        "bar": "Bar",
+        "pie": "Pie"
       }
+    },
+    "auditLog": {
+      "title": "Audit Logs",
+      "subtitle": "System activity and security events",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing...",
+      "date": "Date & Time",
+      "user": "User",
+      "action": "Action",
+      "entity": "Entity",
+      "ipAddress": "IP Address",
+      "noLogs": "No audit logs found.",
+      "system": "System",
+      "unknown": "Unknown"
     },
     "settings": {
       "title": "Account Settings",

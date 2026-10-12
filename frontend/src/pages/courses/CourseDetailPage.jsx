@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Clock, Users, Calendar, CheckCircle, BookOpen, Award, GraduationCap, Loader } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import ConfirmScreen from '../../components/common/ConfirmScreen';
@@ -7,6 +8,7 @@ import { formatDate, generateRef } from '../../utils';
 import { publicApi } from '../../services/publicApi';
 
 export default function CourseDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { courses } = useApp();
   const course = courses.find(c => c.id === Number(id)) || courses[0];
@@ -24,11 +26,11 @@ export default function CourseDetailPage() {
 
   const validate = () => {
     const e = {};
-    if (!form.firstName.trim()) e.firstName = 'Required';
-    if (!form.lastName.trim()) e.lastName = 'Required';
-    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = 'Valid email required';
-    if (!form.phone.trim()) e.phone = 'Required';
-    if (!form.paymentMethod) e.paymentMethod = 'Select a payment method';
+    if (!form.firstName.trim()) e.firstName = t('courses.detail.required');
+    if (!form.lastName.trim()) e.lastName = t('courses.detail.required');
+    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = t('courses.detail.validEmail');
+    if (!form.phone.trim()) e.phone = t('courses.detail.required');
+    if (!form.paymentMethod) e.paymentMethod = t('courses.detail.selectPayment');
     return e;
   };
 
@@ -56,12 +58,12 @@ export default function CourseDetailPage() {
     <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <ConfirmScreen
-          title="Enrollment Confirmed!"
-          message={`You're enrolled in "${course.title}" starting ${formatDate(course.nextStart)}. Check your email for joining instructions and pre-course materials.`}
+          title={t('courses.detail.enrollmentConfirmed')}
+          message={t('courses.detail.enrollmentMessage', { title: course.title, date: formatDate(course.nextStart) })}
           refNumber={refNumber}
           links={[
-            { label: '← Course Catalog', to: '/courses', primary: false },
-            { label: 'Browse More Courses', to: '/courses', primary: true },
+            { label: `← ${t('courses.title')}`, to: '/courses', primary: false },
+            { label: t('courses.detail.browseMore'), to: '/courses', primary: true },
           ]}
         />
       </div>
@@ -73,24 +75,24 @@ export default function CourseDetailPage() {
     <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container" style={{ maxWidth: 680 }}>
         <button className="btn btn-ghost btn-sm mb-24" onClick={() => setStep('detail')}>
-          <ArrowLeft size={15} /> Back to Course
+          <ArrowLeft size={15} /> {t('courses.detail.backToCourse')}
         </button>
 
         <div className="page-header">
-          <div className="badge badge-teal mb-16">Enroll Now</div>
+          <div className="badge badge-teal mb-16">{t('courses.detail.enrollNow')}</div>
           <h1 className="page-title" style={{ fontSize: '1.8rem' }}>{course.title}</h1>
-          <p className="page-subtitle">Starts {formatDate(course.nextStart)} · {course.price}</p>
+          <p className="page-subtitle">{t('courses.detail.starts', { date: formatDate(course.nextStart) })} · {course.price}</p>
         </div>
 
         <form className="card" style={{ padding: '40px' }} onSubmit={handleSubmit} noValidate>
 
           {/* Personal details */}
           <h3 style={{ fontWeight: 700, color: 'var(--purple-300)', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            Your Details
+            {t('courses.detail.yourDetails')}
           </h3>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
-            {[['firstName', 'First Name *', 'Tigist'], ['lastName', 'Last Name *', 'Bekele']].map(([key, label, ph]) => (
+            {[["firstName", t('courses.detail.firstName'), 'Tigist'], ["lastName", t('courses.detail.lastName'), 'Bekele']].map(([key, label, ph]) => (
               <div key={key} className="form-group">
                 <label>{label}</label>
                 <input className={`input ${errors[key] ? 'error' : ''}`} placeholder={ph}
@@ -102,13 +104,13 @@ export default function CourseDetailPage() {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
             <div className="form-group">
-              <label>Email Address *</label>
+              <label>{t('courses.detail.email')} *</label>
               <input className={`input ${errors.email ? 'error' : ''}`} type="email" placeholder="tigist@email.com"
                 value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} />
               {errors.email && <p className="error-msg mt-4">{errors.email}</p>}
             </div>
             <div className="form-group">
-              <label>Phone Number *</label>
+              <label>{t('courses.detail.phone')} *</label>
               <input className={`input ${errors.phone ? 'error' : ''}`} type="tel" placeholder="+251 9XX XXX XXX"
                 value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} />
               {errors.phone && <p className="error-msg mt-4">{errors.phone}</p>}
@@ -116,23 +118,28 @@ export default function CourseDetailPage() {
           </div>
 
           <div className="form-group" style={{ marginBottom: 28 }}>
-            <label>Employer / Organisation (optional)</label>
-            <input className="input" placeholder="Your company or institution"
+            <label>{t('courses.detail.employer')}</label>
+            <input className="input" placeholder={t('courses.detail.employerPlaceholder')}
               value={form.employer} onChange={e => setForm(p => ({ ...p, employer: e.target.value }))} />
           </div>
 
           <div className="divider" />
 
           {/* Payment method */}
-          <h3 className="course-section-title">Payment Method</h3>
+          <h3 className="course-section-title">{t('courses.detail.paymentMethod')}</h3>
 
           <div className="course-payment-methods">
-            {['Telebirr', 'CBE Birr', 'Bank Transfer (Commercial Bank of Ethiopia)', 'Corporate Invoice'].map(method => (
+            {[
+              ['Telebirr', t('courses.detail.methods.telebirr')],
+              ['CBE Birr', t('courses.detail.methods.cbe')],
+              ['Bank Transfer (Commercial Bank of Ethiopia)', t('courses.detail.methods.bank')],
+              ['Corporate Invoice', t('courses.detail.methods.invoice')],
+            ].map(([method, label]) => (
               <label key={method} className={`course-payment-option ${form.paymentMethod === method ? 'selected' : ''}`}>
                 <input type="radio" name="payment" value={method} checked={form.paymentMethod === method}
                   onChange={() => setForm(p => ({ ...p, paymentMethod: method }))} className="course-payment-radio" />
                 <span className="course-payment-label">
-                  {method}
+                  {label}
                 </span>
               </label>
             ))}
@@ -142,32 +149,32 @@ export default function CourseDetailPage() {
           {/* Order summary */}
           <div style={{ padding: '16px 20px', background: 'rgba(124,58,237,0.08)', borderRadius: 12, border: '1px solid rgba(124,58,237,0.2)', marginBottom: 24 }}>
             <p style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748b', marginBottom: 12 }}>
-              Order Summary
+              {t('courses.detail.orderSummary')}
             </p>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: '0.875rem', color: '#cbd5e1' }}>
               <span>{course.title}</span>
               <span>{course.price}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', color: '#cbd5e1', marginBottom: 10 }}>
-              <span>Duration</span>
+              <span>{t('courses.detail.duration')}</span>
               <span>{course.duration}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#ffffff', borderTop: '1px solid rgba(124,58,237,0.2)', paddingTop: 10, fontSize: '1rem' }}>
-              <span>Total</span>
+              <span>{t('courses.detail.total')}</span>
               <span style={{ color: '#a78bfa' }}>{course.price}</span>
             </div>
           </div>
 
           <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setStep('detail')} disabled={submitting}>Cancel</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setStep('detail')} disabled={submitting}>{t('common.cancel')}</button>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
               {submitting ? (
                 <>
                   <Loader size={16} style={{ animation: 'spin 0.8s linear infinite', marginRight: 6 }} />
-                  Enrolling...
+                  {t('courses.detail.enrolling')}
                 </>
               ) : (
-                'Confirm Enrollment'
+                t('courses.detail.confirmEnrollment')
               )}
             </button>
           </div>
@@ -181,7 +188,7 @@ export default function CourseDetailPage() {
     <div className="wave-bg" style={{ paddingTop: 32 }}>
       <div className="page-container">
         <Link to="/courses" className="btn btn-ghost btn-sm mb-24">
-          <ArrowLeft size={15} /> Course Catalog
+          <ArrowLeft size={15} /> {t('courses.title')}
         </Link>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 32, alignItems: 'start' }}>
@@ -190,10 +197,10 @@ export default function CourseDetailPage() {
           <div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
               <span className={`badge ${course.level === 'Beginner' ? 'badge-teal' : course.level === 'Advanced' ? 'badge-amber' : 'badge-sky'}`}>
-                {course.level}
+                {t(`courses.levels.${{ Beginner: 'beginner', Intermediate: 'intermediate', Advanced: 'advanced' }[course.level] || 'other'}`, { defaultValue: course.level })}
               </span>
               <span className="badge badge-slate">{course.category}</span>
-              {isFull && <span className="badge badge-red">Full</span>}
+              {isFull && <span className="badge badge-red">{t('courses.full')}</span>}
             </div>
 
             {/* Title — LMS sourced */}
@@ -204,16 +211,16 @@ export default function CourseDetailPage() {
             {/* Meta row — LMS sourced */}
             <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: 28, fontSize: '0.875rem', color: '#94a3b8' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><Clock size={13} color="#8b5cf6" /> {course.duration}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><Users size={13} color="#8b5cf6" /> {course.enrolled}/{course.capacity} enrolled</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><Calendar size={13} color="#8b5cf6" /> Starts {formatDate(course.nextStart)}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><Users size={13} color="#8b5cf6" /> {t('courses.detail.enrolledCount', { enrolled: course.enrolled, capacity: course.capacity })}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><Calendar size={13} color="#8b5cf6" /> {t('courses.detail.starts', { date: formatDate(course.nextStart) })}</span>
             </div>
 
             {/* Description — LMS sourced */}
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
                 <BookOpen size={16} color="#8b5cf6" />
-                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>About This Course</h3>
-                <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>LMS sourced</span>
+                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>{t('courses.detail.about')}</h3>
+                <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>{t('courses.detail.lmsSource')}</span>
               </div>
               <p style={{ color: '#cbd5e1', lineHeight: 1.8 }}>{course.description}</p>
             </div>
@@ -222,8 +229,8 @@ export default function CourseDetailPage() {
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
                 <GraduationCap size={16} color="#8b5cf6" />
-                <h3 className="course-section-title">Course Modules</h3>
-                <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>LMS sourced</span>
+                <h3 className="course-section-title">{t('courses.detail.modules')}</h3>
+                <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>{t('courses.detail.lmsSource')}</span>
               </div>
               {course.modules.map((mod, i) => (
                 <div key={mod} className="course-module-row">
@@ -244,8 +251,8 @@ export default function CourseDetailPage() {
             <div className="card" style={{ padding: '28px', marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
                 <Users size={16} color="#8b5cf6" />
-                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>Your Trainer</h3>
-                <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>LMS sourced</span>
+                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>{t('courses.detail.yourTrainer')}</h3>
+                <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>{t('courses.detail.lmsSource')}</span>
               </div>
               <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
                 <div style={{
@@ -268,17 +275,17 @@ export default function CourseDetailPage() {
             <div className="card" style={{ padding: '28px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
                 <Calendar size={16} color="#8b5cf6" />
-                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>Schedule & Delivery</h3>
-                <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>LMS sourced</span>
+                <h3 style={{ fontWeight: 700, color: 'var(--purple-300)' }}>{t('courses.detail.scheduleDelivery')}</h3>
+                <span className="badge badge-slate" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>{t('courses.detail.lmsSource')}</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 {[
-                  [Calendar, 'Schedule', course.schedule],
-                  [Clock, 'Duration', course.duration],
-                  [BookOpen, 'Format', 'Live online (Zoom)'],
+                  [Calendar, t('courses.detail.schedule'), course.schedule],
+                  [Clock, t('courses.detail.duration'), course.duration],
+                  [BookOpen, t('courses.detail.format'), t('courses.detail.liveOnline')],
                   [Award, 'Certificate', course.enrichment?.certificationBody
-                    ? `Accredited by ${course.enrichment.certificationBody}`
-                    : 'Completion certificate'],
+                    ? t('courses.detail.accreditedBy', { body: course.enrichment.certificationBody })
+                    : t('courses.detail.completionCertificate')],
                 ].map(([Icon, label, value]) => (
                   <div key={label} style={{ padding: '14px', background: 'rgba(124,58,237,0.07)', borderRadius: 10, border: '1px solid rgba(124,58,237,0.12)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
@@ -296,15 +303,15 @@ export default function CourseDetailPage() {
           <div style={{ position: 'sticky', top: 96 }}>
             <div className="card" style={{ padding: '28px' }}>
               <div style={{ fontSize: '1.8rem', fontWeight: 700, color: '#a78bfa', marginBottom: 4 }}>{course.price}</div>
-              <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 20 }}>per person · includes all materials</p>
+              <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 20 }}>{t('courses.detail.priceIncludes')}</p>
 
               {/* Key details */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
                 {[
-                  ['Starts', formatDate(course.nextStart)],
-                  ['Schedule', course.schedule],
-                  ['Duration', course.duration],
-                  ['Spots left', isFull ? 'Full — join waitlist' : `${spotsLeft} of ${course.capacity}`],
+                  [t('courses.detail.startsLabel'), formatDate(course.nextStart)],
+                  [t('courses.detail.schedule'), course.schedule],
+                  [t('courses.detail.duration'), course.duration],
+                  [t('courses.detail.spotsLeft'), isFull ? t('courses.detail.fullWaitlist') : t('courses.detail.spotsOf', { spots: spotsLeft, capacity: course.capacity })],
                 ].map(([label, value]) => (
                   <div key={label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', gap: 8 }}>
                     <span style={{ color: '#64748b', flexShrink: 0 }}>{label}</span>
@@ -320,12 +327,12 @@ export default function CourseDetailPage() {
                 onClick={() => { if (!isFull) setStep('enroll'); }}
                 disabled={isFull}
               >
-                {isFull ? '🔒 Course Full — Join Waitlist' : '🎓 Enroll Now'}
+                {isFull ? `🔒 ${t('courses.detail.fullWaitlist')}` : `🎓 ${t('courses.detail.enrollNow')}`}
               </button>
 
               {!isFull && (
                 <p style={{ fontSize: '0.72rem', color: '#64748b', textAlign: 'center', marginBottom: 16 }}>
-                  Secure your spot — payment confirmed at next step.
+                  {t('courses.detail.paymentNextStep')}
                 </p>
               )}
 
@@ -333,11 +340,11 @@ export default function CourseDetailPage() {
 
               {/* Includes */}
               {[
-                [CheckCircle, 'Certificate of completion'],
-                [CheckCircle, 'All course materials included'],
-                [CheckCircle, `${course.enrichment?.cpdPoints || 0} CPD points awarded`],
-                [CheckCircle, 'Post-course support channel'],
-                [CheckCircle, 'Live trainer Q&A sessions'],
+                [CheckCircle, t('courses.detail.includes.certificate')],
+                [CheckCircle, t('courses.detail.includes.materials')],
+                [CheckCircle, t('courses.detail.includes.cpd', { count: course.enrichment?.cpdPoints || 0 })],
+                [CheckCircle, t('courses.detail.includes.support')],
+                [CheckCircle, t('courses.detail.includes.qa')],
               ].map(([Icon, text]) => (
                 <div key={text} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
                   <Icon size={14} color="#8b5cf6" />
@@ -349,7 +356,7 @@ export default function CourseDetailPage() {
             {/* Next start date card */}
             <div className="card" style={{ padding: '20px', marginTop: 16 }}>
               <p style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748b', marginBottom: 8 }}>
-                Next cohort starts
+                {t('courses.detail.nextCohort')}
               </p>
               <p style={{ fontSize: '1.1rem', fontWeight: 700, color: '#a78bfa' }}>{formatDate(course.nextStart)}</p>
               <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 4 }}>{course.schedule}</p>

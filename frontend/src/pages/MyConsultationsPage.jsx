@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Calendar, CheckCircle2, Clock, Edit2, Eye, MessageSquare, Phone, Plus, RefreshCw, Trash2, User, AlertCircle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { isNetworkError, publicApi } from '../services/publicApi';
 import { formatDate } from '../utils';
 
 export default function MyConsultationsPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [consultations, setConsultations] = useState([]);
@@ -23,7 +25,7 @@ export default function MyConsultationsPage() {
       setConsultations(Array.isArray(data) ? data : []);
     } catch (err) {
       if (!isNetworkError(err)) {
-        setError(err.message || 'Failed to load consultations');
+        setError(err.message || t('myConsultations.loadError'));
       }
       setConsultations([]);
     } finally {
@@ -36,7 +38,7 @@ export default function MyConsultationsPage() {
   }, []);
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this consultation request?')) return;
+    if (!window.confirm(t('myConsultations.confirmDelete'))) return;
 
     try {
       setDeleting(id);
@@ -47,12 +49,12 @@ export default function MyConsultationsPage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to delete consultation');
+        throw new Error(t('myConsultations.deleteError'));
       }
 
       setConsultations((prev) => prev.filter(c => c.id !== id));
     } catch (err) {
-      alert('Failed to delete consultation: ' + err.message);
+      alert(`${t('myConsultations.deleteError')}: ${err.message}`);
     } finally {
       setDeleting(null);
     }
@@ -68,13 +70,13 @@ export default function MyConsultationsPage() {
 
   const getStatusBadge = (status) => {
     const badges = {
-      new: { className: 'badge-teal', label: 'New' },
-      contacted: { className: 'badge-blue', label: 'Contacted' },
-      in_progress: { className: 'badge-amber', label: 'In Progress' },
-      closed_won: { className: 'badge-green', label: 'Completed' },
-      closed_lost: { className: 'badge-red', label: 'Cancelled' },
+      new: { className: 'badge-teal', label: t('myConsultations.status.new') },
+      contacted: { className: 'badge-blue', label: t('myConsultations.status.contacted') },
+      in_progress: { className: 'badge-amber', label: t('myConsultations.status.inProgress') },
+      closed_won: { className: 'badge-green', label: t('myConsultations.status.completed') },
+      closed_lost: { className: 'badge-red', label: t('myConsultations.status.cancelled') },
     };
-    return badges[status] || { className: 'badge-slate', label: status || 'Unknown' };
+    return badges[status] || { className: 'badge-slate', label: status || t('myConsultations.unknown') };
   };
 
   const clearFilters = () => {
@@ -87,8 +89,8 @@ export default function MyConsultationsPage() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1 className="page-title">My Consultations</h1>
-        <p className="page-subtitle">Manage your consultation requests and track their progress</p>
+        <h1 className="page-title">{t('myConsultations.title')}</h1>
+        <p className="page-subtitle">{t('myConsultations.subtitle')}</p>
       </div>
 
       {error && (
@@ -105,7 +107,7 @@ export default function MyConsultationsPage() {
           style={{ display: 'flex', alignItems: 'center', gap: 8 }}
         >
           <Plus size={14} />
-          New Consultation
+          {t('myConsultations.newConsultation')}
         </button>
         
         <button 
@@ -115,12 +117,12 @@ export default function MyConsultationsPage() {
           style={{ display: 'flex', alignItems: 'center', gap: 8 }}
         >
           <RefreshCw size={14} style={{ animation: loading ? 'spin 0.8s linear infinite' : 'none' }} />
-          {loading ? 'Loading...' : 'Refresh'}
+          {loading ? t('common.loading') : t('myConsultations.refresh')}
         </button>
 
         <input
           type="text"
-          placeholder="Search consultations..."
+          placeholder={t('myConsultations.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="input"
@@ -133,27 +135,27 @@ export default function MyConsultationsPage() {
           onChange={(e) => setStatusFilter(e.target.value)}
           style={{ width: 'auto', minWidth: 150 }}
         >
-          <option value="all">All Status</option>
-          <option value="new">New</option>
-          <option value="contacted">Contacted</option>
-          <option value="in_progress">In Progress</option>
-          <option value="closed_won">Completed</option>
-          <option value="closed_lost">Cancelled</option>
+          <option value="all">{t('myConsultations.allStatus')}</option>
+          <option value="new">{t('myConsultations.status.new')}</option>
+          <option value="contacted">{t('myConsultations.status.contacted')}</option>
+          <option value="in_progress">{t('myConsultations.status.inProgress')}</option>
+          <option value="closed_won">{t('myConsultations.status.completed')}</option>
+          <option value="closed_lost">{t('myConsultations.status.cancelled')}</option>
         </select>
 
         {hasActiveFilters && (
-          <button className="btn btn-ghost" onClick={clearFilters}>Clear filters</button>
+          <button className="btn btn-ghost" onClick={clearFilters}>{t('myConsultations.clearFilters')}</button>
         )}
       </div>
 
       <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 16 }}>
-        Showing <strong style={{ color: '#030359' }}>{filtered.length}</strong> of {consultations.length} consultations
+        {t('myConsultations.showing', { count: filtered.length, total: consultations.length })}
       </p>
 
       {loading ? (
         <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
           <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
-          <p>Loading consultations…</p>
+          <p>{t('myConsultations.loading')}</p>
         </div>
       ) : filtered.length > 0 ? (
         <div className="grid-2">
@@ -177,14 +179,14 @@ export default function MyConsultationsPage() {
                     <button
                       className="btn btn-ghost btn-sm"
                       onClick={() => navigate(`/consultations/${consultation.id}/view`)}
-                      title="View Details"
+                      title={t('myConsultations.viewDetails')}
                     >
                       <Eye size={14} />
                     </button>
                     <button
                       className="btn btn-ghost btn-sm"
                       onClick={() => navigate(`/consultations/${consultation.id}/edit`)}
-                      title="Edit"
+                      title={t('common.edit')}
                     >
                       <Edit2 size={14} />
                     </button>
@@ -193,7 +195,7 @@ export default function MyConsultationsPage() {
                       onClick={() => handleDelete(consultation.id)}
                       disabled={deleting === consultation.id}
                       style={{ color: deleting === consultation.id ? '#cbd5e1' : '#dc2626' }}
-                      title="Delete"
+                      title={t('common.delete')}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -204,7 +206,7 @@ export default function MyConsultationsPage() {
                   {consultation.preferredDate && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem', color: '#64748b' }}>
                       <Calendar size={14} />
-                      <span>Preferred: {formatDate(consultation.preferredDate)}</span>
+                      <span>{t('myConsultations.preferred')}: {formatDate(consultation.preferredDate)}</span>
                     </div>
                   )}
                   
@@ -218,19 +220,19 @@ export default function MyConsultationsPage() {
                   {consultation.scheduledAt && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem', color: '#10b981' }}>
                       <CheckCircle2 size={14} />
-                      <span>Scheduled: {formatDate(consultation.scheduledAt)}</span>
+                      <span>{t('myConsultations.scheduled')}: {formatDate(consultation.scheduledAt)}</span>
                     </div>
                   )}
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', color: '#94a3b8' }}>
                     <Clock size={14} />
-                    <span>Requested: {formatDate(consultation.createdAt)}</span>
+                    <span>{t('myConsultations.requested')}: {formatDate(consultation.createdAt)}</span>
                   </div>
 
                   {consultation.meetingNotes && (
                     <div style={{ marginTop: 8, padding: 12, background: 'rgba(255,255,255,0.05)', borderRadius: 8, fontSize: '0.85rem', color: '#64748b' }}>
                       <MessageSquare size={14} style={{ marginBottom: 4 }} />
-                      <strong>Notes:</strong> {consultation.meetingNotes}
+                      <strong>{t('myConsultations.notes')}:</strong> {consultation.meetingNotes}
                     </div>
                   )}
 
@@ -243,7 +245,7 @@ export default function MyConsultationsPage() {
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8 }}
                     >
                       <MessageSquare size={14} />
-                      View Attachment
+                      {t('myConsultations.viewAttachment')}
                     </a>
                   )}
                 </div>
@@ -254,9 +256,9 @@ export default function MyConsultationsPage() {
       ) : (
         <div className="card" style={{ padding: 40, textAlign: 'center' }}>
           <MessageSquare size={48} color="#64748b" style={{ marginBottom: 16 }} />
-          <h3 style={{ color: '#030359', marginBottom: 8 }}>No consultations found</h3>
+          <h3 style={{ color: '#030359', marginBottom: 8 }}>{t('myConsultations.emptyTitle')}</h3>
           <p style={{ color: '#64748b', marginBottom: 16 }}>
-            {hasActiveFilters ? 'Try adjusting your filters or' : 'Start by requesting a consultation'}
+            {hasActiveFilters ? t('myConsultations.emptyFiltered') : t('myConsultations.emptyStart')}
           </p>
           <button 
             className="btn btn-primary" 
@@ -264,7 +266,7 @@ export default function MyConsultationsPage() {
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
           >
             <Plus size={14} />
-            Request Consultation
+            {t('myConsultations.requestConsultation')}
           </button>
         </div>
       )}

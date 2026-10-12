@@ -34,7 +34,7 @@ export default function EventFormPage() {
     if (!edit) return;
     eventsApi.getById(id)
       .then((r) => setForm(normalizeEvent(unwrapOne(r))))
-      .catch((e) => setError(e.message || 'Unable to load event.'))
+      .catch((e) => setError(e.message || t('admin.events.form.unableLoad', 'Unable to load event.')))
       .finally(() => setLoading(false));
   }, [edit, id]);
 
@@ -64,7 +64,7 @@ export default function EventFormPage() {
   const submit = async (e) => {
     e.preventDefault();
     if (!form.title.trim()) {
-      setError('Event title is required.');
+      setError(t('admin.events.form.titleRequired', 'Event title is required.'));
       return;
     }
     try {
@@ -93,7 +93,7 @@ export default function EventFormPage() {
       }
       navigate('/events');
     } catch (err) {
-      setError(err.message || 'Unable to save event.');
+      setError(err.message || t('admin.events.form.unableSave', 'Unable to save event.'));
     } finally {
       setSaving(false);
     }
@@ -103,9 +103,9 @@ export default function EventFormPage() {
     <div className="admin-page admin-content-page">
       <div className="page-container">
         <PageHeader
-          badge={{ label: edit ? t('admin.form.edit', 'EDIT EVENT') : t('admin.form.create', 'NEW EVENT'), className: 'badge-orange' }}
-          title={edit ? 'Edit Event' : 'Create Event'}
-          subtitle="Keep event information clear, accurate, and ready for publication."
+          badge={{ label: edit ? t('admin.form.edit', 'EDIT') : t('admin.form.create', 'CREATE'), className: 'badge-orange' }}
+          title={edit ? t('admin.events.form.editEvent', 'Edit Event') : t('admin.events.form.createEvent', 'Create Event')}
+          subtitle={t('admin.events.form.createSubtitle', 'Keep event information clear, accurate, and ready for publication.')}
         >
           <Link to="/events" className="btn btn-ghost">
             <ArrowLeft size={16} /> {t('admin.form.backToList', 'Back to Events')}
@@ -117,33 +117,33 @@ export default function EventFormPage() {
         {loading ? (
           <div className="admin-empty-state">
             <div className="spinner" />
-            <p>Loading event…</p>
+            <p>{t('admin.events.form.loadingEvent', 'Loading event…')}</p>
           </div>
         ) : (
           <form className="editor-card" onSubmit={submit}>
             <div className="editor-heading">
               <div className="content-icon"><CalendarDays size={19} /></div>
               <div>
-                <h2>Event details</h2>
+                <h2>{t('admin.events.form.eventDetails', 'Event details')}</h2>
                 <p>{t('admin.form.manageInfo', 'Information displayed to visitors on the public website.')}</p>
               </div>
             </div>
 
             <div className="form-grid">
               <div className="form-group full">
-                <label>Event title *</label>
+                <label>{t('admin.events.form.eventTitle', 'Event title')} *</label>
                 <input
                   className="input"
                   name="title"
                   value={form.title}
                   onChange={change}
-                  placeholder="e.g. Digital Transformation Workshop"
+                  placeholder={t('admin.events.form.placeholder.title', 'e.g. Digital Transformation Workshop')}
                   required
                 />
               </div>
 
               <div className="form-group">
-                <label>Start date</label>
+                <label>{t('admin.events.form.startDate', 'Start date')}</label>
                 <input
                   className="input"
                   type="datetime-local"
@@ -154,7 +154,7 @@ export default function EventFormPage() {
               </div>
 
               <div className="form-group">
-                <label>End date</label>
+                <label>{t('admin.events.form.endDate', 'End date')}</label>
                 <input
                   className="input"
                   type="datetime-local"
@@ -165,18 +165,18 @@ export default function EventFormPage() {
               </div>
 
               <div className="form-group">
-                <label>Location / venue</label>
+                <label>{t('admin.events.form.locationVenue', 'Location / venue')}</label>
                 <input
                   className="input"
                   name="location"
                   value={form.location}
                   onChange={change}
-                  placeholder="Add venue or online location"
+                  placeholder={t('admin.events.form.addVenue', 'Add venue or online location')}
                 />
               </div>
 
               <div className="form-group">
-                <label>{t('admin.form.status', 'Publication status')}</label>
+                <label>{t('admin.events.form.publicationStatus', 'Publication status')}</label>
                 <select
                   className="select"
                   name="status"
@@ -185,15 +185,14 @@ export default function EventFormPage() {
                 >
                   <option value="draft">{t('admin.form.draft', 'Draft')}</option>
                   <option value="published">{t('admin.form.published', 'Published')}</option>
-                  <option value="cancelled">Cancelled</option>
+                  <option value="cancelled">{t('admin.events.form.cancelled', 'Cancelled')}</option>
                 </select>
               </div>
 
-              {/* Image Upload Section */}
               <div className="form-group full" style={{ background: '#f8fafc', padding: '20px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontWeight: 600, color: '#030359' }}>
                   <ImageIcon size={18} />
-                  Event Image
+                  {t('admin.events.form.eventImage', 'Event Image')}
                 </label>
 
                 {/* Tab selection for image source */}
@@ -228,21 +227,21 @@ export default function EventFormPage() {
                       fontWeight: 500
                     }}
                   >
-                    Upload File
+                    {t('admin.events.form.uploadFile', 'Upload File')}
                   </button>
                 </div>
 
                 {/* URL Input */}
                 {!form.imageFile && (
                   <div>
-                    <label htmlFor="image" className="form-label" style={{ fontSize: '0.85rem' }}>Image URL</label>
+                    <label htmlFor="image" className="form-label" style={{ fontSize: '0.85rem' }}>{t('admin.events.form.imageUrl', 'Image URL')}</label>
                     <input
                       id="image"
                       type="url"
                       name="image"
                       value={form.image}
                       onChange={handleImageUrlChange}
-                      placeholder="https://example.com/event-image.jpg"
+                      placeholder={t('admin.events.form.placeholder.imageUrl', 'https://example.com/event-image.jpg')}
                       className="input"
                       style={{ marginBottom: 12 }}
                     />
@@ -270,7 +269,7 @@ export default function EventFormPage() {
                 {/* File Upload */}
                 {form.imageFile === null && (
                   <UploadZone
-                    label="Upload Image File"
+                    label={t('admin.events.form.uploadFile', 'Upload Image File')}
                     accept="image/*"
                     multiple={false}
                     files={form.imageFile ? [form.imageFile] : []}
@@ -305,13 +304,13 @@ export default function EventFormPage() {
                         fontSize: '0.8rem'
                       }}
                     >
-                      Remove Image
+                      {t('admin.events.form.removeImage', 'Remove Image')}
                     </button>
                   </div>
                 )}
 
                 <small style={{ color: '#64748b', fontSize: '0.8rem', marginTop: 12, display: 'block' }}>
-                  Recommended: Landscape image (16:9 ratio), max 2MB. Supports JPG, PNG, GIF.
+                  {t('admin.events.form.recommended', 'Recommended: Landscape image (16:9 ratio), max 2MB. Supports JPG, PNG, GIF.')}
                 </small>
               </div>
 
@@ -322,7 +321,7 @@ export default function EventFormPage() {
                   name="description"
                   value={form.description}
                   onChange={change}
-                  placeholder="Describe the event, agenda, audience, or other useful details…"
+                  placeholder={t('admin.events.form.placeholder.description', 'Describe the event, agenda, audience, or other useful details…')}
                 />
               </div>
             </div>
@@ -330,7 +329,7 @@ export default function EventFormPage() {
             <div className="editor-actions">
               <Link to="/events" className="btn btn-ghost">{t('admin.form.cancel', 'Cancel')}</Link>
               <button className="btn btn-primary" disabled={saving}>
-                <Save size={16} /> {saving ? 'Saving…' : 'Save Event'}
+                <Save size={16} /> {saving ? t('admin.form.saving', 'Saving…') : t('admin.events.form.saveEvent', 'Save Event')}
               </button>
             </div>
           </form>
