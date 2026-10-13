@@ -79,7 +79,7 @@ startxref
 }
 
 export default function TenderDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const [tender, setTender] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -133,7 +133,7 @@ export default function TenderDetailPage() {
       }
     }
     if (id) loadTender();
-  }, [id]);
+  }, [id, i18n.language]);
 
   if (loading) {
     return (

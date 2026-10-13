@@ -12,7 +12,7 @@ import { vacanciesApi } from '../../services/vacanciesApi';
 import '../styles/pages-shared.css';
 
 export default function VacancyDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const [vacancy, setVacancy] = useState(null);
   const [loadingVacancy, setLoadingVacancy] = useState(true);
@@ -47,7 +47,7 @@ export default function VacancyDetailPage() {
       }
     }
     if (id) loadVacancy();
-  }, [id]);
+  }, [id, i18n.language]);
 
   if (loadingVacancy) {
     return (

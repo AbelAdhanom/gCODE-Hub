@@ -1,16 +1,18 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { publicApi } from '../services/publicApi';
 import { formatDateTime } from '../utils';
 
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
+  const { i18n } = useTranslation();
   const [courses, setCourses] = useState([]);
   const [syncLogs, setSyncLogs] = useState([]);
   const [lastSync, setLastSync] = useState(null);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  // Load courses from database on mount
+  // Load courses from database on mount and when language changes
   useEffect(() => {
     async function loadCourses() {
       try {
@@ -23,7 +25,7 @@ export function AppProvider({ children }) {
       }
     }
     loadCourses();
-  }, []);
+  }, [i18n.language]);
 
   const triggerSync = useCallback(async () => {
     setIsSyncing(true);

@@ -7,7 +7,7 @@ import gallery1 from '../../assets/reference/gallery-1.webp';
 import gallery2 from '../../assets/reference/gallery-2.webp';
 
 export default function AboutPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const pillars = [
     { icon: Target, title: t('about.mission', 'Our Mission'), color: '#8b5cf6', text: t('about.missionText', 'Offer cutting-edge training for individuals and organizations, Develop innovative software solutions, Bridge the digital divide through access and empowerment, Support holistic development through tech & personal growth.') },
     { icon: Eye, title: t('about.vision', 'Our Vision'), color: 'var(--sky-500)', text: t('about.visionText', 'To be the premier provider of technology-driven solutions for business and personal development within the nation.') },
@@ -31,7 +31,7 @@ export default function AboutPage() {
       }
     }
     loadTeamMembers();
-  }, []);
+  }, [i18n.language]);
 
   const validate = () => {
     const e = {};

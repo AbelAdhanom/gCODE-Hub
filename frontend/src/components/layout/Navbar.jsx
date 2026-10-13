@@ -206,14 +206,34 @@ function LanguageDropdown({ isOpen, onClose }) {
   ];
 
   const changeLanguage = (code) => {
+    try {
+      localStorage.setItem('language', code);
+      localStorage.setItem('gcode-language', code);
+      if (typeof document !== 'undefined') {
+        document.documentElement.lang = code;
+      }
+    } catch (err) {
+      console.warn('Failed to update language storage:', err);
+    }
     i18n.changeLanguage(code);
-    localStorage.setItem('language', code);
     onClose();
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
   return (
     <div
-      className={`public-language-dropdown ${isOpen ? 'open' : ''}`}
+      id="public-language-dropdown"
+      className="public-language-dropdown open"
       role="dialog"
       aria-label={t('common.language')}
       onClick={event => event.stopPropagation()}
@@ -222,13 +242,14 @@ function LanguageDropdown({ isOpen, onClose }) {
         {languages.map(lang => (
           <button
             key={lang.code}
+            id={`public-language-option-${lang.code}`}
             type="button"
-            className={`public-language-dropdown__item ${i18n.language === lang.code ? 'active' : ''}`}
+            className={`public-language-dropdown__item ${i18n.language?.startsWith(lang.code) ? 'active' : ''}`}
             onClick={() => changeLanguage(lang.code)}
           >
             <span className="public-language-dropdown__flag">{lang.flag}</span>
             <span className="public-language-dropdown__name">{lang.name}</span>
-            {i18n.language === lang.code && <span className="public-language-dropdown__check">✓</span>}
+            {i18n.language?.startsWith(lang.code) && <span className="public-language-dropdown__check">✓</span>}
           </button>
         ))}
       </div>
@@ -349,8 +370,9 @@ export default function Navbar() {
           </div>
 
           <div className="public-navbar__actions">
-            <div className="public-language-item">
+            <div className="public-language-item" ref={languageRef}>
               <button
+                id="public-language-trigger"
                 type="button"
                 className={`public-language-trigger ${languageOpen ? 'is-open' : ''}`}
                 aria-label={t('common.language')}
@@ -360,9 +382,13 @@ export default function Navbar() {
               >
                 <Globe size={19} strokeWidth={2.1} aria-hidden="true" />
                 <span className="public-language-current" style={{ fontWeight: 'bold' }}>
-                  {i18n.language === 'am' ? 'AM' : 'EN'}
+                  {i18n.language?.startsWith('am') ? 'AM' : 'EN'}
                 </span>
               </button>
+              <LanguageDropdown
+                isOpen={languageOpen}
+                onClose={() => setLanguageOpen(false)}
+              />
             </div>
 
             <div
@@ -463,17 +489,33 @@ export default function Navbar() {
             <div className="public-drawer__sublinks">
               <button
                 type="button"
-                className={`public-drawer__sublink ${i18n.language === 'en' ? 'active' : ''}`}
+                className={`public-drawer__sublink ${i18n.language?.startsWith('en') ? 'active' : ''}`}
                 style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer' }}
-                onClick={() => { i18n.changeLanguage('en'); localStorage.setItem('language', 'en'); setOpen(false); }}
+                onClick={() => {
+                  try {
+                    localStorage.setItem('language', 'en');
+                    localStorage.setItem('gcode-language', 'en');
+                    if (typeof document !== 'undefined') document.documentElement.lang = 'en';
+                  } catch (e) {}
+                  i18n.changeLanguage('en');
+                  setOpen(false);
+                }}
               >
                 <span>🇬🇧 English</span>
               </button>
               <button
                 type="button"
-                className={`public-drawer__sublink ${i18n.language === 'am' ? 'active' : ''}`}
+                className={`public-drawer__sublink ${i18n.language?.startsWith('am') ? 'active' : ''}`}
                 style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer' }}
-                onClick={() => { i18n.changeLanguage('am'); localStorage.setItem('language', 'am'); setOpen(false); }}
+                onClick={() => {
+                  try {
+                    localStorage.setItem('language', 'am');
+                    localStorage.setItem('gcode-language', 'am');
+                    if (typeof document !== 'undefined') document.documentElement.lang = 'am';
+                  } catch (e) {}
+                  i18n.changeLanguage('am');
+                  setOpen(false);
+                }}
               >
                 <span>🇪🇹 አማርኛ</span>
               </button>

@@ -45,7 +45,7 @@ function getBudgetBounds(budgetStr) {
 }
 
 export default function TendersPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [tenders, setTenders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -80,7 +80,7 @@ export default function TendersPage() {
     }
 
     loadTenders();
-  }, []);
+  }, [i18n.language]);
 
   const categories = ['All', ...new Set(tenders.map(t => t.category))];
 

@@ -1,18 +1,14 @@
-import { API_BASE_URL } from './api';
+import { API_BASE_URL, apiService } from './api';
 
 export const tendersApi = {
   // Public endpoints
   async getPublishedTenders(params = {}) {
     const queryParams = new URLSearchParams(params).toString();
-    const response = await fetch(`${API_BASE_URL}/v1/public/tenders?${queryParams}`);
-    if (!response.ok) throw new Error('Failed to fetch tenders');
-    return response.json();
+    return apiService.get(`/v1/public/tenders${queryParams ? `?${queryParams}` : ''}`);
   },
 
   async getTenderBySlug(slug) {
-    const response = await fetch(`${API_BASE_URL}/v1/public/tenders/${slug}`);
-    if (!response.ok) throw new Error('Failed to fetch tender');
-    return response.json();
+    return apiService.get(`/v1/public/tenders/${slug}`);
   },
 
   async submitProposal(id, proposalData) {

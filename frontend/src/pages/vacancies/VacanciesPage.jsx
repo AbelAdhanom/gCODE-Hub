@@ -25,7 +25,7 @@ const DEPARTMENT_KEYS = {
 };
 
 export default function VacanciesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const translateDepartment = department => t(`vacancies.departments.${DEPARTMENT_KEYS[department] || 'other'}`, {
     department,
     defaultValue: department,
@@ -58,6 +58,7 @@ export default function VacanciesPage() {
           setVacanciesList(onlyJobs.map(v => localizeVacancyDisplay({
             ...v,
             salary:     v.salary || v.salaryRange || 'Competitive',
+            deadline:   v.deadline,
             postedDate: v.createdAt || v.publishedAt,
           }, t)));
         }
@@ -68,7 +69,7 @@ export default function VacanciesPage() {
       }
     }
     load();
-  }, [t]);
+  }, [t, i18n.language]);
 
   useEffect(() => {
     const p = new URLSearchParams();

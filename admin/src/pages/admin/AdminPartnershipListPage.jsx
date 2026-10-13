@@ -14,7 +14,7 @@ function extractList(response) {
 }
 
 export default function AdminPartnershipListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [activeTab, setActiveTab] = useState('active'); // 'active' or 'pending'
   const [search, setSearch] = useState('');
   const [partnerships, setPartnerships] = useState([]);
@@ -53,7 +53,7 @@ export default function AdminPartnershipListPage() {
       const list = extractList(response);
       setPartnerships(list);
     } catch (err) {
-      setError('Failed to load partnerships. Please try again.');
+      setError(t('admin.partnerships.loadFailed', 'Failed to load partnerships. Please try again.'));
       setPartnerships([]);
     } finally {
       setLoading(false);
@@ -84,17 +84,17 @@ export default function AdminPartnershipListPage() {
       // Remove it from current tab view, or refresh
       setPartnerships(partnerships.filter(p => p.id !== id));
     } catch (err) {
-      alert('Failed to update status.');
+      alert(t('admin.partnerships.updateFailed', 'Failed to update status.'));
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this record?')) {
+    if (window.confirm(t('admin.partnerships.confirmDelete', 'Are you sure you want to delete this record?'))) {
       try {
         await partnershipsApi.delete(id);
         setPartnerships(partnerships.filter(p => p.id !== id));
       } catch (err) {
-        alert('Failed to delete partnership.');
+        alert(t('admin.partnerships.deleteFailed', 'Failed to delete partnership.'));
       }
     }
   };
@@ -121,22 +121,24 @@ export default function AdminPartnershipListPage() {
       });
       fetchPartnerships();
     } catch (err) {
-      alert('Failed to add partner. Please try again.');
+      alert(t('admin.partnerships.addFailed', 'Failed to add partner. Please try again.'));
     } finally {
       setSubmitting(false);
     }
   };
 
+  const dateLocale = i18n.language === 'am' ? 'am-ET-u-ca-gregory' : 'en-GB';
+
   return (
     <div style={{ paddingTop: 32 }}>
       <div className="page-container">
         <PageHeader
-          badge={{ label: 'PARTNERSHIPS', className: 'badge-blue' }}
-          title="MoU & Partnerships"
-          subtitle="Manage partners and partnership requests"
+          badge={{ label: t('admin.partnerships.badge', 'PARTNERSHIPS'), className: 'badge-blue' }}
+          title={t('admin.partnerships.title', 'MoU & Partnerships')}
+          subtitle={t('admin.partnerships.subtitle', 'Manage partners and partnership requests')}
         >
           <button className="btn btn-primary btn-sm" onClick={() => setShowAddModal(true)}>
-            <Handshake size={14} /> Add Partner
+            <Handshake size={14} /> {t('admin.partnerships.addPartner', 'Add Partner')}
           </button>
         </PageHeader>
 
@@ -164,7 +166,7 @@ export default function AdminPartnershipListPage() {
             }}
           >
             <Users size={16} />
-            Active Partners
+            {t('admin.partnerships.activePartners', 'Active Partners')}
           </button>
           <button
             onClick={() => setActiveTab('pending')}
@@ -182,7 +184,7 @@ export default function AdminPartnershipListPage() {
             }}
           >
             <Handshake size={16} />
-            Pending Requests
+            {t('admin.partnerships.pendingRequests', 'Pending Requests')}
           </button>
         </div>
 
@@ -190,7 +192,7 @@ export default function AdminPartnershipListPage() {
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder={`Search ${activeTab} partnerships...`}
+            placeholder={t('admin.partnerships.searchPlaceholder', 'Search partnerships...')}
             style={{ maxWidth: 320 }}
           />
         </div>
@@ -198,7 +200,7 @@ export default function AdminPartnershipListPage() {
         {loading ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
             <div className="spinner" style={{ marginBottom: 20 }} />
-            <p>Loading...</p>
+            <p>{t('admin.partnerships.loading', 'Loading...')}</p>
           </div>
         ) : filtered.length > 0 ? (
           <div className="table-wrap admin-course-table-wrap">
@@ -208,7 +210,7 @@ export default function AdminPartnershipListPage() {
                   <th>{t('admin.partnerships.organization', 'Organization')}</th>
                   <th>{t('admin.partnerships.contact', 'Contact')}</th>
                   <th>{t('admin.partnerships.type', 'Type')}</th>
-                  <th>Date</th>
+                  <th>{t('admin.partnerships.date', 'Date')}</th>
                   <th>{t('admin.partnerships.actions', 'Actions')}</th>
                 </tr>
               </thead>
@@ -219,7 +221,7 @@ export default function AdminPartnershipListPage() {
                       <div className="admin-course-title">{item.organizationName}</div>
                       {item.websiteUrl && (
                         <a href={item.websiteUrl} target="_blank" rel="noreferrer" style={{ fontSize: '12px', color: '#3b82f6', display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <ExternalLink size={10} /> Website
+                          <ExternalLink size={10} /> {t('admin.partnerships.website', 'Website')}
                         </a>
                       )}
                     </td>
@@ -229,35 +231,37 @@ export default function AdminPartnershipListPage() {
                       <div style={{ fontSize: '12px', color: '#94a3b8' }}>{item.contactPhone}</div>
                     </td>
                     <td>
-                      <span className="badge badge-slate">{item.partnershipType || 'General'}</span>
+                      <span className="badge badge-slate">
+                        {t(`admin.partnerships.types.${item.partnershipType}`, item.partnershipType || 'General')}
+                      </span>
                     </td>
                     <td style={{ fontSize: '13px', color: '#64748b' }}>
-                      {new Date(item.createdAt).toLocaleDateString()}
+                      {new Date(item.createdAt).toLocaleDateString(dateLocale)}
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                         <Link
                           to={`/partnerships/${item.id}`}
                           className="btn btn-secondary btn-sm"
-                          title="View Details"
+                          title={t('admin.partnerships.detailsBtn', 'Details')}
                         >
-                          Details
+                          {t('admin.partnerships.detailsBtn', 'Details')}
                         </Link>
                         {activeTab === 'pending' ? (
                           <>
                             <button
                               className="btn btn-primary btn-sm"
                               onClick={() => handleUpdateStatus(item.id, 'active')}
-                              title="Approve"
+                              title={t('admin.partnerships.approve', 'Approve')}
                             >
-                              <Check size={14} /> Approve
+                              <Check size={14} /> {t('admin.partnerships.approve', 'Approve')}
                             </button>
                             <button
                               className="btn btn-danger btn-sm"
                               onClick={() => handleUpdateStatus(item.id, 'expired')}
-                              title="Reject"
+                              title={t('admin.partnerships.reject', 'Reject')}
                             >
-                              <X size={14} /> Reject
+                              <X size={14} /> {t('admin.partnerships.reject', 'Reject')}
                             </button>
                           </>
                         ) : (
@@ -265,14 +269,14 @@ export default function AdminPartnershipListPage() {
                             <button
                               className="btn btn-secondary btn-sm"
                               onClick={() => handleUpdateStatus(item.id, 'expired')}
-                              title="Mark Expired"
+                              title={t('admin.partnerships.archive', 'Archive')}
                             >
-                              Archive
+                              {t('admin.partnerships.archive', 'Archive')}
                             </button>
                             <button
                               className="btn btn-danger btn-sm"
                               onClick={() => handleDelete(item.id)}
-                              title="Delete"
+                              title={t('admin.common.delete', 'Delete')}
                             >
                               <Trash2 size={14} />
                             </button>
@@ -287,7 +291,7 @@ export default function AdminPartnershipListPage() {
           </div>
         ) : (
           <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-            <p>No {activeTab} partnerships found.</p>
+            <p>{t('admin.partnerships.noPartners', 'No partnerships found')}</p>
           </div>
         )}
 
@@ -298,17 +302,17 @@ export default function AdminPartnershipListPage() {
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
             >
-              Previous
+              {t('admin.partnerships.previous', 'Previous')}
             </button>
             <span style={{ color: '#64748b', fontSize: '0.9rem', fontWeight: 500 }}>
-              Page {currentPage} of {totalPages}
+              {t('admin.partnerships.pageOf', 'Page {{current}} of {{total}}', { current: currentPage, total: totalPages })}
             </span>
             <button 
               className="btn btn-secondary btn-sm" 
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
             >
-              Next
+              {t('admin.partnerships.next', 'Next')}
             </button>
           </div>
         )}
@@ -325,49 +329,49 @@ export default function AdminPartnershipListPage() {
             boxShadow: '0 20px 40px rgba(0,0,0,0.1)', overflow: 'hidden'
           }}>
             <div style={{ padding: '20px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>Add New Partner</h3>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>{t('admin.partnerships.addNewPartner', 'Add New Partner')}</h3>
               <button onClick={() => setShowAddModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
                 <X size={20} />
               </button>
             </div>
             <form onSubmit={handleAddSubmit} style={{ padding: '24px' }}>
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>Organization Name *</label>
+                <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>{t('admin.partnerships.orgName', 'Organization Name')} *</label>
                 <input type="text" name="organizationName" required value={formData.organizationName} onChange={handleModalChange} className="form-input" style={{ width: '100%', padding: '10px' }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>Contact Name</label>
+                  <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>{t('admin.partnerships.contactName', 'Contact Name')}</label>
                   <input type="text" name="contactName" value={formData.contactName} onChange={handleModalChange} className="form-input" style={{ width: '100%', padding: '10px' }} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>Contact Email *</label>
+                  <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>{t('admin.partnerships.email', 'Contact Email')} *</label>
                   <input type="email" name="contactEmail" required value={formData.contactEmail} onChange={handleModalChange} className="form-input" style={{ width: '100%', padding: '10px' }} />
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>Phone Number</label>
+                  <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>{t('admin.partnerships.phone', 'Phone Number')}</label>
                   <input type="tel" name="contactPhone" value={formData.contactPhone} onChange={handleModalChange} className="form-input" style={{ width: '100%', padding: '10px' }} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>Website URL</label>
+                  <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>{t('admin.partnerships.websiteUrl', 'Website URL')}</label>
                   <input type="url" name="websiteUrl" value={formData.websiteUrl} onChange={handleModalChange} className="form-input" style={{ width: '100%', padding: '10px' }} placeholder="https://" />
                 </div>
               </div>
               <div style={{ marginBottom: 24 }}>
-                <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>Partnership Type</label>
+                <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>{t('admin.partnerships.partnerType', 'Partnership Type')}</label>
                 <select name="partnershipType" value={formData.partnershipType} onChange={handleModalChange} className="form-select" style={{ width: '100%', padding: '10px', backgroundColor: 'white' }}>
-                  <option value="Academic">Academic</option>
-                  <option value="Corporate">Corporate</option>
-                  <option value="Government">Government / NGO</option>
-                  <option value="Vendor">Vendor</option>
-                  <option value="Other">Other</option>
+                  <option value="Academic">{t('admin.partnerships.types.Academic', 'Academic')}</option>
+                  <option value="Corporate">{t('admin.partnerships.types.Corporate', 'Corporate')}</option>
+                  <option value="Government">{t('admin.partnerships.types.Government', 'Government / NGO')}</option>
+                  <option value="Vendor">{t('admin.partnerships.types.Vendor', 'Vendor')}</option>
+                  <option value="Other">{t('admin.partnerships.types.Other', 'Other')}</option>
                 </select>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
                 <button type="button" onClick={() => setShowAddModal(false)} className="btn btn-secondary">{t('admin.common.cancel', 'Cancel')}</button>
-                <button type="submit" disabled={submitting} className="btn btn-primary">{submitting ? 'Saving...' : 'Add Partner'}</button>
+                <button type="submit" disabled={submitting} className="btn btn-primary">{submitting ? t('admin.partnerships.saving', 'Saving...') : t('admin.partnerships.addPartner', 'Add Partner')}</button>
               </div>
             </form>
           </div>

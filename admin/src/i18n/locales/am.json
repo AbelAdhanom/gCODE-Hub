@@ -760,9 +760,10 @@
       "startDate": "የመጀመሪያ ቀን",
       "endDate": "የመጨረሻ ቀን",
       "applyCustom": "ብጁ የቀን ወሰን ተግብር",
-      "dimensionFilters": "የመለኪያ ማጣሪያዎች (አማራጭ)",
+      "dimensionFiltersOptional": "የመለኪያ ማጣሪያዎች (አማራጭ)",
       "loadingMetrics": "የትንታኔ መለኪያዎችን በመጫን ላይ...",
       "noData": "ምንም መረጃ የለም",
+      "selectResourcePrompt": "አፈጻጸምን ለመመልከት ከላይ ያለውን የሃብት አይነት እና የቀን ወሰን ይምረጡ።",
       "kpi": "ቁልፍ የአፈጻጸም አመልካቾች",
       "overviewMetrics": "{{count}} አጠቃላይ መለኪያዎች",
       "realtimeMetric": "የእውነተኛ ጊዜ የጀርባ መለኪያ",
@@ -801,7 +802,7 @@
       "gatheringMetrics": "መለኪያዎችን በመሰብሰብ ላይ ለ",
       "dimensionFilters": "የመለኪያ ማጣሪያዎች",
       "available": "ይገኛሉ",
-      "kpi": {
+      "kpiMetrics": {
         "totalProducts": "ጠቅላላ ምርቶች",
         "totalInquiries": "ጠቅላላ ጥያቄዎች",
         "avgInquiryValue": "አማካይ የጥያቄ ዋጋ",
@@ -924,7 +925,28 @@
       "partnerLogo": "የአጋር አርማ",
       "noLogo": "ምንም አርማ አልቀረበም።",
       "uploadLogo": "አርማ ይስቀሉ",
-      "partnerId": "የአጋር መታወቂያ:"
+      "partnerId": "የአጋር መታወቂያ:",
+      "badge": "አጋርነቶች",
+      "date": "ቀን",
+      "loading": "በመጫን ላይ...",
+      "saving": "በማስቀመጥ ላይ...",
+      "uploading": "በመስቀል ላይ...",
+      "previous": "ቀዳሚ",
+      "next": "ቀጣይ",
+      "pageOf": "ገጽ {{current}} ከ {{total}}",
+      "types": {
+        "Academic": "አካዳሚክ",
+        "Corporate": "ኮርፖሬት",
+        "Government": "መንግስታዊ / መንግስታዊ ያልሆነ",
+        "Vendor": "አቅራቢ",
+        "Other": "ሌላ",
+        "General": "አጠቃላይ"
+      },
+      "statuses": {
+        "active": "ንቁ",
+        "pending": "በመጠባበቅ ላይ",
+        "expired": "ጊዜው ያለፈበት"
+      }
     }
   },
   "common": {

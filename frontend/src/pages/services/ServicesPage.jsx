@@ -38,7 +38,7 @@ function mapService(item) {
 }
 
 export default function ServicesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const [activeCat, setActiveCat] = useState(() => {
     const cat = searchParams.get('cat');
@@ -93,7 +93,7 @@ export default function ServicesPage() {
     };
 
     fetchServices();
-  }, []);
+  }, [i18n.language]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();

@@ -85,11 +85,13 @@ export default function AdminPartnershipDetailPage() {
     }
   };
 
+  const dateLocale = i18n.language === 'am' ? 'am-ET-u-ca-gregory' : 'en-GB';
+
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '100px 0', color: '#64748b' }}>
         <div className="spinner" style={{ marginBottom: 20 }} />
-        <p>Loading partnership details...</p>
+        <p>{t('admin.partnerships.loading', 'Loading partnership details...')}</p>
       </div>
     );
   }
@@ -98,10 +100,10 @@ export default function AdminPartnershipDetailPage() {
     return (
       <div className="page-container" style={{ paddingTop: 32 }}>
         <div className="alert alert-error">
-          <span>⚠️ {error || 'Partner not found.'}</span>
+          <span>⚠️ {error || t('admin.partnerships.noPartners', 'Partner not found.')}</span>
         </div>
         <button className="btn btn-secondary" onClick={() => navigate('/partnerships')} style={{ marginTop: 16 }}>
-          <ArrowLeft size={16} /> Back to Partnerships
+          <ArrowLeft size={16} /> {t('admin.partnerships.backToPartnerships', 'Back to Partnerships')}
         </button>
       </div>
     );
@@ -115,7 +117,7 @@ export default function AdminPartnershipDetailPage() {
           onClick={() => navigate('/partnerships')}
           style={{ marginBottom: 24, border: 'none', padding: 0, color: '#64748b' }}
         >
-          <ArrowLeft size={16} /> Back to List
+          <ArrowLeft size={16} /> {t('admin.partnerships.backToList', 'Back to List')}
         </button>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 32 }}>
@@ -125,7 +127,7 @@ export default function AdminPartnershipDetailPage() {
                 {partner.organizationName}
               </h1>
               <span className={`badge ${partner.status === 'active' ? 'badge-success' : partner.status === 'pending' ? 'badge-warning' : 'badge-slate'}`}>
-                {partner.status.toUpperCase()}
+                {t(`admin.partnerships.statuses.${partner.status}`, partner.status.toUpperCase())}
               </span>
             </div>
             <p style={{ color: '#64748b', margin: 0 }}>
@@ -137,10 +139,10 @@ export default function AdminPartnershipDetailPage() {
             {partner.status === 'pending' && (
               <>
                 <button className="btn btn-primary" onClick={() => handleStatusUpdate('active')}>
-                  <Check size={16} /> Approve Request
+                  <Check size={16} /> {t('admin.partnerships.approveRequest', 'Approve Request')}
                 </button>
                 <button className="btn btn-danger" onClick={() => handleStatusUpdate('expired')}>
-                  <X size={16} /> Reject
+                  <X size={16} /> {t('admin.partnerships.reject', 'Reject')}
                 </button>
               </>
             )}
@@ -158,7 +160,9 @@ export default function AdminPartnershipDetailPage() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
                   <label style={{ fontSize: '12px', color: '#64748b', display: 'block', marginBottom: 4 }}>{t('admin.partnerships.type', 'Type')}</label>
-                  <div style={{ fontWeight: 500, color: '#0f172a' }}>{partner.partnershipType || 'General'}</div>
+                  <div style={{ fontWeight: 500, color: '#0f172a' }}>
+                    {t(`admin.partnerships.types.${partner.partnershipType}`, partner.partnershipType || 'General')}
+                  </div>
                 </div>
                 <div>
                   <label style={{ fontSize: '12px', color: '#64748b', display: 'block', marginBottom: 4 }}>{t('admin.partnerships.website', 'Website')}</label>
@@ -166,12 +170,12 @@ export default function AdminPartnershipDetailPage() {
                     <a href={partner.websiteUrl} target="_blank" rel="noreferrer" style={{ fontWeight: 500, color: '#3b82f6', textDecoration: 'none' }}>
                       {partner.websiteUrl}
                     </a>
-                  ) : <span style={{ color: '#94a3b8' }}>Not provided</span>}
+                  ) : <span style={{ color: '#94a3b8' }}>{t('admin.common.notProvided', 'Not provided')}</span>}
                 </div>
                 <div style={{ gridColumn: '1 / -1' }}>
                   <label style={{ fontSize: '12px', color: '#64748b', display: 'block', marginBottom: 4 }}>{t('admin.partnerships.descGoals', 'Description / Collaboration Goals')}</label>
                   <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: '#334155' }}>
-                    {partner.description || 'No description provided.'}
+                    {partner.description || t('admin.partnerships.noDesc', 'No description provided.')}
                   </p>
                 </div>
               </div>
@@ -179,7 +183,7 @@ export default function AdminPartnershipDetailPage() {
 
             <div className="card" style={{ padding: 24 }}>
               <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a', marginBottom: 16, borderBottom: '1px solid #e2e8f0', paddingBottom: 12 }}>
-                Contact Person
+                {t('admin.partnerships.contactPerson', 'Contact Person')}
               </h3>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
@@ -196,7 +200,7 @@ export default function AdminPartnershipDetailPage() {
                 </div>
                 <div>
                   <label style={{ fontSize: '12px', color: '#64748b', display: 'block', marginBottom: 4 }}>{t('admin.partnerships.requestedOn', 'Requested On')}</label>
-                  <div style={{ fontWeight: 500, color: '#0f172a' }}>{new Date(partner.createdAt).toLocaleDateString()}</div>
+                  <div style={{ fontWeight: 500, color: '#0f172a' }}>{new Date(partner.createdAt).toLocaleDateString(dateLocale)}</div>
                 </div>
               </div>
             </div>
@@ -206,7 +210,7 @@ export default function AdminPartnershipDetailPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div className="card" style={{ padding: 24 }}>
               <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a', marginBottom: 16, borderBottom: '1px solid #e2e8f0', paddingBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <FileText size={18} /> MoU & Agreement
+                <FileText size={18} /> {t('admin.partnerships.mouAgreement', 'MoU & Agreement')}
               </h3>
               
               {partner.documents && partner.documents.length > 0 ? (
@@ -214,10 +218,10 @@ export default function AdminPartnershipDetailPage() {
                   {partner.documents.map((doc, idx) => (
                     <div key={idx} style={{ padding: '12px 16px', backgroundColor: '#f8fafc', borderRadius: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#334155', fontWeight: 500 }}>
-                        <FileText size={16} style={{ color: '#3b82f6' }} /> Document {idx + 1} Saved
+                        <FileText size={16} style={{ color: '#3b82f6' }} /> {t('admin.partnerships.documentSavedNumber', 'Document {{num}} Saved', { num: idx + 1 })}
                       </div>
                       <a href={doc} download={`document-${idx + 1}-${partner.organizationName.replace(/\s+/g, '-').toLowerCase()}`} className="btn btn-secondary btn-sm">
-                        <Download size={14} /> Download
+                        <Download size={14} /> {t('admin.partnerships.download', 'Download')}
                       </a>
                     </div>
                   ))}
@@ -225,10 +229,10 @@ export default function AdminPartnershipDetailPage() {
               ) : partner.mouDocUrl ? (
                 <div style={{ padding: '12px 16px', backgroundColor: '#f8fafc', borderRadius: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#334155', fontWeight: 500 }}>
-                    <FileText size={16} style={{ color: '#3b82f6' }} /> Document Saved
+                    <FileText size={16} style={{ color: '#3b82f6' }} /> {t('admin.partnerships.documentSaved', 'Document Saved')}
                   </div>
                   <a href={partner.mouDocUrl} download={`mou-${partner.organizationName.replace(/\s+/g, '-').toLowerCase()}`} className="btn btn-secondary btn-sm">
-                    <Download size={14} /> Download
+                    <Download size={14} /> {t('admin.partnerships.download', 'Download')}
                   </a>
                 </div>
               ) : (
@@ -247,14 +251,14 @@ export default function AdminPartnershipDetailPage() {
                   className="btn btn-secondary btn-sm" 
                   style={{ width: '100%', justifyContent: 'center' }}
                 >
-                  <Upload size={14} /> {uploading ? 'Uploading...' : 'Upload Additional Document'}
+                  <Upload size={14} /> {uploading ? t('admin.partnerships.uploading', 'Uploading...') : t('admin.partnerships.uploadAdditionalDoc', 'Upload Additional Document')}
                 </button>
               </form>
             </div>
 
             <div className="card" style={{ padding: 24 }}>
               <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a', marginBottom: 16, borderBottom: '1px solid #e2e8f0', paddingBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <ImageIcon size={18} /> Partner Logo
+                <ImageIcon size={18} /> {t('admin.partnerships.partnerLogo', 'Partner Logo')}
               </h3>
               
               {partner.imageUrl ? (
@@ -270,7 +274,7 @@ export default function AdminPartnershipDetailPage() {
               <form onSubmit={(e) => handleFileUpload(e, 'logo')}>
                 <input 
                   type="file" 
-                  accept="image/*"
+                  accept="image/*" 
                   onChange={(e) => setLogoFile(e.target.files[0])} 
                   style={{ display: 'block', width: '100%', marginBottom: 12, fontSize: '13px' }}
                 />
@@ -280,7 +284,7 @@ export default function AdminPartnershipDetailPage() {
                   className="btn btn-secondary btn-sm" 
                   style={{ width: '100%', justifyContent: 'center' }}
                 >
-                  <Upload size={14} /> {uploading ? 'Uploading...' : 'Upload Logo'}
+                  <Upload size={14} /> {uploading ? t('admin.partnerships.uploading', 'Uploading...') : t('admin.partnerships.uploadLogo', 'Upload Logo')}
                 </button>
               </form>
             </div>

@@ -712,15 +712,6 @@
     "analytics": {
       "title": "Executive Analytics Dashboard",
       "subtitle": "Comprehensive cross-platform metrics, resource usage trends, multidimensional insights, and conversion analysis for data-driven decisions.",
-      "overview": "Overview",
-      "users": "Users",
-      "activity": "Activity",
-      "revenue": "Revenue",
-      "noData": "No data available.",
-      "totalUsers": "Total Users",
-      "activeUsers": "Active Users",
-      "pageViews": "Page Views",
-      "bounceRate": "Bounce Rate",
       "selectResource": "Select Resource Analytics",
       "viewing": "Viewing",
       "timeFilter": "Time Period Filter",
@@ -728,10 +719,10 @@
       "startDate": "Start Date",
       "endDate": "End Date",
       "applyCustom": "Apply Custom Date Range",
-      "dimensionFilters": "Dimension Filters (Optional)",
+      "dimensionFiltersOptional": "Dimension Filters (Optional)",
       "loadingMetrics": "Loading analytics metrics...",
       "noData": "No Data Available",
-      "selectResource": "Select a resource type and date range above to visualize performance.",
+      "selectResourcePrompt": "Select a resource type and date range above to visualize performance.",
       "kpi": "Key Performance Indicators",
       "overviewMetrics": "{{count}} Overview Metrics",
       "realtimeMetric": "Real-time backend metric",
@@ -770,7 +761,7 @@
       "gatheringMetrics": "Gathering metrics for",
       "dimensionFilters": "Dimension Filters",
       "available": "available",
-      "kpi": {
+      "kpiMetrics": {
         "totalProducts": "Total Products",
         "totalInquiries": "Total Inquiries",
         "avgInquiryValue": "Avg Inquiry Value",
@@ -893,7 +884,28 @@
       "partnerLogo": "Partner Logo",
       "noLogo": "No logo provided.",
       "uploadLogo": "Upload Logo",
-      "partnerId": "Partner ID:"
+      "partnerId": "Partner ID:",
+      "badge": "PARTNERSHIPS",
+      "date": "Date",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "uploading": "Uploading...",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{current}} of {{total}}",
+      "types": {
+        "Academic": "Academic",
+        "Corporate": "Corporate",
+        "Government": "Government / NGO",
+        "Vendor": "Vendor",
+        "Other": "Other",
+        "General": "General"
+      },
+      "statuses": {
+        "active": "Active",
+        "pending": "Pending",
+        "expired": "Expired"
+      }
     }
   }
 }

@@ -22,4 +22,16 @@ i18n
     },
   });
 
+i18n.on('languageChanged', (lng) => {
+  try {
+    localStorage.setItem('language', lng);
+    localStorage.setItem('gcode-language', lng);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lng;
+    }
+  } catch (err) {
+    console.warn('Failed to sync language to localStorage:', err);
+  }
+});
+
 export default i18n;

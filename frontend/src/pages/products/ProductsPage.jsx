@@ -29,7 +29,7 @@ function mapProduct(item) {
 }
 
 export default function ProductsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [products, setProducts] = useState([]);
@@ -54,7 +54,7 @@ export default function ProductsPage() {
     };
 
     fetchProducts();
-  }, []);
+  }, [i18n.language]);
 
   const filtered = useMemo(() =>
     products.filter(p => {

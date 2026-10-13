@@ -6,7 +6,7 @@ import { publicApi } from '../../services/publicApi';
 import '../styles/faq.css';
 
 export default function FaqPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -24,7 +24,7 @@ export default function FaqPage() {
       }
     };
     loadFaqs();
-  }, []);
+  }, [i18n.language]);
 
   const filteredFaqs = useMemo(() => {
     return faqs.filter(faq => {

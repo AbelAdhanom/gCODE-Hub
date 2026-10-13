@@ -31,7 +31,7 @@ function formatDate(dateStr) {
 }
 
 export default function InternshipsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [internships, setInternships] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -59,7 +59,7 @@ export default function InternshipsPage() {
     }
     fetchInternships();
     return () => { mounted = false; };
-  }, []);
+  }, [i18n.language]);
 
   // Compute unique departments
   const departments = useMemo(() => {

@@ -71,7 +71,7 @@ export function AnalyticsDisplay({
       }}>
         <Activity size={36} style={{ marginBottom: 16, opacity: 0.5, color: '#ff8a00' }} />
         <h4 style={{ margin: '0 0 8px', color: '#030359', fontSize: '1.1rem' }}>{t('admin.analytics.noData')}</h4>
-        <p style={{ margin: 0, fontSize: '0.9rem' }}>{t('admin.analytics.selectResource')}</p>
+        <p style={{ margin: 0, fontSize: '0.9rem' }}>{t('admin.analytics.selectResourcePrompt', t('admin.analytics.selectResource'))}</p>
       </div>
     );
   }
