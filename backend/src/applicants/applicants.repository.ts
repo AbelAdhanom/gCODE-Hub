@@ -259,11 +259,12 @@ export class ApplicantsRepository {
   async scheduleInterview(id: string, interviewDate: string): Promise<ApplicantWithUser> {
     const applicant = await this.db.vacancyApplicant.findUniqueOrThrow({ where: { id } });
     const newDate = new Date(interviewDate);
+    const existingDates = Array.isArray(applicant.interviewDates) ? (applicant.interviewDates as any[]) : [];
 
     const updated = await this.db.vacancyApplicant.update({
       where: { id },
       data: {
-        interviewDates: [...(applicant.interviewDates || []), newDate],
+        interviewDates: [...existingDates, newDate],
       },
       include: {
         user: {
@@ -342,8 +343,8 @@ export class ApplicantsRepository {
 
     if (query.search) {
       where.OR = [
-        { user: { fullName: { contains: query.search, mode: 'insensitive' } } },
-        { user: { email: { contains: query.search, mode: 'insensitive' } } },
+        { user: { fullName: { contains: query.search} } },
+        { user: { email: { contains: query.search} } },
       ];
     }
 
@@ -373,7 +374,7 @@ export class ApplicantsRepository {
       pipelineStage: applicant.pipelineStage,
       rating: applicant.rating,
       notes: applicant.notes,
-      interviewDates: applicant.interviewDates || [],
+      interviewDates: Array.isArray(applicant.interviewDates) ? applicant.interviewDates : [],
       appliedAt: applicant.appliedAt,
       updatedAt: applicant.updatedAt,
       statusChangedAt: applicant.statusChangedAt,

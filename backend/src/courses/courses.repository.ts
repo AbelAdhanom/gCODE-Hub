@@ -22,12 +22,12 @@ export class CoursesRepository {
       isPublished: true,
       isVisiblePublic: true, // Only show publicly visible courses
     };
-    if (category) where.category = { contains: category, mode: 'insensitive' };
+    if (category) where.category = { contains: category};
     if (search) {
       where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
-        { category: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search} },
+        { description: { contains: search} },
+        { category: { contains: search} },
       ];
     }
 
@@ -63,8 +63,8 @@ export class CoursesRepository {
     if (isPublished !== undefined) where.isPublished = isPublished === 'true';
     if (search) {
       where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { category: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search} },
+        { category: { contains: search} },
       ];
     }
 

@@ -1,4 +1,5 @@
 import { IsString, IsEmail, IsOptional, IsNumber, IsEnum } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export enum LeadStatus {
   NEW = 'new',
@@ -17,6 +18,7 @@ export class CreateSoftwareInquiryDto {
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   budget?: number;
 
   @IsOptional()
@@ -30,6 +32,14 @@ export class CreateSoftwareInquiryDto {
   @IsOptional()
   @IsString()
   company?: string;
+
+  @IsOptional()
+  @IsString()
+  contactName?: string;
+
+  @IsOptional()
+  @IsEmail()
+  contactEmail?: string;
 
   @IsOptional()
   @IsString()

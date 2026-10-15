@@ -14,7 +14,8 @@ import {
   Rocket, 
   Award, 
   Loader2,
-  Users
+  Users,
+  Lock
 } from 'lucide-react';
 import { publicApi } from '../../services/publicApi';
 import './InternshipsPage.css';
@@ -268,15 +269,27 @@ export default function InternshipsPage() {
                       )}
                       <div className="ip-meta-item deadline">
                         <Calendar size={15} />
-                        <span>{t('internships.deadline', 'Deadline')}: {item.deadline ? formatDate(item.deadline) : t('internships.open', 'Open')}</span>
+                        <span>
+                          {t('internships.deadline', 'Deadline')}: {item.deadline ? formatDate(item.deadline) : t('internships.open', 'Open')}
+                          {(item.status === 'closed' || (item.deadline && new Date(item.deadline) < new Date())) && (
+                            <small style={{ color: '#dc2626', fontWeight: 700, marginLeft: 4 }}>({t('internships.closed', 'Closed')})</small>
+                          )}
+                        </span>
                       </div>
                     </div>
 
                     {/* Single Direct Action Button */}
-                    <Link to={applyUrl} className="ip-card__apply-btn">
-                      <span>{t('internships.applyNow', 'Apply Now')}</span>
-                      <ArrowRight size={17} />
-                    </Link>
+                    {(item.status === 'closed' || (item.deadline && new Date(item.deadline) < new Date())) ? (
+                      <span className="ip-card__apply-btn" style={{ background: '#94a3b8', cursor: 'not-allowed', opacity: 0.85 }}>
+                        <span>{t('internships.applicationsClosed', 'Applications Closed')}</span>
+                        <Lock size={16} />
+                      </span>
+                    ) : (
+                      <Link to={applyUrl} className="ip-card__apply-btn">
+                        <span>{t('internships.applyNow', 'Apply Now')}</span>
+                        <ArrowRight size={17} />
+                      </Link>
+                    )}
                   </div>
                 </article>
               );

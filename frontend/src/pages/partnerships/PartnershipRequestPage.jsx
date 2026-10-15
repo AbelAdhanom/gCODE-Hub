@@ -35,7 +35,7 @@ export default function PartnershipRequestPage() {
       setSuccess(true);
       window.scrollTo(0, 0);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Something went wrong. Please try again.');
+      setError(err?.response?.data?.message || err?.message || 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }

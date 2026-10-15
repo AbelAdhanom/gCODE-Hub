@@ -14,15 +14,34 @@ export class TendersRepository {
       .substring(0, 100) + '-' + Date.now();
   }
 
+  private async autoCloseExpiredTenders(): Promise<void> {
+    try {
+      await this.db.tender.updateMany({
+        where: {
+          status: TenderStatus.published,
+          deadline: {
+            lt: new Date(),
+          },
+        },
+        data: {
+          status: TenderStatus.closed,
+        },
+      });
+    } catch (e) {
+      // Best-effort auto-close
+    }
+  }
+
   async findAllPublished(params: any = {}) {
+    await this.autoCloseExpiredTenders();
     const { search, page = 1, limit = 20, sortBy = 'deadline', sortOrder = 'asc' } = params;
     const skip = (page - 1) * limit;
 
     const where: any = { status: TenderStatus.published };
     if (search) {
       where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search} },
+        { description: { contains: search} },
       ];
     }
 
@@ -35,10 +54,12 @@ export class TendersRepository {
   }
 
   async findBySlug(slug: string) {
+    await this.autoCloseExpiredTenders();
     return this.db.tender.findUnique({ where: { slug } });
   }
 
   async findAll(params: any = {}) {
+    await this.autoCloseExpiredTenders();
     const { search, status, page = 1, limit = 20, sortBy = 'createdAt', sortOrder = 'desc' } = params;
     const skip = (page - 1) * limit;
 
@@ -46,9 +67,9 @@ export class TendersRepository {
     if (status) where.status = status;
     if (search) {
       where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
-        { referenceNumber: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search} },
+        { description: { contains: search} },
+        { referenceNumber: { contains: search} },
       ];
     }
 
@@ -61,6 +82,7 @@ export class TendersRepository {
   }
 
   async findById(id: string) {
+    await this.autoCloseExpiredTenders();
     return this.db.tender.findUnique({ where: { id } });
   }
 

@@ -241,10 +241,12 @@ export default function AdminTenderListPage() {
                 </thead>
                 <tbody>
                   {paginatedTenders.map(tender => {
-                  const status = getStatusBadge(tender.status);
-                  const deadlineDate = new Date(tender.deadline);
-                  const daysLeft = Math.ceil((deadlineDate - new Date()) / (1000 * 60 * 60 * 24));
-                  const isUrgent = daysLeft > 0 && daysLeft <= 7;
+                  const deadlineDate = tender.deadline ? new Date(tender.deadline) : null;
+                  const isExpired = deadlineDate !== null && deadlineDate < new Date();
+                  const effectiveStatus = (tender.status === 'published' && isExpired) ? 'closed' : tender.status;
+                  const status = getStatusBadge(effectiveStatus);
+                  const daysLeft = deadlineDate ? Math.ceil((deadlineDate - new Date()) / (1000 * 60 * 60 * 24)) : null;
+                  const isUrgent = !isExpired && daysLeft !== null && daysLeft > 0 && daysLeft <= 7;
                   
                   return (
                     <tr key={tender.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
@@ -269,11 +271,11 @@ export default function AdminTenderListPage() {
                           </span>
                         ) : '-'}
                       </td>
-                      <td style={{ fontSize: '0.85rem', color: isUrgent ? '#dc2626' : '#64748b' }}>
+                      <td style={{ fontSize: '0.85rem', color: isExpired ? '#dc2626' : isUrgent ? '#dc2626' : '#64748b' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                           <Clock size={14} />
-                          {formatDate(tender.deadline)}
-                          {isUrgent && <span style={{ color: '#dc2626', fontWeight: 600 }}>⚠</span>}
+                          {tender.deadline ? formatDate(tender.deadline) : 'No deadline'}
+                          {isExpired ? <span style={{ color: '#dc2626', fontWeight: 600, fontSize: '0.75rem' }}>(Passed)</span> : isUrgent && <span style={{ color: '#dc2626', fontWeight: 600 }}>⚠</span>}
                         </span>
                       </td>
                       <td>

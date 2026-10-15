@@ -78,7 +78,13 @@ export class ContentService {
   }
 
   async createEventRsvp(eventId: string, userId: string) {
-    await this.getPublishedEvent(eventId);
+    const event = await this.getPublishedEvent(eventId);
+    const isEventPassed = event.endsAt
+      ? new Date(event.endsAt) < new Date()
+      : event.startsAt ? new Date(event.startsAt) < new Date() : false;
+    if (isEventPassed || event.status === 'completed' || event.status === 'cancelled') {
+      throw new BadRequestException('RSVP is closed as this event has already concluded or started.');
+    }
     const existingRsvp = await this.repo.findEventRsvp(eventId, userId);
     if (existingRsvp) {
       throw new BadRequestException('You have already RSVPed for this event');
@@ -101,6 +107,12 @@ export class ContentService {
 
   async createEventRegistration(eventId: string, dto: any) {
     const event = await this.getPublishedEvent(eventId);
+    const isEventPassed = event.endsAt
+      ? new Date(event.endsAt) < new Date()
+      : event.startsAt ? new Date(event.startsAt) < new Date() : false;
+    if (isEventPassed || event.status === 'completed' || event.status === 'cancelled') {
+      throw new BadRequestException('Registration is closed as this event has already concluded or started.');
+    }
     const count = await this.repo.countEventRegistrations(event.id);
     if (event.capacity && count >= event.capacity) {
       throw new BadRequestException('This event is already at full capacity.');

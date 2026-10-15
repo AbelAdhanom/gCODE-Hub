@@ -11,7 +11,7 @@ export class CategoriesService {
     if (query.type) where.type = query.type;
     if (query.parentId) where.parentId = query.parentId;
     if (query.isActive !== undefined) where.isActive = query.isActive;
-    if (query.search) where.OR = [{ name: { contains: query.search, mode: 'insensitive' } }, { slug: { contains: query.search, mode: 'insensitive' } }];
+    if (query.search) where.OR = [{ name: { contains: query.search} }, { slug: { contains: query.search} }];
     const page = query.page ?? 1;
     const limit = query.limit ?? 100;
     const [data, total] = await Promise.all([

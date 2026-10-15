@@ -62,9 +62,9 @@ export class SearchRepository {
         isArchived: false,
         ...(categoryId && { categoryId }),
         OR: [
-          { name: { contains: searchQuery, mode: 'insensitive' } },
-          { description: { contains: searchQuery, mode: 'insensitive' } },
-          { tags: { hasSome: [searchQuery] } },
+          { name: { contains: searchQuery} },
+          { description: { contains: searchQuery} },
+          { tags: { array_contains: searchQuery } as any },
         ],
       },
       include: {
@@ -86,8 +86,8 @@ export class SearchRepository {
       name: product.name,
       slug: product.slug,
       description: product.description,
-      category: product.category,
-      tags: product.tags,
+      category: (product as any).category,
+      tags: (Array.isArray(product.tags) ? product.tags : []) as string[],
       price: product.price ? Number(product.price) : undefined,
       currency: product.currency,
       imageUrl: product.imageUrl,
@@ -106,9 +106,9 @@ export class SearchRepository {
         isArchived: false,
         ...(categoryId && { categoryId }),
         OR: [
-          { name: { contains: searchQuery, mode: 'insensitive' } },
-          { description: { contains: searchQuery, mode: 'insensitive' } },
-          { tags: { hasSome: [searchQuery] } },
+          { name: { contains: searchQuery} },
+          { description: { contains: searchQuery} },
+          { tags: { array_contains: searchQuery } as any },
         ],
       },
       include: {
@@ -130,8 +130,8 @@ export class SearchRepository {
       name: service.name,
       slug: service.slug,
       description: service.description,
-      category: service.category,
-      tags: service.tags,
+      category: (service as any).category,
+      tags: (Array.isArray(service.tags) ? service.tags : []) as string[],
       iconUrl: service.iconUrl,
       relevanceScore: this.calculateRelevance(service.name, service.description || '', query),
       highlights: this.generateHighlights(service.name, service.description || '', query),
@@ -229,7 +229,7 @@ export class SearchRepository {
       where: {
         isPublished: true,
         isArchived: false,
-        name: { contains: searchQuery, mode: 'insensitive' },
+        name: { contains: searchQuery},
       },
       select: { name: true },
       take: limit,
@@ -242,7 +242,7 @@ export class SearchRepository {
       where: {
         isPublished: true,
         isArchived: false,
-        name: { contains: searchQuery, mode: 'insensitive' },
+        name: { contains: searchQuery},
       },
       select: { name: true },
       take: limit,
@@ -263,8 +263,9 @@ export class SearchRepository {
 
     const allTags = new Set<string>();
     [...allProducts, ...allServices].forEach(item => {
-      item.tags
-        .filter(tag => tag.toLowerCase().includes(searchQuery))
+      const tagsList = Array.isArray(item.tags) ? (item.tags as string[]) : [];
+      tagsList
+        .filter(tag => typeof tag === 'string' && tag.toLowerCase().includes(searchQuery))
         .forEach(tag => allTags.add(tag));
     });
 

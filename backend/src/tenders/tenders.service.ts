@@ -132,7 +132,6 @@ export class TendersService {
         where: {
           title: {
             equals: row.title?.trim(),
-            mode: 'insensitive',
           },
         },
       });

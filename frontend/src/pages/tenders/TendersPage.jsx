@@ -390,21 +390,27 @@ export default function TendersPage() {
               <div className="pp-grid pp-stagger" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
                 {filtered.map(tender => {
                   const days = daysUntil(tender.deadline);
-                  const isClosingSoon = days <= 10;
-                  const isUrgent = days <= 5;
+                  const isPast = tender.deadline ? new Date(tender.deadline) < new Date() : false;
+                  const isClosed = tender.status === 'closed' || tender.status === 'awarded' || isPast;
+                  const isClosingSoon = !isClosed && days <= 10;
+                  const isUrgent = !isClosed && days <= 5;
 
                   return (
-                    <Link key={tender.id} to={`/tenders/${tender.id}`} style={{ textDecoration: 'none' }}>
+                    <Link key={tender.id} to={`/tenders/${tender.id}`} style={{ textDecoration: 'none', opacity: isClosed ? 0.82 : 1 }}>
                       <div className="pp-card" style={{
                         height: '100%',
-                        borderLeft: isUrgent ? '4px solid #dc2626' : isClosingSoon ? '4px solid #ea580c' : undefined
+                        borderLeft: isClosed ? '4px solid #94a3b8' : isUrgent ? '4px solid #dc2626' : isClosingSoon ? '4px solid #ea580c' : undefined
                       }}>
                         <div className="pp-card__body">
                           {/* Top Badges */}
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 6 }}>
                             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                               <span className="pp-badge pp-badge--dept">{t(`tenders.cats.${tender.category}`, tender.category)}</span>
-                              {isUrgent ? (
+                              {isClosed ? (
+                                <span className="pp-badge" style={{ background: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1' }}>
+                                  {t('tenders.closed', 'Closed')}
+                                </span>
+                              ) : isUrgent ? (
                                 <span className="pp-badge pp-badge--urgent">{t('tenders.urgentLeft', { days, defaultValue: `Urgent: ${days}d left` })}</span>
                               ) : isClosingSoon ? (
                                 <span className="pp-badge pp-badge--type">{t('tenders.closingSoon', 'Closing soon')}</span>
@@ -433,14 +439,14 @@ export default function TendersPage() {
                             </div>
                             <div className={`pp-meta-item ${isClosingSoon ? 'urgent' : ''}`}>
                               <Calendar size={15} />
-                              <span>{t('tenders.closes', 'Closes')} {formatDate(tender.deadline)} {days > 0 ? t('tenders.daysLeft', { days, defaultValue: `(${days}d left)` }) : t('tenders.today', '(Today)')}</span>
+                              <span>{t('tenders.closes', 'Closes')} {formatDate(tender.deadline)} {isClosed ? <small style={{ color: '#dc2626', fontWeight: 600 }}>({t('tenders.closed', 'Closed')})</small> : days > 0 ? t('tenders.daysLeft', { days, defaultValue: `(${days}d left)` }) : t('tenders.today', '(Today)')}</span>
                             </div>
                           </div>
 
                           {/* CTA */}
                           <div style={{ marginTop: 'auto', paddingTop: 8 }}>
-                            <span className="pp-cta-btn" style={{ fontSize: '0.86rem', padding: '10px 16px' }}>
-                              {t('tenders.viewTender', 'View Tender')} <ArrowRight size={14} />
+                            <span className="pp-cta-btn" style={{ fontSize: '0.86rem', padding: '10px 16px', ...(isClosed ? { background: '#f1f5f9', color: '#475569', borderColor: '#cbd5e1' } : {}) }}>
+                              {isClosed ? t('tenders.viewDetails', 'View Details') : t('tenders.viewTender', 'View Tender')} <ArrowRight size={14} />
                             </span>
                           </div>
                         </div>
@@ -456,12 +462,15 @@ export default function TendersPage() {
               <div className="pp-vacancy-list pp-stagger">
                 {filtered.map(tender => {
                   const days = daysUntil(tender.deadline);
-                  const isClosingSoon = days <= 10;
-                  const isUrgent = days <= 5;
+                  const isPast = tender.deadline ? new Date(tender.deadline) < new Date() : false;
+                  const isClosed = tender.status === 'closed' || tender.status === 'awarded' || isPast;
+                  const isClosingSoon = !isClosed && days <= 10;
+                  const isUrgent = !isClosed && days <= 5;
 
                   return (
                     <Link key={tender.id} to={`/tenders/${tender.id}`} className="pp-vacancy-row" style={{
-                      borderLeft: isUrgent ? '4px solid #dc2626' : isClosingSoon ? '4px solid #ea580c' : undefined
+                      borderLeft: isClosed ? '4px solid #94a3b8' : isUrgent ? '4px solid #dc2626' : isClosingSoon ? '4px solid #ea580c' : undefined,
+                      opacity: isClosed ? 0.82 : 1
                     }}>
                       <div className="pp-vacancy-row__main">
                         <div className="pp-vacancy-row__badges">
@@ -469,7 +478,13 @@ export default function TendersPage() {
                           <span style={{ fontSize: '0.72rem', color: '#64748b', fontFamily: 'monospace', padding: '2px 6px', background: '#f1f5f9', borderRadius: 4 }}>
                             {tender.refNumber}
                           </span>
-                          {isUrgent && <span className="pp-badge pp-badge--urgent">{t('tenders.urgent', 'Urgent')}</span>}
+                          {isClosed ? (
+                            <span className="pp-badge" style={{ background: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1' }}>
+                              {t('tenders.closed', 'Closed')}
+                            </span>
+                          ) : isUrgent ? (
+                            <span className="pp-badge pp-badge--urgent">{t('tenders.urgent', 'Urgent')}</span>
+                          ) : null}
                         </div>
                         <h3>{tender.title}</h3>
                       </div>
@@ -481,11 +496,11 @@ export default function TendersPage() {
 
                       <div className={`pp-vacancy-row__col ${isClosingSoon ? 'urgent' : ''}`}>
                         <Calendar size={15} />
-                        <span>{formatDate(tender.deadline)}</span>
+                        <span>{formatDate(tender.deadline)} {isClosed && <small style={{ color: '#dc2626', fontWeight: 600 }}>({t('tenders.closed', 'Closed')})</small>}</span>
                       </div>
 
-                      <span className="pp-cta-btn" style={{ width: 'auto', padding: '9px 16px', fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
-                        {t('tenders.viewTender', 'View Tender')} <ArrowRight size={13} />
+                      <span className="pp-cta-btn" style={{ width: 'auto', padding: '9px 16px', fontSize: '0.84rem', whiteSpace: 'nowrap', ...(isClosed ? { background: '#f1f5f9', color: '#475569', borderColor: '#cbd5e1' } : {}) }}>
+                        {isClosed ? t('tenders.viewDetails', 'View Details') : t('tenders.viewTender', 'View Tender')} <ArrowRight size={13} />
                       </span>
                     </Link>
                   );

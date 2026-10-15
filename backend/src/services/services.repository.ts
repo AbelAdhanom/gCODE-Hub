@@ -47,8 +47,8 @@ export class ServiceOfferingsRepository {
 
     if (search) {
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
+        { name: { contains: search} },
+        { description: { contains: search} },
       ];
     }
 
@@ -67,10 +67,25 @@ export class ServiceOfferingsRepository {
     // Handle tags filtering
     if (tag || (tags && tags.length > 0)) {
       const tagsToFilter = tags || (tag ? [tag] : []);
-      if (tagsToFilter.length > 0) {
+      if (tagsToFilter.length === 1) {
         where.tags = {
-          hasSome: tagsToFilter,
+          array_contains: tagsToFilter[0],
         };
+      } else if (tagsToFilter.length > 1) {
+        const tagConditions = tagsToFilter.map(t => ({
+          tags: {
+            array_contains: t,
+          },
+        }));
+        if (where.OR) {
+          where.AND = [
+            { OR: where.OR },
+            { OR: tagConditions },
+          ];
+          delete where.OR;
+        } else {
+          where.OR = tagConditions;
+        }
       }
     }
 
@@ -107,6 +122,7 @@ export class ServiceOfferingsRepository {
       data: services.map(service => ({
         ...service,
         price: service.price ? Number(service.price) : undefined,
+        tags: (Array.isArray(service.tags) ? service.tags : []) as string[],
       })),
       total,
       page,
@@ -216,7 +232,9 @@ export class ServiceOfferingsRepository {
 
     const uniqueTags = new Set<string>();
     services.forEach(service => {
-      service.tags.forEach(tag => uniqueTags.add(tag));
+      if (Array.isArray(service.tags)) {
+        service.tags.forEach(tag => uniqueTags.add(String(tag)));
+      }
     });
 
     return Array.from(uniqueTags).sort();
@@ -370,14 +388,31 @@ export class ServiceOfferingsRepository {
   // Consultancy Applications
   async createConsultancyApplication(dto: CreateConsultancyApplicationDto): Promise<any> {
     // Create consultancy request instead of service-specific application
+    let scheduledAt: Date | null = null;
+    if (dto.preferredDate && dto.preferredTime) {
+      const combined = new Date(`${dto.preferredDate} ${dto.preferredTime}`);
+      if (!isNaN(combined.getTime())) {
+        scheduledAt = combined;
+      } else {
+        const isoTry = new Date(`${dto.preferredDate}T${dto.preferredTime}`);
+        if (!isNaN(isoTry.getTime())) scheduledAt = isoTry;
+      }
+    }
+
+    let preferredDate: Date | null = null;
+    if (dto.preferredDate) {
+      const pd = new Date(dto.preferredDate);
+      if (!isNaN(pd.getTime())) preferredDate = pd;
+    }
+
     const result = await this.prisma.consultancyRequest.create({
       data: {
         userId: dto.userId || null,
         subject: dto.subject,
-        description: dto.message || `${dto.consultancyName} application from ${dto.organization}`,
+        description: dto.message || `${dto.consultancyName || 'Consultancy'} application from ${dto.organization}`,
         contactPhone: dto.phone,
-        preferredDate: dto.preferredDate ? new Date(dto.preferredDate) : null,
-        scheduledAt: dto.preferredTime ? new Date(`${dto.preferredDate}T${dto.preferredTime}`) : null,
+        preferredDate,
+        scheduledAt,
         status: 'new',
       },
     });

@@ -274,10 +274,12 @@ export default function AdminVacancyListPage() {
                 </thead>
                 <tbody>
                   {paginatedVacancies.map((vacancy) => {
-                  const status = getStatusBadge(vacancy.status);
                   const deadlineDate = vacancy.deadline ? new Date(vacancy.deadline) : null;
+                  const isExpired = deadlineDate !== null && deadlineDate < new Date();
+                  const effectiveStatus = (vacancy.status === 'published' && isExpired) ? 'closed' : vacancy.status;
+                  const status = getStatusBadge(effectiveStatus);
                   const daysLeft = deadlineDate ? Math.ceil((deadlineDate - new Date()) / (1000 * 60 * 60 * 24)) : null;
-                  const isUrgent = daysLeft !== null && daysLeft > 0 && daysLeft <= 7;
+                  const isUrgent = !isExpired && daysLeft !== null && daysLeft > 0 && daysLeft <= 7;
 
                   return (
                     <tr key={vacancy.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
@@ -304,11 +306,11 @@ export default function AdminVacancyListPage() {
                           </span>
                         ) : '-'}
                       </td>
-                      <td style={{ fontSize: '0.85rem', color: isUrgent ? '#dc2626' : '#64748b' }}>
+                      <td style={{ fontSize: '0.85rem', color: isExpired ? '#dc2626' : isUrgent ? '#dc2626' : '#64748b' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                           <Clock size={14} />
                           {vacancy.deadline ? formatDate(vacancy.deadline) : 'No deadline'}
-                          {isUrgent && <span style={{ color: '#dc2626', fontWeight: 600 }}>⚠</span>}
+                          {isExpired ? <span style={{ color: '#dc2626', fontWeight: 600, fontSize: '0.75rem' }}>(Passed)</span> : isUrgent && <span style={{ color: '#dc2626', fontWeight: 600 }}>⚠</span>}
                         </span>
                       </td>
                       <td>

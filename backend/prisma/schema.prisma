@@ -7,7 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -136,7 +136,7 @@ model Role {
 // ─────────────────────────────────────────────
 
 model User {
-  id                  String     @id @default(uuid()) @db.Uuid
+  id                  String     @id @default(uuid())
   email               String     @unique @db.VarChar(255)
   passwordHash        String?    @db.VarChar(255)
   fullName            String?    @db.VarChar(255)
@@ -146,11 +146,11 @@ model User {
   branch              Branch?    @relation(fields: [branchId], references: [id])
   status              UserStatus @default(pending_verification)
   emailVerified       Boolean    @default(false)
-  lastLoginAt         DateTime?  @db.Timestamptz
+  lastLoginAt         DateTime?
   failedLoginAttempts Int        @default(0)
-  lockedUntil         DateTime?  @db.Timestamptz
-  createdAt           DateTime   @default(now()) @db.Timestamptz
-  updatedAt           DateTime   @updatedAt @db.Timestamptz
+  lockedUntil         DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
 
   profile             Profile?
   trainer             Trainer?
@@ -190,13 +190,13 @@ model User {
 // ─────────────────────────────────────────────
 
 model PasswordResetToken {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @db.Uuid
+  id        String    @id @default(uuid())
+  userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   tokenHash String    @db.VarChar(255)
-  expiresAt DateTime  @db.Timestamptz
-  usedAt    DateTime? @db.Timestamptz
-  createdAt DateTime  @default(now()) @db.Timestamptz
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 
   @@index([userId])
   @@map("password_reset_tokens")
@@ -207,14 +207,14 @@ model PasswordResetToken {
 // ─────────────────────────────────────────────
 
 model AuthSession {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @db.Uuid
+  id        String    @id @default(uuid())
+  userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   ipAddress String?   @db.VarChar(45)
   userAgent String?
-  createdAt DateTime  @default(now()) @db.Timestamptz
-  expiresAt DateTime  @db.Timestamptz
-  revokedAt DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
 
   @@index([userId])
   @@map("auth_sessions")
@@ -225,8 +225,8 @@ model AuthSession {
 // ─────────────────────────────────────────────
 
 model Profile {
-  id            String    @id @default(uuid()) @db.Uuid
-  userId        String    @unique @db.Uuid
+  id            String    @id @default(uuid())
+  userId        String    @unique
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   firstName     String    @db.VarChar(50)
   lastName      String    @db.VarChar(50)
@@ -236,13 +236,13 @@ model Profile {
   gender        String?   @db.VarChar(20)
   dateOfBirth   DateTime? @db.Date
   avatarUrl     String?
-  cvUrl         String?
+  cvUrl         String?   @db.LongText
   linkedinUrl   String?
   githubUrl     String?
   preferredLang String    @default("en") @db.VarChar(10)
   timeZone      String?   @db.VarChar(100)
-  createdAt     DateTime  @default(now()) @db.Timestamptz
-  updatedAt     DateTime  @updatedAt @db.Timestamptz
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@map("profiles")
 }
@@ -259,7 +259,7 @@ model Branch {
   phone     String?  @db.VarChar(30)
   email     String?  @db.VarChar(255)
   isActive  Boolean  @default(true)
-  createdAt DateTime @default(now()) @db.Timestamptz
+  createdAt DateTime @default(now())
 
   courses  Course[]
   events   Event[]
@@ -275,8 +275,8 @@ model Branch {
 // ─────────────────────────────────────────────
 
 model Trainer {
-  id             String   @id @default(uuid()) @db.Uuid
-  userId         String   @unique @db.Uuid
+  id             String   @id @default(uuid())
+  userId         String   @unique
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   branchId       Int?
   branch         Branch?  @relation(fields: [branchId], references: [id])
@@ -284,8 +284,8 @@ model Trainer {
   bio            String?
   qualifications String?
   isAvailable    Boolean  @default(true)
-  createdAt      DateTime @default(now()) @db.Timestamptz
-  updatedAt      DateTime @updatedAt @db.Timestamptz
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   courses Course[]
   reviews Review[]
@@ -298,27 +298,27 @@ model Trainer {
 // ─────────────────────────────────────────────
 
 model Course {
-  id            String    @id @default(uuid()) @db.Uuid
+  id            String    @id @default(uuid())
   title         String    @db.VarChar(255)
   titleAm       String?   @db.VarChar(255)
   slug          String    @unique @db.VarChar(255)
-  description   String?
-  descriptionAm String?
+  description   String?   @db.Text
+  descriptionAm String?   @db.Text
   category      String?   @db.VarChar(100)
   level         String?   @db.VarChar(50)
   deliveryMode  String?   @db.VarChar(50)
   capacity      Int?
   price         Decimal?  @db.Decimal(10, 2)
   currency      String    @default("ETB") @db.VarChar(10)
-  startDate     DateTime? @db.Timestamptz
-  endDate       DateTime? @db.Timestamptz
+  startDate     DateTime?
+  endDate       DateTime?
   isPublished   Boolean   @default(false)
   
   // LMS Integration Fields (GCH-145, GCH-146)
   lmsCourseid   String?   @db.VarChar(255)
   lmsExternalId String?   @db.VarChar(255)
   lmsTrainerId  String?   @db.VarChar(255)
-  lastSyncedAt  DateTime? @db.Timestamptz
+  lastSyncedAt  DateTime?
   modules       String?   // JSON string array of module names
   duration      String?   @db.VarChar(100)
   
@@ -330,10 +330,10 @@ model Course {
   
   branchId      Int?
   branch        Branch?   @relation(fields: [branchId], references: [id])
-  trainerId     String?   @db.Uuid
+  trainerId     String?
   trainer       Trainer?  @relation(fields: [trainerId], references: [id])
-  createdAt     DateTime  @default(now()) @db.Timestamptz
-  updatedAt     DateTime  @updatedAt @db.Timestamptz
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   enrollments  Enrollment[]
   reviews      Review[]
@@ -343,14 +343,14 @@ model Course {
 }
 
 model Enrollment {
-  id          String           @id @default(uuid()) @db.Uuid
-  userId      String           @db.Uuid
+  id          String           @id @default(uuid())
+  userId      String
   user        User             @relation(fields: [userId], references: [id])
-  courseId    String           @db.Uuid
+  courseId    String
   course      Course           @relation(fields: [courseId], references: [id])
   status      EnrollmentStatus @default(pending)
-  enrolledAt  DateTime         @default(now()) @db.Timestamptz
-  completedAt DateTime?        @db.Timestamptz
+  enrolledAt  DateTime         @default(now())
+  completedAt DateTime?
   lmsEnrolled Boolean          @default(false)
   certificate Certificate?
 
@@ -363,14 +363,14 @@ model Enrollment {
 // ─────────────────────────────────────────────
 
 model DevelopmentProgram {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid())
   title       String   @db.VarChar(255)
   slug        String   @unique @db.VarChar(255)
   description String?
   category    String?  @db.VarChar(100)
   isPublished Boolean  @default(false)
-  createdAt   DateTime @default(now()) @db.Timestamptz
-  updatedAt   DateTime @updatedAt @db.Timestamptz
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@map("development_programs")
 }
@@ -380,25 +380,25 @@ model DevelopmentProgram {
 // ─────────────────────────────────────────────
 
 model Certificate {
-  id             String               @id @default(uuid()) @db.Uuid
-  enrollmentId   String               @unique @db.Uuid
+  id             String               @id @default(uuid())
+  enrollmentId   String               @unique
   enrollment     Enrollment           @relation(fields: [enrollmentId], references: [id])
-  courseId       String               @db.Uuid
+  courseId       String
   course         Course               @relation(fields: [courseId], references: [id])
-  issuedAt       DateTime             @default(now()) @db.Timestamptz
+  issuedAt       DateTime             @default(now())
   certificateUrl String?
-  templateId     String?              @db.Uuid
+  templateId     String?
   template       CertificateTemplate? @relation(fields: [templateId], references: [id])
 
   @@map("certificates")
 }
 
 model CertificateTemplate {
-  id           String        @id @default(uuid()) @db.Uuid
+  id           String        @id @default(uuid())
   name         String        @db.VarChar(100)
   htmlTemplate String
   isDefault    Boolean       @default(false)
-  createdAt    DateTime      @default(now()) @db.Timestamptz
+  createdAt    DateTime      @default(now())
 
   certificates Certificate[]
 
@@ -410,7 +410,7 @@ model CertificateTemplate {
 // ─────────────────────────────────────────────
 
 model Job {
-  id                 String    @id @default(uuid()) @db.Uuid
+  id                 String    @id @default(uuid())
   title              String    @db.VarChar(255)
   slug               String    @unique @db.VarChar(255)
   description        String?
@@ -421,12 +421,12 @@ model Job {
   requiredExperience String?   @db.VarChar(100)
   salaryRange        String?   @db.VarChar(100)
   location           String?   @db.VarChar(255)
-  categoryId         String?   @db.Uuid
+  categoryId         String?
   category           Category? @relation(fields: [categoryId], references: [id])
   isPublished        Boolean   @default(false)
-  deadline           DateTime? @db.Timestamptz
-  createdAt          DateTime  @default(now()) @db.Timestamptz
-  updatedAt          DateTime  @updatedAt @db.Timestamptz
+  deadline           DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   applications JobApplication[]
 
@@ -436,16 +436,16 @@ model Job {
 }
 
 model JobApplication {
-  id          String            @id @default(uuid()) @db.Uuid
-  jobId       String            @db.Uuid
+  id          String            @id @default(uuid())
+  jobId       String
   job         Job               @relation(fields: [jobId], references: [id])
-  userId      String            @db.Uuid
+  userId      String
   user        User              @relation(fields: [userId], references: [id])
   cvUrl       String?
   coverLetter String?
   status      ApplicationStatus @default(submitted)
-  appliedAt   DateTime          @default(now()) @db.Timestamptz
-  updatedAt   DateTime          @updatedAt @db.Timestamptz
+  appliedAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 
   @@unique([jobId, userId])
   @@map("job_applications")
@@ -456,27 +456,27 @@ model JobApplication {
 // ─────────────────────────────────────────────
 
 model Tender {
-  id                String       @id @default(uuid()) @db.Uuid
+  id                String       @id @default(uuid())
   title             String       @db.VarChar(255)
   titleAm           String?      @db.VarChar(255)
   slug              String       @unique @db.VarChar(255)
-  description       String?
-  descriptionAm     String?
-  rfpUrl            String?
-  requiredDocuments String[]
-  legalDocuments    String[]
+  description       String?      @db.Text
+  descriptionAm     String?      @db.Text
+  rfpUrl            String?      @db.LongText
+  requiredDocuments Json?
+  legalDocuments Json?
   estimatedBudget   Decimal?     @db.Decimal(14, 2)
   currency          String       @default("ETB") @db.VarChar(10)
   referenceNumber   String?      @unique @db.VarChar(100)
-  categoryId        String?      @db.Uuid
+  categoryId        String?
   category          Category?    @relation(fields: [categoryId], references: [id])
   status            TenderStatus @default(draft)
-  deadline          DateTime?    @db.Timestamptz
-  awardedToUserId   String?      @db.Uuid
+  deadline          DateTime?
+  awardedToUserId   String?
   winnerName        String?      @db.VarChar(255)
-  awardedAt         DateTime?    @db.Timestamptz
-  createdAt         DateTime     @default(now()) @db.Timestamptz
-  updatedAt         DateTime     @updatedAt @db.Timestamptz
+  awardedAt         DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
 
   proposals TenderProposal[]
 
@@ -486,14 +486,14 @@ model Tender {
 }
 
 model TenderProposal {
-  id          String   @id @default(uuid()) @db.Uuid
-  tenderId    String   @db.Uuid
+  id          String   @id @default(uuid())
+  tenderId    String
   tender      Tender   @relation(fields: [tenderId], references: [id])
-  userId      String   @db.Uuid
+  userId      String
   user        User     @relation(fields: [userId], references: [id])
-  proposalUrl String?
-  notes       String?
-  submittedAt DateTime @default(now()) @db.Timestamptz
+  proposalUrl String?  @db.LongText
+  notes       String?  @db.Text
+  submittedAt DateTime @default(now())
 
   @@unique([tenderId, userId])
   @@map("tender_proposals")
@@ -504,12 +504,12 @@ model TenderProposal {
 // ─────────────────────────────────────────────
 
 model Event {
-  id          String      @id @default(uuid()) @db.Uuid
+  id          String      @id @default(uuid())
   title       String      @db.VarChar(255)
   titleAm     String?     @db.VarChar(255)
   slug        String      @unique @db.VarChar(255)
-  description String?
-  descriptionAm String?
+  description String?     @db.Text
+  descriptionAm String?   @db.Text
   location    String?     @db.VarChar(255)
   branchId    Int?
   branch      Branch?     @relation(fields: [branchId], references: [id])
@@ -517,13 +517,13 @@ model Event {
   fee         String?     @db.VarChar(100)
   feeAmount   Int?        @default(0)
   status      EventStatus @default(upcoming)
-  startsAt    DateTime    @db.Timestamptz
-  endsAt      DateTime?   @db.Timestamptz
+  startsAt    DateTime
+  endsAt      DateTime?
   isPublished Boolean     @default(false)
-  imageUrl    String?     @db.VarChar(500)
+  imageUrl    String?     @db.LongText
   category    String?     @db.VarChar(100)
-  createdAt   DateTime    @default(now()) @db.Timestamptz
-  updatedAt   DateTime    @updatedAt @db.Timestamptz
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
   rsvps EventRsvp[]
   registrations EventRegistration[]
@@ -535,47 +535,47 @@ model Event {
 }
 
 model EventRsvp {
-  id        String   @id @default(uuid()) @db.Uuid
-  eventId   String   @db.Uuid
+  id        String   @id @default(uuid())
+  eventId   String
   event     Event    @relation(fields: [eventId], references: [id])
-  userId    String   @db.Uuid
+  userId    String
   user      User     @relation(fields: [userId], references: [id])
   attended  Boolean  @default(false)
-  createdAt DateTime @default(now()) @db.Timestamptz
+  createdAt DateTime @default(now())
 
   @@unique([eventId, userId])
   @@map("event_rsvps")
 }
 
 model EventRegistration {
-  id        String   @id @default(uuid()) @db.Uuid
-  eventId   String   @db.Uuid
+  id        String   @id @default(uuid())
+  eventId   String
   event     Event    @relation(fields: [eventId], references: [id])
   name      String   @db.VarChar(255)
   email     String   @db.VarChar(255)
   phone     String   @db.VarChar(30)
-  message   String?
-  createdAt DateTime @default(now()) @db.Timestamptz
+  message   String?  @db.Text
+  createdAt DateTime @default(now())
 
   @@index([eventId])
   @@map("event_registrations")
 }
 
 model News {
-  id            String    @id @default(uuid()) @db.Uuid
+  id            String    @id @default(uuid())
   title         String    @db.VarChar(255)
   titleAm       String?   @db.VarChar(255)
   slug          String    @unique @db.VarChar(255)
   excerpt       String?   @db.VarChar(500)
   excerptAm     String?   @db.VarChar(500)
-  content       String
-  contentAm     String?
-  coverImageUrl String?
+  content       String    @db.LongText
+  contentAm     String?   @db.LongText
+  coverImageUrl String?   @db.LongText
   authorName    String?   @db.VarChar(255)
   isPublished   Boolean   @default(false)
-  publishedAt   DateTime? @db.Timestamptz
-  createdAt     DateTime  @default(now()) @db.Timestamptz
-  updatedAt     DateTime  @updatedAt @db.Timestamptz
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([isPublished, publishedAt])
   @@map("news")
@@ -586,21 +586,21 @@ model News {
 // ─────────────────────────────────────────────
 
 model ConsultancyRequest {
-  id            String     @id @default(uuid()) @db.Uuid
-  userId        String?    @db.Uuid
+  id            String     @id @default(uuid())
+  userId        String?
   user          User?      @relation(fields: [userId], references: [id])
   subject       String     @db.VarChar(255)
   subjectAm     String?    @db.VarChar(255)
-  description   String
-  descriptionAm String?
-  attachmentUrl String?
+  description   String     @db.Text
+  descriptionAm String?    @db.Text
+  attachmentUrl String?    @db.LongText
   contactPhone  String?    @db.VarChar(30)
-  preferredDate DateTime?  @db.Timestamptz
-  scheduledAt   DateTime?  @db.Timestamptz
-  meetingNotes  String?
+  preferredDate DateTime?
+  scheduledAt   DateTime?
+  meetingNotes  String?    @db.Text
   status        LeadStatus @default(new)
-  createdAt     DateTime   @default(now()) @db.Timestamptz
-  updatedAt     DateTime   @updatedAt @db.Timestamptz
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
   @@index([userId])
   @@index([status])
@@ -609,21 +609,21 @@ model ConsultancyRequest {
 }
 
 model SoftwareInquiry {
-  id            String     @id @default(uuid()) @db.Uuid
-  userId        String?    @db.Uuid
+  id            String     @id @default(uuid())
+  userId        String?
   user          User?      @relation(fields: [userId], references: [id])
   projectName   String     @db.VarChar(255)
-  scope         String
+  scope         String     @db.Text
   budget        Decimal?   @db.Decimal(12, 2)
   timeline      String?    @db.VarChar(100)
   contactPhone  String?    @db.VarChar(20)
   company       String?    @db.VarChar(255)
   contactName   String?    @db.VarChar(255)
   contactEmail  String?    @db.VarChar(255)
-  attachmentUrl String?
+  attachmentUrl String?    @db.LongText
   status        LeadStatus @default(new)
-  createdAt     DateTime   @default(now()) @db.Timestamptz
-  updatedAt     DateTime   @updatedAt @db.Timestamptz
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
   @@map("software_inquiries")
 }
@@ -633,8 +633,8 @@ model SoftwareInquiry {
 // ─────────────────────────────────────────────
 
 model Partnership {
-  id               String            @id @default(uuid()) @db.Uuid
-  userId           String?           @db.Uuid
+  id               String            @id @default(uuid())
+  userId           String?
   user             User?             @relation(fields: [userId], references: [id])
   organizationName String            @db.VarChar(255)
   contactName      String?           @db.VarChar(255)
@@ -642,14 +642,14 @@ model Partnership {
   contactPhone     String?           @db.VarChar(30)
   websiteUrl       String?           @db.VarChar(255)
   partnershipType  String?           @db.VarChar(100)
-  description      String?
-  imageUrl         String?           // For Partner Logo
-  mouDocUrl        String?
-  documents        String[]          @default([])
+  description      String?           @db.Text
+  imageUrl         String?           @db.LongText // For Partner Logo
+  mouDocUrl        String?           @db.LongText
+  documents Json?
   status           PartnershipStatus @default(pending)
-  expiresAt        DateTime?         @db.Timestamptz
-  createdAt        DateTime          @default(now()) @db.Timestamptz
-  updatedAt        DateTime          @updatedAt @db.Timestamptz
+  expiresAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
   @@map("partnerships")
 }
@@ -659,17 +659,17 @@ model Partnership {
 // ─────────────────────────────────────────────
 
 model Portfolio {
-  id          String    @id @default(uuid()) @db.Uuid
+  id          String    @id @default(uuid())
   title       String    @db.VarChar(255)
   slug        String    @unique @db.VarChar(255)
   client      String?   @db.VarChar(255)
   description String?
-  tags        String[]
+  tags Json?
   imageUrl    String?
   projectUrl  String?
   isPublished Boolean   @default(false)
-  completedAt DateTime? @db.Timestamptz
-  createdAt   DateTime  @default(now()) @db.Timestamptz
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
 
   caseStudies CaseStudy[]
 
@@ -677,32 +677,32 @@ model Portfolio {
 }
 
 model CaseStudy {
-  id          String    @id @default(uuid()) @db.Uuid
-  portfolioId String    @db.Uuid
+  id          String    @id @default(uuid())
+  portfolioId String
   portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
   title       String    @db.VarChar(255)
   content     String?
-  publishedAt DateTime? @db.Timestamptz
+  publishedAt DateTime?
 
   @@map("case_studies")
 }
 
 model Testimonial {
-  id           String   @id @default(uuid()) @db.Uuid
+  id           String   @id @default(uuid())
   authorName   String   @db.VarChar(255)
   authorRole   String?  @db.VarChar(100)
   organization String?  @db.VarChar(255)
   content      String?
   rating       Int?
   isVerified   Boolean  @default(false)
-  createdAt    DateTime @default(now()) @db.Timestamptz
+  createdAt    DateTime @default(now())
 
   @@map("testimonials")
 }
 
 model TeamProfile {
-  id            String  @id @default(uuid()) @db.Uuid
-  userId        String? @unique @db.Uuid
+  id            String  @id @default(uuid())
+  userId        String? @unique
   name          String  @db.VarChar(255)
   role          String? @db.VarChar(100)
   bio           String?
@@ -717,16 +717,16 @@ model TeamProfile {
 // ─────────────────────────────────────────────
 
 model Resource {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid())
   title       String   @db.VarChar(255)
   slug        String   @unique @db.VarChar(255)
   type        String   @db.VarChar(50)
   content     String?
   fileUrl     String?
-  tags        String[]
+  tags Json?
   isPublished Boolean  @default(false)
-  createdAt   DateTime @default(now()) @db.Timestamptz
-  updatedAt   DateTime @updatedAt @db.Timestamptz
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@map("resources")
 }
@@ -736,14 +736,14 @@ model Resource {
 // ─────────────────────────────────────────────
 
 model CmsPage {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid())
   slug        String   @unique @db.VarChar(255)
   title       String   @db.VarChar(255)
   titleAm     String?  @db.VarChar(255)
   content     String
   contentAm   String?
   isPublished Boolean  @default(false)
-  updatedAt   DateTime @updatedAt @db.Timestamptz
+  updatedAt   DateTime @updatedAt
 
   @@map("cms_pages")
 }
@@ -753,16 +753,16 @@ model CmsPage {
 // ─────────────────────────────────────────────
 
 model Review {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @db.Uuid
+  id        String   @id @default(uuid())
+  userId    String
   user      User     @relation(fields: [userId], references: [id])
-  courseId  String?  @db.Uuid
+  courseId  String?
   course    Course?  @relation(fields: [courseId], references: [id])
-  trainerId String?  @db.Uuid
+  trainerId String?
   trainer   Trainer? @relation(fields: [trainerId], references: [id])
   rating    Int
   comment   String?
-  createdAt DateTime @default(now()) @db.Timestamptz
+  createdAt DateTime @default(now())
 
   @@map("reviews")
 }
@@ -772,20 +772,20 @@ model Review {
 // ─────────────────────────────────────────────
 
 model Referral {
-  id         String   @id @default(uuid()) @db.Uuid
-  referrerId String   @db.Uuid
+  id         String   @id @default(uuid())
+  referrerId String
   referrer   User     @relation("ReferrerUser", fields: [referrerId], references: [id])
-  referredId String   @db.Uuid
+  referredId String
   referred   User     @relation("ReferredUser", fields: [referredId], references: [id])
-  courseId   String?  @db.Uuid
-  createdAt  DateTime @default(now()) @db.Timestamptz
+  courseId   String?
+  createdAt  DateTime @default(now())
 
   @@map("referrals")
 }
 
 model AlumniProfile {
-  id                 String  @id @default(uuid()) @db.Uuid
-  userId             String  @unique @db.Uuid
+  id                 String  @id @default(uuid())
+  userId             String  @unique
   user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   graduationYear     Int?
   program            String? @db.VarChar(255)
@@ -800,16 +800,16 @@ model AlumniProfile {
 // ─────────────────────────────────────────────
 
 model Notification {
-  id              String              @id @default(uuid()) @db.Uuid
-  userId          String              @db.Uuid
+  id              String              @id @default(uuid())
+  userId          String
   user            User                @relation(fields: [userId], references: [id])
   title           String              @db.VarChar(255)
   body            String
   type            String              @db.VarChar(50) // vacancy, tender, course, internship, consultation, training, news, event
-  relatedEntityId String?             @db.Uuid
+  relatedEntityId String?
   channel         NotificationChannel @default(in_app)
   status          NotificationStatus  @default(unread)
-  createdAt       DateTime            @default(now()) @db.Timestamptz
+  createdAt       DateTime            @default(now())
 
   @@map("notifications")
 }
@@ -819,14 +819,14 @@ model Notification {
 // ─────────────────────────────────────────────
 
 model Message {
-  id         String   @id @default(uuid()) @db.Uuid
-  senderId   String   @db.Uuid
+  id         String   @id @default(uuid())
+  senderId   String
   sender     User     @relation("SentMessages", fields: [senderId], references: [id])
-  receiverId String   @db.Uuid
+  receiverId String
   receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id])
   body       String
   isRead     Boolean  @default(false)
-  sentAt     DateTime @default(now()) @db.Timestamptz
+  sentAt     DateTime @default(now())
 
   @@map("messages")
 }
@@ -836,15 +836,15 @@ model Message {
 // ─────────────────────────────────────────────
 
 model SupportTicket {
-  id         String                @id @default(uuid()) @db.Uuid
-  userId     String?               @db.Uuid
+  id         String                @id @default(uuid())
+  userId     String?
   user       User?                 @relation(fields: [userId], references: [id])
   subject    String                @db.VarChar(255)
   category   String?               @db.VarChar(100)
   priority   SupportTicketPriority @default(medium)
   status     SupportTicketStatus   @default(open)
-  createdAt  DateTime              @default(now()) @db.Timestamptz
-  resolvedAt DateTime?             @db.Timestamptz
+  createdAt  DateTime              @default(now())
+  resolvedAt DateTime?
 
   messages TicketMessage[]
 
@@ -852,27 +852,27 @@ model SupportTicket {
 }
 
 model TicketMessage {
-  id            String        @id @default(uuid()) @db.Uuid
-  ticketId      String        @db.Uuid
+  id            String        @id @default(uuid())
+  ticketId      String
   ticket        SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  senderId      String?       @db.Uuid
+  senderId      String?
   sender        User?         @relation(fields: [senderId], references: [id])
-  message       String?
-  attachmentUrl String?
-  createdAt     DateTime      @default(now()) @db.Timestamptz
+  message       String?       @db.Text
+  attachmentUrl String?       @db.LongText
+  createdAt     DateTime      @default(now())
 
   @@map("ticket_messages")
 }
 
 model ChatMessage {
-  id         String   @id @default(uuid()) @db.Uuid
-  senderId   String   @db.Uuid
+  id         String   @id @default(uuid())
+  senderId   String
   sender     User     @relation("ChatSender", fields: [senderId], references: [id], onDelete: Cascade)
-  receiverId String?  @db.Uuid
+  receiverId String?
   receiver   User?    @relation("ChatReceiver", fields: [receiverId], references: [id])
   roomId     String?  @db.VarChar(100)
   content    String?
-  sentAt     DateTime @default(now()) @db.Timestamptz
+  sentAt     DateTime @default(now())
 
   @@map("chat_messages")
 }
@@ -882,18 +882,18 @@ model ChatMessage {
 // ─────────────────────────────────────────────
 
 model Category {
-  id          String    @id @default(uuid()) @db.Uuid
+  id          String    @id @default(uuid())
   name        String    @db.VarChar(100)
   slug        String    @unique @db.VarChar(100)
   type        String    @db.VarChar(50)   // product | service | job | tender | course
   description String?
-  parentId    String?   @db.Uuid
+  parentId    String?
   parent      Category? @relation("SubCategories", fields: [parentId], references: [id])
   children    Category[] @relation("SubCategories")
-  tags        String[]
+  tags Json?
   isActive    Boolean   @default(true)
   sortOrder   Int       @default(0)
-  createdAt   DateTime  @default(now()) @db.Timestamptz
+  createdAt   DateTime  @default(now())
 
   jobs        Job[]
   tenders     Tender[]
@@ -910,24 +910,24 @@ model Category {
 // ─────────────────────────────────────────────
 
 model Product {
-  id          String    @id @default(uuid()) @db.Uuid
+  id          String    @id @default(uuid())
   name        String    @db.VarChar(255)
   nameAm      String?   @db.VarChar(255)
   slug        String    @unique @db.VarChar(255)
-  description String?
-  descriptionAm String?
-  imageUrl    String?
+  description String?   @db.Text
+  descriptionAm String? @db.Text
+  imageUrl    String?   @db.LongText
   price       Decimal?  @db.Decimal(12, 2)
   currency    String    @default("ETB") @db.VarChar(10)
   duration    String?   @db.VarChar(100)
-  categoryId  String?   @db.Uuid
+  categoryId  String?
   category    Category? @relation(fields: [categoryId], references: [id])
-  tags        String[]
+  tags Json?
   isPublished Boolean   @default(false)
   isArchived  Boolean   @default(false)
   sortOrder   Int       @default(0)
-  createdAt   DateTime  @default(now()) @db.Timestamptz
-  updatedAt   DateTime  @updatedAt @db.Timestamptz
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([categoryId])
   @@index([isArchived])
@@ -939,25 +939,25 @@ model Product {
 // ─────────────────────────────────────────────
 
 model ServiceOffering {
-  id          String    @id @default(uuid()) @db.Uuid
+  id          String    @id @default(uuid())
   name        String    @db.VarChar(255)
   nameAm      String?   @db.VarChar(255)
   slug        String    @unique @db.VarChar(255)
-  description String?
-  descriptionAm String?
-  iconUrl     String?
+  description String?   @db.Text
+  descriptionAm String? @db.Text
+  iconUrl     String?   @db.LongText
   price       Decimal?  @db.Decimal(12, 2)
   currency    String    @default("ETB") @db.VarChar(10)
   duration    String?   @db.VarChar(100)
   targetAudience String? @db.VarChar(255)
-  categoryId  String?   @db.Uuid
+  categoryId  String?
   category    Category? @relation(fields: [categoryId], references: [id])
-  tags        String[]
+  tags Json?
   isPublished Boolean   @default(false)
   isArchived  Boolean   @default(false)
   sortOrder   Int       @default(0)
-  createdAt   DateTime  @default(now()) @db.Timestamptz
-  updatedAt   DateTime  @updatedAt @db.Timestamptz
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   trainingApplications TrainingApplication[]
 
@@ -967,10 +967,10 @@ model ServiceOffering {
 }
 
 model TrainingApplication {
-  id                  String     @id @default(uuid()) @db.Uuid
-  serviceId           String     @db.Uuid
+  id                  String     @id @default(uuid())
+  serviceId           String
   service             ServiceOffering @relation(fields: [serviceId], references: [id])
-  userId              String?    @db.Uuid
+  userId              String?
   user                User?      @relation(fields: [userId], references: [id])
   name                String     @db.VarChar(255)
   email               String     @db.VarChar(255)
@@ -982,8 +982,8 @@ model TrainingApplication {
   message             String?    @db.Text
   referenceNumber     String     @unique @db.VarChar(50)
   status              LeadStatus @default(new)
-  createdAt           DateTime   @default(now()) @db.Timestamptz
-  updatedAt           DateTime   @updatedAt @db.Timestamptz
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
 
   @@index([serviceId])
   @@index([userId])
@@ -997,30 +997,30 @@ model TrainingApplication {
 // ─────────────────────────────────────────────
 
 model Vacancy {
-  id                String                @id @default(uuid()) @db.Uuid
+  id                String                @id @default(uuid())
   title             String                @db.VarChar(255)
   titleAm           String?               @db.VarChar(255)
   slug              String                @unique @db.VarChar(255)
-  description       String?
-  descriptionAm     String?
+  description       String?               @db.Text
+  descriptionAm     String?               @db.Text
   department        String?               @db.VarChar(100)
   type              String?               @db.VarChar(50)      // full-time | part-time | contract | internship
   requiredEducation String?               @db.VarChar(255)
   requiredExperience String?              @db.VarChar(100)
   salaryRange       String?               @db.VarChar(100)
   location          String?               @db.VarChar(255)
-  imageUrl          String?               @db.VarChar(500)
+  imageUrl          String?               @db.LongText
   genderPreference  String?               @default("any") @db.VarChar(50)   // any | female | male
-  tags              String[]
-  categoryId        String?               @db.Uuid
+  tags Json?
+  categoryId        String?
   category          Category?             @relation("VacancyCategory", fields: [categoryId], references: [id])
   status            String                @default("draft") @db.VarChar(50)   // draft | published | closed
-  publishedAt       DateTime?             @db.Timestamptz
-  closedAt          DateTime?             @db.Timestamptz
-  deadline          DateTime?             @db.Timestamptz
+  publishedAt       DateTime?
+  closedAt          DateTime?
+  deadline          DateTime?
   applicantCount    Int                   @default(0)
-  createdAt         DateTime              @default(now()) @db.Timestamptz
-  updatedAt         DateTime              @updatedAt @db.Timestamptz
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
 
   applicants VacancyApplicant[]
   history    VacancyStatusHistory[]
@@ -1032,22 +1032,22 @@ model Vacancy {
 }
 
 model VacancyApplicant {
-  id              String                    @id @default(uuid()) @db.Uuid
-  vacancyId       String                    @db.Uuid
+  id              String                    @id @default(uuid())
+  vacancyId       String
   vacancy         Vacancy                   @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
-  userId          String                    @db.Uuid
+  userId          String
   user            User                      @relation(fields: [userId], references: [id])
-  cvUrl           String?
-  coverLetter     String?
+  cvUrl           String?                   @db.LongText
+  coverLetter     String?                   @db.Text
   gender          String?                   @db.VarChar(20)  // Male | Female | Other
   status          ApplicationStatus         @default(submitted)
   pipelineStage   String                    @default("applied") @db.VarChar(50)  // applied | shortlisted | interviewed | offered | rejected | hired
   rating          Int?                      @default(0)   // 1-5 rating
-  notes           String?
-  interviewDates  DateTime[]                @db.Timestamptz
-  appliedAt       DateTime                  @default(now()) @db.Timestamptz
-  updatedAt       DateTime                  @updatedAt @db.Timestamptz
-  statusChangedAt DateTime                  @default(now()) @db.Timestamptz
+  notes           String?                   @db.Text
+  interviewDates Json?
+  appliedAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  statusChangedAt DateTime                  @default(now())
 
   activities VacancyApplicantActivity[]
 
@@ -1058,27 +1058,27 @@ model VacancyApplicant {
 }
 
 model VacancyApplicantActivity {
-  id          String              @id @default(uuid()) @db.Uuid
-  applicantId String              @db.Uuid
+  id          String              @id @default(uuid())
+  applicantId String
   applicant   VacancyApplicant    @relation(fields: [applicantId], references: [id], onDelete: Cascade)
   actionType  String              @db.VarChar(100)   // status_changed | note_added | rating_updated | interview_scheduled
   description String?
-  changedBy   String?             @db.Uuid  // Admin/Staff who made the change
-  createdAt   DateTime            @default(now()) @db.Timestamptz
+  changedBy   String?  // Admin/Staff who made the change
+  createdAt   DateTime            @default(now())
 
   @@index([applicantId])
   @@map("vacancy_applicant_activities")
 }
 
 model VacancyStatusHistory {
-  id        String    @id @default(uuid()) @db.Uuid
-  vacancyId String    @db.Uuid
+  id        String    @id @default(uuid())
+  vacancyId String
   vacancy   Vacancy   @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
   oldStatus String?   @db.VarChar(50)
   newStatus String    @db.VarChar(50)
-  changedBy String?   @db.Uuid  // User who changed status
+  changedBy String?  // User who changed status
   reason    String?
-  createdAt DateTime  @default(now()) @db.Timestamptz
+  createdAt DateTime  @default(now())
 
   @@index([vacancyId])
   @@map("vacancy_status_history")
@@ -1092,7 +1092,7 @@ model Setting {
   id        Int      @id @default(autoincrement())
   key       String   @unique @db.VarChar(100)
   value     String
-  updatedAt DateTime @updatedAt @db.Timestamptz
+  updatedAt DateTime @updatedAt
 
   @@map("settings")
 }
@@ -1106,8 +1106,8 @@ model Integration {
   name          String    @unique @db.VarChar(100)
   credentials   Json
   isActive      Boolean   @default(true)
-  lastCheckedAt DateTime? @db.Timestamptz
-  updatedAt     DateTime  @updatedAt @db.Timestamptz
+  lastCheckedAt DateTime?
+  updatedAt     DateTime  @updatedAt
 
   @@map("integrations")
 }
@@ -1117,11 +1117,11 @@ model Integration {
 // ─────────────────────────────────────────────
 
 model AnalyticsEvent {
-  id        String   @id @default(uuid()) @db.Uuid
+  id        String   @id @default(uuid())
   event     String   @db.VarChar(100)
-  userId    String?  @db.Uuid
+  userId    String?
   meta      Json?
-  createdAt DateTime @default(now()) @db.Timestamptz
+  createdAt DateTime @default(now())
 
   @@map("analytics_events")
 }
@@ -1135,9 +1135,9 @@ model AnalyticsEvent {
 // ─────────────────────────────────────────────
 
 model SyncLog {
-  id              String   @id @default(uuid()) @db.Uuid
-  startTime       DateTime @default(now()) @db.Timestamptz
-  endTime         DateTime? @db.Timestamptz
+  id              String   @id @default(uuid())
+  startTime       DateTime @default(now())
+  endTime         DateTime?
   status          String   @db.VarChar(50) // success, error, in_progress
   message         String?
   errorMessage    String?
@@ -1145,7 +1145,7 @@ model SyncLog {
   itemsSucceeded  Int      @default(0)
   itemsFailed     Int      @default(0)
   duration        Int?     // duration in seconds
-  createdAt       DateTime @default(now()) @db.Timestamptz
+  createdAt       DateTime @default(now())
 
   @@map("sync_logs")
 }
@@ -1155,15 +1155,15 @@ model SyncLog {
 // ─────────────────────────────────────────────
 
 model AuditLog {
-  id        String      @id @default(uuid()) @db.Uuid
-  userId    String?     @db.Uuid
+  id        String      @id @default(uuid())
+  userId    String?
   user      User?       @relation(fields: [userId], references: [id])
   action    AuditAction
   entity    String      @db.VarChar(100)
   entityId  String?     @db.VarChar(255)
   changes   Json?
   ipAddress String?     @db.VarChar(45)
-  createdAt DateTime    @default(now()) @db.Timestamptz
+  createdAt DateTime    @default(now())
 
   @@map("audit_logs")
 }
@@ -1173,21 +1173,21 @@ model AuditLog {
 // ─────────────────────────────────────────────
 
 model Invite {
-  id          String       @id @default(uuid()) @db.Uuid
+  id          String       @id @default(uuid())
   email       String       @db.VarChar(255)
   fullName    String       @db.VarChar(255)
   roleId      Int
   role        Role         @relation(fields: [roleId], references: [id])
   branchId    Int?
   branch      Branch?      @relation(fields: [branchId], references: [id])
-  invitedById String       @db.Uuid
+  invitedById String
   invitedBy   User         @relation("InvitedBy", fields: [invitedById], references: [id])
   tokenHash   String       @db.VarChar(255)
   status      InviteStatus @default(PENDING)
-  expiresAt   DateTime     @db.Timestamptz
-  acceptedAt  DateTime?    @db.Timestamptz
-  createdAt   DateTime     @default(now()) @db.Timestamptz
-  updatedAt   DateTime     @updatedAt @db.Timestamptz
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   @@index([email])
   @@index([invitedById])
@@ -1199,16 +1199,16 @@ model Invite {
 // ─────────────────────────────────────────────
 
 model RefreshToken {
-  id                String    @id @default(uuid()) @db.Uuid
-  userId            String    @db.Uuid
+  id                String    @id @default(uuid())
+  userId            String
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   tokenHash         String    @db.VarChar(255)
-  expiresAt         DateTime  @db.Timestamptz
-  revokedAt         DateTime? @db.Timestamptz
-  replacedByTokenId String?   @db.Uuid
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?
   ipAddress         String?   @db.VarChar(45)
   userAgent         String?
-  createdAt         DateTime  @default(now()) @db.Timestamptz
+  createdAt         DateTime  @default(now())
 
   @@index([userId])
   @@map("refresh_tokens")
@@ -1219,7 +1219,7 @@ model RefreshToken {
 // ─────────────────────────────────────────────
 
 model ContentTranslation {
-  id              String  @id @default(uuid()) @db.Uuid
+  id              String  @id @default(uuid())
   entityType      String  @db.VarChar(100)
   entityId        String  @db.VarChar(255)
   languageCode    String  @db.VarChar(10)
@@ -1235,14 +1235,14 @@ model ContentTranslation {
 // ─────────────────────────────────────────────
 
 model Faq {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid())
   question    String   @db.VarChar(500)
   answer      String   @db.Text
   category    String   @default("General") @db.VarChar(100)
   isPublished Boolean  @default(true)
   order       Int      @default(0)
-  createdAt   DateTime @default(now()) @db.Timestamptz
-  updatedAt   DateTime @updatedAt @db.Timestamptz
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([category])
   @@index([isPublished])

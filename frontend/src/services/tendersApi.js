@@ -17,8 +17,12 @@ export const tendersApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(proposalData),
     });
-    if (!response.ok) throw new Error('Failed to submit proposal');
-    return response.json();
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const msg = Array.isArray(data?.message) ? data.message.join(', ') : (data?.message || 'Failed to submit proposal');
+      throw new Error(msg);
+    }
+    return data;
   },
 
   // Admin endpoints

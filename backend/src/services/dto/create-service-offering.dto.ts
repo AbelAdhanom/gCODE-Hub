@@ -56,6 +56,7 @@ export class CreateServiceOfferingDto {
   targetAudience?: string;
 
   @IsOptional()
+  @Transform(({ value }) => (!value || (typeof value === 'string' && value.trim() === '') ? undefined : value))
   @IsUUID(4, { message: 'Category ID must be a valid UUID' })
   categoryId?: string;
 

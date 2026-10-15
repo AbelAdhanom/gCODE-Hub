@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Param, Query, Body, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Param, Query, Body, NotFoundException, BadRequestException } from '@nestjs/common';
 import { CoursesService } from './courses.service';
 import { DatabaseService } from '../database/database.service';
 import * as bcrypt from 'bcrypt';
@@ -27,7 +27,28 @@ export class PublicCoursesController {
   ) {
     const { firstName, lastName, email, phone, employer, paymentMethod } = body;
 
-    // 1. Find or create user/learner account
+    // 1. Find course
+    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(courseId);
+    let course = await this.db.course.findFirst({
+      where: isUuid
+        ? { OR: [{ id: courseId }, { slug: courseId }] }
+        : { slug: courseId },
+    });
+
+    if (!course) {
+      throw new NotFoundException(`Course not found: ${courseId}`);
+    }
+
+    if (!course.isPublished || (course.isVisiblePublic === false)) {
+      throw new BadRequestException('This course is not currently open for enrollment.');
+    }
+
+    const isCohortPassed = course.startDate ? new Date(course.startDate) < new Date() : false;
+    if (isCohortPassed || (course as any).status === 'closed') {
+      throw new BadRequestException('Enrollment for this course is closed as this cohort has already started or closed.');
+    }
+
+    // 2. Find or create user/learner account
     const emailLower = email ? email.toLowerCase().trim() : `learner_${Date.now()}@example.com`;
     let user = await this.db.user.findUnique({ where: { email: emailLower } });
     if (!user) {
@@ -58,26 +79,6 @@ export class PublicCoursesController {
           },
         });
       } catch (e) {}
-    }
-
-    // 2. Find course
-    let course = await this.db.course.findFirst({
-      where: {
-        OR: [
-          { id: courseId },
-          { slug: courseId },
-        ],
-      },
-    });
-
-    if (!course) {
-      course = await this.db.course.findFirst({ where: { isPublished: true } });
-    }
-    if (!course) {
-      course = await this.db.course.findFirst();
-    }
-    if (!course) {
-      throw new NotFoundException('No active course found');
     }
 
     // 3. Create or update enrollment

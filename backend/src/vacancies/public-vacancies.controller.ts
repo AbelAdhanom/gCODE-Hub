@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Query, Param, Body, HttpCode, NotFoundException, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Query, Param, Body, HttpCode, NotFoundException, BadRequestException, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { VacanciesService } from './vacancies.service';
 import { QueryVacancyDto, PaginatedVacancyResponse, VacancyWithCategory, InternshipApplicationDto, VacancyApplicationDto } from './dto';
@@ -80,9 +80,29 @@ export class PublicVacanciesController {
     @Param('id') vacancyId: string,
     @Body() body: VacancyApplicationDto,
   ) {
-    const { firstName, lastName, email, phone, portfolio, coverLetter, cvUrl } = body;
+    const { firstName, lastName, email, phone, gender, portfolio, coverLetter, cvUrl } = body;
 
-    // 1. Find or create user
+    // 1. Find vacancy (by ID or Slug or fallback safely)
+    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(vacancyId);
+    const vacancy = await this.db.vacancy.findFirst({
+      where: isUuid
+        ? { OR: [{ id: vacancyId }, { slug: vacancyId }] }
+        : { slug: vacancyId },
+    });
+
+    if (!vacancy) {
+      throw new NotFoundException(`Vacancy not found: ${vacancyId}`);
+    }
+
+    if (vacancy.status === 'closed' || (vacancy.deadline && new Date(vacancy.deadline) < new Date())) {
+      throw new BadRequestException('This vacancy has closed and is no longer accepting applications.');
+    }
+
+    if (vacancy.status !== 'published') {
+      throw new BadRequestException('This vacancy is not currently open for applications.');
+    }
+
+    // 2. Find or create user
     const emailLower = email.toLowerCase().trim();
     let user = await this.db.user.findUnique({ where: { email: emailLower } });
     
@@ -113,26 +133,13 @@ export class PublicVacanciesController {
             firstName: firstName || 'Applicant',
             lastName: lastName || 'User',
             phone: phone || '',
+            gender: gender || undefined,
             bio: portfolio ? `Portfolio: ${portfolio}` : undefined,
           },
         });
       } catch (profileErr) {
         // ignore profile creation errors if any
       }
-    }
-
-    // 2. Find vacancy (by ID or Slug or fallback safely)
-    const vacancy = await this.db.vacancy.findFirst({
-      where: {
-        OR: [
-          { id: vacancyId },
-          { slug: vacancyId },
-        ],
-      },
-    });
-
-    if (!vacancy) {
-      throw new NotFoundException(`Vacancy not found: ${vacancyId}`);
     }
 
     // 3. Create or find applicant record
@@ -152,6 +159,7 @@ export class PublicVacanciesController {
           userId: user.id,
           coverLetter: coverLetter || '',
           cvUrl: cvUrl || '',
+          gender: gender || undefined,
           status: 'submitted',
           pipelineStage: 'applied',
         },

@@ -196,7 +196,6 @@ export class ProductsService {
         where: {
           name: {
             equals: row.name?.trim(),
-            mode: 'insensitive',
           },
         },
       });

@@ -21,23 +21,31 @@ describe('AnalyticsService', () => {
     product: {
       count: jest.fn(),
       groupBy: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
     },
     softwareInquiry: {
       count: jest.fn(),
       groupBy: jest.fn(),
+      aggregate: jest.fn().mockResolvedValue({ _avg: { budget: 0 } }),
     },
     serviceOffering: {
       count: jest.fn(),
       groupBy: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
     },
     trainingApplication: {
       count: jest.fn(),
       groupBy: jest.fn(),
     },
+    consultancyRequest: {
+      count: jest.fn().mockResolvedValue(0),
+      groupBy: jest.fn().mockResolvedValue([]),
+    },
     tender: {
       count: jest.fn(),
       groupBy: jest.fn(),
       findUnique: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
     },
     tenderProposal: {
       count: jest.fn(),
@@ -46,12 +54,16 @@ describe('AnalyticsService', () => {
     event: {
       count: jest.fn(),
       groupBy: jest.fn(),
-      findMany: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
       findUnique: jest.fn(),
     },
     eventRsvp: {
       count: jest.fn(),
       groupBy: jest.fn(),
+    },
+    eventRegistration: {
+      count: jest.fn().mockResolvedValue(0),
+      groupBy: jest.fn().mockResolvedValue([]),
     },
     news: {
       count: jest.fn(),
@@ -61,6 +73,7 @@ describe('AnalyticsService', () => {
     course: {
       count: jest.fn(),
       groupBy: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
     },
     enrollment: {
       count: jest.fn(),

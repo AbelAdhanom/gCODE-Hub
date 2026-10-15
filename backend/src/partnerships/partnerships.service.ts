@@ -36,9 +36,9 @@ export class PartnershipsService {
 
     if (search) {
       where.OR = [
-        { organizationName: { contains: search, mode: 'insensitive' } },
-        { contactName: { contains: search, mode: 'insensitive' } },
-        { contactEmail: { contains: search, mode: 'insensitive' } },
+        { organizationName: { contains: search} },
+        { contactName: { contains: search} },
+        { contactEmail: { contains: search} },
       ];
     }
 

@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class VacancyApplicationDto {
   @IsString()
@@ -22,6 +22,11 @@ export class VacancyApplicationDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(50)
+  gender?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(500)
   portfolio?: string;
 
@@ -31,6 +36,6 @@ export class VacancyApplicationDto {
   coverLetter: string;
 
   @IsOptional()
-  @IsUrl()
+  @IsString()
   cvUrl?: string;
 }

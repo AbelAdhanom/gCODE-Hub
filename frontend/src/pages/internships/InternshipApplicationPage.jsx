@@ -327,6 +327,18 @@ export default function InternshipApplicationPage() {
     </div>
   );
 
+  const isPast = internship.deadline ? new Date(internship.deadline) < new Date() : false;
+  const isClosed = internship.status === 'closed' || isPast;
+
+  if (isClosed) return (
+    <div className="ia-page ia-page--error">
+      <AlertCircle size={48} color="#dc2626" />
+      <h2>{t('internshipApplication.closedTitle', 'Applications Closed')}</h2>
+      <p>{t('internshipApplication.closedDesc', 'The application period for this internship has closed because the deadline has passed.')}</p>
+      <Link to="/internships" className="ia-btn ia-btn--primary">{t('internshipApplication.browseInternships', 'Browse Open Internships')}</Link>
+    </div>
+  );
+
   if (done) return (
     <div className="ia-page">
       <div className="ia-container ia-container--narrow">

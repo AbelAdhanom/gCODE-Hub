@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { CreateConsultationDto } from './dto/create-consultation.dto';
 import { UpdateConsultationStatusDto } from './dto/update-consultation-status.dto';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class ConsultationsService {
@@ -154,17 +155,54 @@ export class ConsultationsService {
     });
   }
 
-  async createFromBooking(consultationId: string, userId: string, bookingData: any) {
-    // This creates a new consultancy request from a public consultation booking
-    // In a real implementation, you might want to link this to the original consultation
+  async createFromBooking(consultationId: string, userId: string | null, bookingData: any) {
+    let resolvedUserId = userId;
+    if (!resolvedUserId && bookingData.email) {
+      const email = String(bookingData.email).toLowerCase().trim();
+      let user = await this.db.user.findUnique({ where: { email } });
+      if (!user) {
+        let role = await this.db.role.findFirst({ where: { name: 'learner' } });
+        if (!role) role = await this.db.role.findFirst();
+        const hashedPassword = await bcrypt.hash(`Client-${Date.now()}`, 10);
+        user = await this.db.user.create({
+          data: {
+            email,
+            fullName: bookingData.name || email.split('@')[0],
+            passwordHash: hashedPassword,
+            roleId: role ? role.id : 1,
+            status: 'active',
+            emailVerified: true,
+          },
+        });
+      }
+      resolvedUserId = user.id;
+    }
+
+    let scheduledAt: Date | undefined = undefined;
+    if (bookingData.date && bookingData.time) {
+      const combined = new Date(`${bookingData.date} ${bookingData.time}`);
+      if (!isNaN(combined.getTime())) {
+        scheduledAt = combined;
+      } else {
+        const isoTry = new Date(`${bookingData.date}T${bookingData.time}`);
+        if (!isNaN(isoTry.getTime())) scheduledAt = isoTry;
+      }
+    }
+
+    let preferredDate: Date | undefined = undefined;
+    if (bookingData.date) {
+      const pd = new Date(bookingData.date);
+      if (!isNaN(pd.getTime())) preferredDate = pd;
+    }
+
     return this.db.consultancyRequest.create({
       data: {
-        userId: userId,
+        userId: resolvedUserId || null,
         subject: bookingData.consultationTitle || 'Consultation Booking',
         description: bookingData.message || 'Consultation request via public booking',
         contactPhone: bookingData.phone || '',
-        preferredDate: bookingData.date ? new Date(bookingData.date) : undefined,
-        scheduledAt: bookingData.time ? new Date(`${bookingData.date}T${bookingData.time}`) : undefined,
+        preferredDate,
+        scheduledAt,
         status: 'new',
       },
     });

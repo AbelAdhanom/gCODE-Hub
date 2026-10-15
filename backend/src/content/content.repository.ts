@@ -9,7 +9,28 @@ export class ContentRepository {
     return `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90)}-${Date.now()}`;
   }
 
-  findPublishedEvents() {
+  private async autoCloseExpiredEvents(): Promise<void> {
+    try {
+      const now = new Date();
+      await this.db.event.updateMany({
+        where: {
+          status: 'upcoming',
+          OR: [
+            { endsAt: { lt: now } },
+            { endsAt: null, startsAt: { lt: now } },
+          ],
+        },
+        data: {
+          status: 'completed',
+        },
+      });
+    } catch (e) {
+      // Best-effort auto-close
+    }
+  }
+
+  async findPublishedEvents() {
+    await this.autoCloseExpiredEvents();
     return this.db.event.findMany({ where: { isPublished: true }, orderBy: { startsAt: 'asc' }, include: { branch: true, _count: { select: { registrations: true, rsvps: true } } } });
   }
 
@@ -17,7 +38,8 @@ export class ContentRepository {
     return this.db.news.findMany({ where: { isPublished: true }, orderBy: { publishedAt: 'desc' } });
   }
 
-  findPublishedEvent(idOrSlug: string) {
+  async findPublishedEvent(idOrSlug: string) {
+    await this.autoCloseExpiredEvents();
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
     return this.db.event.findFirst({
       where: isUuid ? { id: idOrSlug, isPublished: true } : { slug: idOrSlug, isPublished: true },
@@ -26,7 +48,8 @@ export class ContentRepository {
   }
   findPublishedNewsArticle(id: string) { return this.db.news.findFirst({ where: { id, isPublished: true } }); }
 
-  findEvent(idOrSlug: string) {
+  async findEvent(idOrSlug: string) {
+    await this.autoCloseExpiredEvents();
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
     return this.db.event.findFirst({
       where: isUuid ? { id: idOrSlug } : { slug: idOrSlug },
@@ -34,7 +57,10 @@ export class ContentRepository {
     });
   }
   findNews(id: string) { return this.db.news.findUnique({ where: { id } }); }
-  findAllEvents() { return this.db.event.findMany({ orderBy: { startsAt: 'desc' }, include: { branch: true, _count: { select: { registrations: true, rsvps: true } } } }); }
+  async findAllEvents() {
+    await this.autoCloseExpiredEvents();
+    return this.db.event.findMany({ orderBy: { startsAt: 'desc' }, include: { branch: true, _count: { select: { registrations: true, rsvps: true } } } });
+  }
   findAllNews() { return this.db.news.findMany({ orderBy: { createdAt: 'desc' } }); }
 
   createEvent(data: any) { return this.db.event.create({ data: { ...data, slug: this.slug(data.title), startsAt: new Date(data.startsAt), endsAt: data.endsAt ? new Date(data.endsAt) : undefined } }); }

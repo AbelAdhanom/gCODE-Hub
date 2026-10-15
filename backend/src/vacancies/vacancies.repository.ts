@@ -33,7 +33,27 @@ export class VacanciesRepository {
     return this.mapToVacancyWithCategory(vacancy);
   }
 
+  private async autoCloseExpiredVacancies(): Promise<void> {
+    try {
+      await this.db.vacancy.updateMany({
+        where: {
+          status: 'published',
+          deadline: {
+            lt: new Date(),
+          },
+        },
+        data: {
+          status: 'closed',
+          closedAt: new Date(),
+        },
+      });
+    } catch (e) {
+      // Best-effort auto-close
+    }
+  }
+
   async findAll(query: QueryVacancyDto): Promise<PaginatedVacancyResponse> {
+    await this.autoCloseExpiredVacancies();
     const page = query.page || 1;
     const limit = query.limit || 20;
     const skip = (page - 1) * limit;
@@ -62,11 +82,13 @@ export class VacanciesRepository {
   }
 
   async findPublished(query: QueryVacancyDto): Promise<PaginatedVacancyResponse> {
+    await this.autoCloseExpiredVacancies();
     const modifiedQuery = { ...query, status: 'published' };
     return this.findAll(modifiedQuery);
   }
 
   async findById(id: string): Promise<VacancyWithCategory> {
+    await this.autoCloseExpiredVacancies();
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
     const vacancy = await this.db.vacancy.findFirst({
       where: isUuid ? { OR: [{ id }, { slug: id }] } : { slug: id },
@@ -79,6 +101,7 @@ export class VacanciesRepository {
   }
 
   async findBySlug(slug: string): Promise<VacancyWithCategory> {
+    await this.autoCloseExpiredVacancies();
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug);
     const vacancy = await this.db.vacancy.findFirst({
       where: isUuid ? { OR: [{ id: slug }, { slug }] } : { slug },
@@ -163,14 +186,14 @@ export class VacanciesRepository {
 
     if (query.search) {
       where.OR = [
-        { title: { contains: query.search, mode: 'insensitive' } },
-        { description: { contains: query.search, mode: 'insensitive' } },
-        { department: { contains: query.search, mode: 'insensitive' } },
+        { title: { contains: query.search} },
+        { description: { contains: query.search} },
+        { department: { contains: query.search} },
       ];
     }
 
     if (query.department) {
-      where.department = { contains: query.department, mode: 'insensitive' };
+      where.department = { contains: query.department};
     }
 
     if (query.status) {
@@ -182,7 +205,7 @@ export class VacanciesRepository {
     }
 
     if (query.type) {
-      where.type = { contains: query.type, mode: 'insensitive' };
+      where.type = { contains: query.type};
     }
 
     return where;
@@ -209,6 +232,9 @@ export class VacanciesRepository {
   }
 
   private mapToVacancyWithCategory(vacancy: any): VacancyWithCategory {
+    const isPastDeadline = vacancy.deadline && new Date(vacancy.deadline) < new Date();
+    const effectiveStatus = (vacancy.status === 'published' && isPastDeadline) ? 'closed' : vacancy.status;
+
     return {
       id: vacancy.id,
       title: vacancy.title,
@@ -222,10 +248,10 @@ export class VacanciesRepository {
       location: vacancy.location,
       imageUrl: vacancy.imageUrl,
       genderPreference: vacancy.genderPreference,
-      tags: vacancy.tags,
-      status: vacancy.status,
+      tags: (Array.isArray(vacancy.tags) ? vacancy.tags : []) as string[],
+      status: effectiveStatus,
       publishedAt: vacancy.publishedAt,
-      closedAt: vacancy.closedAt,
+      closedAt: effectiveStatus === 'closed' ? (vacancy.closedAt || vacancy.deadline || new Date()) : vacancy.closedAt,
       deadline: vacancy.deadline,
       applicantCount: vacancy.applicantCount,
       category: vacancy.category

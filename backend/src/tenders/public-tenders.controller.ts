@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Param, Query, Body, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Param, Query, Body, NotFoundException, BadRequestException } from '@nestjs/common';
 import { TendersService } from './tenders.service';
 import { DatabaseService } from '../database/database.service';
 import { EmailService } from '../notifications/email.service';
@@ -39,7 +39,27 @@ export class PublicTendersController {
   ) {
     const { company, regNo, contact, email, phone, experience, comments, proposalUrl, files } = body;
 
-    // 1. Find or create user/vendor account
+    // 1. Find tender safely
+    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(tenderId);
+    let tender = await this.db.tender.findFirst({
+      where: isUuid
+        ? { OR: [{ id: tenderId }, { slug: tenderId }] }
+        : { slug: tenderId },
+    });
+
+    if (!tender) {
+      throw new NotFoundException(`Tender not found: ${tenderId}`);
+    }
+
+    if (tender.status === 'closed' || tender.status === 'awarded' || (tender.deadline && new Date(tender.deadline) < new Date())) {
+      throw new BadRequestException('The submission deadline for this tender has passed.');
+    }
+
+    if (tender.status !== 'published') {
+      throw new BadRequestException('This tender is not currently open for proposals.');
+    }
+
+    // 2. Find or create user/vendor account
     const emailLower = email ? email.toLowerCase().trim() : `vendor_${Date.now()}@example.com`;
     let user = await this.db.user.findUnique({ where: { email: emailLower } });
     if (!user) {
@@ -70,38 +90,6 @@ export class PublicTendersController {
           },
         });
       } catch (e) {}
-    }
-
-    // 2. Find tender safely
-    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(tenderId);
-    let tender = await this.db.tender.findFirst({
-      where: isUuid
-        ? { OR: [{ id: tenderId }, { slug: tenderId }] }
-        : { slug: tenderId },
-    });
-
-    if (!tender) {
-      tender = await this.db.tender.findFirst({ where: { status: 'published' } });
-    }
-
-    if (!tender) {
-      tender = await this.db.tender.findFirst();
-    }
-
-    if (!tender) {
-      // Auto-create a default active tender in DB if empty
-      tender = await this.db.tender.create({
-        data: {
-          title: 'Enterprise ERP & Cloud Infrastructure Procurement',
-          slug: 'enterprise-erp-cloud-infrastructure',
-          description: 'Procurement for high-availability enterprise ERP system and cloud infrastructure migration.',
-          referenceNumber: 'BID-2026-001',
-          status: 'published',
-          estimatedBudget: 450000.00,
-          currency: 'ETB',
-          deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        },
-      });
     }
 
     // 3. Create or update proposal

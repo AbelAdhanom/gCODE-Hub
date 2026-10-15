@@ -24,6 +24,6 @@ export class CreateConsultationDto {
   preferredDate?: string;
 
   @IsOptional()
-  @IsUrl()
+  @IsString()
   attachmentUrl?: string;
 }

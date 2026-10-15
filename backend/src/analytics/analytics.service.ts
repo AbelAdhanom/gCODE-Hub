@@ -43,7 +43,7 @@ export class AnalyticsService {
     const dates = this.parseDateRange(dateRange?.start, dateRange?.end);
 
     const nonInternshipWhere = {
-      NOT: { type: { equals: 'internship', mode: 'insensitive' as const } }
+      NOT: { type: { equals: 'internship' } }
     };
 
     // Total counts
@@ -582,7 +582,7 @@ export class AnalyticsService {
     const dates = this.parseDateRange(dateRange?.start, dateRange?.end);
 
     const internshipWhere = {
-      type: { contains: 'internship', mode: 'insensitive' as const }
+      type: { contains: 'internship' }
     };
 
     // Real database counts for internships
@@ -1027,13 +1027,13 @@ export class AnalyticsService {
         const applications = await this.db.vacancyApplicant.count({
           where: {
             appliedAt: { gte: dayStart, lte: dayEnd },
-            vacancy: { NOT: { type: { equals: 'internship', mode: 'insensitive' as const } } }
+            vacancy: { NOT: { type: { equals: 'internship' } } }
           }
         });
         const created = await this.db.vacancy.count({
           where: {
             createdAt: { gte: dayStart, lte: dayEnd },
-            NOT: { type: { equals: 'internship', mode: 'insensitive' as const } }
+            NOT: { type: { equals: 'internship' } }
           }
         });
         trendData.push({ date: dateStr, Applications: applications, VacanciesCreated: created });
@@ -1041,13 +1041,13 @@ export class AnalyticsService {
         const applications = await this.db.vacancyApplicant.count({
           where: {
             appliedAt: { gte: dayStart, lte: dayEnd },
-            vacancy: { type: { equals: 'internship', mode: 'insensitive' as const } }
+            vacancy: { type: { equals: 'internship' } }
           }
         });
         const created = await this.db.vacancy.count({
           where: {
             createdAt: { gte: dayStart, lte: dayEnd },
-            type: { equals: 'internship', mode: 'insensitive' as const }
+            type: { equals: 'internship' }
           }
         });
         trendData.push({ date: dateStr, Applications: applications, InternshipsPosted: created });

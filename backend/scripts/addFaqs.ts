@@ -1,4 +1,4 @@
-import * as process from 'process';
+declare const process: any;
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();

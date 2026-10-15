@@ -227,13 +227,21 @@ export default function VacanciesPage() {
           <div className="pp-grid pp-stagger">
             {filtered.map(v => {
               const days = daysUntil(v.deadline);
+              const isPast = v.deadline ? new Date(v.deadline) < new Date() : false;
+              const isClosed = v.status === 'closed' || isPast;
               return (
-                <Link key={v.id} to={`/vacancies/${v.slug || v.id}`} className="pp-card pp-job-card" style={{ textDecoration: 'none' }}>
+                <Link key={v.id} to={`/vacancies/${v.slug || v.id}`} className="pp-card pp-job-card" style={{ textDecoration: 'none', opacity: isClosed ? 0.8 : 1 }}>
                   <div className="pp-card__body">
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
                       {v.department && <span className="pp-badge pp-badge--dept">{v.displayDepartment}</span>}
                       {v.type       && <span className="pp-badge pp-badge--type">{v.displayType}</span>}
-                      {days <= 7    && <span className="pp-badge pp-badge--urgent">{t('vacancies.urgent', 'Urgent')}</span>}
+                      {isClosed ? (
+                        <span className="pp-badge" style={{ background: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1' }}>
+                          {t('vacancies.closed', 'Closed')}
+                        </span>
+                      ) : days <= 7 ? (
+                        <span className="pp-badge pp-badge--urgent">{t('vacancies.urgent', 'Urgent')}</span>
+                      ) : null}
                     </div>
                     
                     <h3 className="pp-card__title" style={{ minHeight: '52px' }}>{v.displayTitle}</h3>
@@ -245,14 +253,14 @@ export default function VacanciesPage() {
                       <div className="pp-meta-item">
                         <Banknote size={16} /> {v.displaySalary}
                       </div>
-                      <div className={`pp-meta-item ${days <= 7 ? 'urgent' : ''}`}>
+                      <div className={`pp-meta-item ${!isClosed && days <= 7 ? 'urgent' : ''}`}>
                         <Clock size={16} />
-                        <span>{formatDate(v.deadline)} &bull; <small>{days > 0 ? t('vacancies.daysLeft', { count: days, defaultValue: `${days} days left` }) : t('vacancies.closingToday', 'Closing today')}</small></span>
+                        <span>{formatDate(v.deadline)} &bull; <small style={{ color: isClosed ? '#dc2626' : undefined, fontWeight: isClosed ? 600 : undefined }}>{isClosed ? t('vacancies.closed', 'Closed') : days > 0 ? t('vacancies.daysLeft', { count: days, defaultValue: `${days} days left` }) : t('vacancies.closingToday', 'Closing today')}</small></span>
                       </div>
                     </div>
                     
-                    <div className="pp-cta-btn">
-                      {t('vacancies.viewApply', 'View & Apply')} <ArrowRight size={15} />
+                    <div className="pp-cta-btn" style={isClosed ? { background: '#f1f5f9', color: '#475569', borderColor: '#cbd5e1' } : {}}>
+                      {isClosed ? t('vacancies.viewDetails', 'View Details') : t('vacancies.viewApply', 'View & Apply')} <ArrowRight size={15} />
                     </div>
                   </div>
                 </Link>

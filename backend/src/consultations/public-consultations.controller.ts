@@ -23,16 +23,14 @@ export class PublicConsultationsController {
   }
 
   @Post(':id/bookings')
-  @UseGuards(JwtAuthGuard)
   @HttpCode(201)
   async bookConsultation(@Req() request: any, @Param('id') id: string, @Body() body: any) {
-    // Create a new consultation request based on the public consultation
     const consultation = await this.service.findByIdPublic(id);
     if (!consultation) {
       throw new NotFoundException('Consultation not found');
     }
 
-    // Create a new consultancy request from the booking
-    return this.service.createFromBooking(id, request.user.userId, body);
+    const userId = request.user?.userId || request.user?.id || null;
+    return this.service.createFromBooking(id, userId, body);
   }
 }

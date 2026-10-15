@@ -46,8 +46,8 @@ export class ProductsRepository {
 
     if (search) {
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
+        { name: { contains: search} },
+        { description: { contains: search} },
       ];
     }
 
@@ -66,10 +66,25 @@ export class ProductsRepository {
     // Handle tags filtering
     if (tag || (tags && tags.length > 0)) {
       const tagsToFilter = tags || (tag ? [tag] : []);
-      if (tagsToFilter.length > 0) {
+      if (tagsToFilter.length === 1) {
         where.tags = {
-          hasSome: tagsToFilter,
+          array_contains: tagsToFilter[0],
         };
+      } else if (tagsToFilter.length > 1) {
+        const tagConditions = tagsToFilter.map(t => ({
+          tags: {
+            array_contains: t,
+          },
+        }));
+        if (where.OR) {
+          where.AND = [
+            { OR: where.OR },
+            { OR: tagConditions },
+          ];
+          delete where.OR;
+        } else {
+          where.OR = tagConditions;
+        }
       }
     }
 
@@ -106,6 +121,7 @@ export class ProductsRepository {
       data: products.map(p => ({
         ...p,
         price: p.price ? Number(p.price) : undefined,
+        tags: (Array.isArray(p.tags) ? p.tags : []) as string[],
       })),
       total,
       page,
@@ -220,7 +236,9 @@ export class ProductsRepository {
 
     const uniqueTags = new Set<string>();
     products.forEach(product => {
-      product.tags.forEach(tag => uniqueTags.add(tag));
+      if (Array.isArray(product.tags)) {
+        product.tags.forEach(tag => uniqueTags.add(String(tag)));
+      }
     });
 
     return Array.from(uniqueTags).sort();
@@ -270,9 +288,9 @@ export class ProductsRepository {
 
     if (search) {
       where.OR = [
-        { projectName: { contains: search, mode: 'insensitive' } },
-        { user: { fullName: { contains: search, mode: 'insensitive' } } },
-        { user: { email: { contains: search, mode: 'insensitive' } } },
+        { projectName: { contains: search} },
+        { user: { fullName: { contains: search} } },
+        { user: { email: { contains: search} } },
       ];
     }
 

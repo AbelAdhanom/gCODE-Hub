@@ -212,7 +212,6 @@ export class ServiceOfferingsService {
         where: {
           name: {
             equals: row.name?.trim(),
-            mode: 'insensitive',
           },
         },
       });

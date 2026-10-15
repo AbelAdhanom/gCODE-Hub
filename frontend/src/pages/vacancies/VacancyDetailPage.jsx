@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeft, MapPin, Clock, Banknote, CheckCircle, Briefcase, 
   Sparkles, ShieldCheck, ArrowRight, User, Mail, Phone, Globe, 
-  AlertCircle, Building2, Check, FileText, Loader2 
+  AlertCircle, Building2, Check, FileText, Loader2, Lock 
 } from 'lucide-react';
 import UploadZone from '../../components/common/UploadZone';
 import { formatDate, daysUntil, generateRef } from '../../utils';
@@ -63,6 +63,8 @@ export default function VacancyDetailPage() {
   if (!vacancy) return <Navigate to="/vacancies" replace />;
 
   const days = daysUntil(vacancy.deadline || '2026-12-31');
+  const isPast = vacancy.deadline ? new Date(vacancy.deadline) < new Date() : false;
+  const isClosed = vacancy.status === 'closed' || isPast;
   const responsibilities = Array.isArray(vacancy.responsibilities) ? vacancy.responsibilities : [];
   const requirements = Array.isArray(vacancy.requirements)
     ? vacancy.requirements
@@ -155,6 +157,30 @@ export default function VacancyDetailPage() {
 
   /* ── Compact Apply Screen ── */
   if (step === 'apply') {
+    if (isClosed) {
+      return (
+        <div className="tap-page">
+          <div className="tap-container" style={{ maxWidth: 680, margin: '40px auto' }}>
+            <button className="tap-back-btn" onClick={() => setStep('detail')}>
+              <ArrowLeft size={15} /> {t('vacancyDetail.backToDetails', 'Back to Vacancy Details')}
+            </button>
+            <div className="tap-card" style={{ textAlign: 'center', padding: '50px 24px', marginTop: 20 }}>
+              <AlertCircle size={48} color="#dc2626" style={{ margin: '0 auto 16px' }} />
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f172a', marginBottom: 8 }}>
+                {t('vacancyDetail.closedTitle', 'Applications Closed')}
+              </h2>
+              <p style={{ color: '#64748b', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: 24, maxWidth: 440, margin: '0 auto 24px' }}>
+                {t('vacancyDetail.closedDesc', 'The application deadline for this position has passed. Submissions are no longer being accepted.')}
+              </p>
+              <Link to="/vacancies" className="tap-submit-btn" style={{ display: 'inline-flex', textDecoration: 'none', margin: '0 auto' }}>
+                ← {t('vacancyDetail.browseOtherVacancies', 'Browse Other Open Vacancies')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="tap-page">
         <div className="tap-container">
@@ -431,8 +457,24 @@ export default function VacancyDetailPage() {
           <div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
               <span className="pp-badge pp-badge--dept">{vacancy.department}</span>
-              {days <= 7 && <span className="pp-badge pp-badge--urgent">{t('vacancyDetail.urgentDays', { count: days })}</span>}
+              {isClosed ? (
+                <span className="pp-badge" style={{ background: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1' }}>
+                  {t('vacancyDetail.closed', 'Closed')}
+                </span>
+              ) : days <= 7 ? (
+                <span className="pp-badge pp-badge--urgent">{t('vacancyDetail.urgentDays', { count: days })}</span>
+              ) : null}
             </div>
+
+            {isClosed && (
+              <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', padding: '14px 18px', borderRadius: 10, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
+                <AlertCircle size={18} color="#dc2626" style={{ flexShrink: 0 }} />
+                <div>
+                  <strong style={{ display: 'block', fontSize: '0.95rem' }}>{t('vacancyDetail.closedTitle', 'Applications Closed')}</strong>
+                  <span style={{ fontSize: '0.85rem', color: '#7f1d1d' }}>{t('vacancyDetail.closedBannerDesc', 'The application deadline for this position has passed. We are no longer accepting submissions.')}</span>
+                </div>
+              </div>
+            )}
 
             <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', margin: '0 0 16px', lineHeight: 1.25 }}>
               {vacancy.title}
@@ -505,28 +547,38 @@ export default function VacancyDetailPage() {
               <div style={{
                 padding: 14,
                 borderRadius: 10,
-                background: days <= 7 ? '#fef2f2' : '#fff7ed',
-                border: `1px solid ${days <= 7 ? '#fecaca' : '#fed7aa'}`,
+                background: isClosed ? '#f8fafc' : days <= 7 ? '#fef2f2' : '#fff7ed',
+                border: `1px solid ${isClosed ? '#cbd5e1' : days <= 7 ? '#fecaca' : '#fed7aa'}`,
                 marginBottom: 18
               }}>
                 <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 700, marginBottom: 2 }}>
                   {t('vacancyDetail.deadline')}
                 </div>
-                <div style={{ fontWeight: 800, color: days <= 7 ? '#dc2626' : '#c2410c', fontSize: '1rem' }}>
+                <div style={{ fontWeight: 800, color: isClosed ? '#64748b' : days <= 7 ? '#dc2626' : '#c2410c', fontSize: '1rem' }}>
                   {formatDate(vacancy.deadline)}
                 </div>
-                <div style={{ fontSize: '0.78rem', color: days <= 7 ? '#dc2626' : '#ea580c', marginTop: 2 }}>
-                  {days > 0 ? t('vacancyDetail.daysRemaining', { count: days }) : t('vacancyDetail.closingToday')}
+                <div style={{ fontSize: '0.78rem', color: isClosed ? '#dc2626' : days <= 7 ? '#dc2626' : '#ea580c', marginTop: 2, fontWeight: isClosed ? 600 : 400 }}>
+                  {isClosed ? t('vacancyDetail.deadlinePassed', 'Applications closed') : days > 0 ? t('vacancyDetail.daysRemaining', { count: days }) : t('vacancyDetail.closingToday')}
                 </div>
               </div>
 
-              <button 
-                className="tap-submit-btn" 
-                style={{ width: '100%', marginBottom: 12 }} 
-                onClick={() => setStep('apply')}
-              >
-                {t('vacancyDetail.applyForRole')} <ArrowRight size={15} />
-              </button>
+              {isClosed ? (
+                <button 
+                  className="tap-submit-btn" 
+                  style={{ width: '100%', marginBottom: 12, background: '#94a3b8', cursor: 'not-allowed', boxShadow: 'none' }} 
+                  disabled
+                >
+                  <Lock size={15} /> {t('vacancyDetail.applicationsClosed', 'Applications Closed')}
+                </button>
+              ) : (
+                <button 
+                  className="tap-submit-btn" 
+                  style={{ width: '100%', marginBottom: 12 }} 
+                  onClick={() => setStep('apply')}
+                >
+                  {t('vacancyDetail.applyForRole')} <ArrowRight size={15} />
+                </button>
+              )}
 
               <p style={{ fontSize: '0.76rem', color: '#94a3b8', textAlign: 'center', margin: 0 }}>
                 {t('vacancyDetail.timeEstimate')}

@@ -22,7 +22,9 @@ export default function CourseDetailPage() {
   if (!course) return <Navigate to="/courses" replace />;
 
   const spotsLeft = course.capacity - course.enrolled;
+  const isCohortPassed = course.nextStart ? new Date(course.nextStart) < new Date() : false;
   const isFull = course.status === 'full' || spotsLeft <= 0;
+  const isClosed = course.status === 'closed' || isCohortPassed;
 
   const validate = () => {
     const e = {};
@@ -200,7 +202,11 @@ export default function CourseDetailPage() {
                 {t(`courses.levels.${{ Beginner: 'beginner', Intermediate: 'intermediate', Advanced: 'advanced' }[course.level] || 'other'}`, { defaultValue: course.level })}
               </span>
               <span className="badge badge-slate">{course.category}</span>
-              {isFull && <span className="badge badge-red">{t('courses.full')}</span>}
+              {isClosed ? (
+                <span className="badge badge-red">{t('courses.closed', 'Closed')}</span>
+              ) : isFull ? (
+                <span className="badge badge-red">{t('courses.full')}</span>
+              ) : null}
             </div>
 
             {/* Title — LMS sourced */}
@@ -323,14 +329,14 @@ export default function CourseDetailPage() {
               {/* Enroll CTA */}
               <button
                 className="btn btn-primary w-full"
-                style={{ justifyContent: 'center', marginBottom: 10, opacity: isFull ? 0.6 : 1 }}
-                onClick={() => { if (!isFull) setStep('enroll'); }}
-                disabled={isFull}
+                style={{ justifyContent: 'center', marginBottom: 10, opacity: (isFull || isClosed) ? 0.6 : 1 }}
+                onClick={() => { if (!isFull && !isClosed) setStep('enroll'); }}
+                disabled={isFull || isClosed}
               >
-                {isFull ? `🔒 ${t('courses.detail.fullWaitlist')}` : `🎓 ${t('courses.detail.enrollNow')}`}
+                {isClosed ? `🔒 ${t('courses.detail.cohortClosed', 'Cohort Closed')}` : isFull ? `🔒 ${t('courses.detail.fullWaitlist')}` : `🎓 ${t('courses.detail.enrollNow')}`}
               </button>
 
-              {!isFull && (
+              {!isFull && !isClosed && (
                 <p style={{ fontSize: '0.72rem', color: '#64748b', textAlign: 'center', marginBottom: 16 }}>
                   {t('courses.detail.paymentNextStep')}
                 </p>

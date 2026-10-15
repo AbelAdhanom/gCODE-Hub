@@ -131,7 +131,7 @@ export default function ProductDetailPage() {
       setRefNumber(generateRef(product.category === 'consultancy' ? 'CON' : product.category === 'development' ? 'DEV' : 'TRN'));
     } catch (err) {
       console.error('Failed to submit inquiry:', err);
-      alert(`${t('productDetail.errors.submit')}: ${err.message || t('productDetail.errors.retry')}`);
+      setErrors(prev => ({ ...prev, submit: err.message || t('productDetail.errors.submit') || 'Failed to submit inquiry' }));
     } finally {
       setSubmitting(false);
     }
@@ -217,6 +217,11 @@ export default function ProductDetailPage() {
               {t(`productDetail.formTitles.${product.category}`, { defaultValue: t('productDetail.formTitles.default') })}
             </h3>
             <form onSubmit={handleSubmit} noValidate>
+              {errors.submit && (
+                <div style={{ padding: '12px 16px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, color: '#dc2626', fontSize: '0.88rem', marginBottom: 16 }}>
+                  {errors.submit}
+                </div>
+              )}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {[
                   { key: 'name', label: `${t('productDetail.fullName')} *`, placeholder: t('productDetail.namePlaceholder'), type: 'text' },

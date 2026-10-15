@@ -58,6 +58,7 @@ describe('JwtAuthGuard', () => {
 
     expect(response.body).toEqual({
       userId: 'real-user-id',
+      id: 'real-user-id',
       email: 'user@example.com',
       role: 'learner',
     });

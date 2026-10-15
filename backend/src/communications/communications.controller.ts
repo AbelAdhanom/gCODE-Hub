@@ -14,8 +14,8 @@ export class PublicCommunicationsController {
   // We'll create it without guard to allow anonymous contact us, but we'll try to extract user id if possible.
   async create(@Request() req: any, @Body() body: any) {
     let userId = null;
-    if (req.user && req.user.id) {
-      userId = req.user.id;
+    if (req.user && (req.user.userId || req.user.id)) {
+      userId = req.user.userId || req.user.id;
     }
     return this.commsService.createTicket(userId, body);
   }
@@ -23,19 +23,19 @@ export class PublicCommunicationsController {
   @UseGuards(JwtAuthGuard)
   @Get('my-tickets')
   findMyTickets(@Request() req: any) {
-    return this.commsService.findAllUser(req.user.id);
+    return this.commsService.findAllUser(req.user?.userId || req.user?.id);
   }
 
   @UseGuards(JwtAuthGuard)
   @Get('my-tickets/:id')
   findOneTicket(@Param('id') id: string, @Request() req: any) {
-    return this.commsService.findOneUser(id, req.user.id);
+    return this.commsService.findOneUser(id, req.user?.userId || req.user?.id);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('my-tickets/:id/reply')
   replyTicket(@Param('id') id: string, @Request() req: any, @Body() body: { message: string }) {
-    return this.commsService.replyUser(id, req.user.id, body.message);
+    return this.commsService.replyUser(id, req.user?.userId || req.user?.id, body.message);
   }
 }
 
@@ -56,7 +56,7 @@ export class AdminCommunicationsController {
 
   @Post(':id/reply')
   reply(@Param('id') id: string, @Request() req: any, @Body() body: { message: string }) {
-    return this.commsService.replyAdmin(id, req.user.id, body.message);
+    return this.commsService.replyAdmin(id, req.user?.userId || req.user?.id, body.message);
   }
 
   @Patch(':id/status')

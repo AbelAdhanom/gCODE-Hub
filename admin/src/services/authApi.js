@@ -24,18 +24,18 @@ class AuthApiService {
   }
 
   async register(userData) {
-    try {
-      const response = await fetch(`${API_BASE}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userData),
-      });
-      if (!response.ok) throw new Error('Registration failed');
-      const data = await response.json();
-      return data;
-    } catch (err) {
-      throw new Error(err.message || 'Registration failed');
+    const { confirmPassword, ...payload } = userData;
+    const response = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const msg = Array.isArray(data?.message) ? data.message.join(', ') : (data?.message || 'Registration failed');
+      throw new Error(msg);
     }
+    return data;
   }
 
   async loginWithGoogle(profile) {

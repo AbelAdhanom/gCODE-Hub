@@ -352,7 +352,11 @@ export function InternshipsPage(){
         </div>
         <div className="s3-actions" style={{ marginTop: '14px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <Link className="s3-btn secondary" to={`/internships/${x.slug || x.id}`}>View details</Link>
-          <Link className="s3-btn" style={{ background: '#f27c22', color: '#fff' }} to={`/internships/${x.slug || x.id}/apply`}>Apply now</Link>
+          {(x.status === 'closed' || (x.deadline && new Date(x.deadline) < new Date())) ? (
+            <span className="s3-btn" style={{ background: '#e2e8f0', color: '#64748b', cursor: 'not-allowed', borderColor: '#cbd5e1' }}>Closed</span>
+          ) : (
+            <Link className="s3-btn" style={{ background: '#f27c22', color: '#fff' }} to={`/internships/${x.slug || x.id}/apply`}>Apply now</Link>
+          )}
         </div>
       </Card>)}
     </div>}
@@ -366,6 +370,8 @@ export function InternshipDetailsPage(){
   if(loading&&!x)return <Shell kicker="Career opportunities" title="Internship"><Loading/></Shell>;
   if(!x)return <Shell kicker="Career opportunities" title="Internship not found"><Empty>{error||'The requested internship could not be found.'} <Link to="/internships">View internships</Link>.</Empty></Shell>;
   
+  const isClosed = x.status === 'closed' || (x.deadline && new Date(x.deadline) < new Date());
+
   return <Shell kicker={x.department||'Internship'} title={x.title} subtitle={x.location||'gCODE Hub'}>
     {error&&<ErrorBox message={error}/>}
     <div className="s3-detail">
@@ -373,7 +379,7 @@ export function InternshipDetailsPage(){
         <div className="s3-meta">
           <Pill>{x.type||'Internship'}</Pill>
           <Pill>{x.duration||'Flexible'}</Pill>
-          <Pill>{x.deadline?`Deadline ${fmt(x.deadline)}`:'Applications open'}</Pill>
+          <Pill>{x.deadline ? (isClosed ? `Deadline passed (${fmt(x.deadline)})` : `Deadline ${fmt(x.deadline)}`) : 'Applications open'}</Pill>
         </div>
         <h2>About this internship</h2>
         <p>{x.description}</p>
@@ -382,7 +388,11 @@ export function InternshipDetailsPage(){
         <h3>Requirements</h3>
         <ul className="s3-list">{(x.requirements||[]).map((v,i)=><li key={`${v}-${i}`}>{v}</li>)}</ul>
         <div className="s3-actions">
-          <Link className="s3-btn" to={`/internships/${x.slug || x.id}/apply`}>Apply now</Link>
+          {isClosed ? (
+            <span className="s3-btn" style={{ background: '#e2e8f0', color: '#64748b', cursor: 'not-allowed', borderColor: '#cbd5e1' }}>Applications Closed</span>
+          ) : (
+            <Link className="s3-btn" to={`/internships/${x.slug || x.id}/apply`}>Apply now</Link>
+          )}
           <Link className="s3-btn secondary" to="/internships">All internships</Link>
         </div>
       </Card>
@@ -406,6 +416,9 @@ export function InternshipApplicationPage(){
   
   if(loading&&!x)return <Shell kicker="Application" title="Apply"><Loading/></Shell>;
   if(!x)return <Shell kicker="Application" title="Internship not found"><Empty>{loadError||'The requested internship could not be found.'} <Link to="/internships">View internships</Link>.</Empty></Shell>;
+  
+  const isClosed = x.status === 'closed' || (x.deadline && new Date(x.deadline) < new Date());
+  if (isClosed) return <Shell kicker="Application" title="Applications Closed"><Empty>The application period for this internship has closed because the deadline has passed. <Link to="/internships">View other internships</Link>.</Empty></Shell>;
   
   const submit=async e=>{
     e.preventDefault();
@@ -1267,6 +1280,29 @@ export function EventRegistrationPage(){
   const startDate=x.startsAt||x.date;
   const timeStr=x.startsAt?new Date(x.startsAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):(x.time||'TBA');
   
+  const deadlineDate = x.deadline || x.endsAt || x.startsAt || x.date;
+  const isPast = deadlineDate ? new Date(deadlineDate) < new Date() : false;
+  const isClosed = isPast || x.status === 'completed' || x.status === 'cancelled';
+
+  if (isClosed) return (
+    <main className="evt-page">
+      <div className="evt-container">
+        <div style={{ textAlign: 'center', padding: '60px 20px', maxWidth: 540, margin: '40px auto', background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+          <div style={{ width: 56, height: 56, borderRadius: '50%', background: '#fef2f2', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: '#dc2626', fontSize: '1.5rem' }}>
+            🔒
+          </div>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>
+            {t('events.detail.registrationClosed', 'Registration Closed')}
+          </h2>
+          <p style={{ color: '#64748b', marginBottom: 24, lineHeight: 1.6 }}>
+            {t('events.detail.eventEndedDesc', 'This event has concluded or registrations have officially closed.')}
+          </p>
+          <Link className="evt-btn" to="/events">← {t('events.detail.backToEvents', 'Back to Events')}</Link>
+        </div>
+      </div>
+    </main>
+  );
+
   const capacity = typeof x.capacity === 'number' ? x.capacity : 100;
   const registeredCount = typeof x.registeredCount === 'number' ? x.registeredCount : 0;
   const remainingSeats = Math.max(0, capacity - registeredCount);

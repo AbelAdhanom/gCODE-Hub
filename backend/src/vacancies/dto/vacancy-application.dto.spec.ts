@@ -9,7 +9,7 @@ describe('VacancyApplicationDto', () => {
       lastName: '',
       email: 'not-an-email',
       coverLetter: '',
-      cvUrl: 'not-a-url',
+      cvUrl: 12345 as any,
     });
 
     const errors = await validate(dto);
