@@ -26,11 +26,9 @@ export function AuthProvider({ children }) {
     return response;
   };
 
-  const registerWithGoogle = async (profile) => authApi.registerWithGoogle(profile);
-
-  const updateAdminCredentials = async (credentials) => {
-    const response = await authApi.updateAdminCredentials(credentials);
-    setUser(authApi.getCurrentUser());
+  const registerWithGoogle = async (profile) => {
+    const response = await authApi.registerWithGoogle(profile);
+    setUser(response.user);
     return response;
   };
 
@@ -41,7 +39,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={{
-      user, loading, login, loginWithGoogle, register, registerWithGoogle, logout, updateAdminCredentials,
+      user, loading, login, loginWithGoogle, register, registerWithGoogle, logout,
       isAuthenticated: !!user,
       isAdmin: user?.role === 'admin',
     }}>

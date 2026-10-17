@@ -306,6 +306,7 @@ body {
 }
 
 .auth-card-v2 {
+  position: relative;
   width: min(100%, 520px);
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(15, 23, 42, 0.1);
@@ -313,6 +314,35 @@ body {
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
   padding: 32px 36px 26px;
   backdrop-filter: blur(10px);
+}
+
+.auth-language-switch {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: -8px 0 16px;
+}
+
+.auth-language-switch button {
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 5px 10px;
+}
+
+.auth-language-switch button[aria-pressed="true"] {
+  background: #030359;
+  border-color: #030359;
+  color: #fff;
+}
+
+.auth-language-switch button:focus-visible {
+  outline: 2px solid #f97316;
+  outline-offset: 2px;
 }
 
 .auth-brand-v2 {

@@ -17,6 +17,8 @@ import CoursesPage from '../pages/courses/CoursesPage';
 import CourseDetailPage from '../pages/courses/CourseDetailPage';
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
+import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
 import PublicLayout from '../layouts/PublicLayout';
 import { useAuth } from '../hooks/useAuth';
 import { MyApplicationsPage, ConsultationsPage, ConsultationDetailsPage, ConsultationBookingPage, EventsPage, EventDetailsPage, EventRegistrationPage, NewsPage, NewsDetailsPage, NotificationsPage, CommunicationPage } from '../pages/Sprint3PublicPages';
@@ -131,6 +133,8 @@ export default function AppRoutes() {
 
       <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
       <Route path="/register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       {/* Admin panel is now a separate application - redirect to admin portal */}
       <Route path="/admin" element={<Navigate to={(import.meta.env.VITE_ADMIN_URL) || 'http://localhost:5174'} replace />} />

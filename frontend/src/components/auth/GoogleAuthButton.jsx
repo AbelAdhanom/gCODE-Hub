@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const GOOGLE_SCRIPT_ID = 'google-identity-services-script';
 
@@ -40,7 +41,8 @@ function decodeGoogleCredential(credential) {
   }
 }
 
-export default function GoogleAuthButton({ onSuccess, onError, mode = 'signin', disabled = false }) {
+export default function GoogleAuthButton({ onSuccess, onError, mode = 'signin', disabled = false, locale = 'en' }) {
+  const { t } = useTranslation();
   const containerRef = useRef(null);
   const initializedRef = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -75,6 +77,7 @@ export default function GoogleAuthButton({ onSuccess, onError, mode = 'signin', 
               if (!profile.email) throw new Error('Google did not return an email address.');
 
               await onSuccess?.({
+                credential: response.credential,
                 googleId: profile.sub,
                 name: profile.name || profile.given_name || 'Google User',
                 email: profile.email,
@@ -99,6 +102,7 @@ export default function GoogleAuthButton({ onSuccess, onError, mode = 'signin', 
           shape: 'rectangular',
           width: Math.min(360, Math.max(240, containerRef.current.clientWidth)),
           logo_alignment: 'left',
+          locale,
         });
 
         initializedRef.current = true;
@@ -112,9 +116,7 @@ export default function GoogleAuthButton({ onSuccess, onError, mode = 'signin', 
   }, [clientId, isValidClientId, mode, onError, onSuccess]);
 
   const handleUnconfigured = () => {
-    onError?.(
-      'Google sign-in needs to be connected to your Google Cloud project first. Set VITE_GOOGLE_CLIENT_ID in frontend/.env and restart Vite.'
-    );
+    onError?.(t('auth.errors.googleNotConfigured'));
   };
 
   if (!isValidClientId) {
@@ -128,7 +130,7 @@ export default function GoogleAuthButton({ onSuccess, onError, mode = 'signin', 
             <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.7 5.7-7.1 7.1l6.1 5.2C38 36.7 44 31.1 44 24c0-1.3-.1-2.4-.4-3.5z"/>
           </svg>
         </span>
-        <span>Continue with Google</span>
+        <span>{locale.startsWith('am') ? 'በGoogle ይቀጥሉ' : 'Continue with Google'}</span>
       </button>
     );
   }
@@ -136,7 +138,7 @@ export default function GoogleAuthButton({ onSuccess, onError, mode = 'signin', 
   return (
     <div className={`google-auth-container${busy ? ' is-busy' : ''}`} aria-busy={busy}>
       <div ref={containerRef} className="google-auth-rendered" />
-      {busy && <div className="google-auth-loading">Signing in with Google…</div>}
+      {busy && <div className="google-auth-loading">{t('auth.signingInWithGoogle')}</div>}
     </div>
   );
 }

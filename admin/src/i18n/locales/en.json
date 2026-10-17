@@ -1,4 +1,28 @@
 {
+  "auth": {
+    "securePortal": "Secure portal",
+    "welcomeBack": "Welcome back",
+    "signIn": "Sign in",
+    "signInSubtitle": "Sign in with your authorized administrator account.",
+    "email": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgotPassword": "Forgot password?",
+    "signingIn": "Signing in…",
+    "or": "or",
+    "signInWithGoogle": "Continue with Google",
+    "signingInWithGoogle": "Signing in with Google…",
+    "administratorOnly": "Administrator access is limited to authorized staff.",
+    "passwordReset": "Your password has been reset. Sign in with your new password.",
+    "language": "Language",
+    "errors": {
+      "invalidCredentials": "Invalid email or password.",
+      "googleSignIn": "Google sign-in failed.",
+      "googleNotConfigured": "Google sign-in is not configured. Set VITE_GOOGLE_CLIENT_ID in admin/.env and restart the admin app."
+    }
+  },
   "admin": {
     "sidebar": {
       "dashboard": "Dashboard",

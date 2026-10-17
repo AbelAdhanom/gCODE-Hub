@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const isAmharic = i18n.language.startsWith('am');
 
   const handleGoogleSuccess = async (profile) => {
     setError('');
@@ -44,9 +45,9 @@ export default function LoginPage() {
   return (
     <div className="auth-page-v2">
       <div className="auth-card-v2">
-        <div className="auth-language-switch" aria-label={t('common.language')}>
-          <button type="button" onClick={() => { i18n.changeLanguage('en'); localStorage.setItem('language', 'en'); }} aria-pressed={i18n.language === 'en'}>English</button>
-          <button type="button" onClick={() => { i18n.changeLanguage('am'); localStorage.setItem('language', 'am'); }} aria-pressed={i18n.language === 'am'}>አማርኛ</button>
+        <div className="auth-language-switch" role="group" aria-label={t('auth.language')}>
+          <button type="button" onClick={() => i18n.changeLanguage('en')} aria-pressed={!isAmharic}>English</button>
+          <button type="button" onClick={() => i18n.changeLanguage('am')} aria-pressed={isAmharic}>አማርኛ</button>
         </div>
         <div className="auth-brand-v2">
           <img src={gcodeLogo} alt="gCODE-Hub Logo" className="auth-brand-logo-v2" />
@@ -67,6 +68,11 @@ export default function LoginPage() {
           <div className="alert alert-success auth-alert-v2">
             <ShieldCheck size={17} />
             {t('auth.registered')}
+          </div>
+        )}
+        {location.state?.passwordReset && (
+          <div className="alert alert-success auth-alert-v2" role="status">
+            {t('auth.passwordReset')}
           </div>
         )}
         {error && (
@@ -91,6 +97,12 @@ export default function LoginPage() {
                 required
               />
             </div>
+          </div>
+
+          <div style={{ textAlign: 'right', marginTop: -8 }}>
+            <Link to="/forgot-password" style={{ color: '#030359', fontSize: '0.85rem', fontWeight: 600 }}>
+              {t('auth.forgotPassword')}
+            </Link>
           </div>
 
           <div className="auth-field">
@@ -125,7 +137,7 @@ export default function LoginPage() {
 
         <div className="auth-divider-v2"><span>{t('auth.or')}</span></div>
         
-        <GoogleAuthButton onSuccess={handleGoogleSuccess} onError={setError} />
+        <GoogleAuthButton key={i18n.language} locale={i18n.language} onSuccess={handleGoogleSuccess} onError={setError} />
 
         <div className="auth-footer-v2">
           {t('auth.noAccount')} <Link to="/register">{t('auth.createAccount')}</Link>

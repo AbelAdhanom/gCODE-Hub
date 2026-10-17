@@ -1,5 +1,5 @@
 // gCODE-Hub Prisma Schema
-// PostgreSQL | Prisma 5
+// MySQL | Prisma 5
 // v4 — Finance & Payment removed | Modules 16-19 added
 
 generator client {

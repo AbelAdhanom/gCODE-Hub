@@ -1,4 +1,28 @@
 {
+  "auth": {
+    "securePortal": "ደህንነቱ የተጠበቀ መግቢያ",
+    "welcomeBack": "እንኳን ተመለሱ",
+    "signIn": "ይግቡ",
+    "signInSubtitle": "በተፈቀደልዎ የአስተዳዳሪ መለያ ይግቡ።",
+    "email": "የኢሜይል አድራሻ",
+    "emailPlaceholder": "you@example.com",
+    "password": "የይለፍ ቃል",
+    "showPassword": "የይለፍ ቃሉን አሳይ",
+    "hidePassword": "የይለፍ ቃሉን ደብቅ",
+    "forgotPassword": "የይለፍ ቃልዎን ረሱ?",
+    "signingIn": "በመግባት ላይ…",
+    "or": "ወይም",
+    "signInWithGoogle": "በGoogle ይቀጥሉ",
+    "signingInWithGoogle": "በGoogle በመግባት ላይ…",
+    "administratorOnly": "የአስተዳዳሪ መዳረሻ ለተፈቀደላቸው ሰራተኞች ብቻ ነው።",
+    "passwordReset": "የይለፍ ቃልዎ ተቀይሯል። በአዲሱ የይለፍ ቃል ይግቡ።",
+    "language": "ቋንቋ",
+    "errors": {
+      "invalidCredentials": "የኢሜይል አድራሻው ወይም የይለፍ ቃሉ ትክክል አይደለም።",
+      "googleSignIn": "በGoogle መግባት አልተሳካም።",
+      "googleNotConfigured": "የGoogle መግቢያ አልተዋቀረም። በadmin/.env ውስጥ VITE_GOOGLE_CLIENT_ID ያስገቡና የadmin መተግበሪያውን እንደገና ያስጀምሩ።"
+    }
+  },
   "admin": {
     "sidebar": {
       "dashboard": "ዳሽቦርድ",

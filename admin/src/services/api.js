@@ -3,7 +3,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 export { API_BASE_URL };
 
 const getAuthToken = () => {
-  const token = localStorage.getItem('auth_token') || localStorage.getItem('admin_auth_token') || '';
+  const token = localStorage.getItem('admin_auth_token') || localStorage.getItem('auth_token') || '';
   // Remove all Bearer prefixes if they exist, as we add one explicitly
   return token.replace(/^(Bearer\s+)+/gi, '').trim();
 };

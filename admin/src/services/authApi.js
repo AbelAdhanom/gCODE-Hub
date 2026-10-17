@@ -4,19 +4,19 @@ const CURRENT_USER_KEY = 'admin_current_user';
 
 class AuthApiService {
   async login(email, password) {
-    console.log('Attempting login to:', `${API_BASE}/auth/login`);
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
 
-    console.log('Login response status:', response.status);
     const data = await response.json().catch(() => ({}));
-    console.log('Login response data:', data);
 
     if (!response.ok) {
-      throw new Error(data.message || 'Invalid email or password.');
+      const message = Array.isArray(data?.message)
+        ? data.message.join(', ')
+        : data?.message || 'Invalid email or password.';
+      throw new Error(message);
     }
 
     this._saveSession(data.user, data.token);
@@ -38,12 +38,57 @@ class AuthApiService {
     return data;
   }
 
-  async loginWithGoogle(profile) {
-    throw new Error('Google login not implemented for admin');
+  async loginWithGoogle(credential) {
+    const response = await fetch(`${API_BASE}/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = Array.isArray(data?.message)
+        ? data.message.join(', ')
+        : data?.message || 'Google sign-in failed.';
+      throw new Error(message);
+    }
+    this._saveSession(data.user, data.token);
+    return { user: data.user, token: data.token };
   }
 
   async registerWithGoogle(profile) {
-    throw new Error('Google registration not implemented for admin');
+    return this.loginWithGoogle(profile.credential);
+  }
+
+  async requestPasswordReset(email) {
+    const response = await fetch(`${API_BASE}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, portal: 'admin' }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = Array.isArray(data?.message)
+        ? data.message.join(', ')
+        : data?.message || 'Could not send the reset email.';
+      throw new Error(message);
+    }
+    return data;
+  }
+
+  async resetPassword(token, password) {
+    const response = await fetch(`${API_BASE}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, password }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = Array.isArray(data?.message)
+        ? data.message.join(', ')
+        : data?.message || 'Could not reset the password.';
+      throw new Error(message);
+    }
+    return data;
   }
 
   async updateAdminCredentials(credentials) {
@@ -66,6 +111,8 @@ class AuthApiService {
   async logout() {
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user_data');
   }
 
   async getMe() {
@@ -87,6 +134,8 @@ class AuthApiService {
   }
 
   _saveSession(user, token) {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user_data');
     localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
     localStorage.setItem(AUTH_TOKEN_KEY, token);
   }

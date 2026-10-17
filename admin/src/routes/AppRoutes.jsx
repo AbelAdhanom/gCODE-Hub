@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import LoginPage from '../pages/auth/LoginPage';
-import RegisterPage from '../pages/auth/RegisterPage';
+import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import AdminCourseList from '../pages/admin/AdminCourseList';
 import AdminCourseEdit from '../pages/admin/AdminCourseEdit';
@@ -45,16 +46,13 @@ import { useAuth } from '../hooks/useAuth';
 function ProtectedAdmin() {
   const { isAuthenticated, isAdmin, loading } = useAuth();
   const location = useLocation();
-  console.log('ProtectedAdmin check:', { isAuthenticated, isAdmin, loading });
   
-  // For development, bypass loading screen for faster UX
   if (loading && !isAuthenticated) return <LoadingScreen />;
   
-  // For development, be more permissive - if user exists or bypass for development
   if (!isAuthenticated) {
-    console.log('Not authenticated, redirecting to login');
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
+  if (!isAdmin) return <Navigate to="/login" replace />;
   
   return <AdminLayout />;
 }
@@ -63,7 +61,7 @@ function PublicOnly({ children }) {
   const { user, loading } = useAuth();
   // For development, bypass loading screen for faster UX
   if (loading && !user) return <LoadingScreen />;
-  if (user?.role === 'admin') return <Navigate to="/dashboard" replace />;
+  if (user?.role === 'admin' || user?.role === 'staff') return <Navigate to="/dashboard" replace />;
   return children;
 }
 
@@ -85,7 +83,8 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
-      <Route path="/register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       <Route element={<ProtectedAdmin />}>
         <Route path="/" element={<AdminDashboard />} />

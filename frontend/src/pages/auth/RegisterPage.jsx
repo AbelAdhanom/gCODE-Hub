@@ -6,6 +6,8 @@ import gcodeLogo from '../../assets/gcode-hub-logo.png';
 import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
 import { useAuth } from '../../hooks/useAuth';
 
+const passwordPattern = '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s]).{12,128}$';
+
 export default function RegisterPage() {
   const { t, i18n } = useTranslation();
   const { register, registerWithGoogle } = useAuth();
@@ -22,7 +24,7 @@ export default function RegisterPage() {
     setBusy(true);
     try {
       await registerWithGoogle(profile);
-      navigate('/login', { replace: true, state: { registered: true, google: true } });
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err.message || t('auth.errors.googleRegister'));
     } finally {
@@ -33,7 +35,9 @@ export default function RegisterPage() {
   const submit = async e => {
     e.preventDefault();
     setError('');
-    if (values.password.length < 6) return setError(t('auth.errors.passwordLength'));
+    if (!new RegExp(passwordPattern).test(values.password)) {
+      return setError('Use at least 12 characters, including uppercase and lowercase letters, a number, and a symbol.');
+    }
     if (values.password !== values.confirm) return setError(t('auth.errors.passwordMismatch'));
 
     setBusy(true);
@@ -119,6 +123,10 @@ export default function RegisterPage() {
                 onChange={change('password')}
                 placeholder="••••••"
                 autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                pattern={passwordPattern}
+                title="Use at least 12 characters, including uppercase and lowercase letters, a number, and a symbol."
                 required
               />
               <button type="button" className="auth-eye-v2" onClick={() => setShow(v => !v)} aria-label={show ? t('auth.hidePassword') : t('auth.showPassword')}>

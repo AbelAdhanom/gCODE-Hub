@@ -63,6 +63,24 @@ JWT_SECRET="your-super-secret-jwt-key-change-in-production"
 
 ---
 
+#### Optional Authentication Provider Setup
+
+For password reset emails, set real SMTP provider values in `backend/.env`:
+
+```env
+SMTP_HOST=your-smtp-host
+SMTP_PORT=587
+SMTP_USER=your-smtp-username
+SMTP_PASS=your-smtp-password
+SMTP_FROM=your-verified-sender-address
+PUBLIC_APP_URL=http://localhost:5173
+ADMIN_APP_URL=http://localhost:5174
+```
+
+Google sign-in requires a Web OAuth client ID from Google Cloud. Set the same client ID as `GOOGLE_CLIENT_ID` in `backend/.env`, and `VITE_GOOGLE_CLIENT_ID` in both `frontend/.env` and `admin/.env`. Add `http://localhost:5173` and `http://localhost:5174` as authorized JavaScript origins in Google Cloud. Google accounts need an existing admin/staff role to access the admin portal.
+
+New passwords must be at least 12 characters and include uppercase and lowercase letters, a number, and a symbol. Password reset links are single-use and expire after 30 minutes. Password reset emails will not send until valid SMTP settings are configured.
+
 ### 4. Push Schema & Generate Client
 Inside the `backend/` directory, run:
 
@@ -89,6 +107,9 @@ npm run prisma:seed
 ```
 
 #### 🔑 Default Administrator Credentials:
+
+> **Local development only:** These seed credentials are public and intentionally weak. Change the administrator password immediately after local setup. Never use this password or seed account on a deployed or shared database.
+
 | Field | Value |
 | :--- | :--- |
 | **Email** | `admin@example.com` |

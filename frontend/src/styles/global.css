@@ -3063,6 +3063,7 @@ input, select, textarea, button { max-width: 100%; }
 }
 
 .auth-card-v2 {
+  position: relative;
   width: 100%;
   max-width: 460px;
   background: #ffffff;
@@ -3071,6 +3072,35 @@ input, select, textarea, button { max-width: 100%; }
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
   padding: 40px 36px;
   animation: fadeUp 0.5s ease both;
+}
+
+.auth-language-switch {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: -12px 0 20px;
+}
+
+.auth-language-switch button {
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 5px 10px;
+}
+
+.auth-language-switch button[aria-pressed="true"] {
+  background: #030359;
+  border-color: #030359;
+  color: #fff;
+}
+
+.auth-language-switch button:focus-visible {
+  outline: 2px solid #f97316;
+  outline-offset: 2px;
 }
 
 /* Header branding */
