@@ -60,7 +60,7 @@ export function AuthProvider({ children }) {
 
   const updateAdminCredentials = async (credentials) => {
     const response = await authApi.updateAdminCredentials(credentials);
-    setUser(authApi.getCurrentUser());
+    setUser(response.user);
     return response;
   };
 

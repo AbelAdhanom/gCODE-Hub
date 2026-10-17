@@ -11,6 +11,7 @@ export default function AdminSettings() {
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
+    currentPassword: '',
     newPassword: '',
     confirmPassword: '',
   });
@@ -19,21 +20,32 @@ export default function AdminSettings() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (activeTab === 'security' && !formData.currentPassword) {
+      alert(t('admin.settings.currentPasswordReq', 'Enter your current password to change it.'));
+      return;
+    }
     if (formData.newPassword && formData.newPassword !== formData.confirmPassword) {
       alert(t('admin.settings.passwordsNotMatch', 'Passwords do not match'));
       return;
     }
+    if (activeTab === 'security' && !formData.newPassword) return;
     setIsLoading(true);
     try {
-      await updateAdminCredentials({
-        name: formData.name,
-        email: formData.email,
-        password: formData.newPassword || undefined,
-      });
+      const credentials = activeTab === 'security'
+        ? { currentPassword: formData.currentPassword, password: formData.newPassword }
+        : { name: formData.name, email: formData.email };
+      const response = await updateAdminCredentials(credentials);
       alert(t('admin.settings.updateSuccess', 'Settings updated successfully'));
-      setFormData(prev => ({ ...prev, newPassword: '', confirmPassword: '' }));
+      setFormData(prev => ({
+        ...prev,
+        name: response.user?.name ?? prev.name,
+        email: response.user?.email ?? prev.email,
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+      }));
     } catch (err) {
-      alert(t('admin.settings.updateFailed', 'Failed to update settings'));
+      alert(err.message || t('admin.settings.updateFailed', 'Failed to update settings'));
     } finally {
       setIsLoading(false);
     }
@@ -184,7 +196,8 @@ export default function AdminSettings() {
                       <Lock size={16} color="#ff8a00" />
                       {t('admin.settings.currentPassword', 'Current Password')}
                     </label>
-                    <input className="input" type="password" placeholder="••••••••"
+                    <input className="input" type="password" autoComplete="current-password" value={formData.currentPassword}
+                      onChange={e => setFormData(p => ({ ...p, currentPassword: e.target.value }))}
                       style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}
                     />
                     <span style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 6, display: 'block' }}>{t('admin.settings.currentPasswordReq', 'Required to change your password.')}</span>
@@ -196,7 +209,9 @@ export default function AdminSettings() {
                         <Key size={16} color="#ff8a00" />
                         {t('admin.settings.newPassword', 'New Password')}
                       </label>
-                      <input className="input" type="password" placeholder="••••••••"
+                      <input className="input" type="password" autoComplete="new-password" minLength={12} maxLength={128}
+                        pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{12,128}$"
+                        title={t('admin.settings.passwordRule', 'Use 12–128 characters with uppercase and lowercase letters, a number, and a symbol.')}
                         value={formData.newPassword}
                         onChange={e => setFormData(p => ({ ...p, newPassword: e.target.value }))}
                         style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}
@@ -205,7 +220,7 @@ export default function AdminSettings() {
 
                     <div className="form-group">
                       <label style={{ color: '#030359', fontWeight: 600, marginBottom: 8, display: 'block' }}>{t('admin.settings.confirmPassword', 'Confirm New Password')}</label>
-                      <input className="input" type="password" placeholder="••••••••"
+                      <input className="input" type="password" autoComplete="new-password" minLength={12} maxLength={128}
                         value={formData.confirmPassword}
                         onChange={e => setFormData(p => ({ ...p, confirmPassword: e.target.value }))}
                         style={{ background: '#ffffff', borderColor: '#cbd5e1', color: '#030359' }}

@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Request,
   UseGuards,
+  Put,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -15,6 +16,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { GoogleLoginDto } from './dto/google-login.dto';
+import { UpdateAdminCredentialsDto } from './dto/update-admin-credentials.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -66,6 +68,15 @@ export class AuthController {
   @Get('me')
   async getMe(@Request() req: any) {
     return this.authService.getMe(req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put('me/credentials')
+  async updateAdminCredentials(
+    @Request() req: any,
+    @Body() dto: UpdateAdminCredentialsDto,
+  ) {
+    return this.authService.updateAdminCredentials(req.user.userId, dto);
   }
 
   /**

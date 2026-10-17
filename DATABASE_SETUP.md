@@ -81,6 +81,8 @@ Google sign-in requires a Web OAuth client ID from Google Cloud. Set the same cl
 
 New passwords must be at least 12 characters and include uppercase and lowercase letters, a number, and a symbol. Password reset links are single-use and expire after 30 minutes. Password reset emails will not send until valid SMTP settings are configured.
 
+Administrators can change their password in **Account Settings → Security** after entering the current password. The backend verifies the current password before saving the new one; an incorrect current password does not change the account.
+
 ### 4. Push Schema & Generate Client
 Inside the `backend/` directory, run:
 

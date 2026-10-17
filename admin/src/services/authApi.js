@@ -93,7 +93,7 @@ class AuthApiService {
 
   async updateAdminCredentials(credentials) {
     try {
-      const response = await fetch(`${API_BASE}/admin/credentials`, {
+      const response = await fetch(`${API_BASE}/auth/me/credentials`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -101,8 +101,15 @@ class AuthApiService {
         },
         body: JSON.stringify(credentials),
       });
-      if (!response.ok) throw new Error('Update failed');
-      return await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = Array.isArray(data?.message)
+          ? data.message.join(', ')
+          : data?.message || 'Failed to update account settings.';
+        throw new Error(message);
+      }
+      this._saveSession(data.user, this.getToken());
+      return data;
     } catch (err) {
       throw new Error(err.message || 'Failed to update credentials');
     }

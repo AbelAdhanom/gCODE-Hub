@@ -4,6 +4,7 @@ import {
   ConflictException,
   InternalServerErrorException,
   ServiceUnavailableException,
+  BadRequestException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { DatabaseService } from '../database/database.service';
@@ -12,6 +13,7 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { EmailService } from '../notifications/email.service';
 import { createHash, randomBytes } from 'crypto';
+import { UpdateAdminCredentialsDto } from './dto/update-admin-credentials.dto';
 
 @Injectable()
 export class AuthService {
@@ -251,6 +253,69 @@ export class AuthService {
     ]);
 
     return { message: 'Password reset successfully. You can now sign in.' };
+  }
+
+  async updateAdminCredentials(userId: string, dto: UpdateAdminCredentialsDto) {
+    const user = await this.db.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        passwordHash: true,
+        status: true,
+        role: { select: { name: true } },
+      },
+    });
+
+    if (!user || user.status !== 'active' || !['admin', 'staff'].includes(user.role.name)) {
+      throw new UnauthorizedException('Administrator access required.');
+    }
+    if (dto.name === undefined && dto.email === undefined && dto.password === undefined) {
+      throw new BadRequestException('Provide a profile field or a new password.');
+    }
+
+    const data: {
+      fullName?: string;
+      email?: string;
+      passwordHash?: string;
+    } = {};
+
+    if (dto.name !== undefined) data.fullName = dto.name.trim();
+    if (dto.email !== undefined) {
+      const email = dto.email.trim().toLowerCase();
+      const existingUser = await this.db.user.findUnique({
+        where: { email },
+        select: { id: true },
+      });
+      if (existingUser && existingUser.id !== user.id) {
+        throw new ConflictException('An account with this email already exists.');
+      }
+      data.email = email;
+    }
+
+    if (dto.password !== undefined) {
+      if (!dto.currentPassword || !user.passwordHash) {
+        throw new UnauthorizedException('Enter your current password to change it.');
+      }
+      if (!(await bcrypt.compare(dto.currentPassword, user.passwordHash))) {
+        throw new UnauthorizedException('Current password is incorrect.');
+      }
+      data.passwordHash = await bcrypt.hash(dto.password, 12);
+    }
+
+    const updatedUser = await this.db.user.update({
+      where: { id: user.id },
+      data,
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        role: { select: { name: true } },
+      },
+    });
+
+    return { user: this.formatUser(updatedUser) };
   }
 
   // ─── Get Current User ────────────────────────────────────────
