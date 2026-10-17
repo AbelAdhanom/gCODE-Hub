@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, X, FileText, Image as ImageIcon, Upload, Download } from 'lucide-react';
+import { ArrowLeft, Check, X, FileText, Image as ImageIcon, Upload, Download, Trash2 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { partnershipsApi } from '../../services/partnershipsApi';
 
 export default function AdminPartnershipDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [partner, setPartner] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   
-  // Quick hack to mock uploading files
-  const [mouFile, setMouFile] = useState(null);
+  const [mouFiles, setMouFiles] = useState([]);
   const [logoFile, setLogoFile] = useState(null);
   const [uploading, setUploading] = useState(false);
 
@@ -43,44 +42,91 @@ export default function AdminPartnershipDetailPage() {
     }
   };
 
+  const formatBytes = (bytes) => {
+    if (!bytes && bytes !== 0) return '';
+    const kb = bytes / 1024;
+    if (kb > 1024) return `${(kb / 1024).toFixed(1)} MB`;
+    return `${Math.round(kb)} KB`;
+  };
+
+  const handleRemoveDocument = async (idxToRemove) => {
+    if (!window.confirm(t('admin.partnerships.confirmRemoveDoc', 'Are you sure you want to remove this document?'))) return;
+    try {
+      const remaining = (partner.documents || []).filter((_, idx) => idx !== idxToRemove);
+      const firstDoc = remaining[0];
+      const firstUrl = firstDoc ? (typeof firstDoc === 'string' ? firstDoc : firstDoc?.url) : null;
+      await partnershipsApi.update(id, {
+        documents: remaining,
+        mouDocUrl: firstUrl
+      });
+      fetchPartnerDetails();
+    } catch (err) {
+      alert('Failed to remove document.');
+    }
+  };
+
   const handleFileUpload = async (e, type) => {
     e.preventDefault();
-    const file = type === 'mou' ? mouFile : logoFile;
-    if (!file) return;
+    if (type === 'mou' && mouFiles.length === 0) return;
+    if (type === 'logo' && !logoFile) return;
 
-    // Max 2MB for base64 storage
-    const maxSize = 2 * 1024 * 1024;
-    if (file.size > maxSize) {
-      alert('File is too large. Maximum size is 2MB.');
+    const maxFileSize = 10 * 1024 * 1024; // 10MB
+    if (type === 'mou') {
+      const oversized = mouFiles.filter(f => f.size > maxFileSize);
+      if (oversized.length > 0) {
+        alert(t('admin.partnerships.fileTooLarge', 'Some files exceed the 10MB limit: ') + oversized.map(f => f.name).join(', '));
+        return;
+      }
+    }
+    if (type === 'logo' && logoFile.size > maxFileSize) {
+      alert('Logo file is too large. Maximum size is 10MB.');
       return;
     }
 
     setUploading(true);
     
     try {
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Failed to read the selected file.'));
-        reader.readAsDataURL(file);
-      });
-
       const updateData = {};
       if (type === 'mou') {
-        updateData.documents = [...(partner.documents || []), dataUrl];
-        // Also keep mouDocUrl synced with the first doc just in case
-        if (!partner.mouDocUrl) updateData.mouDocUrl = dataUrl;
+        const newDocs = await Promise.all(
+          mouFiles.map(file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({
+              name: file.name,
+              size: file.size,
+              type: file.type || 'application/octet-stream',
+              url: reader.result,
+            });
+            reader.onerror = () => reject(new Error(`Failed to read file ${file.name}`));
+            reader.readAsDataURL(file);
+          }))
+        );
+
+        const updatedDocuments = [...(partner.documents || []), ...newDocs];
+        updateData.documents = updatedDocuments;
+        if (!partner.mouDocUrl && newDocs.length > 0) {
+          updateData.mouDocUrl = newDocs[0].url;
+        }
       }
-      if (type === 'logo') updateData.imageUrl = dataUrl;
+
+      if (type === 'logo') {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Failed to read logo image'));
+          reader.readAsDataURL(logoFile);
+        });
+        updateData.imageUrl = dataUrl;
+      }
       
       await partnershipsApi.update(id, updateData);
-      alert(`${type === 'mou' ? 'Agreement Document' : 'Partner Logo'} uploaded successfully!`);
+      alert(`${type === 'mou' ? t('admin.partnerships.mouDocs', 'Agreement Documents') : t('admin.partnerships.partnerLogo', 'Partner Logo')} uploaded successfully!`);
       fetchPartnerDetails();
     } catch (err) {
       alert('Failed to upload file.');
     } finally {
       setUploading(false);
-      if (type === 'mou') setMouFile(null);
+      if (type === 'mou') setMouFiles([]);
       if (type === 'logo') setLogoFile(null);
     }
   };
@@ -215,21 +261,39 @@ export default function AdminPartnershipDetailPage() {
               
               {partner.documents && partner.documents.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {partner.documents.map((doc, idx) => (
-                    <div key={idx} style={{ padding: '12px 16px', backgroundColor: '#f8fafc', borderRadius: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#334155', fontWeight: 500 }}>
-                        <FileText size={16} style={{ color: '#3b82f6' }} /> {t('admin.partnerships.documentSavedNumber', 'Document {{num}} Saved', { num: idx + 1 })}
+                  {partner.documents.map((doc, idx) => {
+                    const docUrl = typeof doc === 'string' ? doc : doc?.url;
+                    const docName = typeof doc === 'object' && doc?.name ? doc.name : t('admin.partnerships.documentSavedNumber', 'Document {{num}} Saved', { num: idx + 1 });
+                    const docSize = typeof doc === 'object' && doc?.size ? formatBytes(doc.size) : null;
+                    return (
+                      <div key={idx} style={{ padding: '12px 16px', backgroundColor: '#f8fafc', borderRadius: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#334155', fontWeight: 500, overflow: 'hidden' }}>
+                          <FileText size={16} style={{ color: '#ff8a00', flexShrink: 0 }} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{docName}</span>
+                          {docSize && <span style={{ color: '#64748b', fontSize: '11px', flexShrink: 0 }}>({docSize})</span>}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
+                          <a href={docUrl} download={docName} className="btn btn-secondary btn-sm" title={t('admin.partnerships.download', 'Download')}>
+                            <Download size={14} />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveDocument(idx)}
+                            className="btn btn-danger btn-sm"
+                            title={t('admin.partnerships.remove', 'Remove')}
+                            style={{ padding: '6px 8px' }}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
                       </div>
-                      <a href={doc} download={`document-${idx + 1}-${partner.organizationName.replace(/\s+/g, '-').toLowerCase()}`} className="btn btn-secondary btn-sm">
-                        <Download size={14} /> {t('admin.partnerships.download', 'Download')}
-                      </a>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : partner.mouDocUrl ? (
                 <div style={{ padding: '12px 16px', backgroundColor: '#f8fafc', borderRadius: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#334155', fontWeight: 500 }}>
-                    <FileText size={16} style={{ color: '#3b82f6' }} /> {t('admin.partnerships.documentSaved', 'Document Saved')}
+                    <FileText size={16} style={{ color: '#ff8a00' }} /> {t('admin.partnerships.documentSaved', 'Document Saved')}
                   </div>
                   <a href={partner.mouDocUrl} download={`mou-${partner.organizationName.replace(/\s+/g, '-').toLowerCase()}`} className="btn btn-secondary btn-sm">
                     <Download size={14} /> {t('admin.partnerships.download', 'Download')}
@@ -240,14 +304,45 @@ export default function AdminPartnershipDetailPage() {
               )}
               
               <form onSubmit={(e) => handleFileUpload(e, 'mou')} style={{ marginTop: 16 }}>
-                <input 
-                  type="file" 
-                  onChange={(e) => setMouFile(e.target.files[0])} 
-                  style={{ display: 'block', width: '100%', marginBottom: 12, fontSize: '13px' }}
-                />
+                <div style={{
+                  position: 'relative',
+                  border: '2px dashed #cbd5e1',
+                  borderRadius: '8px',
+                  padding: '12px',
+                  textAlign: 'center',
+                  background: '#f8fafc',
+                  marginBottom: 10,
+                  cursor: 'pointer'
+                }}>
+                  <input 
+                    type="file" 
+                    multiple
+                    accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                    onChange={(e) => setMouFiles(Array.from(e.target.files || []))} 
+                    style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
+                  />
+                  <Upload size={18} color="#ff8a00" style={{ margin: '0 auto 4px', display: 'block' }} />
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: '#0f172a' }}>
+                    {mouFiles.length > 0
+                      ? t('admin.partnerships.selectedDocsCount', 'Selected Documents ({{count}}):', { count: mouFiles.length })
+                      : t('admin.partnerships.clickOrDragDocs', 'Click or drag files to upload')}
+                  </div>
+                </div>
+
+                {mouFiles.length > 0 && (
+                  <div style={{ marginBottom: 10, display: 'flex', flexDirection: 'column', gap: 4, maxHeight: '100px', overflowY: 'auto' }}>
+                    {mouFiles.map((f, i) => (
+                      <div key={i} style={{ fontSize: '11px', color: '#475569', display: 'flex', justifyContent: 'space-between', background: '#f1f5f9', padding: '4px 8px', borderRadius: 4 }}>
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
+                        <span style={{ color: '#64748b' }}>({formatBytes(f.size)})</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <button 
                   type="submit" 
-                  disabled={!mouFile || uploading} 
+                  disabled={mouFiles.length === 0 || uploading} 
                   className="btn btn-secondary btn-sm" 
                   style={{ width: '100%', justifyContent: 'center' }}
                 >

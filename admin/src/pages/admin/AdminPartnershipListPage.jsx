@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, X, Handshake, Users, Trash2, ExternalLink } from 'lucide-react';
+import { Check, X, Handshake, Users, Trash2, ExternalLink, FileText, Upload } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { partnershipsApi } from '../../services/partnershipsApi';
@@ -33,6 +33,8 @@ export default function AdminPartnershipListPage() {
     description: '',
     status: 'active' // Directly active for manually added partners
   });
+  const [mouFiles, setMouFiles] = useState([]);
+  const [fileError, setFileError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   // Pagination state
@@ -103,25 +105,85 @@ export default function AdminPartnershipListPage() {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const formatBytes = (bytes) => {
+    if (!bytes && bytes !== 0) return '';
+    const kb = bytes / 1024;
+    if (kb > 1024) return `${(kb / 1024).toFixed(1)} MB`;
+    return `${Math.round(kb)} KB`;
+  };
+
+  const handleFilesSelect = (e) => {
+    const selected = Array.from(e.target.files || []);
+    if (!selected.length) return;
+    setFileError('');
+
+    const maxFileSize = 10 * 1024 * 1024; // 10MB per file
+    const oversized = selected.filter(f => f.size > maxFileSize);
+    if (oversized.length > 0) {
+      setFileError(t('admin.partnerships.fileTooLarge', 'Some files exceed the 10MB limit: ') + oversized.map(f => f.name).join(', '));
+      return;
+    }
+
+    setMouFiles(prev => {
+      const existingNames = new Set(prev.map(f => f.name));
+      const newFiles = selected.filter(f => !existingNames.has(f.name));
+      return [...prev, ...newFiles];
+    });
+
+    e.target.value = '';
+  };
+
+  const handleRemoveFile = (indexToRemove) => {
+    setMouFiles(prev => prev.filter((_, idx) => idx !== indexToRemove));
+  };
+
+  const resetModalState = () => {
+    setShowAddModal(false);
+    setFormData({
+      organizationName: '',
+      contactName: '',
+      contactEmail: '',
+      contactPhone: '',
+      partnershipType: 'Academic',
+      websiteUrl: '',
+      description: '',
+      status: 'active'
+    });
+    setMouFiles([]);
+    setFileError('');
+  };
+
   const handleAddSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    setFileError('');
     try {
-      await partnershipsApi.create(formData);
-      setShowAddModal(false);
-      setFormData({
-        organizationName: '',
-        contactName: '',
-        contactEmail: '',
-        contactPhone: '',
-        partnershipType: 'Academic',
-        websiteUrl: '',
-        description: '',
-        status: 'active'
-      });
+      // Process all selected files to base64 data URLs
+      const processedDocs = await Promise.all(
+        mouFiles.map(file => new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve({
+            name: file.name,
+            size: file.size,
+            type: file.type || 'application/octet-stream',
+            url: reader.result,
+          });
+          reader.onerror = () => reject(new Error(`Failed to read file ${file.name}`));
+          reader.readAsDataURL(file);
+        }))
+      );
+
+      const payload = {
+        ...formData,
+        documents: processedDocs,
+        mouDocUrl: processedDocs[0]?.url || null,
+      };
+
+      await partnershipsApi.create(payload);
+      resetModalState();
       fetchPartnerships();
     } catch (err) {
-      alert(t('admin.partnerships.addFailed', 'Failed to add partner. Please try again.'));
+      alert(err.message || t('admin.partnerships.addFailed', 'Failed to add partner. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -322,19 +384,19 @@ export default function AdminPartnershipListPage() {
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
           backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center'
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
         }}>
           <div style={{
-            background: 'white', width: '90%', maxWidth: '500px', borderRadius: '12px',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.1)', overflow: 'hidden'
+            background: 'white', width: '100%', maxWidth: '600px', maxHeight: '90vh', borderRadius: '12px',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.15)', display: 'flex', flexDirection: 'column', overflow: 'hidden'
           }}>
-            <div style={{ padding: '20px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '20px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>{t('admin.partnerships.addNewPartner', 'Add New Partner')}</h3>
-              <button onClick={() => setShowAddModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
+              <button onClick={resetModalState} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
                 <X size={20} />
               </button>
             </div>
-            <form onSubmit={handleAddSubmit} style={{ padding: '24px' }}>
+            <form onSubmit={handleAddSubmit} style={{ padding: '24px', overflowY: 'auto' }}>
               <div style={{ marginBottom: 16 }}>
                 <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>{t('admin.partnerships.orgName', 'Organization Name')} *</label>
                 <input type="text" name="organizationName" required value={formData.organizationName} onChange={handleModalChange} className="form-input" style={{ width: '100%', padding: '10px' }} />
@@ -359,7 +421,7 @@ export default function AdminPartnershipListPage() {
                   <input type="url" name="websiteUrl" value={formData.websiteUrl} onChange={handleModalChange} className="form-input" style={{ width: '100%', padding: '10px' }} placeholder="https://" />
                 </div>
               </div>
-              <div style={{ marginBottom: 24 }}>
+              <div style={{ marginBottom: 16 }}>
                 <label style={{ display: 'block', marginBottom: 6, fontSize: '14px', fontWeight: 500 }}>{t('admin.partnerships.partnerType', 'Partnership Type')}</label>
                 <select name="partnershipType" value={formData.partnershipType} onChange={handleModalChange} className="form-select" style={{ width: '100%', padding: '10px', backgroundColor: 'white' }}>
                   <option value="Academic">{t('admin.partnerships.types.Academic', 'Academic')}</option>
@@ -369,9 +431,96 @@ export default function AdminPartnershipListPage() {
                   <option value="Other">{t('admin.partnerships.types.Other', 'Other')}</option>
                 </select>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                <button type="button" onClick={() => setShowAddModal(false)} className="btn btn-secondary">{t('admin.common.cancel', 'Cancel')}</button>
-                <button type="submit" disabled={submitting} className="btn btn-primary">{submitting ? t('admin.partnerships.saving', 'Saving...') : t('admin.partnerships.addPartner', 'Add Partner')}</button>
+
+              {/* Multi-file MoU & Agreement upload section */}
+              <div style={{ marginBottom: 24, padding: '16px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <label style={{ fontSize: '14px', fontWeight: 600, color: '#0f172a', margin: 0 }}>
+                    {t('admin.partnerships.uploadMouDocs', 'MoU & Agreement Documents')}
+                  </label>
+                  <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 500 }}>
+                    {t('admin.partnerships.multipleFilesAllowed', 'Multiple files allowed')}
+                  </span>
+                </div>
+
+                <div style={{
+                  position: 'relative',
+                  border: '2px dashed #cbd5e1',
+                  borderRadius: '8px',
+                  padding: '16px',
+                  textAlign: 'center',
+                  background: '#ffffff',
+                  cursor: 'pointer',
+                  transition: 'border-color 0.2s',
+                }}>
+                  <input
+                    type="file"
+                    multiple
+                    accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                    onChange={handleFilesSelect}
+                    style={{
+                      position: 'absolute',
+                      top: 0, left: 0, right: 0, bottom: 0,
+                      opacity: 0,
+                      cursor: 'pointer',
+                      width: '100%',
+                      height: '100%'
+                    }}
+                  />
+                  <Upload size={22} color="#ff8a00" style={{ margin: '0 auto 6px', display: 'block' }} />
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>
+                    {t('admin.partnerships.clickOrDragDocs', 'Click or drag files to upload')}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: 2 }}>
+                    {t('admin.partnerships.fileTypesSupported', 'PDF, DOC, DOCX, scans, agreements up to 10MB each')}
+                  </div>
+                </div>
+
+                {fileError && (
+                  <div style={{ color: '#ef4444', fontSize: '12px', marginTop: 8 }}>
+                    ⚠️ {fileError}
+                  </div>
+                )}
+
+                {/* Selected Files List */}
+                {mouFiles.length > 0 && (
+                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '150px', overflowY: 'auto' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>
+                      {t('admin.partnerships.selectedDocsCount', 'Selected Documents ({{count}}):', { count: mouFiles.length })}
+                    </div>
+                    {mouFiles.map((file, idx) => (
+                      <div key={idx} style={{
+                        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                        padding: '6px 10px', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, overflow: 'hidden' }}>
+                          <FileText size={16} color="#ff8a00" style={{ flexShrink: 0 }} />
+                          <span style={{ fontSize: '13px', fontWeight: 500, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {file.name}
+                          </span>
+                          <span style={{ fontSize: '11px', color: '#64748b', flexShrink: 0 }}>
+                            ({formatBytes(file.size)})
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFile(idx)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', padding: '2px 4px', display: 'flex', alignItems: 'center' }}
+                          title={t('admin.partnerships.remove', 'Remove')}
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, paddingTop: 12, borderTop: '1px solid #e2e8f0' }}>
+                <button type="button" onClick={resetModalState} className="btn btn-secondary">{t('admin.common.cancel', 'Cancel')}</button>
+                <button type="submit" disabled={submitting} className="btn btn-primary">
+                  {submitting ? t('admin.partnerships.saving', 'Saving...') : t('admin.partnerships.addPartner', 'Add Partner')}
+                </button>
               </div>
             </form>
           </div>
