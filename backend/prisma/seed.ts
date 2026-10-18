@@ -266,6 +266,28 @@ async function main() {
     console.log('Admin user already exists:', adminEmail);
   }
 
+  // Create primary admin user (amanualegezahegne2066@gmail.com)
+  const primaryAdminEmail = 'amanualegezahegne2066@gmail.com';
+  const primaryHash = await bcrypt.hash('Aman20663551@', 10);
+  await prisma.user.upsert({
+    where: { email: primaryAdminEmail },
+    update: {
+      passwordHash: primaryHash,
+      roleId: adminRole.id,
+      status: UserStatus.active,
+      emailVerified: true,
+    },
+    create: {
+      email: primaryAdminEmail,
+      fullName: 'Amanuel Gezahegne',
+      passwordHash: primaryHash,
+      status: UserStatus.active,
+      roleId: adminRole.id,
+      emailVerified: true,
+    },
+  });
+  console.log('Primary admin user ensured:', primaryAdminEmail);
+
   const categoryMap = new Map<string, string>();
 
   for (const category of categories) {

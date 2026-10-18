@@ -1,9 +1,14 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Edit2, Trash2, Eye, AlertCircle, CheckCircle2, Clock, DollarSign, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Edit2, Trash2, Eye, AlertCircle, CheckCircle, CheckCircle2,
+  Clock, DollarSign, RefreshCw, ChevronLeft, ChevronRight,
+  Download, XCircle
+} from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import BulkImportModal from '../../components/admin/BulkImportModal';
+import BulkActionBar from '../../components/common/BulkActionBar';
 import { tendersApi } from '../../services/tendersApi';
 import { bulkImportService } from '../../services/bulkImportService';
 import { formatDate } from '../../utils';
@@ -23,6 +28,8 @@ export default function AdminTenderListPage() {
   const [deleting, setDeleting] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [showBulkImport, setShowBulkImport] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
 
   // Fetch tenders from API
   useEffect(() => {
@@ -86,10 +93,150 @@ export default function AdminTenderListPage() {
       setDeleting(id);
       await tendersApi.deleteTender(id);
       setTenders(tenders.filter(t => t.id !== id));
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
     } catch (err) {
       alert('Failed to delete tender: ' + err.message);
     } finally {
       setDeleting(null);
+    }
+  };
+
+  const handleToggleSelect = (id) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSelectAllVisible = (e) => {
+    if (e.target.checked) {
+      const next = new Set(selectedIds);
+      paginatedTenders.forEach(item => next.add(item.id));
+      setSelectedIds(next);
+    } else {
+      const next = new Set(selectedIds);
+      paginatedTenders.forEach(item => next.delete(item.id));
+      setSelectedIds(next);
+    }
+  };
+
+  const handleSelectAllMatching = () => {
+    const next = new Set(selectedIds);
+    filtered.forEach(item => next.add(item.id));
+    setSelectedIds(next);
+  };
+
+  const handleBulkPublish = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => tendersApi.publishTender(id)));
+      setTenders(prev =>
+        prev.map(t => selectedIds.has(t.id) ? { ...t, status: 'published' } : t)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error publishing selected tenders: ' + (err.message || 'Unknown error'));
+      await loadTenders();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkDraft = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => tendersApi.updateTender(id, { status: 'draft' })));
+      setTenders(prev =>
+        prev.map(t => selectedIds.has(t.id) ? { ...t, status: 'draft' } : t)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error setting selected tenders to draft: ' + (err.message || 'Unknown error'));
+      await loadTenders();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkClose = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => tendersApi.closeTender(id)));
+      setTenders(prev =>
+        prev.map(t => selectedIds.has(t.id) ? { ...t, status: 'closed' } : t)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error closing selected tenders: ' + (err.message || 'Unknown error'));
+      await loadTenders();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkExport = () => {
+    const itemsToExport = tenders.filter(t => selectedIds.has(t.id));
+    if (itemsToExport.length === 0) return;
+    const header = ['Reference Number', 'Title', 'Category', 'Budget', 'Deadline', 'Status'];
+    const csv = [
+      header.join(','),
+      ...itemsToExport.map(t => [
+        `"${(t.referenceNumber || '').replace(/"/g, '""')}"`,
+        `"${(t.title || '').replace(/"/g, '""')}"`,
+        `"${(t.category || '').replace(/"/g, '""')}"`,
+        `"${(t.budget || '').replace(/"/g, '""')}"`,
+        `"${(t.deadline || '').replace(/"/g, '""')}"`,
+        `"${(t.status || '').replace(/"/g, '""')}"`,
+      ].join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tenders-selected-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleBulkDelete = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${count} selected ${count === 1 ? 'tender' : 'tenders'}? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => tendersApi.deleteTender(id)));
+      setTenders(prev => prev.filter(t => !selectedIds.has(t.id)));
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Failed to delete selected tenders: ' + (err.message || 'Unknown error'));
+      await loadTenders();
+    } finally {
+      setBulkActionLoading(false);
     }
   };
 
@@ -218,6 +365,64 @@ export default function AdminTenderListPage() {
           {totalPages > 1 && <span style={{ marginLeft: 12 }}>• {t('admin.tenders.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}
         </p>
 
+        {/* Selection notification banner for paginated lists */}
+        {selectedIds.size > 0 && (
+          <div style={{
+            backgroundColor: '#fff7ed',
+            border: '1px solid #fed7aa',
+            color: '#9a3412',
+            padding: '8px 16px',
+            borderRadius: 8,
+            marginBottom: 16,
+            fontSize: '0.875rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}>
+            <span>
+              {selectedIds.size >= filtered.length ? (
+                <>All <strong>{filtered.length}</strong> matching tenders are selected.</>
+              ) : (
+                <>All <strong>{paginatedTenders.length}</strong> tenders on this page are selected.</>
+              )}
+            </span>
+            {selectedIds.size < filtered.length ? (
+              <button
+                type="button"
+                onClick={handleSelectAllMatching}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#ea580c',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  padding: 0,
+                }}
+              >
+                Select all {filtered.length} matching tenders
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set())}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#ea580c',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  padding: 0,
+                }}
+              >
+                Clear selection
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Table */}
         {loading ? (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
@@ -230,6 +435,15 @@ export default function AdminTenderListPage() {
               <table className="admin-course-table" style={{ width: '100%' }}>
                 <thead className="admin-course-table-head">
                   <tr>
+                    <th style={{ width: 42, textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={paginatedTenders.length > 0 && paginatedTenders.every(t => selectedIds.has(t.id))}
+                        onChange={handleSelectAllVisible}
+                        aria-label="Select all on this page"
+                        style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                      />
+                    </th>
                     <th>{t('admin.tenders.table.title', 'Title')}</th>
                     <th>{t('admin.tenders.table.reference', 'Reference #')}</th>
                     <th>{t('admin.tenders.table.category', 'Category')}</th>
@@ -247,9 +461,26 @@ export default function AdminTenderListPage() {
                   const status = getStatusBadge(effectiveStatus);
                   const daysLeft = deadlineDate ? Math.ceil((deadlineDate - new Date()) / (1000 * 60 * 60 * 24)) : null;
                   const isUrgent = !isExpired && daysLeft !== null && daysLeft > 0 && daysLeft <= 7;
+                  const isSelected = selectedIds.has(tender.id);
                   
                   return (
-                    <tr key={tender.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                    <tr
+                      key={tender.id}
+                      style={{
+                        borderBottom: '1px solid #e2e8f0',
+                        background: isSelected ? 'rgba(255, 138, 0, 0.06)' : undefined,
+                        transition: 'background 0.15s ease',
+                      }}
+                    >
+                      <td style={{ textAlign: 'center' }}>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleToggleSelect(tender.id)}
+                          aria-label={`Select ${tender.title}`}
+                          style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                        />
+                      </td>
                       <td style={{ fontWeight: 500, color: '#030359' }}>{tender.title}</td>
                       <td style={{ fontSize: '0.85rem', color: '#64748b' }}>{tender.referenceNumber}</td>
                       <td>
@@ -317,6 +548,61 @@ export default function AdminTenderListPage() {
               </tbody>
             </table>
           </div>
+
+          {/* Tenders Floating Bulk Action Bar */}
+          <BulkActionBar
+            selectedCount={selectedIds.size}
+            singularLabel="tender"
+            pluralLabel="tenders"
+            onClear={() => setSelectedIds(new Set())}
+            loading={bulkActionLoading}
+          >
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--success"
+              onClick={handleBulkPublish}
+              disabled={bulkActionLoading}
+              title="Publish selected tenders"
+            >
+              <CheckCircle size={14} /> Publish
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--secondary"
+              onClick={handleBulkDraft}
+              disabled={bulkActionLoading}
+              title="Move selected to Draft"
+            >
+              <Clock size={14} /> Draft
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--secondary"
+              onClick={handleBulkClose}
+              disabled={bulkActionLoading}
+              title="Close selected tenders"
+            >
+              <XCircle size={14} /> Close
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--secondary"
+              onClick={handleBulkExport}
+              disabled={bulkActionLoading}
+              title="Export selected tenders to CSV"
+            >
+              <Download size={14} /> Export CSV
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--danger"
+              onClick={handleBulkDelete}
+              disabled={bulkActionLoading}
+              title="Delete selected tenders"
+            >
+              <Trash2 size={14} /> {bulkActionLoading ? 'Deleting…' : 'Delete Selected'}
+            </button>
+          </BulkActionBar>
 
           {/* Pagination */}
           {totalPages > 1 && (

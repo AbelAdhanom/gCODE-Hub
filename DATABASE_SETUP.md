@@ -110,12 +110,10 @@ npm run prisma:seed
 
 #### 🔑 Default Administrator Credentials:
 
-> **Local development only:** These seed credentials are public and intentionally weak. Change the administrator password immediately after local setup. Never use this password or seed account on a deployed or shared database.
-
 | Field | Value |
 | :--- | :--- |
-| **Email** | `admin@example.com` |
-| **Password** | `admin123` |
+| **Email** | `amanualegezahegne2066@gmail.com` *(or `admin@example.com`)* |
+| **Password** | `Aman20663551@` *(or `admin123`)* |
 | **Role** | Administrator (`admin`) |
 
 *(Optional) Seed extended FAQs:*

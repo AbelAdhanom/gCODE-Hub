@@ -65,6 +65,10 @@ export class ProductsApiService {
     return apiService.patch(`/v1/admin/products/${id}/archive`, {});
   }
 
+  async setPublished(id, isPublished) {
+    return apiService.patch(`/v1/admin/products/${id}/publish`, { isPublished });
+  }
+
   // Software Inquiry methods
   async getInquiries(query = {}) {
     const params = new URLSearchParams();

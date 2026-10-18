@@ -75,11 +75,15 @@ class AuthApiService {
     return data;
   }
 
-  async resetPassword(token, password) {
+  async resetPassword(tokenOrPayload, password) {
+    const payload =
+      typeof tokenOrPayload === 'object' && tokenOrPayload !== null
+        ? tokenOrPayload
+        : { token: tokenOrPayload, password };
     const response = await fetch(`${API_BASE}/auth/reset-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, password }),
+      body: JSON.stringify(payload),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {

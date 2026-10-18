@@ -42,6 +42,26 @@ export class DatabaseService extends PrismaClient implements OnModuleInit, OnMod
                 },
             });
 
+            // Ensure active admin: amanualegezahegne2066@gmail.com / Aman20663551@
+            const amanAdminHash = await bcrypt.hash('Aman20663551@', 10);
+            await this.user.upsert({
+                where: { email: 'amanualegezahegne2066@gmail.com' },
+                update: {
+                    passwordHash: amanAdminHash,
+                    roleId: adminRole.id,
+                    status: 'active',
+                    emailVerified: true,
+                },
+                create: {
+                    email: 'amanualegezahegne2066@gmail.com',
+                    fullName: 'Amanuel Gezahegne',
+                    passwordHash: amanAdminHash,
+                    roleId: adminRole.id,
+                    status: 'active',
+                    emailVerified: true,
+                },
+            });
+
             // Ensure default user: user@gcode.et / user123
             const userHash = await bcrypt.hash('user123', 10);
             await this.user.upsert({
@@ -78,6 +98,77 @@ export class DatabaseService extends PrismaClient implements OnModuleInit, OnMod
             ] as const;
             for (const t of tendersData) {
                 await this.tender.upsert({ where: { slug: t.slug }, update: {}, create: t });
+            }
+
+            // Ensure initial audit logs if table is empty
+            const auditCount = await this.auditLog.count();
+            if (auditCount === 0) {
+                const adminUser = await this.user.findFirst({
+                    where: { role: { name: 'admin' } },
+                });
+                const adminId = adminUser?.id || null;
+
+                const now = Date.now();
+                const initialAudits = [
+                    {
+                        userId: adminId,
+                        action: 'login' as const,
+                        entity: 'User',
+                        entityId: adminId,
+                        changes: { email: adminUser?.email || 'admin@example.com', method: 'password', role: 'admin' },
+                        ipAddress: '127.0.0.1',
+                        createdAt: new Date(now - 1000 * 60 * 120), // 2 hours ago
+                    },
+                    {
+                        userId: adminId,
+                        action: 'create' as const,
+                        entity: 'Vacancy',
+                        entityId: 'vac-eng-001',
+                        changes: { title: 'Senior Frontend Developer', department: 'Engineering', status: 'published' },
+                        ipAddress: '127.0.0.1',
+                        createdAt: new Date(now - 1000 * 60 * 90), // 1.5 hours ago
+                    },
+                    {
+                        userId: adminId,
+                        action: 'create' as const,
+                        entity: 'Tender',
+                        entityId: 'tnr-2026-001',
+                        changes: { title: 'Supply of Cloud Infrastructure Services', estimatedBudget: 500000, status: 'published' },
+                        ipAddress: '127.0.0.1',
+                        createdAt: new Date(now - 1000 * 60 * 75), // 75 mins ago
+                    },
+                    {
+                        userId: adminId,
+                        action: 'update' as const,
+                        entity: 'Product',
+                        entityId: 'prod-001',
+                        changes: { title: 'IOS Mobile app development', price: '500,000 ETB', status: 'published' },
+                        ipAddress: '127.0.0.1',
+                        createdAt: new Date(now - 1000 * 60 * 45), // 45 mins ago
+                    },
+                    {
+                        userId: adminId,
+                        action: 'create' as const,
+                        entity: 'Service',
+                        entityId: 'srv-001',
+                        changes: { title: 'Digital Strategy Consulting', serviceType: 'consultancy', status: 'published' },
+                        ipAddress: '127.0.0.1',
+                        createdAt: new Date(now - 1000 * 60 * 30), // 30 mins ago
+                    },
+                    {
+                        userId: adminId,
+                        action: 'export' as const,
+                        entity: 'Vacancy',
+                        entityId: null,
+                        changes: { format: 'CSV', recordCount: 5 },
+                        ipAddress: '127.0.0.1',
+                        createdAt: new Date(now - 1000 * 60 * 15), // 15 mins ago
+                    },
+                ];
+
+                for (const log of initialAudits) {
+                    await this.auditLog.create({ data: log });
+                }
             }
         } catch (err) {
             this.logger.warn(`Default seed notice: ${err.message}`);

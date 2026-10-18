@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import GoogleSignInButton from './GoogleSignInButton';
+import AuthLanguageSwitch from '../../components/auth/AuthLanguageSwitch';
 
 const logo = '/gcode-hub-logo.png';
 
@@ -57,10 +58,7 @@ export default function LoginPage() {
   return (
     <div className="auth-page-v2">
       <div className="auth-card-v2">
-        <div className="auth-language-switch" role="group" aria-label={t('auth.language')}>
-          <button type="button" onClick={() => { i18n.changeLanguage('en'); localStorage.setItem('language', 'en'); }} aria-pressed={!isAmharic}>English</button>
-          <button type="button" onClick={() => { i18n.changeLanguage('am'); localStorage.setItem('language', 'am'); }} aria-pressed={isAmharic}>አማርኛ</button>
-        </div>
+        <AuthLanguageSwitch />
         <div className="auth-brand-v2">
           <img src={logo} alt="gCODE-Hub" className="auth-brand-logo-v2" />
           <div className="auth-brand-text-v2">
@@ -69,16 +67,15 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <span className="auth-greeting-badge">{t('auth.welcomeBack')}</span>
-
         <div className="auth-form-header">
+          <span className="auth-greeting-badge">{t('auth.welcomeBack')}</span>
           <h1>{t('auth.signIn')}</h1>
           <p>{t('auth.signInSubtitle')}</p>
         </div>
 
         {error && (
           <div className="alert alert-error auth-alert-v2">
-            <ShieldCheck size={17} /> {error}
+            <ShieldCheck size={16} /> {error}
           </div>
         )}
 
@@ -86,7 +83,7 @@ export default function LoginPage() {
           <div className="auth-field">
             <label htmlFor="admin-login-email">{t('auth.email')}</label>
             <div className="auth-input-wrap-v2">
-              <Mail size={18} className="auth-input-icon" />
+              <Mail size={16} className="auth-input-icon" />
               <input
                 id="admin-login-email"
                 className="auth-input-v2 auth-input-email"
@@ -103,7 +100,7 @@ export default function LoginPage() {
           <div className="auth-field">
             <label htmlFor="admin-login-password">{t('auth.password')}</label>
             <div className="auth-input-wrap-v2">
-              <LockKeyhole size={18} className="auth-input-icon" />
+              <LockKeyhole size={16} className="auth-input-icon" />
               <input
                 id="admin-login-password"
                 className="auth-input-v2 auth-input-password"
@@ -120,13 +117,13 @@ export default function LoginPage() {
                 onClick={() => setShow((v) => !v)}
                 aria-label={show ? t('auth.hidePassword') : t('auth.showPassword')}
               >
-                {show ? <EyeOff size={18} /> : <Eye size={18} />}
+                {show ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </div>
 
-          <div style={{ textAlign: 'right', marginTop: -8 }}>
-            <Link to="/forgot-password" style={{ color: '#030359', fontSize: '0.85rem', fontWeight: 600 }}>
+          <div style={{ textAlign: 'right', marginTop: -4 }}>
+            <Link to="/forgot-password" style={{ color: '#030359', fontSize: '0.82rem', fontWeight: 600 }}>
               {t('auth.forgotPassword')}
             </Link>
           </div>

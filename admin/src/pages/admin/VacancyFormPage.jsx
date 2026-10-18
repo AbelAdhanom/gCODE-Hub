@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link, useLocation } from 'react-router-dom';
-import { Save, AlertCircle, CheckCircle2, RefreshCw, Briefcase } from 'lucide-react';
+import { Save, AlertCircle, CheckCircle2, RefreshCw, Briefcase, Trash2 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { vacanciesApi } from '../../services/vacanciesApi';
 import { useTranslation } from 'react-i18next';
@@ -27,16 +27,38 @@ export default function VacancyFormPage() {
   const location = useLocation();
   const isEditing = !!id;
   const isInternshipPath = location.pathname.startsWith('/internships');
+  const isInternshipState = Boolean(location.state?.isInternship || location.state?.from?.startsWith('/internships'));
 
   const [form, setForm] = useState(() => ({
     ...initialForm,
-    type: isInternshipPath ? 'Internship' : location.state?.type || initialForm.type,
+    type: (isInternshipPath || isInternshipState) ? 'Internship' : location.state?.type || initialForm.type,
+    department: (isInternshipPath || isInternshipState) ? 'Internship' : initialForm.department,
   }));
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
-  const isInternshipForm = form.type === 'Internship';
+  const isInternshipForm = isInternshipPath ||
+    isInternshipState ||
+    form.type?.toLowerCase() === 'internship' ||
+    form.department?.toLowerCase() === 'internship';
+
+  const handleDelete = async () => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${form.title || (isInternshipForm ? 'this programme' : 'this vacancy')}"? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setDeleting(true);
+    try {
+      await vacanciesApi.deleteVacancy(id);
+      navigate(isInternshipForm ? '/internships' : '/vacancies');
+    } catch (err) {
+      alert('Failed to delete: ' + (err.message || 'Unknown error'));
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     if (!isEditing) return;
@@ -46,10 +68,15 @@ export default function VacancyFormPage() {
         setLoading(true);
         const response = await vacanciesApi.getVacancyById(id);
         const vacancy = response?.data ?? response;
+        const isIntern = isInternshipPath ||
+          isInternshipState ||
+          vacancy.type?.toLowerCase() === 'internship' ||
+          vacancy.department?.toLowerCase() === 'internship';
+
         setForm({
           title: vacancy.title || '',
-          department: vacancy.department || 'Engineering',
-          type: vacancy.type || 'Full-time',
+          department: isIntern ? 'Internship' : (vacancy.department || 'Engineering'),
+          type: isIntern ? 'Internship' : (vacancy.type || 'Full-time'),
           genderPreference: vacancy.genderPreference || 'any',
           location: vacancy.location || '',
           imageUrl: vacancy.imageUrl || '',
@@ -68,7 +95,7 @@ export default function VacancyFormPage() {
     };
 
     fetchVacancy();
-  }, [id, isEditing]);
+  }, [id, isEditing, isInternshipPath, isInternshipState]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -87,10 +114,14 @@ export default function VacancyFormPage() {
       if (!form.description.trim()) throw new Error(t('admin.form.descriptionRequired', 'Description is required'));
       if (!form.deadline) throw new Error(t('admin.form.deadlineRequired', 'Deadline is required'));
 
+      const isTargetInternship = isInternshipForm ||
+        form.type?.toLowerCase() === 'internship' ||
+        form.department?.toLowerCase() === 'internship';
+
       const payload = {
         title: form.title.trim(),
-        department: form.department,
-        type: form.type,
+        department: isTargetInternship ? 'Internship' : form.department,
+        type: isTargetInternship ? 'Internship' : form.type,
         genderPreference: form.genderPreference,
         location: form.location.trim(),
         imageUrl: form.imageUrl.trim(),
@@ -109,7 +140,8 @@ export default function VacancyFormPage() {
       }
 
       setSuccess(true);
-      setTimeout(() => navigate(isInternshipForm ? '/internships' : '/vacancies'), 1200);
+      const redirectPath = isTargetInternship ? '/internships' : '/vacancies';
+      setTimeout(() => navigate(redirectPath), 1000);
     } catch (err) {
       setError(err.message || t('admin.form.somethingWrong', 'Something went wrong'));
     } finally {
@@ -174,15 +206,16 @@ export default function VacancyFormPage() {
                   </div>
                 )}
 
-                <div className="form-group">
-                  <label htmlFor="type">{isInternshipForm ? t('admin.form.programmeType', 'Programme Type') : t('admin.form.employmentType', 'Employment Type')}</label>
-                  <select id="type" name="type" value={form.type} onChange={handleChange} className="form-input" disabled={saving}>
-                    <option value="Full-time">{t('admin.form.employmentTypes.fullTime', 'Full-time')}</option>
-                    <option value="Part-time">{t('admin.form.employmentTypes.partTime', 'Part-time')}</option>
-                    <option value="Contract">{t('admin.form.employmentTypes.contract', 'Contract')}</option>
-                    {isInternshipForm && <option value="Internship">{t('admin.form.employmentTypes.internship', 'Internship')}</option>}
-                  </select>
-                </div>
+                {!isInternshipForm && (
+                  <div className="form-group">
+                    <label htmlFor="type">{t('admin.form.employmentType', 'Employment Type')}</label>
+                    <select id="type" name="type" value={form.type} onChange={handleChange} className="form-input" disabled={saving}>
+                      <option value="Full-time">{t('admin.form.employmentTypes.fullTime', 'Full-time')}</option>
+                      <option value="Part-time">{t('admin.form.employmentTypes.partTime', 'Part-time')}</option>
+                      <option value="Contract">{t('admin.form.employmentTypes.contract', 'Contract')}</option>
+                    </select>
+                  </div>
+                )}
 
                 <div className="form-group">
                   <label htmlFor="genderPreference">{t('admin.form.targetGenderPreference', 'Target Gender Preference')}</label>
@@ -192,29 +225,29 @@ export default function VacancyFormPage() {
                     <option value="male">{t('admin.form.genderPreferences.male', 'Male Only')}</option>
                   </select>
                 </div>
-              </div>
 
-              <div className="form-grid">
                 <div className="form-group">
                   <label htmlFor="location">{t('admin.form.location', 'Location')}</label>
                   <input id="location" name="location" value={form.location} onChange={handleChange} className="form-input" placeholder={t('admin.form.placeholders.location', 'Addis Ababa, Ethiopia')} disabled={saving} />
                 </div>
-
-                <div className="form-group">
-                  <label htmlFor="salaryRange">{t('admin.form.salaryRange', 'Salary Range')}</label>
-                  <input id="salaryRange" name="salaryRange" value={form.salaryRange} onChange={handleChange} className="form-input" placeholder={t('admin.form.placeholders.salaryRange', 'ETB 40,000 - 80,000')} disabled={saving} />
-                </div>
               </div>
 
               <div className="form-grid">
                 <div className="form-group">
-                  <label htmlFor="requiredEducation">{t('admin.form.requiredEducation', 'Required Education')}</label>
-                  <input id="requiredEducation" name="requiredEducation" value={form.requiredEducation} onChange={handleChange} className="form-input" placeholder={t('admin.form.placeholders.requiredEducation', "Bachelor's degree in Computer Science")} disabled={saving} />
+                  <label htmlFor="salaryRange">{isInternshipForm ? t('admin.form.stipendRange', 'Stipend Range (Optional)') : t('admin.form.salaryRange', 'Salary Range')}</label>
+                  <input id="salaryRange" name="salaryRange" value={form.salaryRange} onChange={handleChange} className="form-input" placeholder={isInternshipForm ? 'ETB 10,000 - 20,000' : t('admin.form.placeholders.salaryRange', 'ETB 40,000 - 80,000')} disabled={saving} />
                 </div>
 
                 <div className="form-group">
+                  <label htmlFor="requiredEducation">{t('admin.form.requiredEducation', 'Required Education')}</label>
+                  <input id="requiredEducation" name="requiredEducation" value={form.requiredEducation} onChange={handleChange} className="form-input" placeholder={isInternshipForm ? t('admin.form.placeholders.internshipEducation', "Bachelor's degree or current student") : t('admin.form.placeholders.requiredEducation', "Bachelor's degree in Computer Science")} disabled={saving} />
+                </div>
+              </div>
+
+              <div className="form-grid">
+                <div className="form-group full">
                   <label htmlFor="requiredExperience">{t('admin.form.requiredExperience', 'Required Experience')}</label>
-                  <input id="requiredExperience" name="requiredExperience" value={form.requiredExperience} onChange={handleChange} className="form-input" placeholder={t('admin.form.placeholders.requiredExperience', '2+ years')} disabled={saving} />
+                  <input id="requiredExperience" name="requiredExperience" value={form.requiredExperience} onChange={handleChange} className="form-input" placeholder={isInternshipForm ? t('admin.form.placeholders.internshipExperience', 'Fresh Graduate / No prior experience required') : t('admin.form.placeholders.requiredExperience', '2+ years')} disabled={saving} />
                 </div>
               </div>
 
@@ -263,10 +296,22 @@ export default function VacancyFormPage() {
               </div>
 
               <div className="editor-actions">
+                {isEditing && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ color: '#dc2626', marginRight: 'auto' }}
+                    onClick={handleDelete}
+                    disabled={deleting || saving}
+                  >
+                    <Trash2 size={15} />
+                    {deleting ? 'Deleting…' : (isInternshipForm ? 'Delete Internship' : 'Delete Vacancy')}
+                  </button>
+                )}
                 <Link to={isInternshipForm ? '/internships' : '/vacancies'} className="btn btn-ghost">
                   {t('admin.form.cancel', 'Cancel')}
                 </Link>
-                <button type="submit" className="btn btn-primary" disabled={saving}>
+                <button type="submit" className="btn btn-primary" disabled={saving || deleting}>
                   <Save size={15} />
                   {saving ? t('admin.form.saving', 'Saving...') : isEditing ? (isInternshipForm ? t('admin.form.updateInternship', 'Update Internship') : t('admin.form.updateVacancy', 'Update Vacancy')) : (isInternshipForm ? t('admin.form.createInternship', 'Create Internship') : t('admin.form.createVacancy', 'Create Vacancy'))}
                 </button>

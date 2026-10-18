@@ -1,10 +1,20 @@
-import { IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class ResetPasswordDto {
+  @IsOptional()
+  @IsEmail({}, { message: 'Please provide a valid email address.' })
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{6}$/, { message: 'Verification code must be exactly 6 digits.' })
+  otp?: string;
+
+  @IsOptional()
   @IsString()
   @MinLength(32)
   @MaxLength(256)
-  token: string;
+  token?: string;
 
   @IsString()
   @MinLength(12, { message: 'Password must be at least 12 characters.' })

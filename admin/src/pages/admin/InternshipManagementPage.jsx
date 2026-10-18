@@ -4,10 +4,11 @@ import {
   Eye, Pencil, Plus, RefreshCw, Users, ChevronLeft, ChevronRight,
   Building2, Calendar, MapPin, TrendingUp, Clock, CheckCircle,
   XCircle, Briefcase, Download, Search, Filter, BarChart2,
-  Star, AlertCircle, ExternalLink
+  Star, AlertCircle, ExternalLink, Trash2
 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import BulkImportModal from '../../components/admin/BulkImportModal';
+import BulkActionBar from '../../components/common/BulkActionBar';
 import { vacanciesApi } from '../../services/vacanciesApi';
 import { bulkImportService } from '../../services/bulkImportService';
 import { API_BASE_URL } from '../../services/api';
@@ -41,16 +42,55 @@ function StatCard({ icon, label, value, sub, color = '#f27c22' }) {
   );
 }
 
+const SEEN_INTERNSHIP_APPLICANTS_KEY = 'gcode_seen_internship_applicants';
+
+function getSeenApplicantCounts() {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_INTERNSHIP_APPLICANTS_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function saveSeenApplicantCount(id, count) {
+  try {
+    const current = getSeenApplicantCounts();
+    current[id] = count;
+    localStorage.setItem(SEEN_INTERNSHIP_APPLICANTS_KEY, JSON.stringify(current));
+    window.dispatchEvent(new CustomEvent('gcode:seen_applicants_updated', { detail: { id, count } }));
+  } catch (err) {
+    console.error('Failed to save seen applicant count:', err);
+  }
+}
+
 /* ─── Internship Row Card ─────────────────────────────────────────────── */
-function InternshipCard({ internship, onViewApplicants, onEdit }) {
+function InternshipCard({
+  internship,
+  newApplicantCount = 0,
+  onViewApplicants,
+  onEdit,
+  onDelete,
+  deletingId,
+  isSelected,
+  onToggleSelect,
+}) {
   const isExpired = internship.deadline && new Date(internship.deadline) < new Date();
   const daysLeft = internship.deadline
     ? Math.max(0, Math.ceil((new Date(internship.deadline) - new Date()) / 86400000))
     : null;
 
   return (
-    <div className="im-card">
+    <div className={`im-card ${isSelected ? 'is-selected' : ''}`}>
       <div className="im-card__top">
+        <div style={{ display: 'flex', alignItems: 'center', paddingTop: 2 }}>
+          <input
+            type="checkbox"
+            checked={Boolean(isSelected)}
+            onChange={() => onToggleSelect(internship.id)}
+            aria-label={`Select ${internship.title}`}
+            style={{ cursor: 'pointer', width: 17, height: 17, accentColor: '#ff8a00' }}
+          />
+        </div>
         {internship.imageUrl && (
           <img
             src={internship.imageUrl}
@@ -112,14 +152,29 @@ function InternshipCard({ internship, onViewApplicants, onEdit }) {
         </button>
         <button
           className="btn btn-secondary btn-sm"
-          onClick={() => onViewApplicants(internship.id)}
+          onClick={() => onViewApplicants(internship.id, internship.applicantCount)}
           disabled={internship.status === 'draft'}
           title={internship.status === 'draft' ? 'Publish internship to view applicants' : ''}
+          style={{ position: 'relative' }}
         >
           <Eye size={14} /> View Applicants
-          {internship.applicantCount > 0 && (
-            <span className="im-applicant-count">{internship.applicantCount}</span>
+          {newApplicantCount > 0 && (
+            <span
+              className="im-applicant-count"
+              title={`${newApplicantCount} new applicant${newApplicantCount > 1 ? 's' : ''}`}
+            >
+              {newApplicantCount}
+            </span>
           )}
+        </button>
+        <button
+          className="btn btn-ghost btn-sm"
+          style={{ color: '#dc2626' }}
+          onClick={() => onDelete(internship.id, internship.title)}
+          disabled={deletingId === internship.id}
+          title="Delete internship"
+        >
+          <Trash2 size={14} /> {deletingId === internship.id ? 'Deleting…' : 'Delete'}
         </button>
       </div>
     </div>
@@ -140,6 +195,200 @@ export default function InternshipManagementPage() {
   const [showBulkImport, setShowBulkImport] = useState(false);
   const [viewMode, setViewMode] = useState('cards'); // 'cards' | 'table'
   const [activeTab, setActiveTab] = useState('internships'); // 'internships' | 'applications'
+  const [deletingId, setDeletingId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
+  const [seenApplicantCounts, setSeenApplicantCounts] = useState(getSeenApplicantCounts);
+
+  useEffect(() => {
+    const handler = () => {
+      setSeenApplicantCounts(getSeenApplicantCounts());
+    };
+    window.addEventListener('gcode:seen_applicants_updated', handler);
+    window.addEventListener('storage', handler);
+    window.addEventListener('focus', handler);
+    return () => {
+      window.removeEventListener('gcode:seen_applicants_updated', handler);
+      window.removeEventListener('storage', handler);
+      window.removeEventListener('focus', handler);
+    };
+  }, []);
+
+  const handleViewApplicants = (internshipId, totalCount) => {
+    saveSeenApplicantCount(internshipId, totalCount ?? 0);
+    setSeenApplicantCounts(prev => ({ ...prev, [internshipId]: totalCount ?? 0 }));
+    navigate(`/internships/${internshipId}/applicants`);
+  };
+
+  const getNewApplicantCount = (internship) => {
+    const total = internship.applicantCount || 0;
+    const seen = seenApplicantCounts[internship.id];
+    if (seen !== undefined) {
+      return Math.max(0, total - seen);
+    }
+    return total;
+  };
+
+  const handleToggleSelect = (id) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const handleSelectAllVisible = (e) => {
+    if (e.target.checked) {
+      const next = new Set(selectedIds);
+      paginated.forEach(item => next.add(item.id));
+      setSelectedIds(next);
+    } else {
+      const next = new Set(selectedIds);
+      paginated.forEach(item => next.delete(item.id));
+      setSelectedIds(next);
+    }
+  };
+
+  const handleSelectAllMatching = () => {
+    const next = new Set(selectedIds);
+    filtered.forEach(item => next.add(item.id));
+    setSelectedIds(next);
+  };
+
+  const handleBulkDelete = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${count} selected internship ${count === 1 ? 'programme' : 'programmes'}? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => vacanciesApi.deleteVacancy(id)));
+      setInternships(prev => prev.filter(item => !selectedIds.has(item.id)));
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error deleting selected items: ' + (err.message || 'Unknown error'));
+      await loadInternships();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkPublish = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => vacanciesApi.publishVacancy(id)));
+      setInternships(prev =>
+        prev.map(item => selectedIds.has(item.id) ? { ...item, status: 'published' } : item)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error publishing selected items: ' + (err.message || 'Unknown error'));
+      await loadInternships();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkDraft = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => vacanciesApi.setDraftVacancy(id)));
+      setInternships(prev =>
+        prev.map(item => selectedIds.has(item.id) ? { ...item, status: 'draft' } : item)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error updating selected items to draft: ' + (err.message || 'Unknown error'));
+      await loadInternships();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkClose = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => vacanciesApi.closeVacancy(id)));
+      setInternships(prev =>
+        prev.map(item => selectedIds.has(item.id) ? { ...item, status: 'closed' } : item)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error closing selected items: ' + (err.message || 'Unknown error'));
+      await loadInternships();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkExport = () => {
+    const itemsToExport = internships.filter(item => selectedIds.has(item.id));
+    if (itemsToExport.length === 0) return;
+    const header = ['Title', 'Department', 'Location', 'Status', 'Deadline', 'Applicants', 'Created At'];
+    const csv = [
+      header.join(','),
+      ...itemsToExport.map(i => [
+        `"${(i.title || '').replace(/"/g, '""')}"`,
+        `"${(i.department || '').replace(/"/g, '""')}"`,
+        `"${(i.location || '').replace(/"/g, '""')}"`,
+        `"${(i.status || '').replace(/"/g, '""')}"`,
+        `"${(i.deadline || '').replace(/"/g, '""')}"`,
+        i.applicantCount || 0,
+        `"${(i.createdAt || '').replace(/"/g, '""')}"`,
+      ].join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `internships-selected-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDelete = async (id, title) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${title || 'this internship'}"? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setDeletingId(id);
+    try {
+      await vacanciesApi.deleteVacancy(id);
+      setInternships(prev => prev.filter(item => item.id !== id));
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    } catch (err) {
+      alert('Failed to delete internship: ' + (err.message || 'Unknown error'));
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   /* applications tab state */
   const [applications, setApplications] = useState([]);
@@ -149,6 +398,104 @@ export default function InternshipManagementPage() {
   const [appStatusFilter, setAppStatusFilter] = useState('all');
   const [appsPage, setAppsPage] = useState(1);
   const APPS_PER_PAGE = 8;
+  const [selectedAppIds, setSelectedAppIds] = useState(new Set());
+  const [bulkAppLoading, setBulkAppLoading] = useState(false);
+
+  const handleToggleAppSelect = (id) => {
+    setSelectedAppIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSelectAllAppsVisible = (e) => {
+    if (e.target.checked) {
+      const next = new Set(selectedAppIds);
+      paginatedApps.forEach(item => next.add(item.id));
+      setSelectedAppIds(next);
+    } else {
+      const next = new Set(selectedAppIds);
+      paginatedApps.forEach(item => next.delete(item.id));
+      setSelectedAppIds(next);
+    }
+  };
+
+  const handleSelectAllAppsMatching = () => {
+    const next = new Set(selectedAppIds);
+    filteredApps.forEach(item => next.add(item.id));
+    setSelectedAppIds(next);
+  };
+
+  const handleBulkAppStatus = async (newStatus) => {
+    const count = selectedAppIds.size;
+    if (count === 0) return;
+
+    setBulkAppLoading(true);
+    try {
+      const ids = Array.from(selectedAppIds);
+      await Promise.all(ids.map(id => vacanciesApi.updateApplicantStatus(id, newStatus)));
+      setApplications(prev =>
+        prev.map(app => selectedAppIds.has(app.id) ? { ...app, status: newStatus } : app)
+      );
+      setSelectedAppIds(new Set());
+    } catch (err) {
+      alert('Error updating application status: ' + (err.message || 'Unknown error'));
+      await loadApplications();
+    } finally {
+      setBulkAppLoading(false);
+    }
+  };
+
+  const handleBulkAppExportCSV = () => {
+    const rows = applications.filter(a => selectedAppIds.has(a.id));
+    if (rows.length === 0) return;
+    const header = ['Name', 'Email', 'Phone', 'Internship', 'Status', 'Applied Date', 'CV URL'];
+    const csv = [
+      header.join(','),
+      ...rows.map(a => [
+        `"${(a.user?.fullName || '').replace(/"/g, '""')}"`,
+        `"${(a.user?.email || '').replace(/"/g, '""')}"`,
+        `"${(a.user?.profile?.phone || '').replace(/"/g, '""')}"`,
+        `"${(a.vacancy?.title || '').replace(/"/g, '""')}"`,
+        `"${(a.status || '').replace(/"/g, '""')}"`,
+        `"${(a.appliedAt || a.createdAt || '').replace(/"/g, '""')}"`,
+        `"${(a.cvUrl || '').replace(/"/g, '""')}"`,
+      ].join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `applications-selected-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleBulkAppDelete = async () => {
+    const count = selectedAppIds.size;
+    if (count === 0) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${count} selected application${count === 1 ? '' : 's'}? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setBulkAppLoading(true);
+    try {
+      const ids = Array.from(selectedAppIds);
+      await Promise.all(ids.map(id => vacanciesApi.deleteApplicant(id)));
+      setApplications(prev => prev.filter(app => !selectedAppIds.has(app.id)));
+      setSelectedAppIds(new Set());
+    } catch (err) {
+      alert('Error deleting applications: ' + (err.message || 'Unknown error'));
+      await loadApplications();
+    } finally {
+      setBulkAppLoading(false);
+    }
+  };
 
   const loadInternships = async () => {
     try {
@@ -383,6 +730,64 @@ export default function InternshipManagementPage() {
               {totalPages > 1 && <span> · {t('admin.internships.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}
             </p>
 
+            {/* Selection notification banner for paginated lists */}
+            {paginated.length > 0 && paginated.every(item => selectedIds.has(item.id)) && filtered.length > paginated.length && (
+              <div style={{
+                backgroundColor: '#fff7ed',
+                border: '1px solid #fed7aa',
+                color: '#9a3412',
+                padding: '8px 16px',
+                borderRadius: 8,
+                fontSize: '0.84rem',
+                marginBottom: 14,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}>
+                <span>
+                  {selectedIds.size >= filtered.length ? (
+                    <>All <strong>{filtered.length}</strong> matching programmes are selected.</>
+                  ) : (
+                    <>All <strong>{paginated.length}</strong> programmes on this page are selected.</>
+                  )}
+                </span>
+                {selectedIds.size < filtered.length ? (
+                  <button
+                    type="button"
+                    onClick={handleSelectAllMatching}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#ea580c',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                      padding: 0,
+                    }}
+                  >
+                    Select all {filtered.length} matching programmes
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds(new Set())}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#ea580c',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                      padding: 0,
+                    }}
+                  >
+                    Clear selection
+                  </button>
+                )}
+              </div>
+            )}
+
             {loading ? (
               <div className="im-loading"><div className="spinner" /> {t('admin.internships.loading', 'Loading internships…')}</div>
             ) : paginated.length === 0 ? (
@@ -397,8 +802,13 @@ export default function InternshipManagementPage() {
                   <InternshipCard
                     key={internship.id}
                     internship={internship}
-                    onEdit={id => navigate(`/internships/${id}/edit`)}
-                    onViewApplicants={id => navigate(`/internships/${id}/applicants`)}
+                    newApplicantCount={getNewApplicantCount(internship)}
+                    onEdit={id => navigate(`/internships/${id}/edit`, { state: { isInternship: true, from: '/internships' } })}
+                    onViewApplicants={(id, total) => handleViewApplicants(id, total)}
+                    onDelete={handleDelete}
+                    deletingId={deletingId}
+                    isSelected={selectedIds.has(internship.id)}
+                    onToggleSelect={handleToggleSelect}
                   />
                 ))}
               </div>
@@ -408,6 +818,15 @@ export default function InternshipManagementPage() {
                 <table className="admin-course-table">
                   <thead className="admin-course-table-head">
                     <tr>
+                      <th style={{ width: 42, textAlign: 'center' }}>
+                        <input
+                          type="checkbox"
+                          checked={paginated.length > 0 && paginated.every(item => selectedIds.has(item.id))}
+                          onChange={handleSelectAllVisible}
+                          aria-label="Select all on this page"
+                          style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                        />
+                      </th>
                       <th>{t('admin.internships.table.programme', 'Programme')}</th>
                       <th>{t('admin.internships.table.department', 'Department')}</th>
                       <th>{t('admin.internships.table.location', 'Location')}</th>
@@ -418,52 +837,151 @@ export default function InternshipManagementPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {paginated.map(internship => (
-                      <tr key={internship.id}>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            {internship.imageUrl && (
-                              <img src={internship.imageUrl} alt={internship.title}
-                                style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 8, border: '1px solid #e2e8f0' }}
-                                onError={e => { e.target.style.display = 'none'; }}
-                              />
-                            )}
-                            <div>
-                              <strong style={{ color: '#030359' }}>{internship.title}</strong>
+                    {paginated.map(internship => {
+                      const isSelected = selectedIds.has(internship.id);
+                      return (
+                        <tr
+                          key={internship.id}
+                          style={{
+                            background: isSelected ? 'rgba(255, 138, 0, 0.06)' : undefined,
+                            transition: 'background 0.15s ease',
+                          }}
+                        >
+                          <td style={{ textAlign: 'center' }}>
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => handleToggleSelect(internship.id)}
+                              aria-label={`Select ${internship.title}`}
+                              style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                            />
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                              {internship.imageUrl && (
+                                <img src={internship.imageUrl} alt={internship.title}
+                                  style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 8, border: '1px solid #e2e8f0' }}
+                                  onError={e => { e.target.style.display = 'none'; }}
+                                />
+                              )}
+                              <div>
+                                <strong style={{ color: '#030359' }}>{internship.title}</strong>
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                        <td>{internship.department || '—'}</td>
-                        <td>{internship.location || '—'}</td>
-                        <td>
-                          {internship.deadline ? (
-                            <span style={{ color: new Date(internship.deadline) < new Date() ? '#dc2626' : 'inherit' }}>
-                              {formatDate(internship.deadline)}
+                          </td>
+                          <td>{internship.department || '—'}</td>
+                          <td>{internship.location || '—'}</td>
+                          <td>
+                            {internship.deadline ? (
+                              <span style={{ color: new Date(internship.deadline) < new Date() ? '#dc2626' : 'inherit' }}>
+                                {formatDate(internship.deadline)}
+                              </span>
+                            ) : '—'}
+                          </td>
+                          <td>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                              <Users size={14} color="#f27c22" /> {internship.applicantCount || 0}
                             </span>
-                          ) : '—'}
-                        </td>
-                        <td>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                            <Users size={14} color="#f27c22" /> {internship.applicantCount || 0}
-                          </span>
-                        </td>
-                        <td><StatusBadge status={internship.status} /></td>
-                        <td>
-                          <div style={{ display: 'flex', gap: 8 }}>
-                            <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/internships/${internship.id}/edit`)}>
-                              <Pencil size={14} /> {t('admin.internships.actions.edit', 'Edit')}
-                            </button>
-                            <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/internships/${internship.id}/applicants`)}>
-                              <Eye size={14} /> {t('admin.internships.table.applicants', 'Applicants')}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td><StatusBadge status={internship.status} /></td>
+                          <td>
+                            <div style={{ display: 'flex', gap: 8 }}>
+                              <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/internships/${internship.id}/edit`, { state: { isInternship: true, from: '/internships' } })}>
+                                <Pencil size={14} /> {t('admin.internships.actions.edit', 'Edit')}
+                              </button>
+                              {(() => {
+                                const newCount = getNewApplicantCount(internship);
+                                return (
+                                  <button
+                                    className="btn btn-secondary btn-sm"
+                                    onClick={() => handleViewApplicants(internship.id, internship.applicantCount)}
+                                    style={{ position: 'relative' }}
+                                  >
+                                    <Eye size={14} /> {t('admin.internships.table.applicants', 'Applicants')}
+                                    {newCount > 0 && (
+                                      <span
+                                        className="im-applicant-count"
+                                        title={`${newCount} new applicant${newCount > 1 ? 's' : ''}`}
+                                      >
+                                        {newCount}
+                                      </span>
+                                    )}
+                                  </button>
+                                );
+                              })()}
+                              <button
+                                className="btn btn-ghost btn-sm"
+                                style={{ color: '#dc2626' }}
+                                onClick={() => handleDelete(internship.id, internship.title)}
+                                disabled={deletingId === internship.id}
+                                title="Delete"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             )}
+
+            {/* Floating Bulk Action Bar */}
+            <BulkActionBar
+              selectedCount={selectedIds.size}
+              singularLabel="programme"
+              pluralLabel="programmes"
+              onClear={() => setSelectedIds(new Set())}
+              loading={bulkActionLoading}
+            >
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--success"
+                onClick={handleBulkPublish}
+                disabled={bulkActionLoading}
+                title="Publish selected programmes"
+              >
+                <CheckCircle size={14} /> Publish
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--secondary"
+                onClick={handleBulkDraft}
+                disabled={bulkActionLoading}
+                title="Move selected to Draft"
+              >
+                <Clock size={14} /> Draft
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--secondary"
+                onClick={handleBulkClose}
+                disabled={bulkActionLoading}
+                title="Close selected programmes"
+              >
+                <XCircle size={14} /> Close
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--secondary"
+                onClick={handleBulkExport}
+                disabled={bulkActionLoading}
+                title="Export selected programmes to CSV"
+              >
+                <Download size={14} /> Export CSV
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--danger"
+                onClick={handleBulkDelete}
+                disabled={bulkActionLoading}
+                title="Delete selected programmes"
+              >
+                <Trash2 size={14} /> {bulkActionLoading ? 'Deleting…' : 'Delete Selected'}
+              </button>
+            </BulkActionBar>
 
             {/* Pagination */}
             {totalPages > 1 && (
@@ -523,6 +1041,64 @@ export default function InternshipManagementPage() {
               <strong>{t('admin.internships.appsShowing', { count: filteredApps.length, defaultValue: `${filteredApps.length} applications found` })}</strong>
             </p>
 
+            {/* Selection notification banner for paginated applications */}
+            {paginatedApps.length > 0 && paginatedApps.every(a => selectedAppIds.has(a.id)) && filteredApps.length > paginatedApps.length && (
+              <div style={{
+                backgroundColor: '#fff7ed',
+                border: '1px solid #fed7aa',
+                color: '#9a3412',
+                padding: '8px 16px',
+                borderRadius: 8,
+                fontSize: '0.84rem',
+                marginBottom: 14,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}>
+                <span>
+                  {selectedAppIds.size >= filteredApps.length ? (
+                    <>All <strong>{filteredApps.length}</strong> matching applications are selected.</>
+                  ) : (
+                    <>All <strong>{paginatedApps.length}</strong> applications on this page are selected.</>
+                  )}
+                </span>
+                {selectedAppIds.size < filteredApps.length ? (
+                  <button
+                    type="button"
+                    onClick={handleSelectAllAppsMatching}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#ea580c',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                      padding: 0,
+                    }}
+                  >
+                    Select all {filteredApps.length} matching applications
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAppIds(new Set())}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#ea580c',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                      padding: 0,
+                    }}
+                  >
+                    Clear selection
+                  </button>
+                )}
+              </div>
+            )}
+
             {appsLoading ? (
               <div className="im-loading"><div className="spinner" /> {t('admin.internships.appsLoading', 'Loading applications…')}</div>
             ) : paginatedApps.length === 0 ? (
@@ -540,6 +1116,15 @@ export default function InternshipManagementPage() {
                 <table className="admin-course-table">
                   <thead className="admin-course-table-head">
                     <tr>
+                      <th style={{ width: 42, textAlign: 'center' }}>
+                        <input
+                          type="checkbox"
+                          checked={paginatedApps.length > 0 && paginatedApps.every(a => selectedAppIds.has(a.id))}
+                          onChange={handleSelectAllAppsVisible}
+                          aria-label="Select all applications on this page"
+                          style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                        />
+                      </th>
                       <th>{t('admin.internships.appTable.applicant', 'Applicant')}</th>
                       <th>{t('admin.internships.appTable.internship', 'Internship')}</th>
                       <th>{t('admin.internships.appTable.applied', 'Applied')}</th>
@@ -549,6 +1134,7 @@ export default function InternshipManagementPage() {
                   </thead>
                   <tbody>
                     {paginatedApps.map(app => {
+                      const isAppSelected = selectedAppIds.has(app.id);
                       const name  = app.user?.fullName || app.user?.email || 'Applicant';
                       const email = app.user?.email || '';
                       const phone = app.user?.profile?.phone || '';
@@ -556,7 +1142,22 @@ export default function InternshipManagementPage() {
                       const appliedAt = app.appliedAt || app.createdAt;
                       const hasCv = app.cvUrl && app.cvUrl !== '';
                       return (
-                        <tr key={app.id}>
+                        <tr
+                          key={app.id}
+                          style={{
+                            background: isAppSelected ? 'rgba(255, 138, 0, 0.06)' : undefined,
+                            transition: 'background 0.15s ease',
+                          }}
+                        >
+                          <td style={{ textAlign: 'center' }}>
+                            <input
+                              type="checkbox"
+                              checked={isAppSelected}
+                              onChange={() => handleToggleAppSelect(app.id)}
+                              aria-label={`Select ${name}`}
+                              style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                            />
+                          </td>
                           <td>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <div className="im-avatar">
@@ -616,6 +1217,70 @@ export default function InternshipManagementPage() {
                 </table>
               </div>
             )}
+
+            {/* Applications Floating Bulk Action Bar */}
+            <BulkActionBar
+              selectedCount={selectedAppIds.size}
+              singularLabel="application"
+              pluralLabel="applications"
+              onClear={() => setSelectedAppIds(new Set())}
+              loading={bulkAppLoading}
+            >
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--secondary"
+                onClick={() => handleBulkAppStatus('under_review')}
+                disabled={bulkAppLoading}
+                title="Mark selected as Under Review"
+              >
+                Under Review
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--success"
+                onClick={() => handleBulkAppStatus('shortlisted')}
+                disabled={bulkAppLoading}
+                title="Shortlist selected applicants"
+              >
+                Shortlist
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--warning"
+                onClick={() => handleBulkAppStatus('rejected')}
+                disabled={bulkAppLoading}
+                title="Reject selected applicants"
+              >
+                Reject
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--success"
+                onClick={() => handleBulkAppStatus('hired')}
+                disabled={bulkAppLoading}
+                title="Mark selected applicants as Hired"
+              >
+                Mark Hired
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--secondary"
+                onClick={handleBulkAppExportCSV}
+                disabled={bulkAppLoading}
+                title="Export selected applications to CSV"
+              >
+                <Download size={14} /> Export CSV
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--danger"
+                onClick={handleBulkAppDelete}
+                disabled={bulkAppLoading}
+                title="Delete selected applications"
+              >
+                <Trash2 size={14} /> {bulkAppLoading ? 'Deleting…' : 'Delete Selected'}
+              </button>
+            </BulkActionBar>
 
             {/* App Pagination */}
             {totalAppsPages > 1 && (
@@ -863,17 +1528,34 @@ export default function InternshipManagementPage() {
 
         .im-card__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
         .im-applicant-count {
+          position: absolute;
+          top: -8px;
+          right: -8px;
           display: inline-flex;
           min-width: 20px;
           height: 20px;
           padding: 0 5px;
           border-radius: 999px;
-          background: #f27c22;
+          background: #ef4444;
           color: white;
-          font-size: 0.7rem;
+          font-size: 0.68rem;
           font-weight: 800;
           align-items: center;
           justify-content: center;
+          border: 2px solid #ffffff;
+          box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+          line-height: 1;
+          z-index: 2;
+          animation: im-badge-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes im-badge-pulse {
+          0%, 100% {
+            transform: scale(1);
+          }
+          50% {
+            transform: scale(1.15);
+          }
         }
 
         /* Avatar */
@@ -975,6 +1657,104 @@ export default function InternshipManagementPage() {
         }
         .im-page-num.active { background: #030359; color: white; border-color: #030359; }
         .im-page-num:not(.active):hover { background: #f8fafc; border-color: #f27c22; }
+
+        /* Selected Card State */
+        .im-card.is-selected {
+          border-color: #ff8a00 !important;
+          box-shadow: 0 0 0 2px rgba(255, 138, 0, 0.25) !important;
+          background: #fffdfa;
+        }
+
+        /* Floating Bulk Action Bar */
+        .im-bulk-bar {
+          position: sticky;
+          bottom: 24px;
+          margin: 20px auto 0;
+          max-width: 820px;
+          background: #030359;
+          color: #ffffff;
+          border-radius: 14px;
+          padding: 12px 20px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          box-shadow: 0 12px 36px rgba(3, 3, 89, 0.35);
+          z-index: 50;
+          animation: imSlideUp 0.22s ease-out;
+        }
+        @keyframes imSlideUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        .im-bulk-count {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 0.88rem;
+          font-weight: 700;
+        }
+        .im-bulk-badge {
+          background: #ff8a00;
+          color: #ffffff;
+          padding: 3px 9px;
+          border-radius: 999px;
+          font-size: 0.76rem;
+          font-weight: 800;
+        }
+        .im-bulk-actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .im-bulk-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 14px;
+          border-radius: 8px;
+          font-size: 0.82rem;
+          font-weight: 700;
+          cursor: pointer;
+          border: none;
+          transition: all 0.15s ease;
+        }
+        .im-bulk-btn:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+        .im-bulk-btn--publish {
+          background: #16a34a;
+          color: #ffffff;
+        }
+        .im-bulk-btn--publish:hover:not(:disabled) {
+          background: #15803d;
+        }
+        .im-bulk-btn--close {
+          background: rgba(255, 255, 255, 0.15);
+          color: #ffffff;
+          border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .im-bulk-btn--close:hover:not(:disabled) {
+          background: rgba(255, 255, 255, 0.25);
+        }
+        .im-bulk-btn--delete {
+          background: #dc2626;
+          color: #ffffff;
+        }
+        .im-bulk-btn--delete:hover:not(:disabled) {
+          background: #b91c1c;
+        }
+        .im-bulk-btn--clear {
+          background: transparent;
+          color: #94a3b8;
+          text-decoration: underline;
+          padding: 6px 10px;
+        }
+        .im-bulk-btn--clear:hover:not(:disabled) {
+          color: #ffffff;
+        }
       `}</style>
     </div>
   );

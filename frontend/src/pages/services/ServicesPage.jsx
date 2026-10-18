@@ -161,7 +161,28 @@ export default function ServicesPage() {
               const label = isConsultation ? 'Consultancy' : 'Training';
               return (
                 <Link key={`${item.itemType}-${item.id}`} to={href} style={{ textDecoration: 'none', display: 'flex' }}>
-                  <div className="card" style={{ padding: '28px', width: '100%', display: 'flex', flexDirection: 'column' }}>
+                  <div className="card" style={{ 
+                    padding: '28px', 
+                    width: '100%', 
+                    display: 'flex', 
+                    flexDirection: 'column',
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                    cursor: 'pointer',
+                    borderRadius: '16px',
+                    background: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 4px 16px rgba(3, 3, 89, 0.06)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-6px)';
+                    e.currentTarget.style.boxShadow = '0 16px 32px rgba(3, 3, 89, 0.12)';
+                    e.currentTarget.style.borderColor = 'rgba(242, 124, 34, 0.35)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = '0 4px 16px rgba(3, 3, 89, 0.06)';
+                    e.currentTarget.style.borderColor = '#e2e8f0';
+                  }}>
                     {/* Service Image */}
                     {item.imageUrl && (
                       <div style={{ 
@@ -195,33 +216,37 @@ export default function ServicesPage() {
                     <span className="badge badge-slate" style={{ marginBottom: 14, alignSelf: 'flex-start' }}>
                       {isConsultation && item.category ? item.category : t(`services.labels.${label}`, label)}
                     </span>
-                    <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--purple-300)', marginBottom: 10, lineHeight: 1.3 }}>
+                    <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', fontWeight: 700, color: 'var(--brand-primary, #030359)', marginBottom: 10, lineHeight: 1.35 }}>
                       {item.title}
                     </h3>
-                    <p style={{ color: '#94a3b8', fontSize: '0.875rem', lineHeight: 1.7, flex: 1, marginBottom: 20 }}>
+                    <p style={{ color: '#64748b', fontSize: '0.875rem', lineHeight: 1.7, flex: 1, marginBottom: 20 }}>
                       {item.description}
                     </p>
                     {isConsultation ? (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
-                        <span style={{ padding: '3px 10px', background: 'rgba(242,124,34,0.10)', borderRadius: 100, fontSize: '0.72rem', color: '#c65b0d', fontWeight: 600 }}>
+                        <span style={{ padding: '4px 10px', background: 'rgba(242,124,34,0.10)', borderRadius: 100, fontSize: '0.74rem', color: '#c65b0d', fontWeight: 600 }}>
                           {item.duration || '60 minutes'}
                         </span>
-                        {item.consultant && <span style={{ padding: '3px 10px', background: 'rgba(3,3,89,0.06)', borderRadius: 100, fontSize: '0.72rem', color: '#030359', fontWeight: 500 }}>{item.consultant}</span>}
+                        {item.consultant && <span style={{ padding: '4px 10px', background: 'rgba(3,3,89,0.06)', borderRadius: 100, fontSize: '0.74rem', color: '#030359', fontWeight: 500 }}>{item.consultant}</span>}
                       </div>
                     ) : (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
                         {(item.tags || []).map(t => (
-                          <span key={t} style={{ padding: '3px 10px', background: 'rgba(255,255,255,0.07)', borderRadius: 100, fontSize: '0.72rem', color: '#cbd5e1', fontWeight: 500 }}>{t}</span>
+                          <span key={t} style={{ padding: '4px 10px', background: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: 100, fontSize: '0.74rem', color: '#475569', fontWeight: 500 }}>{t}</span>
                         ))}
                       </div>
                     )}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 18, borderTop: '1px solid #f1f5f9', marginTop: 'auto' }}>
                       <div>
-                        <div style={{ fontWeight: 700, color: '#a78bfa', fontSize: '0.95rem' }}>{isConsultation ? t('services.expertGuidance', 'Expert guidance') : item.price}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{isConsultation ? t('services.duration', { duration: item.duration || '60 minutes', defaultValue: `Duration: ${item.duration || '60 minutes'}` }) : item.duration}</div>
+                        <div style={{ fontWeight: 700, color: 'var(--brand-primary, #030359)', fontSize: '0.98rem' }}>{isConsultation ? t('services.expertGuidance', 'Expert guidance') : item.price}</div>
+                        {item.duration && item.duration !== '—' && (
+                          <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 2 }}>
+                            {isConsultation ? t('services.duration', { duration: item.duration || '60 minutes', defaultValue: `Duration: ${item.duration || '60 minutes'}` }) : item.duration}
+                          </div>
+                        )}
                       </div>
-                      <span style={{ color: '#f27c22', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
-                        {isConsultation ? t('services.viewConsultancy', 'View consultancy') : t('services.enquire', 'Enquire')} <ArrowRight size={13} />
+                      <span className="card-enquire-btn">
+                        {isConsultation ? t('services.viewConsultancy', 'View consultancy') : t('services.enquire', 'Enquire')} <ArrowRight size={14} strokeWidth={2.2} />
                       </span>
                     </div>
                   </div>

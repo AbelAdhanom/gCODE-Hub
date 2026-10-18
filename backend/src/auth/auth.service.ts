@@ -12,8 +12,9 @@ import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { EmailService } from '../notifications/email.service';
-import { createHash, randomBytes } from 'crypto';
+import { createHash, randomBytes, randomInt } from 'crypto';
 import { UpdateAdminCredentialsDto } from './dto/update-admin-credentials.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -104,6 +105,18 @@ export class AuthService {
       data: { lastLoginAt: new Date(), failedLoginAttempts: 0 },
     });
 
+    try {
+      await this.db.auditLog.create({
+        data: {
+          userId: user.id,
+          action: 'login',
+          entity: 'User',
+          entityId: user.id,
+          changes: { email: user.email, role: user.role?.name, method: 'password' },
+        },
+      });
+    } catch {}
+
     const token = this.signToken(user);
     return { user: this.formatUser(user), token };
   }
@@ -185,11 +198,32 @@ export class AuthService {
       data: { lastLoginAt: new Date(), failedLoginAttempts: 0 },
     });
 
+    try {
+      await this.db.auditLog.create({
+        data: {
+          userId: user.id,
+          action: 'login',
+          entity: 'User',
+          entityId: user.id,
+          changes: { email: user.email, role: user.role?.name, method: 'google' },
+        },
+      });
+    } catch {}
+
     return { user: this.formatUser(user), token: this.signToken(user) };
   }
 
   async forgotPassword(emailAddress: string, portal: 'admin' | 'public' = 'public') {
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS || !process.env.SMTP_FROM) {
+    const isDev = process.env.NODE_ENV !== 'production';
+    const isSmtpConfigured = Boolean(
+      process.env.SMTP_HOST &&
+      process.env.SMTP_USER &&
+      process.env.SMTP_PASS &&
+      process.env.SMTP_FROM &&
+      process.env.SMTP_HOST !== 'localhost'
+    );
+
+    if (!isSmtpConfigured && !isDev) {
       throw new ServiceUnavailableException('Password reset email is not configured. Configure the SMTP settings first.');
     }
 
@@ -200,44 +234,100 @@ export class AuthService {
     });
 
     if (!user) {
-      return { message: 'If an account exists for that email, a password reset link will be sent.' };
+      return { message: 'If an account exists for that email, a 6-digit verification code has been sent.' };
     }
 
-    const rawToken = randomBytes(32).toString('hex');
-    const tokenHash = createHash('sha256').update(rawToken).digest('hex');
+    // Generate secure 6-digit numeric OTP (100000 - 999999)
+    const otp = randomInt(100000, 1000000).toString();
+    const tokenHash = createHash('sha256').update(`${user.id}:${otp}`).digest('hex');
+
+    // Invalidate existing unused tokens for this user
+    await this.db.passwordResetToken.deleteMany({
+      where: { userId: user.id },
+    });
+
     const resetToken = await this.db.passwordResetToken.create({
       data: {
         userId: user.id,
         tokenHash,
-        expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes
       },
     });
-    const appUrl = portal === 'admin'
-      ? process.env.ADMIN_APP_URL || 'http://localhost:5174'
-      : process.env.PUBLIC_APP_URL || 'http://localhost:5173';
-    const resetUrl = `${appUrl.replace(/\/+$/, '')}/reset-password?token=${encodeURIComponent(rawToken)}`;
 
     try {
-      await this.emailService.sendPasswordResetEmail(user.email, resetUrl);
+      await this.emailService.sendPasswordResetOtpEmail(user.email, otp);
     } catch (error) {
       await this.db.passwordResetToken.delete({ where: { id: resetToken.id } });
       throw new ServiceUnavailableException(
-        error instanceof Error ? error.message : 'Could not send password reset email.',
+        error instanceof Error ? error.message : 'Could not send verification email.',
       );
     }
 
-    return { message: 'If an account exists for that email, a password reset link will be sent.' };
+    return { message: 'If an account exists for that email, a 6-digit verification code has been sent.' };
   }
 
-  async resetPassword(rawToken: string, newPassword: string) {
-    const tokenHash = createHash('sha256').update(rawToken).digest('hex');
-    const resetToken = await this.db.passwordResetToken.findFirst({
-      where: { tokenHash, usedAt: null, expiresAt: { gt: new Date() } },
-      select: { id: true, userId: true },
-    });
+  async resetPassword(
+    tokenOrDto: string | ResetPasswordDto,
+    optionalPassword?: string,
+  ) {
+    let email: string | undefined;
+    let otp: string | undefined;
+    let token: string | undefined;
+    let newPassword = '';
 
-    if (!resetToken) {
-      throw new UnauthorizedException('This password reset link is invalid or has expired.');
+    if (typeof tokenOrDto === 'string') {
+      token = tokenOrDto;
+      newPassword = optionalPassword || '';
+    } else {
+      email = tokenOrDto.email;
+      otp = tokenOrDto.otp;
+      token = tokenOrDto.token;
+      newPassword = tokenOrDto.password;
+    }
+
+    if (!newPassword) {
+      throw new BadRequestException('A new password is required.');
+    }
+
+    let resetToken: { id: string; userId: string } | null = null;
+
+    if (otp && email) {
+      const normalizedEmail = email.trim().toLowerCase();
+      const user = await this.db.user.findUnique({
+        where: { email: normalizedEmail },
+        select: { id: true },
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('Invalid email or verification code.');
+      }
+
+      const tokenHash = createHash('sha256').update(`${user.id}:${otp.trim()}`).digest('hex');
+      resetToken = await this.db.passwordResetToken.findFirst({
+        where: {
+          userId: user.id,
+          tokenHash,
+          usedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        select: { id: true, userId: true },
+      });
+
+      if (!resetToken) {
+        throw new UnauthorizedException('Invalid or expired 6-digit verification code.');
+      }
+    } else if (token) {
+      const tokenHash = createHash('sha256').update(token).digest('hex');
+      resetToken = await this.db.passwordResetToken.findFirst({
+        where: { tokenHash, usedAt: null, expiresAt: { gt: new Date() } },
+        select: { id: true, userId: true },
+      });
+
+      if (!resetToken) {
+        throw new UnauthorizedException('This password reset link is invalid or has expired.');
+      }
+    } else {
+      throw new BadRequestException('Provide either your email and 6-digit verification code, or a reset token.');
     }
 
     const passwordHash = await bcrypt.hash(newPassword, 12);

@@ -75,7 +75,7 @@ export default function GoogleSignInButton({ onSuccess, onError, disabled = fals
     return (
       <button
         type="button"
-        className="btn btn-secondary"
+        className="btn btn-secondary auth-google-btn"
         style={{ width: '100%', justifyContent: 'center' }}
         disabled={disabled}
         onClick={() => onError(t('auth.errors.googleNotConfigured'))}
@@ -85,5 +85,11 @@ export default function GoogleSignInButton({ onSuccess, onError, disabled = fals
     );
   }
 
-  return <div ref={containerRef} aria-busy={busy || disabled} />;
+  return (
+    <div
+      ref={containerRef}
+      style={{ width: '100%', display: 'flex', justifyContent: 'center', minHeight: 44 }}
+      aria-busy={busy || disabled}
+    />
+  );
 }

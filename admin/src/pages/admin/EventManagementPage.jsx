@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Edit3, Eye, Plus, RefreshCw, Search, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  CalendarDays, Edit3, Eye, Plus, RefreshCw, Search, Trash2,
+  Image as ImageIcon, ChevronLeft, ChevronRight, CheckCircle, Clock, XCircle, Download
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
+import BulkActionBar from '../../components/common/BulkActionBar';
 import { eventsApi } from '../../services/eventsApi';
 import { useTranslation } from 'react-i18next';
 
@@ -36,6 +40,8 @@ export default function EventManagementPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
 
   const load = async () => {
     try {
@@ -67,8 +73,150 @@ export default function EventManagementPage() {
 
   const remove = async (id) => {
     if (!window.confirm('Delete this event? This action cannot be undone.')) return;
-    try { await eventsApi.delete(id); setItems((current) => current.filter((item) => item.id !== id)); }
+    try {
+      await eventsApi.delete(id);
+      setItems((current) => current.filter((item) => item.id !== id));
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    }
     catch (err) { setError(err.message || 'Unable to delete the event.'); }
+  };
+
+  const handleToggleSelect = (id) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSelectAllVisible = (e) => {
+    if (e.target.checked) {
+      const next = new Set(selectedIds);
+      paginatedItems.forEach(item => next.add(item.id));
+      setSelectedIds(next);
+    } else {
+      const next = new Set(selectedIds);
+      paginatedItems.forEach(item => next.delete(item.id));
+      setSelectedIds(next);
+    }
+  };
+
+  const handleSelectAllMatching = () => {
+    const next = new Set(selectedIds);
+    filtered.forEach(item => next.add(item.id));
+    setSelectedIds(next);
+  };
+
+  const handleBulkPublish = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => eventsApi.update(id, { isPublished: true, status: 'published' })));
+      setItems(prev =>
+        prev.map(item => selectedIds.has(item.id) ? { ...item, status: 'published' } : item)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error publishing selected events: ' + (err.message || 'Unknown error'));
+      await load();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkDraft = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => eventsApi.update(id, { isPublished: false, status: 'draft' })));
+      setItems(prev =>
+        prev.map(item => selectedIds.has(item.id) ? { ...item, status: 'draft' } : item)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error setting selected events to draft: ' + (err.message || 'Unknown error'));
+      await load();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkCancel = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => eventsApi.update(id, { isPublished: false, status: 'cancelled' })));
+      setItems(prev =>
+        prev.map(item => selectedIds.has(item.id) ? { ...item, status: 'cancelled' } : item)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error cancelling selected events: ' + (err.message || 'Unknown error'));
+      await load();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkExport = () => {
+    const itemsToExport = items.filter(i => selectedIds.has(i.id));
+    if (itemsToExport.length === 0) return;
+    const header = ['Title', 'Date', 'Location', 'Status', 'Description'];
+    const csv = [
+      header.join(','),
+      ...itemsToExport.map(i => [
+        `"${(i.title || '').replace(/"/g, '""')}"`,
+        `"${(i.date || '').replace(/"/g, '""')}"`,
+        `"${(i.location || '').replace(/"/g, '""')}"`,
+        `"${(i.status || '').replace(/"/g, '""')}"`,
+        `"${(i.description || '').replace(/"/g, '""')}"`,
+      ].join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `events-selected-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleBulkDelete = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${count} selected ${count === 1 ? 'event' : 'events'}? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => eventsApi.delete(id)));
+      setItems(prev => prev.filter(i => !selectedIds.has(i.id)));
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Failed to delete selected events: ' + (err.message || 'Unknown error'));
+      await load();
+    } finally {
+      setBulkActionLoading(false);
+    }
   };
 
   return <div className="admin-page admin-content-page">
@@ -108,6 +256,64 @@ export default function EventManagementPage() {
         <span className="toolbar-count">{loading ? t('admin.events.loading', 'Loading…') : t('admin.events.showing', { count: filtered.length, total: filtered.length, defaultValue: `${filtered.length} event${filtered.length === 1 ? '' : 's'}` })}{totalPages > 1 && <span style={{ marginLeft: 12 }}>• {t('admin.events.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}</span>
       </section>
 
+      {/* Selection notification banner for paginated lists */}
+      {selectedIds.size > 0 && (
+        <div style={{
+          backgroundColor: '#fff7ed',
+          border: '1px solid #fed7aa',
+          color: '#9a3412',
+          padding: '8px 16px',
+          borderRadius: 8,
+          marginBottom: 16,
+          fontSize: '0.875rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+        }}>
+          <span>
+            {selectedIds.size >= filtered.length ? (
+              <>All <strong>{filtered.length}</strong> matching events are selected.</>
+            ) : (
+              <>All <strong>{paginatedItems.length}</strong> events on this page are selected.</>
+            )}
+          </span>
+          {selectedIds.size < filtered.length ? (
+            <button
+              type="button"
+              onClick={handleSelectAllMatching}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#ea580c',
+                fontWeight: 700,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                padding: 0,
+              }}
+            >
+              Select all {filtered.length} matching events
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#ea580c',
+                fontWeight: 700,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                padding: 0,
+              }}
+            >
+              Clear selection
+            </button>
+          )}
+        </div>
+      )}
+
       {loading ? (
         <div className="admin-empty-state">
           <div className="spinner" />
@@ -128,6 +334,15 @@ export default function EventManagementPage() {
             <table className="admin-content-table">
               <thead>
                 <tr>
+                  <th style={{ width: 42, textAlign: 'center' }}>
+                    <input
+                      type="checkbox"
+                      checked={paginatedItems.length > 0 && paginatedItems.every(i => selectedIds.has(i.id))}
+                      onChange={handleSelectAllVisible}
+                      aria-label="Select all on this page"
+                      style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                    />
+                  </th>
                   <th>{t('admin.events.table.image', 'Image')}</th>
                   <th>{t('admin.events.table.title', 'Event')}</th>
                   <th>{t('admin.events.table.date', 'Date')}</th>
@@ -137,8 +352,25 @@ export default function EventManagementPage() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedItems.map((item) => (
-                  <tr key={item.id}>
+                {paginatedItems.map((item) => {
+                  const isSelected = selectedIds.has(item.id);
+                  return (
+                  <tr
+                    key={item.id}
+                    style={{
+                      background: isSelected ? 'rgba(255, 138, 0, 0.06)' : undefined,
+                      transition: 'background 0.15s ease',
+                    }}
+                  >
+                    <td style={{ textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleToggleSelect(item.id)}
+                        aria-label={`Select ${item.title}`}
+                        style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                      />
+                    </td>
                     <td>
                       {item.image ? (
                         <img
@@ -191,10 +423,66 @@ export default function EventManagementPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
+
+          {/* Events Floating Bulk Action Bar */}
+          <BulkActionBar
+            selectedCount={selectedIds.size}
+            singularLabel="event"
+            pluralLabel="events"
+            onClear={() => setSelectedIds(new Set())}
+            loading={bulkActionLoading}
+          >
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--success"
+              onClick={handleBulkPublish}
+              disabled={bulkActionLoading}
+              title="Publish selected events"
+            >
+              <CheckCircle size={14} /> Publish
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--secondary"
+              onClick={handleBulkDraft}
+              disabled={bulkActionLoading}
+              title="Move selected to Draft"
+            >
+              <Clock size={14} /> Draft
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--secondary"
+              onClick={handleBulkCancel}
+              disabled={bulkActionLoading}
+              title="Cancel selected events"
+            >
+              <XCircle size={14} /> Cancel
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--secondary"
+              onClick={handleBulkExport}
+              disabled={bulkActionLoading}
+              title="Export selected events to CSV"
+            >
+              <Download size={14} /> Export CSV
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--danger"
+              onClick={handleBulkDelete}
+              disabled={bulkActionLoading}
+              title="Delete selected events"
+            >
+              <Trash2 size={14} /> {bulkActionLoading ? 'Deleting…' : 'Delete Selected'}
+            </button>
+          </BulkActionBar>
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
