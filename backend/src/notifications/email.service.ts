@@ -9,29 +9,157 @@ export class EmailService {
   constructor() {
     const smtpHost = process.env.SMTP_HOST || 'localhost';
     const smtpPort = parseInt(process.env.SMTP_PORT || '587', 10);
+    const smtpUser = process.env.SMTP_USER?.trim();
+    const smtpPass = process.env.SMTP_PASS?.replace(/\s+/g, '').trim();
 
     this.transporter = nodemailer.createTransport({
       host: smtpHost,
       port: smtpPort,
       secure: smtpPort === 465, // true for 465, false for other ports
-      ...(process.env.SMTP_USER && process.env.SMTP_PASS
-        ? { auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } }
+      ...(smtpUser && smtpPass
+        ? { auth: { user: smtpUser, pass: smtpPass } }
         : {}),
     });
   }
 
-  async sendPasswordResetEmail(email: string, resetUrl: string): Promise<void> {
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS || !process.env.SMTP_FROM) {
+  async sendPasswordResetOtpEmail(email: string, otp: string): Promise<void> {
+    const isDev = process.env.NODE_ENV !== 'production';
+    const isSmtpConfigured = Boolean(
+      process.env.SMTP_HOST &&
+      process.env.SMTP_USER &&
+      process.env.SMTP_PASS &&
+      process.env.SMTP_FROM &&
+      process.env.SMTP_HOST !== 'localhost'
+    );
+
+    if (!isSmtpConfigured) {
+      if (isDev) {
+        this.logger.warn(`⚠️ [DEV MODE] SMTP not configured. Password reset OTP for ${email}:`);
+        console.log(`\n======================================================`);
+        console.log(`🔑 [DEV MODE] PASSWORD RESET OTP FOR: ${email}`);
+        console.log(`   Verification Code: ${otp} (Valid for 15 minutes)`);
+        console.log(`======================================================\n`);
+        return;
+      }
       throw new Error('Password reset email is not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASS, and SMTP_FROM.');
     }
 
-    await this.transporter.sendMail({
-      from: process.env.SMTP_FROM,
-      to: email,
-      subject: 'Reset your gCODE-Hub password',
-      text: `We received a request to reset your gCODE-Hub password. This link expires in 30 minutes:\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
-      html: `<p>We received a request to reset your gCODE-Hub password.</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`,
-    });
+    const fromAddress = process.env.SMTP_FROM
+      ? (process.env.SMTP_FROM.includes('<') ? process.env.SMTP_FROM : `"gCODE-Hub" <${process.env.SMTP_FROM.trim()}>`)
+      : '"gCODE-Hub" <Gcodehub4@gmail.com>';
+
+    const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your gCODE-Hub Verification Code</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
+    .card { max-width: 500px; margin: 0 auto; background: #1e293b; border-radius: 14px; border: 1px solid #334155; padding: 36px 32px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); text-align: center; }
+    .brand { font-size: 26px; font-weight: 800; color: #38bdf8; margin-bottom: 20px; letter-spacing: -0.02em; }
+    .brand span { color: #f97316; }
+    h2 { font-size: 20px; font-weight: 700; color: #ffffff; margin: 0 0 12px; }
+    p { font-size: 14px; line-height: 1.6; color: #94a3b8; margin: 12px 0; }
+    .otp-container { margin: 28px 0; }
+    .otp-code { display: inline-block; font-size: 38px; font-weight: 800; letter-spacing: 10px; color: #f97316; background: #0f172a; padding: 14px 28px; border-radius: 12px; border: 1.5px solid #fdba74; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .warning { font-size: 13px; color: #cbd5e1; background: rgba(249, 115, 22, 0.1); border: 1px solid rgba(249, 115, 22, 0.25); border-radius: 8px; padding: 10px 14px; margin: 20px 0 0; }
+    .footer { font-size: 12px; color: #64748b; border-top: 1px solid #334155; padding-top: 20px; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">gCODE-<span>Hub</span></div>
+    <h2>Password Reset Verification Code</h2>
+    <p>We received a request to reset your gCODE-Hub password. Use the 6-digit verification code below:</p>
+    <div class="otp-container">
+      <div class="otp-code">${otp}</div>
+    </div>
+    <div class="warning">
+      ⏰ This code expires in <strong>15 minutes</strong>. Never share this code with anyone.
+    </div>
+    <p style="margin-top: 16px;">If you didn't request a password reset, you can safely ignore this email.</p>
+    <div class="footer">
+      This is an automated security message from gCODE-Hub. Please do not reply directly.
+    </div>
+  </div>
+</body>
+</html>
+    `;
+
+    try {
+      await this.transporter.sendMail({
+        from: fromAddress,
+        to: email,
+        subject: `${otp} is your gCODE-Hub password reset code`,
+        text: `We received a request to reset your gCODE-Hub password.\n\nYour 6-digit verification code is: ${otp}\n\nThis code will expire in 15 minutes. Never share this code with anyone.\nIf you did not request this, please ignore this email.`,
+        html: htmlContent,
+      });
+      this.logger.log(`📧 Password reset OTP sent to ${email}`);
+    } catch (error) {
+      if (isDev) {
+        this.logger.warn(
+          `⚠️ [DEV MODE] SMTP delivery failed (${error instanceof Error ? error.message : 'Unknown'}). Falling back to console:`,
+        );
+        console.log(`\n======================================================`);
+        console.log(`🔑 [DEV MODE] PASSWORD RESET OTP (FALLBACK) FOR: ${email}`);
+        console.log(`   Verification Code: ${otp} (Valid for 15 minutes)`);
+        console.log(`======================================================\n`);
+        return;
+      }
+      throw error;
+    }
+  }
+
+  async sendPasswordResetEmail(email: string, resetUrl: string): Promise<void> {
+    const isDev = process.env.NODE_ENV !== 'production';
+    const isSmtpConfigured = Boolean(
+      process.env.SMTP_HOST &&
+      process.env.SMTP_USER &&
+      process.env.SMTP_PASS &&
+      process.env.SMTP_FROM &&
+      process.env.SMTP_HOST !== 'localhost'
+    );
+
+    if (!isSmtpConfigured) {
+      if (isDev) {
+        this.logger.warn(`⚠️ [DEV MODE] SMTP not configured. Password reset link for ${email}:`);
+        console.log(`\n======================================================`);
+        console.log(`🔑 [DEV MODE] PASSWORD RESET LINK FOR: ${email}`);
+        console.log(`   Link: ${resetUrl}`);
+        console.log(`======================================================\n`);
+        return;
+      }
+      throw new Error('Password reset email is not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASS, and SMTP_FROM.');
+    }
+
+    const fromAddress = process.env.SMTP_FROM
+      ? (process.env.SMTP_FROM.includes('<') ? process.env.SMTP_FROM : `"gCODE-Hub" <${process.env.SMTP_FROM.trim()}>`)
+      : '"gCODE-Hub" <Gcodehub4@gmail.com>';
+
+    try {
+      await this.transporter.sendMail({
+        from: fromAddress,
+        to: email,
+        subject: 'Reset your gCODE-Hub password',
+        text: `We received a request to reset your gCODE-Hub password. This link expires in 30 minutes:\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
+        html: `<p>We received a request to reset your gCODE-Hub password.</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`,
+      });
+      this.logger.log(`📧 Password reset email sent to ${email}`);
+    } catch (error) {
+      if (isDev) {
+        this.logger.warn(
+          `⚠️ [DEV MODE] SMTP delivery failed (${error instanceof Error ? error.message : 'Unknown'}). Falling back to console:`,
+        );
+        console.log(`\n======================================================`);
+        console.log(`🔑 [DEV MODE] PASSWORD RESET LINK (FALLBACK) FOR: ${email}`);
+        console.log(`   Link: ${resetUrl}`);
+        console.log(`======================================================\n`);
+        return;
+      }
+      throw error;
+    }
   }
 
   async sendProposalConfirmationEmail(

@@ -40,8 +40,12 @@ class AuthApiService {
     return apiService.post('/auth/forgot-password', { email, portal: 'public' });
   }
 
-  async resetPassword(token, password) {
-    return apiService.post('/auth/reset-password', { token, password });
+  async resetPassword(tokenOrPayload, password) {
+    const payload =
+      typeof tokenOrPayload === 'object' && tokenOrPayload !== null
+        ? tokenOrPayload
+        : { token: tokenOrPayload, password };
+    return apiService.post('/auth/reset-password', payload);
   }
 
   async logout() {

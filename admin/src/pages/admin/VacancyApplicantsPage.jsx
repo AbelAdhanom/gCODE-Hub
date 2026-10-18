@@ -3,10 +3,11 @@ import { useParams, Link, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeft, Download, CheckCircle, Clock, X, Eye, 
-  Mail, Phone, Calendar, User, FileText, Briefcase 
+  Mail, Phone, Calendar, User, FileText, Briefcase, Trash2
 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
+import BulkActionBar from '../../components/common/BulkActionBar';
 import { API_BASE_URL } from '../../services/api';
 import { vacanciesApi } from '../../services/vacanciesApi';
 import { formatDateTime } from '../../utils';
@@ -51,6 +52,8 @@ export default function VacancyApplicantsPage() {
   const [statusError, setStatusError] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedApplicantIds, setSelectedApplicantIds] = useState(new Set());
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
 
   useEffect(() => {
     const loadData = async () => {
@@ -95,6 +98,19 @@ export default function VacancyApplicantsPage() {
         setVacancy(vacancyData);
         setVacancyApplicants(mappedApplicants);
         setSelectedApplicant((prev) => prev && mappedApplicants.find(item => item.id === prev.id) ? prev : null);
+
+        // Mark applicants as seen for notification badge
+        if (vacancyId) {
+          try {
+            const SEEN_KEY = 'gcode_seen_internship_applicants';
+            const seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}');
+            seen[vacancyId] = mappedApplicants.length;
+            localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
+            window.dispatchEvent(new CustomEvent('gcode:seen_applicants_updated', { detail: { id: vacancyId, count: mappedApplicants.length } }));
+          } catch (err) {
+            console.error('Failed to update seen count:', err);
+          }
+        }
       } catch (error) {
         console.error('Error loading vacancy applicants:', error);
         setVacancy(null);
@@ -162,6 +178,93 @@ export default function VacancyApplicantsPage() {
   const clearFilters = () => {
     setSearch('');
     setStatusFilter('all');
+  };
+
+  const handleToggleSelect = (id) => {
+    setSelectedApplicantIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSelectAllVisible = (e) => {
+    if (e.target.checked) {
+      const next = new Set(selectedApplicantIds);
+      filtered.forEach(item => next.add(item.id));
+      setSelectedApplicantIds(next);
+    } else {
+      setSelectedApplicantIds(new Set());
+    }
+  };
+
+  const handleBulkStatus = async (statusKey) => {
+    const count = selectedApplicantIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const apiStatus = apiStatusFor(statusKey);
+      const ids = Array.from(selectedApplicantIds);
+      await Promise.all(ids.map(id => vacanciesApi.updateApplicantStatus(id, apiStatus)));
+      setVacancyApplicants(prev =>
+        prev.map(app => selectedApplicantIds.has(app.id) ? { ...app, status: statusKey, rawStatus: apiStatus } : app)
+      );
+      setSelectedApplicantIds(new Set());
+    } catch (err) {
+      alert('Error updating applicant statuses: ' + (err.message || 'Unknown error'));
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkExportSelectedCSV = () => {
+    const list = vacancyApplicants.filter(a => selectedApplicantIds.has(a.id));
+    if (list.length === 0) return;
+    const header = ['Name', 'Email', 'Phone', 'Experience', 'Applied Date', 'Status', 'Resume URL'];
+    const csv = [
+      header.join(','),
+      ...list.map(a => [
+        `"${(a.name || '').replace(/"/g, '""')}"`,
+        `"${(a.email || '').replace(/"/g, '""')}"`,
+        `"${(a.phone || '').replace(/"/g, '""')}"`,
+        `"${(a.experience || '').replace(/"/g, '""')}"`,
+        `"${(a.appliedDate || '').replace(/"/g, '""')}"`,
+        `"${(a.status || '').replace(/"/g, '""')}"`,
+        `"${(a.resume || '').replace(/"/g, '""')}"`,
+      ].join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `applicants-selected-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleBulkDelete = async () => {
+    const count = selectedApplicantIds.size;
+    if (count === 0) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${count} selected applicant${count === 1 ? '' : 's'}? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedApplicantIds);
+      await Promise.all(ids.map(id => vacanciesApi.deleteApplicant(id)));
+      setVacancyApplicants(prev => prev.filter(app => !selectedApplicantIds.has(app.id)));
+      setSelectedApplicantIds(new Set());
+    } catch (err) {
+      alert('Error deleting applicants: ' + (err.message || 'Unknown error'));
+    } finally {
+      setBulkActionLoading(false);
+    }
   };
 
   const updateApplicantStatus = async (status) => {
@@ -311,67 +414,160 @@ export default function VacancyApplicantsPage() {
 
             {/* ── Full Width Applicants Table ── */}
             {filtered.length > 0 ? (
-              <div className="table-wrap admin-applicants-table-wrap">
-                <table className="admin-applicants-table">
-                  <thead className="admin-applicants-table-head">
-                    <tr>
-                      <th>{t('admin.vacancies.applicantTable.name', 'Applicant Name')}</th>
-                      <th>{t('admin.vacancies.applicantTable.email', 'Email')}</th>
-                      <th>{t('admin.vacancies.applicantTable.phone', 'Phone')}</th>
-                      <th>{t('admin.vacancies.applicantTable.experience', 'Experience')}</th>
-                      <th>{t('admin.vacancies.applicantTable.appliedDate', 'Applied Date')}</th>
-                      <th>{t('admin.vacancies.applicantTable.status', 'Status')}</th>
-                      <th>{t('admin.vacancies.applicantTable.resume', 'Resume')}</th>
-                      <th style={{ textAlign: 'right' }}>{t('admin.vacancies.applicantTable.actions', 'Actions')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filtered.map(applicant => (
-                      <tr key={applicant.id}>
-                        <td>
-                          <div style={{ fontWeight: 600, color: '#030359' }}>{applicant.name}</div>
-                        </td>
-                        <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.email}</td>
-                        <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.phone}</td>
-                        <td style={{ fontSize: '0.9rem', color: '#030359', fontWeight: 600 }}>{applicant.experience}</td>
-                        <td style={{ fontSize: '0.9rem', color: '#64748b' }}>
-                          {formatDateTime(applicant.appliedDate).split(',')[0]}
-                        </td>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {getStatusIcon(applicant.status)}
-                            <span className={`badge badge-${applicant.status === 'shortlisted' ? 'green' : applicant.status === 'reviewed' ? 'amber' : applicant.status === 'rejected' ? 'red' : 'slate'}`}>
-                              {applicant.status}
-                            </span>
-                          </div>
-                        </td>
-                        <td>
-                          <button
-                            className="btn btn-ghost btn-sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDownloadResume(applicant.resume);
-                            }}
-                            disabled={!hasDownloadableResume(applicant.resume)}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                          >
-                            <Download size={12} /> {hasDownloadableResume(applicant.resume) ? t('admin.vacancies.applicantTable.resume', 'Resume') : 'CV'}
-                          </button>
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          <button
-                            className="btn btn-primary btn-sm"
-                            onClick={() => setSelectedApplicant(applicant)}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                          >
-                            <Eye size={13} /> {t('admin.vacancies.applicantTable.viewDetail', 'View Detail')}
-                          </button>
-                        </td>
+              <>
+                <div className="table-wrap admin-applicants-table-wrap">
+                  <table className="admin-applicants-table">
+                    <thead className="admin-applicants-table-head">
+                      <tr>
+                        <th style={{ width: 42, textAlign: 'center' }}>
+                          <input
+                            type="checkbox"
+                            checked={filtered.length > 0 && filtered.every(a => selectedApplicantIds.has(a.id))}
+                            onChange={handleSelectAllVisible}
+                            aria-label="Select all applicants"
+                            style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                          />
+                        </th>
+                        <th>{t('admin.vacancies.applicantTable.name', 'Applicant Name')}</th>
+                        <th>{t('admin.vacancies.applicantTable.email', 'Email')}</th>
+                        <th>{t('admin.vacancies.applicantTable.phone', 'Phone')}</th>
+                        <th>{t('admin.vacancies.applicantTable.experience', 'Experience')}</th>
+                        <th>{t('admin.vacancies.applicantTable.appliedDate', 'Applied Date')}</th>
+                        <th>{t('admin.vacancies.applicantTable.status', 'Status')}</th>
+                        <th>{t('admin.vacancies.applicantTable.resume', 'Resume')}</th>
+                        <th style={{ textAlign: 'right' }}>{t('admin.vacancies.applicantTable.actions', 'Actions')}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {filtered.map(applicant => {
+                        const isSelected = selectedApplicantIds.has(applicant.id);
+                        return (
+                          <tr
+                            key={applicant.id}
+                            style={{
+                              background: isSelected ? 'rgba(255, 138, 0, 0.06)' : undefined,
+                              transition: 'background 0.15s ease',
+                            }}
+                          >
+                            <td style={{ textAlign: 'center' }}>
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={() => handleToggleSelect(applicant.id)}
+                                aria-label={`Select ${applicant.name}`}
+                                style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                              />
+                            </td>
+                            <td>
+                              <div style={{ fontWeight: 600, color: '#030359' }}>{applicant.name}</div>
+                            </td>
+                            <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.email}</td>
+                            <td style={{ fontSize: '0.9rem', color: '#64748b' }}>{applicant.phone}</td>
+                            <td style={{ fontSize: '0.9rem', color: '#030359', fontWeight: 600 }}>{applicant.experience}</td>
+                            <td style={{ fontSize: '0.9rem', color: '#64748b' }}>
+                              {formatDateTime(applicant.appliedDate).split(',')[0]}
+                            </td>
+                            <td>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getStatusIcon(applicant.status)}
+                                <span className={`badge badge-${applicant.status === 'shortlisted' ? 'green' : applicant.status === 'reviewed' ? 'amber' : applicant.status === 'rejected' ? 'red' : 'slate'}`}>
+                                  {applicant.status}
+                                </span>
+                              </div>
+                            </td>
+                            <td>
+                              <button
+                                className="btn btn-ghost btn-sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDownloadResume(applicant.resume);
+                                }}
+                                disabled={!hasDownloadableResume(applicant.resume)}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                              >
+                                <Download size={12} /> {hasDownloadableResume(applicant.resume) ? t('admin.vacancies.applicantTable.resume', 'Resume') : 'CV'}
+                              </button>
+                            </td>
+                            <td style={{ textAlign: 'right' }}>
+                              <button
+                                className="btn btn-primary btn-sm"
+                                onClick={() => setSelectedApplicant(applicant)}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                              >
+                                <Eye size={13} /> {t('admin.vacancies.applicantTable.viewDetail', 'View Detail')}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Applicants Floating Bulk Action Bar */}
+                <BulkActionBar
+                  selectedCount={selectedApplicantIds.size}
+                  singularLabel="applicant"
+                  pluralLabel="applicants"
+                  onClear={() => setSelectedApplicantIds(new Set())}
+                  loading={bulkActionLoading}
+                >
+                  <button
+                    type="button"
+                    className="bulk-btn bulk-btn--secondary"
+                    onClick={() => handleBulkStatus('reviewed')}
+                    disabled={bulkActionLoading}
+                    title="Mark selected as Reviewed"
+                  >
+                    Reviewed
+                  </button>
+                  <button
+                    type="button"
+                    className="bulk-btn bulk-btn--success"
+                    onClick={() => handleBulkStatus('shortlisted')}
+                    disabled={bulkActionLoading}
+                    title="Shortlist selected applicants"
+                  >
+                    Shortlist
+                  </button>
+                  <button
+                    type="button"
+                    className="bulk-btn bulk-btn--warning"
+                    onClick={() => handleBulkStatus('rejected')}
+                    disabled={bulkActionLoading}
+                    title="Reject selected applicants"
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    className="bulk-btn bulk-btn--success"
+                    onClick={() => handleBulkStatus('hired')}
+                    disabled={bulkActionLoading}
+                    title="Mark selected applicants as Hired"
+                  >
+                    Mark Hired
+                  </button>
+                  <button
+                    type="button"
+                    className="bulk-btn bulk-btn--secondary"
+                    onClick={handleBulkExportSelectedCSV}
+                    disabled={bulkActionLoading}
+                    title="Export selected applicants to CSV"
+                  >
+                    <Download size={14} /> Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    className="bulk-btn bulk-btn--danger"
+                    onClick={handleBulkDelete}
+                    disabled={bulkActionLoading}
+                    title="Delete selected applicants"
+                  >
+                    <Trash2 size={14} /> {bulkActionLoading ? 'Deleting…' : 'Delete Selected'}
+                  </button>
+                </BulkActionBar>
+              </>
             ) : (
               <div className="card" style={{ padding: 40, textAlign: 'center' }}>
                 <p style={{ color: '#64748b' }}>{t('admin.vacancies.noApplicantsMatch', 'No applicants match your filters.')}</p>

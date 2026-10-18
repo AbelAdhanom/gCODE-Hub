@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
 import gcodeLogo from '../../assets/gcode-hub-logo.png';
 import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
+import AuthLanguageSwitch from '../../components/auth/AuthLanguageSwitch';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function LoginPage() {
@@ -45,10 +46,7 @@ export default function LoginPage() {
   return (
     <div className="auth-page-v2">
       <div className="auth-card-v2">
-        <div className="auth-language-switch" role="group" aria-label={t('auth.language')}>
-          <button type="button" onClick={() => i18n.changeLanguage('en')} aria-pressed={!isAmharic}>English</button>
-          <button type="button" onClick={() => i18n.changeLanguage('am')} aria-pressed={isAmharic}>አማርኛ</button>
-        </div>
+        <AuthLanguageSwitch />
         <div className="auth-brand-v2">
           <img src={gcodeLogo} alt="gCODE-Hub Logo" className="auth-brand-logo-v2" />
           <div className="auth-brand-text-v2">

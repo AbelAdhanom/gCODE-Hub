@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import gcodeLogo from '../../assets/gcode-hub-logo.png';
 import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
+import AuthLanguageSwitch from '../../components/auth/AuthLanguageSwitch';
 import { useAuth } from '../../hooks/useAuth';
 
 const passwordPattern = '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s]).{12,128}$';
@@ -54,10 +55,7 @@ export default function RegisterPage() {
   return (
     <div className="auth-page-v2">
       <div className="auth-card-v2">
-        <div className="auth-language-switch" aria-label={t('common.language')}>
-          <button type="button" onClick={() => { i18n.changeLanguage('en'); localStorage.setItem('language', 'en'); }} aria-pressed={i18n.language === 'en'}>English</button>
-          <button type="button" onClick={() => { i18n.changeLanguage('am'); localStorage.setItem('language', 'am'); }} aria-pressed={i18n.language === 'am'}>አማርኛ</button>
-        </div>
+        <AuthLanguageSwitch />
         <div className="auth-brand-v2">
           <img src={gcodeLogo} alt="gCODE-Hub Logo" className="auth-brand-logo-v2" />
           <div className="auth-brand-text-v2">

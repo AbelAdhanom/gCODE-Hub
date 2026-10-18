@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Edit3, Eye, FileText, Plus, RefreshCw, Search, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Edit3, Eye, FileText, Plus, RefreshCw, Search, Trash2,
+  Image as ImageIcon, ChevronLeft, ChevronRight, CheckCircle, Clock, Download
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
+import BulkActionBar from '../../components/common/BulkActionBar';
 import { newsApi } from '../../services/newsApi';
 import { useTranslation } from 'react-i18next';
 
@@ -19,6 +23,8 @@ export default function NewsManagementPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
 
   const load = async () => {
     try {
@@ -59,8 +65,127 @@ export default function NewsManagementPage() {
     try {
       await newsApi.delete(id);
       setItems((v) => v.filter((x) => x.id !== id));
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
     } catch (e) {
       setError(e.message || 'Unable to delete the article.');
+    }
+  };
+
+  const handleToggleSelect = (id) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSelectAllVisible = (e) => {
+    if (e.target.checked) {
+      const next = new Set(selectedIds);
+      paginatedItems.forEach(item => next.add(item.id));
+      setSelectedIds(next);
+    } else {
+      const next = new Set(selectedIds);
+      paginatedItems.forEach(item => next.delete(item.id));
+      setSelectedIds(next);
+    }
+  };
+
+  const handleSelectAllMatching = () => {
+    const next = new Set(selectedIds);
+    filtered.forEach(item => next.add(item.id));
+    setSelectedIds(next);
+  };
+
+  const handleBulkPublish = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => newsApi.update(id, { isPublished: true })));
+      setItems(prev =>
+        prev.map(item => selectedIds.has(item.id) ? { ...item, status: 'published' } : item)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error publishing selected articles: ' + (err.message || 'Unknown error'));
+      await load();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkDraft = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => newsApi.update(id, { isPublished: false })));
+      setItems(prev =>
+        prev.map(item => selectedIds.has(item.id) ? { ...item, status: 'draft' } : item)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error setting selected articles to draft: ' + (err.message || 'Unknown error'));
+      await load();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkExport = () => {
+    const itemsToExport = items.filter(i => selectedIds.has(i.id));
+    if (itemsToExport.length === 0) return;
+    const header = ['Title', 'Author', 'Published Date', 'Status', 'Summary'];
+    const csv = [
+      header.join(','),
+      ...itemsToExport.map(i => [
+        `"${(i.title || '').replace(/"/g, '""')}"`,
+        `"${(i.author || '').replace(/"/g, '""')}"`,
+        `"${(i.publishedAt || '').replace(/"/g, '""')}"`,
+        `"${(i.status || '').replace(/"/g, '""')}"`,
+        `"${(i.summary || '').replace(/"/g, '""')}"`,
+      ].join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `news-selected-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleBulkDelete = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${count} selected news ${count === 1 ? 'article' : 'articles'}? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => newsApi.delete(id)));
+      setItems(prev => prev.filter(i => !selectedIds.has(i.id)));
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Failed to delete selected articles: ' + (err.message || 'Unknown error'));
+      await load();
+    } finally {
+      setBulkActionLoading(false);
     }
   };
 
@@ -123,6 +248,64 @@ export default function NewsManagementPage() {
           </span>
         </section>
 
+        {/* Selection notification banner for paginated lists */}
+        {selectedIds.size > 0 && (
+          <div style={{
+            backgroundColor: '#fff7ed',
+            border: '1px solid #fed7aa',
+            color: '#9a3412',
+            padding: '8px 16px',
+            borderRadius: 8,
+            marginBottom: 16,
+            fontSize: '0.875rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}>
+            <span>
+              {selectedIds.size >= filtered.length ? (
+                <>All <strong>{filtered.length}</strong> matching articles are selected.</>
+              ) : (
+                <>All <strong>{paginatedItems.length}</strong> articles on this page are selected.</>
+              )}
+            </span>
+            {selectedIds.size < filtered.length ? (
+              <button
+                type="button"
+                onClick={handleSelectAllMatching}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#ea580c',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  padding: 0,
+                }}
+              >
+                Select all {filtered.length} matching articles
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set())}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#ea580c',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  padding: 0,
+                }}
+              >
+                Clear selection
+              </button>
+            )}
+          </div>
+        )}
+
         {loading ? (
           <div className="admin-empty-state">
             <div className="spinner" />
@@ -143,6 +326,15 @@ export default function NewsManagementPage() {
               <table className="admin-content-table">
                 <thead>
                   <tr>
+                    <th style={{ width: 42, textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={paginatedItems.length > 0 && paginatedItems.every(i => selectedIds.has(i.id))}
+                        onChange={handleSelectAllVisible}
+                        aria-label="Select all on this page"
+                        style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                      />
+                    </th>
                     <th>{t('admin.news.table.image', 'Image')}</th>
                     <th>{t('admin.news.table.article', 'Article')}</th>
                     <th>{t('admin.news.table.published', 'Published')}</th>
@@ -152,8 +344,25 @@ export default function NewsManagementPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {paginatedItems.map((item) => (
-                    <tr key={item.id}>
+                  {paginatedItems.map((item) => {
+                    const isSelected = selectedIds.has(item.id);
+                    return (
+                    <tr
+                      key={item.id}
+                      style={{
+                        background: isSelected ? 'rgba(255, 138, 0, 0.06)' : undefined,
+                        transition: 'background 0.15s ease',
+                      }}
+                    >
+                      <td style={{ textAlign: 'center' }}>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleToggleSelect(item.id)}
+                          aria-label={`Select ${item.title}`}
+                          style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                        />
+                      </td>
                       <td>
                         {item.image ? (
                           <img 
@@ -212,10 +421,57 @@ export default function NewsManagementPage() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+
+            {/* News Floating Bulk Action Bar */}
+            <BulkActionBar
+              selectedCount={selectedIds.size}
+              singularLabel="article"
+              pluralLabel="articles"
+              onClear={() => setSelectedIds(new Set())}
+              loading={bulkActionLoading}
+            >
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--success"
+                onClick={handleBulkPublish}
+                disabled={bulkActionLoading}
+                title="Publish selected articles"
+              >
+                <CheckCircle size={14} /> Publish
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--secondary"
+                onClick={handleBulkDraft}
+                disabled={bulkActionLoading}
+                title="Move selected to Draft"
+              >
+                <Clock size={14} /> Draft
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--secondary"
+                onClick={handleBulkExport}
+                disabled={bulkActionLoading}
+                title="Export selected articles to CSV"
+              >
+                <Download size={14} /> Export CSV
+              </button>
+              <button
+                type="button"
+                className="bulk-btn bulk-btn--danger"
+                onClick={handleBulkDelete}
+                disabled={bulkActionLoading}
+                title="Delete selected articles"
+              >
+                <Trash2 size={14} /> {bulkActionLoading ? 'Deleting…' : 'Delete Selected'}
+              </button>
+            </BulkActionBar>
 
             {/* Pagination Controls */}
             {totalPages > 1 && (

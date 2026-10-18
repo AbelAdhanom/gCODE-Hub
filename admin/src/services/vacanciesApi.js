@@ -97,4 +97,17 @@ export const vacanciesApi = {
     if (!response.ok) throw new Error(`Failed to update application status (${response.status})`);
     return response.json();
   },
+
+  async setDraftVacancy(id) {
+    return this.updateVacancy(id, { status: 'draft' });
+  },
+
+  async deleteApplicant(applicantId) {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/${applicantId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${getAuthToken()}` },
+    });
+    if (!response.ok) throw new Error(`Failed to delete applicant (${response.status})`);
+    return response.json();
+  },
 };

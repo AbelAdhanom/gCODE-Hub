@@ -66,6 +66,10 @@ export class ServicesApiService {
     return apiService.patch(`/v1/admin/services/${id}/archive`, {});
   }
 
+  async setPublished(id, isPublished) {
+    return apiService.patch(`/v1/admin/services/${id}/publish`, { isPublished });
+  }
+
   // Training applications
   async getTrainingApplications() {
     return apiService.get('/v1/admin/training-applications');

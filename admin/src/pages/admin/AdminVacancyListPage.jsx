@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Clock, DollarSign, Edit2, Eye, RefreshCw, Trash2, Users, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  AlertCircle, CheckCircle, CheckCircle2, Clock, DollarSign,
+  Edit2, Eye, RefreshCw, Trash2, Users, ChevronLeft, ChevronRight,
+  Download, XCircle
+} from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import BulkImportModal from '../../components/admin/BulkImportModal';
+import BulkActionBar from '../../components/common/BulkActionBar';
 import { API_BASE_URL } from '../../services/api';
+import { vacanciesApi } from '../../services/vacanciesApi';
 import { bulkImportService } from '../../services/bulkImportService';
 import { formatDate } from '../../utils';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +29,8 @@ export default function AdminVacancyListPage() {
   const [deleting, setDeleting] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [showBulkImport, setShowBulkImport] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
 
   const loadVacancies = async () => {
     const token = localStorage.getItem('admin_auth_token');
@@ -110,6 +118,143 @@ export default function AdminVacancyListPage() {
     setCurrentPage(1);
   }, [search, statusFilter, departmentFilter]);
 
+  const handleToggleSelect = (id) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSelectAllVisible = (e) => {
+    if (e.target.checked) {
+      const next = new Set(selectedIds);
+      paginatedVacancies.forEach(item => next.add(item.id));
+      setSelectedIds(next);
+    } else {
+      const next = new Set(selectedIds);
+      paginatedVacancies.forEach(item => next.delete(item.id));
+      setSelectedIds(next);
+    }
+  };
+
+  const handleSelectAllMatching = () => {
+    const next = new Set(selectedIds);
+    filtered.forEach(item => next.add(item.id));
+    setSelectedIds(next);
+  };
+
+  const handleBulkPublish = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => vacanciesApi.publishVacancy(id)));
+      setVacancies(prev =>
+        prev.map(v => selectedIds.has(v.id) ? { ...v, status: 'published' } : v)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error publishing selected vacancies: ' + (err.message || 'Unknown error'));
+      await loadVacancies();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkDraft = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => vacanciesApi.setDraftVacancy(id)));
+      setVacancies(prev =>
+        prev.map(v => selectedIds.has(v.id) ? { ...v, status: 'draft' } : v)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error setting selected vacancies to draft: ' + (err.message || 'Unknown error'));
+      await loadVacancies();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkClose = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => vacanciesApi.closeVacancy(id)));
+      setVacancies(prev =>
+        prev.map(v => selectedIds.has(v.id) ? { ...v, status: 'closed' } : v)
+      );
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error closing selected vacancies: ' + (err.message || 'Unknown error'));
+      await loadVacancies();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkExport = () => {
+    const itemsToExport = vacancies.filter(v => selectedIds.has(v.id));
+    if (itemsToExport.length === 0) return;
+    const header = ['Title', 'Department', 'Location', 'Salary', 'Deadline', 'Applicants', 'Status', 'Posted Date'];
+    const csv = [
+      header.join(','),
+      ...itemsToExport.map(v => [
+        `"${(v.title || '').replace(/"/g, '""')}"`,
+        `"${(v.department || '').replace(/"/g, '""')}"`,
+        `"${(v.location || '').replace(/"/g, '""')}"`,
+        `"${(v.salary || '').replace(/"/g, '""')}"`,
+        `"${(v.deadline || '').replace(/"/g, '""')}"`,
+        v.applicantsCount || 0,
+        `"${(v.status || '').replace(/"/g, '""')}"`,
+        `"${(v.postedDate || '').replace(/"/g, '""')}"`,
+      ].join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `vacancies-selected-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleBulkDelete = async () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${count} selected ${count === 1 ? 'vacancy' : 'vacancies'}? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setBulkActionLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(ids.map(id => vacanciesApi.deleteVacancy(id)));
+      setVacancies(prev => prev.filter(v => !selectedIds.has(v.id)));
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Error deleting selected vacancies: ' + (err.message || 'Unknown error'));
+      await loadVacancies();
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this vacancy?')) return;
 
@@ -126,6 +271,11 @@ export default function AdminVacancyListPage() {
       }
 
       setVacancies((prev) => prev.filter(v => v.id !== id));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
     } catch (err) {
       alert('Failed to delete vacancy: ' + err.message);
     } finally {
@@ -252,6 +402,64 @@ export default function AdminVacancyListPage() {
           {totalPages > 1 && <span style={{ marginLeft: 12 }}>• {t('admin.vacancies.page', { current: currentPage, total: totalPages, defaultValue: `Page ${currentPage} of ${totalPages}` })}</span>}
         </p>
 
+        {/* Selection notification banner for paginated lists */}
+        {paginatedVacancies.length > 0 && paginatedVacancies.every(v => selectedIds.has(v.id)) && filtered.length > paginatedVacancies.length && (
+          <div style={{
+            backgroundColor: '#fff7ed',
+            border: '1px solid #fed7aa',
+            color: '#9a3412',
+            padding: '8px 16px',
+            borderRadius: 8,
+            fontSize: '0.84rem',
+            marginBottom: 14,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}>
+            <span>
+              {selectedIds.size >= filtered.length ? (
+                <>All <strong>{filtered.length}</strong> matching vacancies are selected.</>
+              ) : (
+                <>All <strong>{paginatedVacancies.length}</strong> vacancies on this page are selected.</>
+              )}
+            </span>
+            {selectedIds.size < filtered.length ? (
+              <button
+                type="button"
+                onClick={handleSelectAllMatching}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#ea580c',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  padding: 0,
+                }}
+              >
+                Select all {filtered.length} matching vacancies
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set())}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#ea580c',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  padding: 0,
+                }}
+              >
+                Clear selection
+              </button>
+            )}
+          </div>
+        )}
+
         {loading ? (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
             <RefreshCw size={24} style={{ animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
@@ -263,6 +471,15 @@ export default function AdminVacancyListPage() {
               <table className="admin-course-table" style={{ width: '100%' }}>
                 <thead className="admin-course-table-head">
                   <tr>
+                    <th style={{ width: 42, textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={paginatedVacancies.length > 0 && paginatedVacancies.every(v => selectedIds.has(v.id))}
+                        onChange={handleSelectAllVisible}
+                        aria-label="Select all vacancies on this page"
+                        style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                      />
+                    </th>
                     <th>{t('admin.vacancies.table.title', 'Title')}</th>
                     <th>{t('admin.vacancies.table.type', 'Department')}</th>
                     <th>{t('admin.vacancies.table.location', 'Location / Salary')}</th>
@@ -274,6 +491,7 @@ export default function AdminVacancyListPage() {
                 </thead>
                 <tbody>
                   {paginatedVacancies.map((vacancy) => {
+                  const isSelected = selectedIds.has(vacancy.id);
                   const deadlineDate = vacancy.deadline ? new Date(vacancy.deadline) : null;
                   const isExpired = deadlineDate !== null && deadlineDate < new Date();
                   const effectiveStatus = (vacancy.status === 'published' && isExpired) ? 'closed' : vacancy.status;
@@ -282,7 +500,23 @@ export default function AdminVacancyListPage() {
                   const isUrgent = !isExpired && daysLeft !== null && daysLeft > 0 && daysLeft <= 7;
 
                   return (
-                    <tr key={vacancy.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                    <tr
+                      key={vacancy.id}
+                      style={{
+                        borderBottom: '1px solid #e2e8f0',
+                        background: isSelected ? 'rgba(255, 138, 0, 0.06)' : undefined,
+                        transition: 'background 0.15s ease',
+                      }}
+                    >
+                      <td style={{ textAlign: 'center' }}>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleToggleSelect(vacancy.id)}
+                          aria-label={`Select ${vacancy.title}`}
+                          style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#ff8a00' }}
+                        />
+                      </td>
                       <td>
                         <div style={{ fontWeight: 600, color: '#030359' }}>{vacancy.title}</div>
                         <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 4 }}>{vacancy.location}</div>
@@ -328,14 +562,22 @@ export default function AdminVacancyListPage() {
                         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                           <button
                             className="btn btn-ghost btn-sm"
-                            onClick={() => navigate(`/vacancies/${vacancy.id}/edit`)}
+                            onClick={() => {
+                              const isIntern = vacancy.type?.toLowerCase() === 'internship' || vacancy.department?.toLowerCase() === 'internship';
+                              navigate(isIntern ? `/internships/${vacancy.id}/edit` : `/vacancies/${vacancy.id}/edit`, {
+                                state: { isInternship: isIntern, from: isIntern ? '/internships' : '/vacancies' }
+                              });
+                            }}
                             title="Edit"
                           >
                             <Edit2 size={14} />
                           </button>
                           <button
                             className="btn btn-ghost btn-sm"
-                            onClick={() => navigate(`/vacancies/${vacancy.id}/applicants`)}
+                            onClick={() => {
+                              const isIntern = vacancy.type?.toLowerCase() === 'internship' || vacancy.department?.toLowerCase() === 'internship';
+                              navigate(isIntern ? `/internships/${vacancy.id}/applicants` : `/vacancies/${vacancy.id}/applicants`);
+                            }}
                             title={t('admin.vacancies.actions.viewApplicants', 'View Applicants')}
                           >
                             <Eye size={14} />
@@ -358,6 +600,61 @@ export default function AdminVacancyListPage() {
               </tbody>
             </table>
           </div>
+
+          {/* Vacancies Floating Bulk Action Bar */}
+          <BulkActionBar
+            selectedCount={selectedIds.size}
+            singularLabel="vacancy"
+            pluralLabel="vacancies"
+            onClear={() => setSelectedIds(new Set())}
+            loading={bulkActionLoading}
+          >
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--success"
+              onClick={handleBulkPublish}
+              disabled={bulkActionLoading}
+              title="Publish selected vacancies"
+            >
+              <CheckCircle size={14} /> Publish
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--secondary"
+              onClick={handleBulkDraft}
+              disabled={bulkActionLoading}
+              title="Move selected to Draft"
+            >
+              <Clock size={14} /> Draft
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--secondary"
+              onClick={handleBulkClose}
+              disabled={bulkActionLoading}
+              title="Close selected vacancies"
+            >
+              <XCircle size={14} /> Close
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--secondary"
+              onClick={handleBulkExport}
+              disabled={bulkActionLoading}
+              title="Export selected vacancies to CSV"
+            >
+              <Download size={14} /> Export CSV
+            </button>
+            <button
+              type="button"
+              className="bulk-btn bulk-btn--danger"
+              onClick={handleBulkDelete}
+              disabled={bulkActionLoading}
+              title="Delete selected vacancies"
+            >
+              <Trash2 size={14} /> {bulkActionLoading ? 'Deleting…' : 'Delete Selected'}
+            </button>
+          </BulkActionBar>
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
