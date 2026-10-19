@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { servicesApi } from '../../services/servicesApi';
 import { useAuth } from '../../hooks/useAuth';
+import MediaViewer from '../../components/common/MediaViewer';
 import './TrainingApplicationPage.css';
 
 const makeRef = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
@@ -214,6 +215,19 @@ export default function TrainingApplicationPage() {
                   <h3 className="tap-sidebar__title">{service?.name}</h3>
                 </div>
               </div>
+
+              {/* Service Video & Image Media Viewer */}
+              {(service?.imageUrl || service?.videoUrl) && (
+                <div style={{ marginTop: 14, marginBottom: 16 }}>
+                  <MediaViewer
+                    imageUrl={service.imageUrl || service.iconUrl}
+                    videoUrl={service.videoUrl}
+                    title={service.name}
+                    aspectRatio="16 / 9"
+                    borderRadius="10px"
+                  />
+                </div>
+              )}
 
               {service?.description && (
                 <p className="tap-sidebar__desc">{service.description}</p>

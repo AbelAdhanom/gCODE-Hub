@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { servicesApi } from '../../services/servicesApi';
+import MediaViewer from '../../components/common/MediaViewer';
 
 function isTrainingService(item) {
   const categorySlug = String(item?.category?.slug || '').toLowerCase();
@@ -109,6 +110,19 @@ export default function ServiceDetailPage() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 24, alignItems: 'start' }}>
             <div className="card" style={{ padding: 28 }}>
+              {/* Media Section: Video & Image */}
+              {(service.imageUrl || service.videoUrl) && (
+                <div style={{ marginBottom: 24 }}>
+                  <MediaViewer
+                    imageUrl={service.imageUrl || service.iconUrl}
+                    videoUrl={service.videoUrl}
+                    title={service.name}
+                    aspectRatio="16 / 9"
+                    borderRadius="12px"
+                  />
+                </div>
+              )}
+
               <h2 style={{ color: '#030359', marginBottom: 14 }}>About This Training</h2>
               <p style={{ color: '#475569', lineHeight: 1.8, marginBottom: 24 }}>
                 {service.description || 'Our training programmes combine practical learning with guidance from experienced professionals.'}

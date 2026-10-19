@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request } from '@nestjs/common';
 import { CommunicationsService } from './communications.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
@@ -8,10 +8,6 @@ export class PublicCommunicationsController {
   constructor(private readonly commsService: CommunicationsService) {}
 
   @Post()
-  // Optional auth: User might be logged in or anonymous (anonymous if we use a different guard or allow Request to be empty)
-  // For now we assume if they send auth token it works, else user is null.
-  // Actually, we can use an optional JwtAuthGuard, or just extract user manually if present, or assume the frontend sends anonymous requests for public.
-  // We'll create it without guard to allow anonymous contact us, but we'll try to extract user id if possible.
   async create(@Request() req: any, @Body() body: any) {
     let userId = null;
     if (req.user && (req.user.userId || req.user.id)) {
@@ -62,5 +58,15 @@ export class AdminCommunicationsController {
   @Patch(':id/status')
   updateStatus(@Param('id') id: string, @Body() body: { status: string }) {
     return this.commsService.updateStatus(id, body.status);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.commsService.removeAdmin(id);
+  }
+
+  @Post('bulk-delete')
+  removeMany(@Body() body: { ids: string[] }) {
+    return this.commsService.removeManyAdmin(body.ids);
   }
 }

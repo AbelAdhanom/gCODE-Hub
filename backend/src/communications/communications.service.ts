@@ -127,4 +127,21 @@ export class CommunicationsService {
       },
     });
   }
+
+  async removeAdmin(id: string) {
+    const ticket = await this.db.supportTicket.findUnique({ where: { id } });
+    if (!ticket) throw new NotFoundException('Support ticket not found');
+    await this.db.ticketMessage.deleteMany({ where: { ticketId: id } });
+    return this.db.supportTicket.delete({ where: { id } });
+  }
+
+  async removeManyAdmin(ids: string[]) {
+    if (!ids || ids.length === 0) return { count: 0 };
+    await this.db.ticketMessage.deleteMany({
+      where: { ticketId: { in: ids } },
+    });
+    return this.db.supportTicket.deleteMany({
+      where: { id: { in: ids } },
+    });
+  }
 }

@@ -34,6 +34,14 @@ export class CreateServiceOfferingDto {
   iconUrl?: string;
 
   @IsOptional()
+  @IsString()
+  imageUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  videoUrl?: string;
+
+  @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Price must be a valid number with up to two decimal places' })
   @Type(() => Number)
   price?: number;

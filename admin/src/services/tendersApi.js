@@ -103,7 +103,38 @@ export const tendersApi = {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${getAuthToken()}` },
     });
-    if (!response.ok) throw new Error('Failed to delete tender');
+    if (!response.ok) {
+      let errMsg = 'Failed to delete tender';
+      try {
+        const errorData = await response.json();
+        errMsg = errorData.message || errMsg;
+      } catch (e) {}
+      throw new Error(errMsg);
+    }
     return response.json();
+  },
+
+  // Bulk delete tenders
+  async bulkDeleteTenders(ids) {
+    if (!ids || ids.length === 0) return { success: true };
+    try {
+      const response = await fetch(`${API_BASE_URL}/v1/admin/tenders/bulk-delete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getAuthToken()}`,
+        },
+        body: JSON.stringify({ ids }),
+      });
+      if (response.ok) {
+        return response.json();
+      }
+    } catch (e) {
+      // Fallback below
+    }
+
+    // Fallback: delete sequentially / concurrently
+    await Promise.all(ids.map(id => this.deleteTender(id)));
+    return { success: true };
   },
 };

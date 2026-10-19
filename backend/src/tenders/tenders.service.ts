@@ -80,6 +80,10 @@ export class TendersService {
     return this.repo.delete(id);
   }
 
+  async deleteMany(ids: string[]) {
+    return this.repo.deleteMany(ids);
+  }
+
   async bulkImport(file: any): Promise<any> {
     // Validate file
     if (!file) {

@@ -229,7 +229,7 @@ export default function AdminTenderListPage() {
     setBulkActionLoading(true);
     try {
       const ids = Array.from(selectedIds);
-      await Promise.all(ids.map(id => tendersApi.deleteTender(id)));
+      await tendersApi.bulkDeleteTenders(ids);
       setTenders(prev => prev.filter(t => !selectedIds.has(t.id)));
       setSelectedIds(new Set());
     } catch (err) {

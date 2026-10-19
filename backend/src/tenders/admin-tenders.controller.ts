@@ -131,6 +131,20 @@ export class AdminTendersController {
     };
   }
 
+  @Post('bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  async bulkDelete(@Body('ids') ids: string[]) {
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      throw new BadRequestException('No tender IDs provided for deletion');
+    }
+    const result = await this.service.deleteMany(ids);
+    return {
+      success: true,
+      message: 'Selected tenders deleted successfully',
+      data: result,
+    };
+  }
+
   @Post('bulk-import')
   @UseInterceptors(FileInterceptor('file'))
   @HttpCode(201)

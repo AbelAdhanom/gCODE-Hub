@@ -16,6 +16,8 @@ export class ServiceOfferingsRepository {
         slug,
         description: dto.description,
         iconUrl: dto.iconUrl,
+        imageUrl: dto.imageUrl || dto.iconUrl,
+        videoUrl: dto.videoUrl,
         price: dto.price ? parseFloat(String(dto.price)) : null,
         currency: dto.currency || 'ETB',
         duration: dto.duration,
@@ -176,6 +178,8 @@ export class ServiceOfferingsRepository {
     if (dto.slug !== undefined) data.slug = dto.slug;
     if (dto.description !== undefined) data.description = dto.description;
     if (dto.iconUrl !== undefined) data.iconUrl = dto.iconUrl;
+    if (dto.imageUrl !== undefined) data.imageUrl = dto.imageUrl;
+    if (dto.videoUrl !== undefined) data.videoUrl = dto.videoUrl;
     if (dto.price !== undefined) data.price = dto.price ? parseFloat(String(dto.price)) : null;
     if (dto.currency !== undefined) data.currency = dto.currency;
     if (dto.duration !== undefined) data.duration = dto.duration;

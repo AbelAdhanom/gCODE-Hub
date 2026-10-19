@@ -73,6 +73,12 @@ export default function LoginPage() {
           <p>{t('auth.signInSubtitle')}</p>
         </div>
 
+        {location.state?.passwordReset && (
+          <div className="alert alert-success auth-alert-v2" role="status">
+            {t('auth.passwordReset') || 'Your password has been reset. Sign in with your new password.'}
+          </div>
+        )}
+
         {error && (
           <div className="alert alert-error auth-alert-v2">
             <ShieldCheck size={16} /> {error}

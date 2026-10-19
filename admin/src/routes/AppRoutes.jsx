@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import LoginPage from '../pages/auth/LoginPage';
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
+import VerifyOtpPage from '../pages/auth/VerifyOtpPage';
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import AdminCourseList from '../pages/admin/AdminCourseList';
@@ -84,6 +85,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/verify-otp" element={<VerifyOtpPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       <Route element={<ProtectedAdmin />}>

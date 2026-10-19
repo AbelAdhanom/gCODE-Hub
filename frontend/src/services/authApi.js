@@ -40,6 +40,10 @@ class AuthApiService {
     return apiService.post('/auth/forgot-password', { email, portal: 'public' });
   }
 
+  async verifyOtp(email, otp) {
+    return apiService.post('/auth/verify-otp', { email, otp });
+  }
+
   async resetPassword(tokenOrPayload, password) {
     const payload =
       typeof tokenOrPayload === 'object' && tokenOrPayload !== null

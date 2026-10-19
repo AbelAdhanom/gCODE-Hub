@@ -4,6 +4,8 @@ export interface ServiceOfferingWithCategory {
   slug: string;
   description?: string;
   iconUrl?: string;
+  imageUrl?: string;
+  videoUrl?: string;
   price?: number;
   currency: string;
   duration?: string;

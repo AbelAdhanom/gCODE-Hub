@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   MessageCircle, Search, Eye, Filter, RotateCcw,
   CheckCircle2, Clock, AlertCircle, Archive, User,
-  Mail, Calendar, ArrowUpDown, ChevronDown
+  Mail, Calendar, ArrowUpDown, ChevronDown, Trash2
 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import BulkActionBar from '../../components/common/BulkActionBar';
@@ -62,7 +62,7 @@ export default function AdminCommunicationsPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(3);
   const [currentPage, setCurrentPage] = useState(1);
 
   // Selection & Bulk Actions
@@ -277,6 +277,43 @@ export default function AdminCommunicationsPage() {
     }
   };
 
+  // Single delete
+  const handleDeleteSingle = async (ticket) => {
+    if (!window.confirm(`Are you sure you want to delete communication thread "${ticket.subject}"? This cannot be undone.`)) return;
+    try {
+      await communicationsApi.delete(ticket.id);
+      setTickets(prev => prev.filter(t => t.id !== ticket.id));
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        next.delete(ticket.id);
+        return next;
+      });
+    } catch (err) {
+      alert('Failed to delete communication: ' + err.message);
+    }
+  };
+
+  // Bulk delete
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    const count = selectedIds.size;
+    const confirmMsg = `Are you sure you want to permanently delete ${count} selected communication ${count === 1 ? 'thread' : 'threads'}? This cannot be undone.`;
+    if (!window.confirm(confirmMsg)) return;
+
+    setBulkLoading(true);
+    try {
+      const ids = Array.from(selectedIds);
+      await communicationsApi.bulkDelete(ids);
+      setTickets(prev => prev.filter(t => !selectedIds.has(t.id)));
+      setSelectedIds(new Set());
+    } catch (err) {
+      alert('Failed to delete selected communications: ' + err.message);
+      await loadTickets();
+    } finally {
+      setBulkLoading(false);
+    }
+  };
+
   const hasActiveFilters = Boolean(search || statusFilter !== 'all' || categoryFilter !== 'all' || sortBy !== 'newest');
 
   const handleResetFilters = () => {
@@ -453,7 +490,7 @@ export default function AdminCommunicationsPage() {
             <div style={{ minWidth: 100 }}>
               <select
                 value={itemsPerPage}
-                onChange={e => setItemsPerPage(e.target.value)}
+                onChange={e => setItemsPerPage(e.target.value === 'all' ? 'all' : Number(e.target.value))}
                 style={{
                   width: '100%',
                   padding: '9px 12px',
@@ -466,6 +503,7 @@ export default function AdminCommunicationsPage() {
                   outline: 'none'
                 }}
               >
+                <option value={3}>3 / page</option>
                 <option value={5}>5 / page</option>
                 <option value={10}>10 / page</option>
                 <option value={20}>20 / page</option>
@@ -668,7 +706,7 @@ export default function AdminCommunicationsPage() {
 
                       {/* Actions */}
                       <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
                           <Link
                             to={`/communications/${ticket.id}`}
                             className="btn btn-secondary btn-sm"
@@ -677,6 +715,15 @@ export default function AdminCommunicationsPage() {
                           >
                             <Eye size={13} /> View & Reply
                           </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSingle(ticket)}
+                            className="btn btn-ghost btn-sm"
+                            style={{ color: '#ef4444', padding: '5px 8px', borderRadius: 6 }}
+                            title="Delete this communication thread"
+                          >
+                            <Trash2 size={13} />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -701,16 +748,30 @@ export default function AdminCommunicationsPage() {
         )}
 
         {/* ── Pagination ─────────────────────────────────────────────── */}
-        {!loading && totalPages > 1 && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginTop: 24, padding: '0 4px' }}>
+        {!loading && filtered.length > 0 && (
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 16,
+            marginTop: 20,
+            padding: '12px 18px',
+            background: '#ffffff',
+            borderRadius: 12,
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 2px 6px rgba(3, 3, 89, 0.03)'
+          }}>
             <div style={{ fontSize: '0.84rem', color: '#64748b' }}>
-              Showing {((currentPage - 1) * effectiveItemsPerPage) + 1} to {Math.min(currentPage * effectiveItemsPerPage, filtered.length)} of {filtered.length} entries
+              Showing <strong style={{ color: '#1e293b' }}>{filtered.length === 0 ? 0 : ((currentPage - 1) * effectiveItemsPerPage) + 1}</strong> to <strong style={{ color: '#1e293b' }}>{Math.min(currentPage * effectiveItemsPerPage, filtered.length)}</strong> of <strong style={{ color: '#1e293b' }}>{filtered.length}</strong> communications (Page <strong style={{ color: '#ff8a00' }}>{currentPage}</strong> of <strong>{totalPages}</strong>)
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button
+                type="button"
                 className="btn btn-secondary btn-sm"
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                style={{ height: 32, padding: '0 12px', fontSize: '0.8rem' }}
               >
                 Previous
               </button>
@@ -719,14 +780,26 @@ export default function AdminCommunicationsPage() {
                 .map((page, idx, arr) => {
                   const prevPage = arr[idx - 1];
                   const hasGap = prevPage && page - prevPage > 1;
+                  const isActive = currentPage === page;
                   return (
-                    <span key={page} style={{ display: 'inline-flex', alignItems: 'center' }}>
+                    <span key={page} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                       {hasGap && <span style={{ padding: '0 4px', color: '#94a3b8' }}>…</span>}
                       <button
                         type="button"
                         onClick={() => setCurrentPage(page)}
-                        className={`btn btn-sm ${currentPage === page ? 'btn-primary' : 'btn-ghost'}`}
-                        style={{ minWidth: 32, padding: '4px 10px', height: 32 }}
+                        style={{
+                          minWidth: 32,
+                          height: 32,
+                          padding: '0 8px',
+                          borderRadius: 6,
+                          fontSize: '0.82rem',
+                          fontWeight: isActive ? 700 : 500,
+                          border: isActive ? '1px solid #ff8a00' : '1px solid #e2e8f0',
+                          background: isActive ? '#ff8a00' : '#ffffff',
+                          color: isActive ? '#ffffff' : '#334155',
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease'
+                        }}
                       >
                         {page}
                       </button>
@@ -734,9 +807,11 @@ export default function AdminCommunicationsPage() {
                   );
                 })}
               <button
+                type="button"
                 className="btn btn-secondary btn-sm"
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                style={{ height: 32, padding: '0 12px', fontSize: '0.8rem' }}
               >
                 Next
               </button>
@@ -754,7 +829,7 @@ export default function AdminCommunicationsPage() {
         >
           <button
             type="button"
-            className="bulk-action-btn"
+            className="bulk-btn bulk-btn--in-progress"
             onClick={() => handleBulkStatusUpdate('in_progress')}
             disabled={bulkLoading}
             title="Mark all selected as In Progress"
@@ -763,7 +838,7 @@ export default function AdminCommunicationsPage() {
           </button>
           <button
             type="button"
-            className="bulk-action-btn"
+            className="bulk-btn bulk-btn--resolved"
             onClick={() => handleBulkStatusUpdate('resolved')}
             disabled={bulkLoading}
             title="Mark all selected as Resolved"
@@ -772,12 +847,21 @@ export default function AdminCommunicationsPage() {
           </button>
           <button
             type="button"
-            className="bulk-action-btn"
+            className="bulk-btn bulk-btn--closed"
             onClick={() => handleBulkStatusUpdate('closed')}
             disabled={bulkLoading}
             title="Mark all selected as Closed"
           >
             <Archive size={14} /> Mark Closed
+          </button>
+          <button
+            type="button"
+            className="bulk-btn bulk-btn--danger"
+            onClick={handleBulkDelete}
+            disabled={bulkLoading}
+            title="Permanently delete all selected communication threads"
+          >
+            <Trash2 size={14} /> {bulkLoading ? 'Deleting…' : 'Delete Selected'}
           </button>
         </BulkActionBar>
       </div>
