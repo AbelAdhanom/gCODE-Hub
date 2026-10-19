@@ -29,6 +29,7 @@ function mapService(item) {
     featured: item.featured ?? item.isPublished ?? false,
     status: item.isArchived ? 'archived' : 'active',
     imageUrl: item.imageUrl || '',
+    videoUrl: item.videoUrl || '',
   };
 }
 

@@ -1,11 +1,25 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Save, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, Save, Image as ImageIcon, Video as VideoIcon } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import UploadZone from '../../components/common/UploadZone';
 import { servicesApi } from '../../services/servicesApi';
 import { categoriesApi } from '../../services/categoriesApi';
 import { useTranslation } from 'react-i18next';
+
+function getEmbedVideo(url) {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  const ytMatch = trimmed.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i);
+  if (ytMatch && ytMatch[1]) {
+    return { type: 'youtube', embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}` };
+  }
+  const vimeoMatch = trimmed.match(/(?:vimeo\.com\/)(\d+)/i);
+  if (vimeoMatch && vimeoMatch[1]) {
+    return { type: 'vimeo', embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+  }
+  return { type: 'html5', url: trimmed };
+}
 
 const serviceTypeLabels = {
   consultancy: 'Consultancy',
@@ -27,6 +41,8 @@ export default function ServiceFormPage() {
     duration: '',
     imageUrl: '',
     imageFile: null,
+    videoUrl: '',
+    videoFile: null,
     targetAudience: '',
     categoryId: '',
     tags: '',
@@ -79,6 +95,8 @@ export default function ServiceFormPage() {
             duration: item.duration || '',
             imageUrl: item.imageUrl || '',
             imageFile: null,
+            videoUrl: item.videoUrl || '',
+            videoFile: null,
             targetAudience: item.targetAudience || '',
             categoryId: item.categoryId || '',
             tags: item.tags?.join(', ') || '',
@@ -124,6 +142,25 @@ export default function ServiceFormPage() {
     }));
   };
 
+  const handleVideoUpload = (files) => {
+    if (files.length > 0) {
+      const file = files[0];
+      setFormData(prev => ({
+        ...prev,
+        videoFile: file,
+        videoUrl: '', // Clear URL when file is uploaded
+      }));
+    }
+  };
+
+  const handleVideoUrlChange = (e) => {
+    setFormData(prev => ({
+      ...prev,
+      videoUrl: e.target.value,
+      videoFile: null, // Clear file when URL is entered
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -162,16 +199,29 @@ export default function ServiceFormPage() {
         });
       }
 
+      // Handle video upload
+      let finalVideoUrl = formData.videoUrl;
+      if (formData.videoFile) {
+        const reader = new FileReader();
+        finalVideoUrl = await new Promise((resolve, reject) => {
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(formData.videoFile);
+        });
+      }
+
       const serviceData = {
         ...formData,
         imageUrl: finalImageUrl,
+        videoUrl: finalVideoUrl,
         name: formData.title, // API expects 'name' field
         isPublished: formData.status === 'published',
         tags: formData.tags ? formData.tags.split(',').map(tag => tag.trim()) : [],
       };
 
-      // Remove imageFile from data sent to API
+      // Remove local file objects from data sent to API
       delete serviceData.imageFile;
+      delete serviceData.videoFile;
 
       if (isEditing) {
         await servicesApi.update(id, serviceData);
@@ -416,6 +466,139 @@ export default function ServiceFormPage() {
 
             <small style={{ color: '#64748b', fontSize: '0.8rem', marginTop: 12, display: 'block' }}>
               Recommended: Square image (1:1 ratio), max 2MB. Supports JPG, PNG, GIF.
+            </small>
+          </div>
+
+          {/* Video Upload Section */}
+          <div className="form-group full" style={{ background: '#f8fafc', padding: '20px', borderRadius: '8px', border: '1px solid #e2e8f0', marginTop: '16px' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontWeight: 600, color: '#030359' }}>
+              <VideoIcon size={18} />
+              {t('admin.form.videoUrl', 'Service Video (Training / Consultancy Demonstration)')}
+            </label>
+            
+            {/* Tab selection for video source */}
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, videoFile: null }))}
+                style={{
+                  padding: '8px 16px',
+                  background: !formData.videoFile ? '#ff8a00' : '#e2e8f0',
+                  color: !formData.videoFile ? 'white' : '#64748b',
+                  border: 'none',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.85rem',
+                  fontWeight: 500
+                }}
+              >
+                Video URL / Embed
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, videoUrl: '' }))}
+                style={{
+                  padding: '8px 16px',
+                  background: formData.videoFile ? '#ff8a00' : '#e2e8f0',
+                  color: formData.videoFile ? 'white' : '#64748b',
+                  border: 'none',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.85rem',
+                  fontWeight: 500
+                }}
+              >
+                Upload Video File
+              </button>
+            </div>
+
+            {/* URL Input */}
+            {!formData.videoFile && (
+              <div>
+                <label htmlFor="videoUrl" className="form-label" style={{ fontSize: '0.85rem' }}>
+                  Video URL (YouTube, Vimeo, or MP4 Direct Link)
+                </label>
+                <input
+                  id="videoUrl"
+                  type="url"
+                  name="videoUrl"
+                  value={formData.videoUrl}
+                  onChange={handleVideoUrlChange}
+                  placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/... or https://example.com/video.mp4"
+                  className="form-control"
+                  style={{ marginBottom: 12 }}
+                />
+                {formData.videoUrl && (() => {
+                  const embed = getEmbedVideo(formData.videoUrl);
+                  return (
+                    <div style={{ marginTop: 12, maxWidth: '420px', borderRadius: '8px', overflow: 'hidden', border: '1px solid #e2e8f0', background: '#000' }}>
+                      {embed?.type === 'youtube' || embed?.type === 'vimeo' ? (
+                        <iframe
+                          src={embed.embedUrl}
+                          title="Service Video Preview"
+                          style={{ width: '100%', height: '236px', border: 'none', display: 'block' }}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      ) : (
+                        <video
+                          src={formData.videoUrl}
+                          controls
+                          style={{ width: '100%', maxHeight: '236px', display: 'block' }}
+                        />
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* File Upload */}
+            {formData.videoFile === null && (
+              <UploadZone
+                label="Upload Video File (MP4, WebM)"
+                accept="video/*"
+                multiple={false}
+                files={formData.videoFile ? [formData.videoFile] : []}
+                setFiles={handleVideoUpload}
+              />
+            )}
+
+            {formData.videoFile && (
+              <div style={{ marginTop: 12 }}>
+                <video
+                  src={URL.createObjectURL(formData.videoFile)}
+                  controls
+                  style={{
+                    maxWidth: '420px',
+                    maxHeight: '236px',
+                    display: 'block',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    background: '#000'
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setFormData(prev => ({ ...prev, videoFile: null }))}
+                  style={{
+                    marginTop: 8,
+                    padding: '6px 12px',
+                    background: '#ef4444',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '0.8rem'
+                  }}
+                >
+                  Remove Video
+                </button>
+              </div>
+            )}
+
+            <small style={{ color: '#64748b', fontSize: '0.8rem', marginTop: 12, display: 'block' }}>
+              Insert an overview video, syllabus trailer, or demonstration. This video will be displayed to users on the public service page.
             </small>
           </div>
 

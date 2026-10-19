@@ -488,7 +488,7 @@ model Tender {
 model TenderProposal {
   id          String   @id @default(uuid())
   tenderId    String
-  tender      Tender   @relation(fields: [tenderId], references: [id])
+  tender      Tender   @relation(fields: [tenderId], references: [id], onDelete: Cascade)
   userId      String
   user        User     @relation(fields: [userId], references: [id])
   proposalUrl String?  @db.LongText
@@ -946,6 +946,8 @@ model ServiceOffering {
   description String?   @db.Text
   descriptionAm String? @db.Text
   iconUrl     String?   @db.LongText
+  imageUrl    String?   @db.LongText
+  videoUrl    String?   @db.LongText
   price       Decimal?  @db.Decimal(12, 2)
   currency    String    @default("ETB") @db.VarChar(10)
   duration    String?   @db.VarChar(100)

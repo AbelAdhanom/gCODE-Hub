@@ -75,6 +75,22 @@ class AuthApiService {
     return data;
   }
 
+  async verifyOtp(email, otp) {
+    const response = await fetch(`${API_BASE}/auth/verify-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, otp }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = Array.isArray(data?.message)
+        ? data.message.join(', ')
+        : data?.message || 'Invalid or expired verification code.';
+      throw new Error(message);
+    }
+    return data;
+  }
+
   async resetPassword(tokenOrPayload, password) {
     const payload =
       typeof tokenOrPayload === 'object' && tokenOrPayload !== null

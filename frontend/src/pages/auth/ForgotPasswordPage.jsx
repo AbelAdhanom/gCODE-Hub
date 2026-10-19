@@ -22,7 +22,7 @@ export default function ForgotPasswordPage() {
       const response = await authApi.requestPasswordReset(email);
       setMessage(response.message);
       setTimeout(() => {
-        navigate(`/reset-password?email=${encodeURIComponent(email)}`, {
+        navigate(`/verify-otp?email=${encodeURIComponent(email)}`, {
           state: { email, message: response.message },
         });
       }, 700);
@@ -69,7 +69,7 @@ export default function ForgotPasswordPage() {
           </button>
         </form>
         <div className="auth-footer-v2" style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14 }}>
-          <Link to="/reset-password">Already have a code?</Link>
+          <Link to="/verify-otp">Already have a code?</Link>
           <Link to="/login">{t('auth.signIn')}</Link>
         </div>
       </section>

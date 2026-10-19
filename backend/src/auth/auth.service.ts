@@ -266,6 +266,56 @@ export class AuthService {
     return { message: 'If an account exists for that email, a 6-digit verification code has been sent.' };
   }
 
+  async verifyOtp(emailAddress: string, otp: string) {
+    const email = emailAddress?.trim().toLowerCase();
+    if (!email || !otp) {
+      throw new BadRequestException('Email and 6-digit verification code are required.');
+    }
+
+    const user = await this.db.user.findUnique({
+      where: { email },
+      select: { id: true, email: true },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid email or verification code.');
+    }
+
+    const tokenHash = createHash('sha256').update(`${user.id}:${otp.trim()}`).digest('hex');
+    const existingResetToken = await this.db.passwordResetToken.findFirst({
+      where: {
+        userId: user.id,
+        tokenHash,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      select: { id: true, userId: true },
+    });
+
+    if (!existingResetToken) {
+      throw new UnauthorizedException('Invalid or expired 6-digit verification code.');
+    }
+
+    // Generate a secure single-use reset token for the password reset form
+    const resetToken = randomBytes(32).toString('hex');
+    const newTokenHash = createHash('sha256').update(resetToken).digest('hex');
+
+    await this.db.passwordResetToken.update({
+      where: { id: existingResetToken.id },
+      data: {
+        tokenHash: newTokenHash,
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 mins to set password
+      },
+    });
+
+    return {
+      success: true,
+      message: 'Verification code confirmed. You may now reset your password.',
+      resetToken,
+      email: user.email,
+    };
+  }
+
   async resetPassword(
     tokenOrDto: string | ResetPasswordDto,
     optionalPassword?: string,

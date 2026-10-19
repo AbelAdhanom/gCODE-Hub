@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2, Clock, Tag, MessageSquare, Users, Award, Targe
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { servicesApi } from '../../services/servicesApi';
+import MediaViewer from '../../components/common/MediaViewer';
 
 function isConsultancyService(item) {
   return String(item?.category?.slug || '').toLowerCase().includes('consultancy') || 
@@ -88,6 +89,19 @@ export default function ConsultancyServiceDetailPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 24, alignItems: 'start' }}>
             <div>
               <div className="card" style={{ padding: 28, marginBottom: 24 }}>
+                {/* Media Section: Video & Image */}
+                {(service.imageUrl || service.videoUrl) && (
+                  <div style={{ marginBottom: 24 }}>
+                    <MediaViewer
+                      imageUrl={service.imageUrl || service.iconUrl}
+                      videoUrl={service.videoUrl}
+                      title={service.name}
+                      aspectRatio="16 / 9"
+                      borderRadius="12px"
+                    />
+                  </div>
+                )}
+
                 <h2 style={{ color: '#030359', marginBottom: 14 }}>{t('consultancyDetail.about')}</h2>
                 <p style={{ color: '#475569', lineHeight: 1.8, marginBottom: 24 }}>
                   {service.description || t('consultancyDetail.descriptionFallback')}

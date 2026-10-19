@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Star } from 'lucide-react';
+import { ArrowRight, Star, Play, Video as VideoIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { servicesApi } from '../../services/servicesApi';
 import { publicApi } from '../../services/publicApi';
@@ -33,7 +33,8 @@ function mapService(item) {
     duration: '—',
     tags: item.tags || [],
     featured: item.isPublished,
-    imageUrl: item.imageUrl || '',
+    imageUrl: item.imageUrl || item.iconUrl || '',
+    videoUrl: item.videoUrl || '',
   };
 }
 
@@ -183,28 +184,68 @@ export default function ServicesPage() {
                     e.currentTarget.style.boxShadow = '0 4px 16px rgba(3, 3, 89, 0.06)';
                     e.currentTarget.style.borderColor = '#e2e8f0';
                   }}>
-                    {/* Service Image */}
-                    {item.imageUrl && (
+                    {/* Service Media (Image or Video) */}
+                    {(item.imageUrl || item.videoUrl) && (
                       <div style={{ 
+                        position: 'relative',
                         width: '100%', 
                         height: '180px', 
                         marginBottom: 16, 
-                        borderRadius: '8px', 
+                        borderRadius: '10px', 
                         overflow: 'hidden',
-                        background: '#f1f5f9'
+                        background: '#090d16'
                       }}>
-                        <img 
-                          src={item.imageUrl} 
-                          alt={item.title}
-                          style={{ 
-                            width: '100%', 
-                            height: '100%', 
-                            objectFit: 'cover',
-                          }}
-                          onError={(e) => {
-                            e.target.style.display = 'none';
-                          }}
-                        />
+                        {item.imageUrl ? (
+                          <img 
+                            src={item.imageUrl} 
+                            alt={item.title}
+                            style={{ 
+                              width: '100%', 
+                              height: '100%', 
+                              objectFit: 'cover',
+                            }}
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                            }}
+                          />
+                        ) : (
+                          <div style={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 8,
+                            background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
+                            color: '#ffffff'
+                          }}>
+                            <VideoIcon size={36} style={{ color: '#ff8a00' }} />
+                            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'rgba(255,255,255,0.8)' }}>Service Video Demo</span>
+                          </div>
+                        )}
+
+                        {item.videoUrl && (
+                          <div style={{
+                            position: 'absolute',
+                            bottom: 10,
+                            right: 10,
+                            background: 'rgba(15, 23, 42, 0.85)',
+                            backdropFilter: 'blur(6px)',
+                            color: '#ffffff',
+                            padding: '4px 10px',
+                            borderRadius: '100px',
+                            fontSize: '0.74rem',
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            border: '1px solid rgba(255, 255, 255, 0.25)',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+                          }}>
+                            <Play size={12} fill="#ff8a00" color="#ff8a00" /> Video Included
+                          </div>
+                        )}
                       </div>
                     )}
                     

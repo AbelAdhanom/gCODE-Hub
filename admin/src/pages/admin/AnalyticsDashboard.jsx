@@ -29,10 +29,10 @@ import { getPresetDateRange, formatDateRange } from '../../utils/analyticsHelper
 import '../../styles/analytics.css';
 
 const RESOURCE_TYPES = [
-  { id: 'Vacancy', label: 'Vacancies', icon: Briefcase, color: '#3b82f6' },
   { id: 'Product', label: 'Products', icon: ShoppingBag, color: '#ff8a00' },
   { id: 'Service', label: 'Services', icon: Layers, color: '#10b981' },
   { id: 'Tender', label: 'Tenders', icon: FileText, color: '#8b5cf6' },
+  { id: 'Vacancy', label: 'Vacancies', icon: Briefcase, color: '#3b82f6' },
   { id: 'Internship', label: 'Internships', icon: GraduationCap, color: '#ec4899' },
   { id: 'Course', label: 'Courses', icon: BookOpen, color: '#6366f1' },
   { id: 'News', label: 'News', icon: Newspaper, color: '#f59e0b' },
@@ -172,7 +172,7 @@ export default function AnalyticsDashboard() {
     return null;
   }
 
-  const currentResourceConfig = RESOURCE_TYPES.find(r => r.id === selectedResource) || RESOURCE_TYPES[1];
+  const currentResourceConfig = RESOURCE_TYPES.find(r => r.id === selectedResource) || RESOURCE_TYPES[0];
 
   return (
     <div className="analytics-dashboard">
@@ -211,27 +211,36 @@ export default function AnalyticsDashboard() {
             pointerEvents: 'none'
           }} />
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 24, position: 'relative', zIndex: 2 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+          {/* Top Row: Title, Subtitle on Left; Action Buttons in Top Corner on Right */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 20,
+            position: 'relative',
+            zIndex: 2
+          }}>
+            <div style={{ flex: '1 1 480px', minWidth: 280 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                 <span className="badge-pulse" style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
-                  padding: '6px 14px',
+                  padding: '5px 12px',
                   background: 'rgba(255, 138, 0, 0.15)',
                   border: '1px solid rgba(255, 138, 0, 0.4)',
                   color: '#ff9d2e',
-                  fontSize: '0.75rem',
+                  fontSize: '0.74rem',
                   fontWeight: 700,
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
                   borderRadius: '100px',
                 }}>
-                  <Sparkles size={14} /> {t('admin.analytics.realtimeIntel', 'Real-time Platform Intelligence')}
+                  <Sparkles size={13} /> {t('admin.analytics.realtimeIntel', 'Real-time Platform Intelligence')}
                 </span>
                 <span style={{
-                  fontSize: '0.75rem',
+                  fontSize: '0.74rem',
                   color: 'rgba(255, 255, 255, 0.6)',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -242,10 +251,10 @@ export default function AnalyticsDashboard() {
               </div>
 
               <h1 style={{
-                fontSize: 'clamp(2rem, 4vw, 2.8rem)',
+                fontSize: 'clamp(1.8rem, 3.5vw, 2.5rem)',
                 fontWeight: 800,
                 color: '#ffffff',
-                margin: '0 0 10px',
+                margin: '0 0 8px',
                 lineHeight: 1.15,
                 letterSpacing: '-0.02em',
                 background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%)',
@@ -255,18 +264,24 @@ export default function AnalyticsDashboard() {
                 {t('admin.analytics.title', 'Executive Analytics Dashboard')}
               </h1>
               <p style={{
-                fontSize: '1.02rem',
+                fontSize: '0.96rem',
                 color: '#94a3b8',
                 margin: 0,
-                maxWidth: 620,
-                lineHeight: 1.6
+                maxWidth: 640,
+                lineHeight: 1.55
               }}>
                 {t('admin.analytics.subtitle', 'Comprehensive cross-platform metrics, resource usage trends, multidimensional insights, and conversion analysis for data-driven decisions.')}
               </p>
             </div>
 
-            {/* Header Action Buttons */}
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }} className="no-print">
+            {/* Header Action Buttons in Top Corner */}
+            <div style={{
+              display: 'flex',
+              gap: 10,
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              marginLeft: 'auto'
+            }} className="no-print">
               <button
                 type="button"
                 className="analytics-action-btn"
@@ -274,23 +289,24 @@ export default function AnalyticsDashboard() {
                 disabled={loading}
                 title={t('admin.analytics.refreshTitle', 'Refresh Analytics Data')}
                 style={{
-                  padding: '12px 18px',
+                  padding: '9px 15px',
                   background: 'rgba(255, 255, 255, 0.08)',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  borderRadius: '12px',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                  borderRadius: '10px',
                   color: '#ffffff',
                   fontWeight: 600,
                   cursor: 'pointer',
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 8,
-                  fontSize: '0.9rem',
+                  gap: 7,
+                  fontSize: '0.85rem',
                   backdropFilter: 'blur(10px)',
-                  transition: 'all 0.2s ease'
+                  transition: 'all 0.2s ease',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)'
                 }}
               >
-                <RefreshCw size={16} className={loading ? 'spinning' : ''} />
-                {t('admin.analytics.refresh', 'Refresh')}
+                <RefreshCw size={14} className={loading ? 'spinning' : ''} />
+                <span>{t('admin.analytics.refresh', 'Refresh')}</span>
               </button>
 
               <button
@@ -299,23 +315,23 @@ export default function AnalyticsDashboard() {
                 onClick={handleCsvExport}
                 disabled={exporting.csv || loading || !metrics}
                 style={{
-                  padding: '12px 20px',
-                  background: 'linear-gradient(135deg, #ff8a00 0%, #e52e71 100%)',
+                  padding: '9px 16px',
+                  background: 'linear-gradient(135deg, #ff8a00 0%, #ea580c 100%)',
                   border: 'none',
-                  borderRadius: '12px',
+                  borderRadius: '10px',
                   color: '#ffffff',
                   fontWeight: 700,
                   cursor: 'pointer',
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 8,
-                  fontSize: '0.9rem',
-                  boxShadow: '0 8px 20px rgba(255, 138, 0, 0.35)',
+                  gap: 7,
+                  fontSize: '0.85rem',
+                  boxShadow: '0 4px 14px rgba(255, 138, 0, 0.4)',
                   transition: 'all 0.2s ease'
                 }}
               >
-                <Download size={16} />
-                {exporting.csv ? t('admin.analytics.exporting', 'Exporting...') : t('admin.analytics.exportCsv', 'Export CSV')}
+                <Download size={14} />
+                <span>{exporting.csv ? t('admin.analytics.exporting', 'Exporting...') : t('admin.analytics.exportCsv', 'Export CSV')}</span>
               </button>
 
               <button
@@ -324,24 +340,102 @@ export default function AnalyticsDashboard() {
                 onClick={handlePdfExport}
                 disabled={exporting.pdf || loading || !metrics}
                 style={{
-                  padding: '12px 20px',
+                  padding: '9px 16px',
                   background: 'rgba(255, 255, 255, 0.12)',
-                  border: '1px solid rgba(255, 255, 255, 0.25)',
-                  borderRadius: '12px',
+                  border: '1px solid rgba(255, 255, 255, 0.24)',
+                  borderRadius: '10px',
                   color: '#ffffff',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 8,
-                  fontSize: '0.9rem',
+                  gap: 7,
+                  fontSize: '0.85rem',
                   backdropFilter: 'blur(10px)',
                   transition: 'all 0.2s ease'
                 }}
               >
-                <Printer size={16} />
-                {t('admin.analytics.printPdf', 'Print / PDF')}
+                <Printer size={14} />
+                <span>{t('admin.analytics.printPdf', 'Print / PDF')}</span>
               </button>
+            </div>
+          </div>
+
+          {/* Integrated Resource Analytics Buttons in Top Section */}
+          <div style={{
+            marginTop: 24,
+            paddingTop: 20,
+            borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+            position: 'relative',
+            zIndex: 2
+          }} className="no-print">
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: 12,
+              flexWrap: 'wrap',
+              gap: 8
+            }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                color: 'rgba(255, 255, 255, 0.9)',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase'
+              }}>
+                <BarChart3 size={15} style={{ color: '#ff8a00' }} />
+                <span>{t('admin.analytics.selectResource', 'Select Resource Analytics')}</span>
+              </div>
+              <span style={{ fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.65)' }}>
+                {t('admin.analytics.viewing', 'Viewing')}: <strong style={{ color: currentResourceConfig.color, background: 'rgba(255, 255, 255, 0.1)', padding: '2px 8px', borderRadius: 6 }}>{t(`admin.analytics.resource.${currentResourceConfig.id}`, currentResourceConfig.label)}</strong>
+              </span>
+            </div>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(118px, 1fr))',
+              gap: 10
+            }}>
+              {RESOURCE_TYPES.map(res => {
+                const Icon = res.icon;
+                const isSelected = selectedResource === res.id;
+                return (
+                  <button
+                    key={res.id}
+                    type="button"
+                    onClick={() => handleResourceChange(res.id)}
+                    style={{
+                      padding: '12px 14px',
+                      borderRadius: '12px',
+                      border: isSelected ? `2px solid ${res.color}` : '1px solid rgba(255, 255, 255, 0.12)',
+                      background: isSelected
+                        ? `linear-gradient(135deg, ${res.color}35 0%, ${res.color}15 100%)`
+                        : 'rgba(255, 255, 255, 0.06)',
+                      color: isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.75)',
+                      fontWeight: isSelected ? 700 : 500,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 7,
+                      fontSize: '0.84rem',
+                      backdropFilter: 'blur(10px)',
+                      boxShadow: isSelected ? `0 8px 20px ${res.color}38, inset 0 1px 0 rgba(255, 255, 255, 0.2)` : 'none',
+                      transform: isSelected ? 'translateY(-2px)' : 'none'
+                    }}
+                    className="resource-tab-btn"
+                  >
+                    <Icon size={18} color={isSelected ? res.color : 'rgba(255, 255, 255, 0.65)'} />
+                    <span>{t(`admin.analytics.resource.${res.id}`, res.label)}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -383,86 +477,6 @@ export default function AnalyticsDashboard() {
             </button>
           </div>
         )}
-
-        {/* Resource Selector Tabs Container */}
-        <div className="card no-print" style={{
-          padding: '24px',
-          marginBottom: 28,
-          borderRadius: '18px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)',
-          background: '#ffffff'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-            <h3 style={{
-              fontSize: '1rem',
-              fontWeight: 700,
-              color: '#030359',
-              margin: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10
-            }}>
-              <div style={{
-                width: 32,
-                height: 32,
-                borderRadius: 8,
-                background: 'rgba(255, 138, 0, 0.12)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#ff8a00'
-              }}>
-                <BarChart3 size={18} />
-              </div>
-              {t('admin.analytics.selectResource', 'Select Resource Analytics')}
-            </h3>
-            <span style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 500 }}>
-              {t('admin.analytics.viewing', 'Viewing')}: <strong style={{ color: currentResourceConfig.color }}>{t(`admin.analytics.resource.${currentResourceConfig.id}`, currentResourceConfig.label)}</strong>
-            </span>
-          </div>
-
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-            gap: 12
-          }}>
-            {RESOURCE_TYPES.map(res => {
-              const Icon = res.icon;
-              const isSelected = selectedResource === res.id;
-              return (
-                <button
-                  key={res.id}
-                  onClick={() => handleResourceChange(res.id)}
-                  style={{
-                    padding: '14px 16px',
-                    borderRadius: '12px',
-                    border: isSelected ? `2px solid ${res.color}` : '1px solid #e2e8f0',
-                    background: isSelected 
-                      ? `linear-gradient(135deg, ${res.color}15 0%, ${res.color}05 100%)` 
-                      : '#ffffff',
-                    color: isSelected ? res.color : '#334155',
-                    fontWeight: isSelected ? 700 : 600,
-                    cursor: 'pointer',
-                    transition: 'all 0.25 ease',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 8,
-                    fontSize: '0.88rem',
-                    boxShadow: isSelected ? `0 6px 16px ${res.color}25` : 'none',
-                    transform: isSelected ? 'translateY(-2px)' : 'none'
-                  }}
-                  className="resource-tab-btn"
-                >
-                  <Icon size={20} color={isSelected ? res.color : '#64748b'} />
-                  <span>{t(`admin.analytics.resource.${res.id}`, res.label)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {/* Date Range & Dimension Filters Container */}
         <div className="card no-print" style={{

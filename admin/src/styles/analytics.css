@@ -95,6 +95,44 @@
   cursor: not-allowed;
 }
 
+/* Hero Action Buttons in Top Corner */
+.analytics-action-btn {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.analytics-action-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+}
+
+.analytics-action-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.analytics-action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.analytics-action-btn.primary-glow:hover:not(:disabled) {
+  box-shadow: 0 6px 20px rgba(255, 138, 0, 0.55) !important;
+}
+
+/* Resource Selector Tab Buttons in Top Section */
+.resource-tab-btn {
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.resource-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+
 /* Keyframe Animations */
 @keyframes spin {
   0% { transform: rotate(0deg); }

@@ -196,7 +196,22 @@ export class TendersRepository {
   }
 
   async delete(id: string) {
-    return this.db.tender.delete({ where: { id } });
+    return this.db.$transaction(async (tx) => {
+      await tx.tenderProposal.deleteMany({ where: { tenderId: id } });
+      return tx.tender.delete({ where: { id } });
+    });
+  }
+
+  async deleteMany(ids: string[]) {
+    if (!ids || ids.length === 0) return { count: 0 };
+    return this.db.$transaction(async (tx) => {
+      await tx.tenderProposal.deleteMany({
+        where: { tenderId: { in: ids } },
+      });
+      return tx.tender.deleteMany({
+        where: { id: { in: ids } },
+      });
+    });
   }
 
   async count() {
