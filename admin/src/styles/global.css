@@ -446,10 +446,12 @@ body {
 }
 
 .auth-brand-logo-v2 {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
-  object-fit: cover;
+  background: #ffffff;
+  padding: 3px;
+  object-fit: contain;
   box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
   border: 1px solid rgba(15, 23, 42, 0.08);
 }
@@ -997,7 +999,9 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  object-fit: cover;
+  background: #ffffff;
+  padding: 2px;
+  object-fit: contain;
   box-shadow: 0 4px 12px rgba(255, 138, 0, 0.2);
   flex-shrink: 0;
 }
@@ -1072,7 +1076,9 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 8px;
-  object-fit: cover;
+  background: #ffffff;
+  padding: 2px;
+  object-fit: contain;
   box-shadow: 0 4px 12px rgba(255, 138, 0, 0.2);
 }
 
