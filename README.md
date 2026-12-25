@@ -542,7 +542,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 <div align="center">
 
-**Made with ❤️ by Abel Adhanom**
+**the frontend is made with ❤️ by Abel Adhanom**
 
 ⭐ Star this repository if you find it helpful!
 
