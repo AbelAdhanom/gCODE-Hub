@@ -272,6 +272,7 @@ async function main() {
   await prisma.user.upsert({
     where: { email: primaryAdminEmail },
     update: {
+      fullName: 'Abel Adhanom',
       passwordHash: primaryHash,
       roleId: adminRole.id,
       status: UserStatus.active,
@@ -279,7 +280,7 @@ async function main() {
     },
     create: {
       email: primaryAdminEmail,
-      fullName: 'Amanuel Gezahegne',
+      fullName: 'Abel Adhanom',
       passwordHash: primaryHash,
       status: UserStatus.active,
       roleId: adminRole.id,
