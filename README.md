@@ -2,8 +2,6 @@
 
 <div align="center">
 
-![gCODE-Hub Logo](./admin/public/gcode-hub-logo.png)
-
 **A comprehensive digital platform for training, consultancy, products, services, and career opportunities**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
