@@ -515,12 +515,72 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
+## 👨‍💻 Development Credits
+
+### Frontend Development
+**Abel Adhanom** - Lead Frontend Developer
+
+As a **Frontend Developer**, I designed and built the complete user interfaces for this project:
+
+#### 🎨 Public Portal (Frontend)
+- ✨ **Complete UI/UX Design** - From wireframes to fully responsive implementation
+- 🌐 **Multi-language System** - Built bilingual support (English & Amharic) using i18next
+- 📱 **Responsive Design** - Mobile-first approach ensuring perfect experience across all devices
+- 🎭 **Component Architecture** - Reusable React components with clean, maintainable code
+- 🔄 **State Management** - Efficient data flow with React hooks and context
+- 🎯 **User Experience** - Intuitive navigation, smooth animations with Framer Motion
+- 🖼️ **Custom Styling** - Hand-crafted CSS with modern design principles
+- ♿ **Accessibility** - WCAG compliant, keyboard navigation, screen reader support
+
+#### 🔐 Admin Dashboard
+- 📊 **Analytics Visualizations** - Interactive charts and graphs using Recharts
+- 🎛️ **Complex Forms** - Form validation and handling with React Hook Form
+- 📋 **Data Tables** - Sortable, filterable, and searchable data displays
+- 🎨 **Admin Components** - Custom UI components for content management
+- 🔍 **Global Search** - Real-time search across all entities
+- 📱 **Responsive Admin Panel** - Full admin functionality on mobile devices
+- 🎨 **Consistent Design System** - Unified component library across admin portal
+
+#### 🛠️ Technical Implementation
+- ⚡ **Vite Configuration** - Optimized build setup for fast development
+- 🔌 **API Integration** - RESTful API consumption with error handling
+- 🎣 **Custom Hooks** - Reusable React hooks for common functionalities
+- 🌍 **i18n Implementation** - Translation keys, language switching, RTL support
+- 🎨 **CSS Architecture** - Modular, scalable CSS structure
+- 📦 **Component Library** - Well-documented, reusable component system
+
+### Technologies I Used
+- **React 18** - Modern hooks, concurrent rendering
+- **Vite** - Lightning-fast development and builds
+- **React Router** - SPA navigation and routing
+- **Framer Motion** - Smooth animations and transitions
+- **Recharts** - Data visualization and analytics
+- **i18next** - Internationalization framework
+- **React Hook Form** - Form state management
+- **Lucide React** - Beautiful, consistent iconography
+- **Custom CSS** - Responsive, mobile-first styling
+
+### Key Features I Built
+- 🏠 Dynamic homepage with hero sections and feature highlights
+- 📚 Service catalog with filtering and search
+- 📝 Multi-step application forms
+- 🎫 Event RSVP and registration system
+- 💼 Job application portal
+- 📊 Real-time analytics dashboard
+- 🔔 Notification system
+- 👤 User profile management
+- 🎨 Dark/Light theme switching
+- 🌐 Language switcher (EN/አማርኛ)
+
+---
+
 ## 📧 Contact
 
-**Abel Adhanom**
+**Abel Adhanom** - Frontend Developer
 
 - GitHub: [@AbelAdhanom](https://github.com/AbelAdhanom)
 - Email: abeloneday1412@gmail.com
+- Portfolio: [Your Portfolio URL]
 
 **Project Link:** [https://github.com/AbelAdhanom/gCODE-Hub](https://github.com/AbelAdhanom/gCODE-Hub)
 
@@ -540,7 +600,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 <div align="center">
 
-**Made with ❤️ by Abel Adhanom**
+**Frontend Development by Abel Adhanom** 🎨
+
+**Made with ❤️ and ⚛️ React**
 
 ⭐ Star this repository if you find it helpful!
 
